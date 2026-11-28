@@ -11,7 +11,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from .api import ETAEndpoint
+from .api import ETAEndpoint, ETAValidWritableValues
 from .const import (
     CHOSEN_WRITABLE_SENSORS,
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
@@ -61,6 +61,8 @@ class EtaTime(TimeEntity, EtaCoordinatedSensorEntity[str]):
             coordinator, config, hass, unique_id, endpoint_info, ENTITY_ID_FORMAT
         )
 
+        self.valid_values: ETAValidWritableValues = endpoint_info["valid_values"]
+
         self._attr_entity_category = EntityCategory.CONFIG
 
         # set an initial value to avoid errors. This will be overwritten by the coordinator immediately after initialization.
@@ -90,10 +92,26 @@ class EtaTime(TimeEntity, EtaCoordinatedSensorEntity[str]):
     async def async_set_value(self, value: time):
         """Calculate the minutes since midnight and write the value to the endpoint."""
         total_minutes = value.hour * 60 + value.minute
-        if total_minutes >= 60 * 24:
-            raise HomeAssistantError("Invalid time: Must be between 00:00 and 23:59")
+        if (
+            total_minutes < self.valid_values["scaled_min_value"]
+            or total_minutes > self.valid_values["scaled_max_value"]
+        ):
+            min_time = "{:02d}:{:02d}".format(
+                *divmod(int(self.valid_values["scaled_min_value"]), 60)
+            )
+            max_time = "{:02d}:{:02d}".format(
+                *divmod(int(self.valid_values["scaled_max_value"]), 60)
+            )
+            raise HomeAssistantError(
+                f"Invalid time: Must be between {min_time} and {max_time}"
+            )
+
+        raw_value = round(total_minutes, self.valid_values["dec_places"])
+        raw_value *= self.valid_values["scale_factor"]
+        raw_value = round(raw_value, 0)
+
         eta_client = self._create_eta_client()
-        success = await eta_client.write_endpoint(self.uri, total_minutes)
+        success = await eta_client.write_endpoint(self.uri, raw_value)
         if not success:
             raise HomeAssistantError("Could not write value, see log for details")
         await self.coordinator.async_refresh()
