@@ -92,6 +92,56 @@ def _deduplicate_entities_by_unique_id(
     return deduplicated_entities
 
 
+def _sync_timeslot_text_sensor_registry(hass: HomeAssistant, config: dict) -> None:
+    """Sync the disabled state of already registered timeslot text sensors.
+
+    If a timeslot sensor is selected as both text sensor and writable sensor, the
+    text variant is disabled because both entities would show the same value.
+    For new entities this is handled by `entity_registry_enabled_default`, but that
+    flag is ignored for entities which are already in the entity registry, e.g. if
+    the writable variant is added later in the options flow.
+
+    Already registered text variants are therefore disabled if their writable
+    variant is selected, and re-enabled if their writable variant is no longer
+    selected. Entities which were disabled by the user are left untouched.
+    """
+    entity_registry = er.async_get(hass)
+    chosen_writable_sensors = config[CHOSEN_WRITABLE_SENSORS]
+
+    for entity in config[CHOSEN_TEXT_SENSORS]:
+        if config[TEXT_DICT][entity]["unit"] not in (
+            CUSTOM_UNIT_TIMESLOT,
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+        ):
+            continue
+        entity_id = entity_registry.async_get_entity_id(SENSOR_DOMAIN, DOMAIN, entity)
+        if entity_id is None:
+            # New entity -> handled by entity_registry_enabled_default
+            continue
+        entry = entity_registry.async_get(entity_id)
+        if entry is None:
+            continue
+
+        writable_selected = entity + "_writable" in chosen_writable_sensors
+        if writable_selected and entry.disabled_by is None:
+            _LOGGER.debug(
+                "Disabling timeslot text sensor %s because its writable variant is selected",
+                entity_id,
+            )
+            entity_registry.async_update_entity(
+                entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION
+            )
+        elif (
+            not writable_selected
+            and entry.disabled_by == er.RegistryEntryDisabler.INTEGRATION
+        ):
+            _LOGGER.debug(
+                "Re-enabling timeslot text sensor %s because its writable variant is no longer selected",
+                entity_id,
+            )
+            entity_registry.async_update_entity(entity_id, disabled_by=None)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: config_entries.ConfigEntry,
@@ -137,6 +187,9 @@ async def async_setup_entry(
             not in [CUSTOM_UNIT_TIMESLOT, CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE]
         ]
     )
+
+    # Must run before the entities are added, so HA skips the disabled entities
+    _sync_timeslot_text_sensor_registry(hass, config)
     # add the non-writable timeslot sensors first
     # breaking change: all timeslot sensors which are also selected as writable sensors will now be ignored
     # this leads to these sensors never being added to HA even if the user selects the "add all entities" option in the config or options flows.
@@ -360,13 +413,12 @@ class EtaTimeslotSensor(SensorEntity, EtaCoordinatedSensorEntity[str]):
         )
         self.valid_values: ETAValidWritableValues = endpoint_info["valid_values"]  # pyright: ignore[reportAttributeAccessIssue]
 
-        if should_be_disabled:
-            entity_registry = er.async_get(hass)
-            # Remove the entity from the list of deleted entities to allow re-adding it as disabled
-            entity_registry.deleted_entities.pop(
-                (SENSOR_DOMAIN, DOMAIN, unique_id), None
-            )
-            self._attr_entity_registry_enabled_default = False
+        entity_registry = er.async_get(hass)
+        # Remove the entity from the list of deleted entities to allow re-adding it
+        # HA remembers the state of the entity even if it is deleted,
+        # so we have to delete it from this list to make sure it is correctly enabled/disabled
+        entity_registry.deleted_entities.pop((SENSOR_DOMAIN, DOMAIN, unique_id), None)
+        self._attr_entity_registry_enabled_default = not should_be_disabled
 
         # Set supported features based on unit type and writability
         if should_activate_service:
