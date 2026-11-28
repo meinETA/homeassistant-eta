@@ -137,7 +137,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
 
         return start_time, end_time, optional_value
 
-    def _try_parse_timeslot(self, value: str) -> str | None:
+    def _try_parse_timeslot(self, value: str, uri: str) -> str | None:
         """Check if a string is a valid timeslot in the format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"."""
         start_time, end_time, optional_value = self._parse_timeslot_value(value)
 
@@ -148,7 +148,12 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             return None
 
         # If there's an optional value, check if it's numeric
-        if optional_value is not None and not str(optional_value).isnumeric():
+        if optional_value is not None and not self._is_number(optional_value):
+            _LOGGER.warning(
+                "Invalid optional number in timeslot for %s: Expected number, got %s",
+                uri,
+                optional_value,
+            )
             return None
 
         return (
@@ -158,7 +163,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         )
 
     def _parse_unit(
-        self, varinfo_data, var_data_entry: tuple[float | str, str, dict]
+        self, varinfo_data, var_data_entry: tuple[float | str, str, dict], uri: str
     ) -> str:
         """Parse and detect custom units (v1.2 specific)."""
         _, var_unit, var_raw = var_data_entry
@@ -188,7 +193,11 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         elif (
             varinfo_data["type"] == "TIMESLOT"
             and unit in ["", "°C"]
-            and (parsed_unit := self._try_parse_timeslot(var_raw.get("@strValue", "")))
+            and (
+                parsed_unit := self._try_parse_timeslot(
+                    var_raw.get("@strValue", ""), uri
+                )
+            )
             is not None
         ):
             if parsed_unit == CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE:
@@ -391,7 +400,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         """Parse varinfo XML response."""
         _LOGGER.debug("Parsing varinfo %s", data)
 
-        unit = self._parse_unit(data, var_data_entry)
+        unit = self._parse_unit(data, var_data_entry, uri)
         valid_values = self._parse_valid_values(unit, data, uri)
 
         var_value, _, raw_var_data = var_data_entry
