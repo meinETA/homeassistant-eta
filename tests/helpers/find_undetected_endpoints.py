@@ -161,6 +161,27 @@ def var_value_node(fixture_data: dict[str, str], uri: str) -> dict:
     return value if isinstance(value, dict) else {}
 
 
+ILLEGAL_RESOURCE_IDENTIFIER = "Illegal resource identifier"
+
+
+def response_error(fixture_data: dict[str, str], suffix: str) -> str | None:
+    """Return the error text of a fixture response, or None if it is no error."""
+    eta = parse_fixture_xml(fixture_data, suffix)
+    if eta is None or "error" not in eta:
+        return None
+    error = eta["error"]
+    return str(error.get("#text", "") if isinstance(error, dict) else error)
+
+
+def has_illegal_resource_identifier(fixture_data: dict[str, str], uri: str) -> bool:
+    """Return True if the var or varinfo endpoint returned `Illegal resource identifier`."""
+    return any(
+        response_error(fixture_data, f"/user/{kind}/{uri}")
+        == ILLEGAL_RESOURCE_IDENTIFIER
+        for kind in ("var", "varinfo")
+    )
+
+
 def is_marked_writable(fixture_data: dict[str, str], uri: str) -> bool:
     """Return True if the varinfo endpoint of a URI is marked as writable."""
     eta = parse_fixture_xml(fixture_data, "/user/varinfo/" + uri)
@@ -536,6 +557,7 @@ async def run(args) -> int:
     reported: list[str] = []
     filtered_duplicates = 0
     filtered_varinfo_failed = 0
+    filtered_illegal = 0
     filtered_writable = 0
     filtered_xxx = 0
     filtered_empty = 0
@@ -547,6 +569,9 @@ async def run(args) -> int:
             filtered_duplicates += 1
         elif analyzer.events[uri].reason == REASON_VARINFO_FAILED:
             filtered_varinfo_failed += 1
+        elif has_illegal_resource_identifier(fixture_data, uri):
+            # e.g. fub nodes, whose var endpoint fails in v1.1 mode
+            filtered_illegal += 1
         elif is_marked_writable(fixture_data, uri):
             # handled by find_undetected_writable_endpoints.py
             filtered_writable += 1
@@ -563,6 +588,7 @@ async def run(args) -> int:
     filtered_total = (
         filtered_duplicates
         + filtered_varinfo_failed
+        + filtered_illegal
         + filtered_writable
         + filtered_xxx
         + filtered_empty
@@ -600,6 +626,7 @@ async def run(args) -> int:
         "Undetected URIs": len(undetected),
         "Filtered out: duplicates (another URI with the same menu path was detected)": filtered_duplicates,
         "Filtered out: varinfo request failed": filtered_varinfo_failed,
+        f"Filtered out: `{ILLEGAL_RESOURCE_IDENTIFIER}` error": filtered_illegal,
         "Filtered out: writable endpoints (see `find_undetected_writable_endpoints.py`)": filtered_writable,
         "Filtered out: var value is `xxx`": filtered_xxx
         if args.filter_xxx
@@ -631,7 +658,7 @@ async def run(args) -> int:
     print(
         f"\nUndetected URIs: {len(undetected)}, filtered out: {filtered_total} "
         f"({filtered_duplicates} detected duplicates, {filtered_varinfo_failed} varinfo failed, "
-        f"{filtered_writable} writable, "
+        f"{filtered_illegal} illegal resource identifier, {filtered_writable} writable, "
         f"{filtered_xxx} xxx values, {filtered_empty} empty values)"
     )
     for reason, rows in rows_by_reason.items():
