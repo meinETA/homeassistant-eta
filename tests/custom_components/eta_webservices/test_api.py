@@ -1709,6 +1709,42 @@ async def test_get_errors_returns_empty_list_when_no_errors():
     assert result == [], "Should return empty list when fubs have no errors"
 
 
+@pytest.mark.parametrize(
+    "errors_node",
+    [
+        '<errors uri="/user/errors"/>',
+        '<errors uri="/user/errors"></errors>',
+    ],
+)
+@pytest.mark.asyncio
+async def test_get_errors_returns_empty_list_without_fub_elements(errors_node):
+    """Test that get_errors returns an empty list if the errors node has no fub elements.
+
+    Some ETA terminals return an empty errors node instead of a list of empty fubs.
+    """
+    mock_session = AsyncMock(spec=ClientSession)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+
+    errors_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        f"{errors_node}"
+        "</eta>"
+    )
+
+    async def mock_get_request(suffix):
+        assert suffix == "/user/errors"
+        response = AsyncMock()
+        response.text = AsyncMock(return_value=errors_xml)
+        return response
+
+    api._http.get_request = mock_get_request
+
+    result = await api.get_errors()
+
+    assert result == [], "Should return empty list when there are no fub elements"
+
+
 @pytest.mark.asyncio
 async def test_get_errors_returns_list_of_errors():
     """Test that get_errors returns a list of error objects.
