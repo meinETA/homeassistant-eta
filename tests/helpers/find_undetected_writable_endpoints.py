@@ -50,6 +50,11 @@ from custom_components.eta_webservices.api import EtaAPI
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures"
 API_LOGGER_NAME = "custom_components.eta_webservices._api"
 
+# Endpoints which are omitted from the report, matched by the end of their URI.
+# /14217: size selection of the fresh water module (FWM > Warmwasser > Einstellungen >
+# Baugröße), which has the two discrete validValues `1` and `2`, but is no switch.
+IGNORED_URI_SUFFIXES = ("/14217",)
+
 ERROR_XML = (
     '<?xml version="1.0" encoding="utf-8"?>'
     '<eta version="1.0"><error>Not found in fixture</error></eta>'
@@ -616,6 +621,7 @@ async def run(args) -> int:
 
     reported: list[str] = []
     filtered_duplicates = 0
+    filtered_ignored = 0
     filtered_xxx = 0
     filtered_empty = 0
     filtered_unit = 0
@@ -625,6 +631,8 @@ async def run(args) -> int:
         if group & writable_uris:
             # duplicate which was detected as writable via another URI with the same menu path
             filtered_duplicates += 1
+        elif uri.endswith(IGNORED_URI_SUFFIXES):
+            filtered_ignored += 1
         elif args.filter_xxx and var_value.get("@strValue") == "xxx":
             filtered_xxx += 1
         elif (
@@ -640,7 +648,13 @@ async def run(args) -> int:
             filtered_unit += 1
         else:
             reported.append(uri)
-    filtered_total = filtered_duplicates + filtered_xxx + filtered_empty + filtered_unit
+    filtered_total = (
+        filtered_duplicates
+        + filtered_ignored
+        + filtered_xxx
+        + filtered_empty
+        + filtered_unit
+    )
 
     category_names = {
         "float_dict": "Read-only float sensor",
@@ -696,6 +710,9 @@ async def run(args) -> int:
         ),
         "Not detected as writable": len(not_writable),
         "Filtered out: duplicates (another URI with the same menu path was detected as writable)": filtered_duplicates,
+        "Filtered out: ignored URIs ("
+        + ", ".join(f"`*{suffix}`" for suffix in IGNORED_URI_SUFFIXES)
+        + ")": filtered_ignored,
         "Filtered out: var value is `xxx`": filtered_xxx
         if args.filter_xxx
         else "disabled (`--no-filter-xxx`)",
@@ -729,6 +746,7 @@ async def run(args) -> int:
     print(
         f"\nWritable URIs not detected as writable: {len(not_writable)}, "
         f"filtered out: {filtered_total} ({filtered_duplicates} detected duplicates, "
+        f"{filtered_ignored} ignored URIs, "
         f"{filtered_xxx} xxx values, {filtered_empty} empty values, "
         f"{filtered_unit} non-writable units)"
     )
