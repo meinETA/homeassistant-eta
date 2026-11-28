@@ -372,21 +372,14 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             and data.get("validValues") is not None
             and "min" in data["validValues"]
             and "#text" in data["validValues"]["min"]
+            and "max" in data["validValues"]
+            and "#text" in data["validValues"]["max"]
         ):
-            if (min_value := int(data["validValues"]["min"]["#text"])) == 0 and (
-                max_value := int(data["validValues"]["max"]["#text"])
-            ) == 24 * 60 - 1:
-                return self._createETAValidWritableValues(
-                    raw_min_value=min_value,
-                    raw_max_value=max_value,
-                    scale_factor=int(data["@scaleFactor"]),
-                    dec_places=int(data["@decPlaces"]),
-                )
-            _LOGGER.warning(
-                "Invalid validValues for %s: expected min=0 and max=1439, got min=%s and max=%s",
-                uri,
-                data["validValues"]["min"]["#text"],
-                data["validValues"]["max"]["#text"],
+            return self._createETAValidWritableValues(
+                raw_min_value=int(data["validValues"]["min"]["#text"]),
+                raw_max_value=int(data["validValues"]["max"]["#text"]),
+                scale_factor=int(data["@scaleFactor"]),
+                dec_places=int(data["@decPlaces"]),
             )
         return None
 
