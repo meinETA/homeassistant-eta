@@ -5190,6 +5190,16 @@
       "is_writable": false,
       "is_invalid": false
     },
+    "eta_192_168_0_25__fwm_ausgänge_pufferpumpe_drehzahlsteuerung": {
+      "valid_values": null,
+      "friendly_name": "FWM > Ausgänge > Pufferpumpe > Drehzahlsteuerung",
+      "unit": "",
+      "endpoint_type": "TEXT",
+      "url": "/79/10531/0/11280/2133",
+      "value": "Heizungspumpe (siehe Infotaste!)",
+      "is_writable": true,
+      "is_invalid": false
+    },
     "eta_192_168_0_25__fwm_ausgänge_beimischpumpe_zustand": {
       "valid_values": {
         "Aus": 1040,
@@ -5212,6 +5222,16 @@
       "url": "/79/10531/0/11270/2002",
       "value": "Aus",
       "is_writable": false,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_ausgänge_beimischpumpe_drehzahlsteuerung": {
+      "valid_values": null,
+      "friendly_name": "FWM > Ausgänge > Beimischpumpe > Drehzahlsteuerung",
+      "unit": "",
+      "endpoint_type": "TEXT",
+      "url": "/79/10531/0/11270/2133",
+      "value": "Heizungspumpe (siehe Infotaste!)",
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser": {

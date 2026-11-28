@@ -220,6 +220,10 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         self, unit: str, data: dict, uri: str
     ) -> dict | ETAValidWritableValues | None:
         # The validValues node can be in multiple formats:
+        # 0) A single discrete valid value, e.g. "Warmwasser Ladepumpe" on some plants:
+        # <validValues>
+        #   <value strValue="Aus">1040</value>
+        # </validValues>
         # 1) A list of discrete valid values, e.g. for a switch:
         # <validValues>
         #   <value strValue="Ein">1</value>
@@ -267,6 +271,10 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         if data.get("validValues") is not None and "value" in data["validValues"]:
             # Parse discrete valid values into a dict, e.g. {"Ein": 1, "Aus": 0}
             values = data["validValues"]["value"]
+            if not isinstance(values, list):
+                # if the list of valid values only has a single element, the endpoint can not really be considered writable
+                return None
+
             return dict(
                 zip(
                     [k["@strValue"] for k in values],
@@ -687,7 +695,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                     raw, fub, uri, var_data_entry=var_data[uri]
                 )
             except Exception:
-                _LOGGER.debug("Failed to parse varinfo for %s", uri, exc_info=True)
+                _LOGGER.warning("Failed to parse varinfo for %s", uri, exc_info=True)
 
         # Phase 5: Sanitize duplicate nodes using the pre-fetched var data
         self._emit_progress("Resolving duplicate endpoints", 0.88)
@@ -797,7 +805,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                     _LOGGER.debug("Not adding endpoint %s: Unknown type", uri)
 
             except Exception:
-                _LOGGER.debug("Invalid endpoint %s", uri, exc_info=True)
+                _LOGGER.warning("Invalid endpoint %s", uri, exc_info=True)
 
         # Log final statistics
         valid_endpoints = (
