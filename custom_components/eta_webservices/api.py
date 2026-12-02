@@ -276,7 +276,11 @@ class EtaAPI:
         """
         data = await self._http.get_request("/user/errors")
         text = await data.text()
-        data = xmltodict.parse(text)["eta"]["errors"]["fub"]
+        parsed = xmltodict.parse(text)
+        if "fub" in parsed["eta"]["errors"]:
+            data = parsed["eta"]["errors"]["fub"]
+        else:
+            data = []
 
         return self._http.parse_errors(data)
 

@@ -15,6 +15,8 @@ from custom_components.eta_webservices.const import (
     CHOSEN_TEXT_SENSORS,
     CHOSEN_WRITABLE_SENSORS,
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
+    CUSTOM_UNIT_TIMESLOT,
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
     DOMAIN,
     ERROR_UPDATE_COORDINATOR,
     FLOAT_DICT,
@@ -29,6 +31,7 @@ from custom_components.eta_webservices.number import (
 )
 from custom_components.eta_webservices.sensor import (
     _coerce_numeric_value,
+    _sync_timeslot_text_sensor_registry,
     async_setup_entry as sensor_async_setup_entry,
 )
 from custom_components.eta_webservices.switch import (
@@ -37,8 +40,10 @@ from custom_components.eta_webservices.switch import (
 from custom_components.eta_webservices.time import (
     async_setup_entry as time_async_setup_entry,
 )
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 
 @pytest.mark.parametrize(
@@ -363,3 +368,181 @@ async def test_sensor_platform_skips_duplicate_unique_ids(
     assert len(unique_ids) == len(set(unique_ids))
     # 1 deduplicated regular sensor + 2 always-present error sensors + 1 always-present instance UUID sensor
     assert len(all_entities) == 4
+
+
+TIMESLOT_KEY = "eta_test_120_10101_12113_0_1086"
+
+
+def _timeslot_config(unit: str, writable_selected: bool) -> dict:
+    """Create a config with a timeslot sensor selected as text sensor.
+
+    The writable variant of the sensor is selected if writable_selected is True.
+    """
+    endpoint = {
+        "url": "/120/10101/12113/0/1086",
+        "friendly_name": "HK > Heizzeiten > Dienstag > Zeitfenster 1",
+        "unit": unit,
+        "endpoint_type": "TIMESLOT",
+        "value": "06:00 - 22:00 23,5",
+        "valid_values": {
+            "scaled_min_value": 0.0,
+            "scaled_max_value": 80.0,
+            "scale_factor": 10,
+            "dec_places": 1,
+        },
+        "is_writable": True,
+        "is_invalid": False,
+    }
+    sensor_coordinator = MagicMock()
+    sensor_coordinator.data = {}
+    writable_coordinator = MagicMock()
+    writable_coordinator.data = {}
+    error_coordinator = MagicMock()
+    error_coordinator.data = []
+    return {
+        CONF_HOST: "192.168.0.25",
+        CONF_PORT: 9091,
+        FLOAT_DICT: {},
+        SWITCHES_DICT: {},
+        TEXT_DICT: {TIMESLOT_KEY: endpoint},
+        WRITABLE_DICT: {TIMESLOT_KEY + "_writable": endpoint.copy()},
+        CHOSEN_FLOAT_SENSORS: [],
+        CHOSEN_SWITCHES: [],
+        CHOSEN_TEXT_SENSORS: [TIMESLOT_KEY],
+        CHOSEN_WRITABLE_SENSORS: [TIMESLOT_KEY + "_writable"]
+        if writable_selected
+        else [],
+        ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: [],
+        SENSOR_UPDATE_COORDINATOR: sensor_coordinator,
+        WRITABLE_UPDATE_COORDINATOR: writable_coordinator,
+        ERROR_UPDATE_COORDINATOR: error_coordinator,
+    }
+
+
+@pytest.mark.parametrize(
+    ("unit", "initial_disabled_by", "writable_selected", "expected_disabled_by"),
+    [
+        # writable variant added later (e.g. in the options flow) -> disable text variant
+        (
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            None,
+            True,
+            er.RegistryEntryDisabler.INTEGRATION,
+        ),
+        (CUSTOM_UNIT_TIMESLOT, None, True, er.RegistryEntryDisabler.INTEGRATION),
+        # writable variant removed later -> re-enable text variant
+        (
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            er.RegistryEntryDisabler.INTEGRATION,
+            False,
+            None,
+        ),
+        # unchanged selections keep their state
+        (
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            er.RegistryEntryDisabler.INTEGRATION,
+            True,
+            er.RegistryEntryDisabler.INTEGRATION,
+        ),
+        (CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE, None, False, None),
+        # entities disabled by the user are never touched
+        (
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            er.RegistryEntryDisabler.USER,
+            False,
+            er.RegistryEntryDisabler.USER,
+        ),
+        (
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            er.RegistryEntryDisabler.USER,
+            True,
+            er.RegistryEntryDisabler.USER,
+        ),
+        # non-timeslot text sensors are not affected
+        (CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT, None, True, None),
+    ],
+)
+@pytest.mark.asyncio
+async def test_sync_timeslot_text_sensor_registry(
+    hass: HomeAssistant,
+    unit,
+    initial_disabled_by,
+    writable_selected,
+    expected_disabled_by,
+):
+    """Test that registered timeslot text sensors follow the selection of their writable variant."""
+    config_entry = MockConfigEntry(domain=DOMAIN, entry_id="test_timeslot_sync")
+    config_entry.add_to_hass(hass)
+    entity_registry = er.async_get(hass)
+    entry = entity_registry.async_get_or_create(
+        SENSOR_DOMAIN,
+        DOMAIN,
+        TIMESLOT_KEY,
+        config_entry=config_entry,
+        disabled_by=initial_disabled_by,
+    )
+
+    _sync_timeslot_text_sensor_registry(hass, _timeslot_config(unit, writable_selected))
+
+    updated_entry = entity_registry.async_get(entry.entity_id)
+    assert updated_entry is not None
+    assert updated_entry.disabled_by == expected_disabled_by
+
+
+@pytest.mark.asyncio
+async def test_sync_timeslot_text_sensor_registry_ignores_new_entities(
+    hass: HomeAssistant,
+):
+    """Test that entities which are not registered yet are not created by the sync."""
+    entity_registry = er.async_get(hass)
+
+    _sync_timeslot_text_sensor_registry(
+        hass, _timeslot_config(CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE, True)
+    )
+
+    assert (
+        entity_registry.async_get_entity_id(SENSOR_DOMAIN, DOMAIN, TIMESLOT_KEY) is None
+    )
+
+
+@pytest.mark.asyncio
+async def test_sensor_setup_disables_text_timeslot_when_writable_added_later(
+    hass: HomeAssistant,
+):
+    """Test the options flow scenario which led to duplicated timeslot sensors.
+
+    The text variant of a timeslot sensor was selected during the initial setup and
+    is registered and enabled. Afterwards, the writable variant is added in the
+    options flow. When the sensor platform is set up again, the text variant must be
+    disabled in the entity registry, so only the writable variant shows up in HA.
+    """
+    entry_id = "test_timeslot_options_flow"
+    config_entry = MockConfigEntry(domain=DOMAIN, entry_id=entry_id)
+    config_entry.add_to_hass(hass)
+    entity_registry = er.async_get(hass)
+    text_entry = entity_registry.async_get_or_create(
+        SENSOR_DOMAIN, DOMAIN, TIMESLOT_KEY, config_entry=config_entry
+    )
+    assert text_entry.disabled_by is None
+
+    hass.data.setdefault(DOMAIN, {})[entry_id] = _timeslot_config(
+        CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE, writable_selected=True
+    )
+
+    all_entities = []
+
+    def add_entities(entities, **_):
+        all_entities.extend(entities)
+
+    with (
+        patch("custom_components.eta_webservices.sensor.async_get_current_platform"),
+        patch("custom_components.eta_webservices.entity.async_get_clientsession"),
+    ):
+        await sensor_async_setup_entry(hass, config_entry, add_entities)
+
+    updated_entry = entity_registry.async_get(text_entry.entity_id)
+    assert updated_entry is not None
+    assert updated_entry.disabled_by == er.RegistryEntryDisabler.INTEGRATION
+
+    # The writable variant is still created
+    assert TIMESLOT_KEY + "_writable" in {entity.unique_id for entity in all_entities}

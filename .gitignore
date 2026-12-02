@@ -6,3 +6,5 @@ venv
 .coverage
 .idea
 .DS_Store
+
+tests/plants
