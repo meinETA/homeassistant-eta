@@ -19,8 +19,9 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
-from .api import EtaAPI, ETAEndpoint
+from .api import EtaAPI, ETAEndpoint, MenuNode
 from .config_flow import _sanitize_selected_entity_ids
 from .const import (
     BACKGROUND_DISCOVERY,
@@ -43,6 +44,7 @@ from .const import (
     TEXT_DICT,
     WRITABLE_DICT,
 )
+from .entity_editor.menu_tree import async_remove_menu_tree, async_save_menu_tree
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -142,6 +144,7 @@ async def async_run_background_discovery(
     text_dict: dict[str, ETAEndpoint] = {}
     writable_dict: dict[str, ETAEndpoint] = {}
     pending_dict: dict[str, ETAEndpoint] = {}
+    menu_tree: list[MenuNode] = []
 
     eta_client = EtaAPI(
         async_get_clientsession(hass),
@@ -177,7 +180,9 @@ async def async_run_background_discovery(
             pending_dict,
             progress_callback=_on_progress,
             stable_id=config.get(STABLE_ID),
+            menu_tree=menu_tree,
         )
+        last_discovery = dt_util.utcnow().isoformat()
     except asyncio.CancelledError:
         _LOGGER.info(
             "Background endpoint discovery for %s cancelled, it is retried on the next setup",
@@ -230,6 +235,20 @@ async def async_run_background_discovery(
     if not is_new_api:
         message += "\n\n" + _text(texts, "discovery_legacy_mode")
     _notify(message)
+
+    # The tree has its own store, so saving it does not reload the entry. It
+    # must happen before the entry update below, which cancels this task.
+    try:
+        if menu_tree:
+            await async_save_menu_tree(
+                hass, entry.entry_id, menu_tree, last_discovery=last_discovery
+            )
+        else:
+            # never keep a tree that does not belong to the new data; the next
+            # setup builds it again
+            await async_remove_menu_tree(hass, entry.entry_id)
+    except Exception:
+        _LOGGER.exception("Storing the menu tree of %s failed", name)
 
     # Must be the last statement: the update listener reloads the entry, which
     # cancels this task. Nothing is awaited afterwards, so that is harmless.

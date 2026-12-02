@@ -17,9 +17,9 @@ from homeassistant.helpers import issue_registry as ir, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
 import homeassistant.helpers.entity_registry as er
-from homeassistant.util import slugify
+from homeassistant.util import dt as dt_util, slugify
 
-from .api import EtaAPI, ETAEndpoint
+from .api import EtaAPI, ETAEndpoint, MenuNode
 from .const import (
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
     AUTO_SELECT_ALL_ENTITIES,
@@ -57,6 +57,7 @@ from .const import (
     UPDATE_INTERVAL,
     WRITABLE_DICT,
 )
+from .entity_editor.menu_tree import async_save_menu_tree
 from .migration_restore import (
     MIGRATION_GUIDE_URL,
     RESTORE_SNAPSHOT_ID,
@@ -737,6 +738,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
         self._options_update_task: asyncio.Task | None = None
         self._options_update_error: str | None = None
         self._pending_init_error: str | None = None
+        # menu tree and end time of a rediscovery; stored when the options are saved
+        self._rediscovered_tree: list[MenuNode] = []
+        self._rediscovered_at: str | None = None
 
     def _get_runtime_config(self) -> dict | None:
         """Return the loaded runtime config for this entry if available."""
@@ -769,6 +773,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
         text_dict = {}
         writable_dict = {}
         pending_dict = {}
+        menu_tree: list[MenuNode] = []
         stable_id = (current_data or self.data).get(STABLE_ID)
         new_api_version = await eta_client.get_all_sensors(
             force_legacy_mode,
@@ -779,7 +784,10 @@ class EtaOptionsFlowHandler(OptionsFlow):
             pending_dict,
             progress_callback=progress_callback,
             stable_id=stable_id,
+            menu_tree=menu_tree,
         )
+        self._rediscovered_tree = menu_tree
+        self._rediscovered_at = dt_util.utcnow().isoformat()
         if current_data is not None:
             current_data[PAUSE_COORDINATORS_START_TIMESTAMP] = None
 
@@ -1567,6 +1575,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 self.data = data
                 return await self.async_step_advanced_options()
 
+            await self._async_store_rediscovered_tree()
             return self.async_create_entry(title="", data=data)
 
         return await self._show_config_form_endpoint(
@@ -1584,9 +1593,28 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION
             ]
 
+            await self._async_store_rediscovered_tree()
             return self.async_create_entry(title="", data=self.data)
 
         return await self._show_advanced_options_screen()
+
+    async def _async_store_rediscovered_tree(self) -> None:
+        """Store the menu tree of a rediscovery together with the saved options.
+
+        Only called when the options are saved, so an aborted flow keeps the old
+        tree, which still fits the old endpoint data.
+        """
+        if not self._rediscovered_tree:
+            return
+        try:
+            await async_save_menu_tree(
+                self.hass,
+                self.handler,
+                self._rediscovered_tree,
+                last_discovery=self._rediscovered_at,
+            )
+        except Exception:
+            _LOGGER.exception("Storing the menu tree failed")
 
     async def _show_advanced_options_screen(self):
         """Show the extra options form for writable sensors."""

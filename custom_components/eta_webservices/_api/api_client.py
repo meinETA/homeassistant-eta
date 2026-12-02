@@ -7,7 +7,7 @@ import logging
 from aiohttp import ClientSession
 import xmltodict
 
-from .types import FLOAT_SENSOR_UNITS, ETAError
+from .types import FLOAT_SENSOR_UNITS, ETAError, MenuNode
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,6 +37,8 @@ class APIClient:
             self._max_concurrent_requests
         )
         self._num_duplicates = 0
+        # tree of the menu read by the last get_sensors_dict() call
+        self.menu_tree: list[MenuNode] = []
 
     def _build_uri(self, suffix: str) -> str:
         """Build full URI from suffix."""
@@ -84,11 +86,6 @@ class APIClient:
         text = await data.text()
         return xmltodict.parse(text)
 
-    async def _get_raw_sensor_dict(self):
-        """Get raw sensor dictionary from menu."""
-        data = await self.get_menu()
-        return data["eta"]["menu"]["fub"]
-
     def extract_uris(self, menu: dict) -> list[str]:
         """Return all unique URIs of a parsed menu, in the order of the menu.
 
@@ -99,11 +96,44 @@ class APIClient:
         self._evaluate_xml_dict(menu["eta"]["menu"]["fub"], uri_dict)
         return list(dict.fromkeys(uri for uris in uri_dict.values() for uri in uris))
 
+    @staticmethod
+    def build_menu_tree(menu: dict) -> list[MenuNode]:
+        """Return the menu as a tree of nodes, one root node per fub.
+
+        Keeps the menu order and duplicated nodes (the same URI under several
+        parents). Only groups get a "children" list.
+
+        :param menu: Menu as returned by get_menu()
+        :return: List of root nodes
+        """
+
+        def as_list(value) -> list:
+            # xmltodict returns a single child as a dict instead of a list
+            if value is None:
+                return []
+            return value if isinstance(value, list) else [value]
+
+        def to_node(element: dict) -> MenuNode:
+            node = MenuNode(uri=element["@uri"], name=element["@name"])
+            children = [to_node(child) for child in as_list(element.get("object"))]
+            if children:
+                node["children"] = children
+            return node
+
+        root = menu["eta"]["menu"]
+        if not isinstance(root, dict):
+            return []
+        return [to_node(fub) for fub in as_list(root.get("fub"))]
+
     async def get_sensors_dict(self):
-        """Get flattened sensor dictionary with URIs."""
-        raw_dict = await self._get_raw_sensor_dict()
+        """Get flattened sensor dictionary with URIs.
+
+        The tree of the menu that was read is kept in self.menu_tree.
+        """
+        menu = await self.get_menu()
+        self.menu_tree = self.build_menu_tree(menu)
         uri_dict = {}
-        self._evaluate_xml_dict(raw_dict, uri_dict)
+        self._evaluate_xml_dict(menu["eta"]["menu"]["fub"], uri_dict)
         return uri_dict
 
     def parse_data(

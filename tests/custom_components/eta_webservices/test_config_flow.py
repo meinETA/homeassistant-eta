@@ -1146,3 +1146,90 @@ async def test_rename_entities_folds_options_into_data():
         "eta_eta_121_10101_0_0_12241",
     ]
     assert flow.async_create_entry.call_args.kwargs["data"] == {}
+
+
+# ---------------------------------------------------------------------------
+# menu tree of an options flow rediscovery
+# ---------------------------------------------------------------------------
+
+_TREE = [{"uri": "/1", "name": "Kessel", "children": [{"uri": "/1/1", "name": "A"}]}]
+_SAVE_TREE = "custom_components.eta_webservices.config_flow.async_save_menu_tree"
+
+
+@pytest.mark.asyncio
+async def test_rediscovery_keeps_menu_tree_until_saved():
+    """The rediscovery keeps the tree and its time on the flow, nothing is stored yet."""
+    flow = _make_flow(runtime_config=_make_runtime_config())
+    flow.data = {MAX_PARALLEL_REQUESTS: 5}
+
+    async def _get_all_sensors(*args, menu_tree=None, **kwargs):
+        menu_tree.extend(_TREE)
+        return True
+
+    with (
+        patch(
+            "custom_components.eta_webservices.config_flow.EtaAPI.get_all_sensors",
+            side_effect=_get_all_sensors,
+        ),
+        patch("custom_components.eta_webservices.config_flow.async_get_clientsession"),
+        patch(_SAVE_TREE, AsyncMock()) as save_tree,
+    ):
+        await flow._get_possible_endpoints_with_progress("1.2.3.4", 8080, False)
+
+    assert flow._rediscovered_tree == _TREE
+    assert flow._rediscovered_at is not None
+    save_tree.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_saving_options_stores_rediscovered_tree():
+    """Saving the options stores the tree with the discovery time."""
+    flow = _make_flow(runtime_config=_make_runtime_config())
+    flow.handler = "entry_1"
+    flow.data = {ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: []}
+    flow._rediscovered_tree = _TREE
+    flow._rediscovered_at = "2026-12-02T10:00:00+00:00"
+    flow.async_create_entry = Mock(return_value="entry_result")
+
+    with patch(_SAVE_TREE, AsyncMock()) as save_tree:
+        result = await flow.async_step_advanced_options(
+            {ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: []}
+        )
+
+    assert result == "entry_result"
+    save_tree.assert_awaited_once_with(
+        flow.hass, "entry_1", _TREE, last_discovery="2026-12-02T10:00:00+00:00"
+    )
+
+
+@pytest.mark.asyncio
+async def test_saving_options_without_rediscovery_keeps_tree():
+    """Without a rediscovery the stored tree is left alone."""
+    flow = _make_flow(runtime_config=_make_runtime_config())
+    flow.handler = "entry_1"
+    flow.data = {ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: []}
+    flow.async_create_entry = Mock(return_value="entry_result")
+
+    with patch(_SAVE_TREE, AsyncMock()) as save_tree:
+        await flow.async_step_advanced_options(
+            {ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: []}
+        )
+
+    save_tree.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_failed_tree_store_still_saves_options():
+    """A failing tree store must not block saving the options."""
+    flow = _make_flow(runtime_config=_make_runtime_config())
+    flow.handler = "entry_1"
+    flow.data = {ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: []}
+    flow._rediscovered_tree = _TREE
+    flow.async_create_entry = Mock(return_value="entry_result")
+
+    with patch(_SAVE_TREE, AsyncMock(side_effect=OSError("disk full"))):
+        result = await flow.async_step_advanced_options(
+            {ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: []}
+        )
+
+    assert result == "entry_result"
