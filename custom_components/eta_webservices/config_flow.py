@@ -58,6 +58,7 @@ from .const import (
     WRITABLE_DICT,
 )
 from .entity_editor.menu_tree import async_save_menu_tree
+from .entity_editor.selection import async_remove_deselected_entities
 from .migration_restore import (
     MIGRATION_GUIDE_URL,
     RESTORE_SNAPSHOT_ID,
@@ -1507,35 +1508,17 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 selected_writable_sensors,
                 selected_pending_sensors,
             )
-            removed_entities = [
-                entity_map_sensors[entity_id]
-                for entity_id in entity_map_sensors
-                if entity_id not in selected_float_sensors
-            ]
-            removed_entities.extend(
-                [
-                    entity_map_switches[entity_id]
-                    for entity_id in entity_map_switches
-                    if entity_id not in selected_switches
-                ]
+            async_remove_deselected_entities(
+                self.hass,
+                self.config_entry.entry_id,  # pyright: ignore[reportOptionalMemberAccess]
+                self.data,
+                {
+                    CHOSEN_FLOAT_SENSORS: selected_float_sensors,
+                    CHOSEN_SWITCHES: selected_switches,
+                    CHOSEN_TEXT_SENSORS: selected_text_sensors,
+                    CHOSEN_WRITABLE_SENSORS: selected_writable_sensors,
+                },
             )
-            removed_entities.extend(
-                [
-                    entity_map_text_sensors[entity_id]
-                    for entity_id in entity_map_text_sensors
-                    if entity_id not in selected_text_sensors
-                ]
-            )
-            removed_entities.extend(
-                [
-                    entity_map_writable_sensors[entity_id]
-                    for entity_id in entity_map_writable_sensors
-                    if entity_id not in selected_writable_sensors
-                ]
-            )
-            for e in removed_entities:
-                # Unregister from HA
-                entity_registry.async_remove(e.entity_id)
 
             data = {
                 CHOSEN_FLOAT_SENSORS: selected_float_sensors,

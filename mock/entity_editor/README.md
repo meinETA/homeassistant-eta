@@ -1,18 +1,18 @@
 # Entity editor mock
 
-A standalone, clickable mock of the planned **entity selection editor**. The editor will replace the long entity dropdowns in the config/options flow. It is opened from a new (admin-only) button next to the gear in the plant sidebar panel.
+A standalone, clickable page around the **entity selection editor**. The editor replaces the long entity dropdowns of the options flow and is opened from the (admin-only) list button next to the gear in the plant sidebar panel.
 
-The mock uses real data from the test fixtures (one plant, 485 values). Its purpose is to judge the UX before any backend work is done. It does not talk to Home Assistant and changes nothing in the integration.
+The page loads the real editor of the integration (`custom_components/eta_webservices/entity_editor/www/eta-entity-editor.js`) with real data from the test fixtures (one plant, 485 values) and a fake `hass`. Use it to check the UX and take screenshots without Home Assistant. It changes nothing in the integration.
 
 ## Open it
 
-From this folder:
+From the repository root (the page loads the editor from `custom_components/`):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000> and click the list icon next to the gear (top right). Opening `index.html` directly in a browser also works.
+Then open <http://localhost:8000/mock/entity_editor/> and click the list icon next to the gear (top right). Opening `index.html` directly in a browser also works.
 
 The dashed buttons in the top bar switch between German/English and light/dark. "Save" doesn't store anything; it prints the payload that would be sent to the backend below the card placeholder.
 
@@ -27,24 +27,26 @@ The dashed buttons in the top bar switch between German/English and light/dark. 
 | `lang=de` / `theme=light` | start in German / light mode |
 | `demo=edit\|readonly\|all\|recommended` | run a scripted scenario and show a summary overlay |
 | `save=1` | press Save after the scenario (needs `demo`) |
+| `stale=3` | the backend reports 3 stored values missing in the menu (red warning strip) |
+| `error=tree_unavailable` | loading fails with this error code (`not_found`, `not_loaded`, `discovery_running`, `tree_unavailable`, or any other text) |
 
-Example: `http://localhost:8000/?open=1&demo=readonly&save=1`
+Example: `http://localhost:8000/mock/entity_editor/?open=1&demo=readonly&save=1`
 
 ## Files
 
-- `eta-entity-editor.js` is the editor itself: the `<eta-entity-editor>` custom element, written in the same plain style as `eta-plant-card.js`. It only uses `hass.callWS`, so it can move into the integration unchanged.
 - `index.html` copies the panel chrome and provides a fake `hass` that answers the websocket calls from `data.js`.
 - `data.js` is generated; don't edit it.
 - `build_data.py` regenerates `data.js` from `tests/fixtures/api_endpoint_data.json` (menu tree) and `tests/fixtures/api_assignment_reference_values_v12.json` (classified values). The recommended set comes from `roles.json`. Run it with `python3 mock/entity_editor/build_data.py`.
 
-## Planned backend contract
+## Backend contract
 
-The mock answers two websocket commands the way the backend is expected to:
+The fake `hass` answers the two websocket commands of `entity_editor/websocket.py`:
 
 - `eta_webservices/entity_tree` → `{tree, selection, read_only, recommended}`
   - `tree` is the menu tree. Each value node has `ep: {kinds, ids: {kind: unique_id}, unit, value}`.
   - `selection` holds the existing `chosen_float_sensors`, `chosen_switches`, `chosen_text_sensors`, `chosen_writable_sensors` and `chosen_pending_sensors` lists.
   - `recommended` is a list of URIs.
-- `eta_webservices/entity_selection/save` with `{selection: {chosen_*...}, read_only}`.
+  - `stale_count` is the number of stored values missing in the menu; `last_discovery` is an ISO time or `null`.
+- `eta_webservices/entity_selection/save` with `{selection: {chosen_*...}, read_only}` → `{changed}`.
 
-Chosen ids that aren't in the tree are sent back unchanged. In read-only mode, writable entities are removed and switches stay selectable; the backend creates them as binary sensors.
+Chosen ids that aren't in the tree are sent back unchanged. In read-only mode, writable entities are removed and switches stay selectable; turning them into binary sensors is a later step.
