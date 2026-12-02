@@ -25,6 +25,12 @@ AUTO_SELECT_ALL_ENTITIES = "auto_select_all_entities"
 BACKGROUND_DISCOVERY = "background_discovery"
 # no writable entities (set in the entity editor; switches as binary sensors later)
 READ_ONLY = "read_only"
+# entities selected by the background discovery of a new entry (config flow)
+PRESET = "preset"
+PRESET_RECOMMENDED = "recommended"
+PRESET_ALL = "all"
+PRESET_NONE = "none"
+PRESETS = (PRESET_RECOMMENDED, PRESET_ALL, PRESET_NONE)
 INSTANCE_UUID = "instance_uuid"
 
 

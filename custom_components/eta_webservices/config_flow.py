@@ -8,6 +8,7 @@ import re
 import time
 from typing import Any
 
+import aiohttp
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
@@ -48,6 +49,9 @@ from .const import (
     OPTIONS_UPDATE_ACTION,
     PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
+    PRESET,
+    PRESET_RECOMMENDED,
+    PRESETS,
     READ_ONLY,
     RENAME_PENDING_FROM,
     REQUEST_SEMAPHORE,
@@ -67,7 +71,6 @@ from .migration_restore import (
 )
 from .panel import async_set_sidebar, sidebar_enabled
 from .upload import async_get_upload_info
-from .utils.instance_uuid import create_new_instance_uuid
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -356,6 +359,8 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
         self._endpoint_discovery_task: asyncio.Task | None = None
         self._endpoint_discovery_error: str | None = None
         self._pending_user_error: str | None = None
+        # set by the connection check: the terminal only offers the API before v1.2
+        self._legacy_api_version = False
 
     def _on_discovery_progress(self, message: str, progress: float | None) -> None:
         """Forward discovery progress updates to HA's progress tracking."""
@@ -397,17 +402,22 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                 _LOGGER.parent.setLevel(logging.DEBUG)
 
             self.data = user_input
-            # Name = frozen identity (konzept-v2), needed by both discovery modes.
+            # Name = frozen identity (konzept-v2): unique_id = eta_<slug(name)>_<uri>.
             self.data.setdefault(STABLE_ID, slugify(self.data[CONF_NAME]))
             self._endpoint_discovery_error = None
             self._endpoint_discovery_task = self.hass.async_create_task(
-                self._async_validate_and_discover_endpoints(
-                    user_input[CONF_HOST],
-                    user_input[CONF_PORT],
-                    user_input[FORCE_LEGACY_MODE],
+                self._async_check_connection(
+                    user_input[CONF_HOST], user_input[CONF_PORT]
                 )
             )
-            return await self.async_step_discover_entities()
+            # Always show the progress first, even if the check is already done:
+            # HA passes this step's user_input on to every step that follows a
+            # "progress done" within the same call.
+            return self.async_show_progress(
+                step_id="check_connection",
+                progress_action="check_connection",
+                progress_task=self._endpoint_discovery_task,
+            )
 
         user_input = {}
         # Keep previously entered values when coming back from the progress screen.
@@ -450,15 +460,15 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
             self._endpoint_discovery_task.cancel()
         self._restore_logging_level()
 
-    async def async_step_discover_entities(self, user_input=None):
-        """Show a dedicated progress step while endpoint discovery runs."""
+    async def async_step_check_connection(self, user_input=None):
+        """Show a progress step while the connection to the terminal is checked."""
         if self._endpoint_discovery_task is None:
             return await self.async_step_user(self.data)
 
         if not self._endpoint_discovery_task.done():
             return self.async_show_progress(
-                step_id="discover_entities",
-                progress_action="discover_entities",
+                step_id="check_connection",
+                progress_action="check_connection",
                 progress_task=self._endpoint_discovery_task,
             )
 
@@ -470,24 +480,56 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
             return self.async_show_progress_done(next_step_id="user")
 
         self._endpoint_discovery_task = None
-        if self.data.get(BACKGROUND_DISCOVERY):
-            return self.async_show_progress_done(next_step_id="create_background_entry")
-        return self.async_show_progress_done(next_step_id="select_entities")
+        return self.async_show_progress_done(next_step_id="entities")
 
-    async def async_step_create_background_entry(self, user_input=None):
-        """Create the entry; endpoints are discovered after setup in the background."""
-        self._restore_logging_level()
-        self.data.setdefault(MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS)
-        self.data.setdefault(UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
-        return self.async_create_entry(
-            title=self.data.get(CONF_NAME) or f"ETA at {self.data[CONF_HOST]}",
-            data=self.data,
+    async def async_step_entities(self, user_input=None):
+        """Choose read-only mode and the preset, then create the entry.
+
+        The endpoints are discovered after the setup in the background
+        (discovery.py), which selects the entities of the preset. The entity
+        editor in the sidebar panel changes the selection later.
+        """
+        # only this step's own form counts as a submission
+        if user_input is not None and PRESET in user_input:
+            self._restore_logging_level()
+            self.data.setdefault(MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS)
+            self.data.setdefault(UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
+            self.data[BACKGROUND_DISCOVERY] = True
+            self.data[PRESET] = user_input[PRESET]
+            # setup merges data and options; the entity editor writes the
+            # options later, which then win
+            self.data[READ_ONLY] = bool(user_input[READ_ONLY])
+            return self.async_create_entry(
+                title=self.data.get(CONF_NAME) or f"ETA at {self.data[CONF_HOST]}",
+                data=self.data,
+            )
+
+        return self.async_show_form(
+            step_id="entities",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(PRESET, default=PRESET_RECOMMENDED): (
+                        selector.SelectSelector(
+                            selector.SelectSelectorConfig(
+                                options=list(PRESETS),
+                                mode=selector.SelectSelectorMode.DROPDOWN,
+                                translation_key=PRESET,
+                            )
+                        )
+                    ),
+                    vol.Required(READ_ONLY, default=False): cv.boolean,
+                }
+            ),
+            # the background discovery uses the legacy mode in both cases
+            errors=(
+                {"base": "legacy_mode_selected"}
+                if self._legacy_api_version or self.data.get(FORCE_LEGACY_MODE)
+                else {}
+            ),
         )
 
-    async def _async_validate_and_discover_endpoints(
-        self, host: str, port: str, force_legacy_mode: bool
-    ) -> None:
-        """Validate connectivity and discover endpoints in background."""
+    async def _async_check_connection(self, host: str, port: str) -> None:
+        """Check that the host answers like an ETA terminal (progress task)."""
         self._on_discovery_progress("Testing ETA endpoint", 0.01)
         try:
             try:
@@ -512,106 +554,14 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                 )
                 return
 
-            if self.data.get(BACKGROUND_DISCOVERY):
-                # Endpoints are discovered after setup (see discovery.py).
-                self._on_discovery_progress("Connection successful", 1.0)
-                return
-
-            await self._async_discover_possible_endpoints(host, port, force_legacy_mode)
+            # Endpoints are discovered after setup (see discovery.py).
+            self._on_discovery_progress("Connection successful", 1.0)
         except asyncio.CancelledError:
             self._endpoint_discovery_error = None
             raise
         finally:
             if self._endpoint_discovery_error is not None:
                 self._restore_logging_level()
-
-    async def _async_discover_possible_endpoints(
-        self, host: str, port: str, force_legacy_mode: bool
-    ) -> None:
-        """Discover endpoints while the config flow shows a native progress page."""
-        try:
-            (
-                self.data[FLOAT_DICT],
-                self.data[SWITCHES_DICT],
-                self.data[TEXT_DICT],
-                self.data[WRITABLE_DICT],
-                self.data[PENDING_DICT],
-            ) = await self._get_possible_endpoints(
-                host,
-                port,
-                force_legacy_mode,
-                progress_callback=self._on_discovery_progress,
-            )
-            total_entities = (
-                len(self.data[FLOAT_DICT])
-                + len(self.data[SWITCHES_DICT])
-                + len(self.data[TEXT_DICT])
-                + len(self.data[WRITABLE_DICT])
-                + len(self.data[PENDING_DICT])
-            )
-            self._on_discovery_progress(
-                f"Discovery finished: {total_entities} entities found",
-                1.0,
-            )
-        except asyncio.CancelledError:
-            self._endpoint_discovery_error = None
-            self._restore_logging_level()
-            raise
-        except Exception:
-            _LOGGER.exception("Exception while discovering ETA endpoints")
-            self._endpoint_discovery_error = "endpoint_discovery_failed"
-            self._on_discovery_progress("Discovery failed unexpectedly", None)
-        finally:
-            if self._endpoint_discovery_error is not None:
-                self._restore_logging_level()
-
-    async def async_step_select_entities(self, user_input=None):
-        """Second step in config flow to add a repo to watch."""
-        if user_input is not None:
-            auto_select_all_entities = user_input.get(AUTO_SELECT_ALL_ENTITIES, False)
-            # add chosen entities to data
-            if auto_select_all_entities:
-                selected_float_sensors = list(self.data[FLOAT_DICT].keys())
-                selected_switches = list(self.data[SWITCHES_DICT].keys())
-                selected_text_sensors = list(self.data[TEXT_DICT].keys())
-                selected_writable_sensors = list(self.data[WRITABLE_DICT].keys())
-                selected_pending_sensors = list(self.data.get(PENDING_DICT, {}).keys())
-            else:
-                selected_float_sensors = user_input.get(CHOSEN_FLOAT_SENSORS, [])
-                selected_switches = user_input.get(CHOSEN_SWITCHES, [])
-                selected_text_sensors = user_input.get(CHOSEN_TEXT_SENSORS, [])
-                selected_writable_sensors = user_input.get(CHOSEN_WRITABLE_SENSORS, [])
-                selected_pending_sensors = user_input.get(CHOSEN_PENDING_SENSORS, [])
-
-            (
-                self.data[CHOSEN_FLOAT_SENSORS],
-                self.data[CHOSEN_SWITCHES],
-                self.data[CHOSEN_TEXT_SENSORS],
-                self.data[CHOSEN_WRITABLE_SENSORS],
-                self.data[CHOSEN_PENDING_SENSORS],
-            ) = _sanitize_selected_entity_ids(
-                # Keep selection lists category-unique before persisting the entry.
-                selected_float_sensors,
-                selected_switches,
-                selected_text_sensors,
-                selected_writable_sensors,
-                selected_pending_sensors,
-            )
-
-            # Restore old logging level
-            self._restore_logging_level()
-
-            # User is done, create the config entry.
-            self.data.pop(BACKGROUND_DISCOVERY, None)
-            self.data.setdefault(MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS)
-            self.data.setdefault(UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
-            self.data[INSTANCE_UUID] = create_new_instance_uuid()
-            return self.async_create_entry(
-                title=self.data.get(CONF_NAME) or f"ETA at {self.data[CONF_HOST]}",
-                data=self.data,
-            )
-
-        return await self._show_config_form_endpoint()
 
     @staticmethod
     @callback
@@ -631,7 +581,6 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_PORT, default=user_input[CONF_PORT]): vol.All(
                         vol.Coerce(int), vol.Range(min=1, max=65535)
                     ),
-                    vol.Required(BACKGROUND_DISCOVERY, default=True): cv.boolean,
                     vol.Required(FORCE_LEGACY_MODE, default=False): cv.boolean,
                     vol.Required(ENABLE_DEBUG_LOGGING, default=False): cv.boolean,
                 }
@@ -645,83 +594,28 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
             _LOGGER.parent.setLevel(self._old_logging_level)
             self._old_logging_level = logging.NOTSET
 
-    async def _show_config_form_endpoint(self):
-        """Show the configuration form to select which endpoints should become entities."""
-        pending_dict: dict[str, ETAEndpoint] = self.data.get(PENDING_DICT, {})
-        count_placeholders = _build_discovered_entity_placeholders(
-            len(self.data[FLOAT_DICT]),
-            len(self.data[SWITCHES_DICT]),
-            len(self.data[TEXT_DICT]),
-            len(self.data[WRITABLE_DICT]),
-            len(pending_dict),
-        )
-        schema = _build_endpoint_selection_schema(self.data)
-        return self.async_show_form(
-            step_id="select_entities",
-            data_schema=vol.Schema(schema),
-            errors=self._errors,
-            description_placeholders=count_placeholders,
-        )
-
-    async def _get_possible_endpoints(
-        self,
-        host,
-        port,
-        force_legacy_mode,
-        progress_callback=None,
-    ):
-        session = async_get_clientsession(self.hass)
-        eta_client = EtaAPI(
-            session,
-            host,
-            port,
-            max_concurrent_requests=self.data.get(
-                MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS
-            ),
-        )
-        float_dict = {}
-        switches_dict = {}
-        text_dict = {}
-        writable_dict = {}
-        pending_dict = {}
-        # Name = frozen identity (konzept-v2): unique_id = eta_<slug(name)>_<uri>.
-        # Frozen (not the changeable title), so ids are reproducible on re-add.
-        stable_id = self.data.setdefault(STABLE_ID, slugify(self.data[CONF_NAME]))
-        new_api_version = await eta_client.get_all_sensors(
-            force_legacy_mode,
-            float_dict,
-            switches_dict,
-            text_dict,
-            writable_dict,
-            pending_dict,
-            progress_callback=progress_callback,
-            stable_id=stable_id,
-        )
-
-        if not new_api_version:
-            self._errors["base"] = "legacy_mode_selected"
-
-        _LOGGER.debug(
-            "Queried sensors: Number of float sensors: %i, Number of switches: %i, Number of text sensors: %i, Number of writable sensors: %i, Number of pending sensors: %i",
-            len(float_dict),
-            len(switches_dict),
-            len(text_dict),
-            len(writable_dict),
-            len(pending_dict),
-        )
-
-        return float_dict, switches_dict, text_dict, writable_dict, pending_dict
-
     async def _test_url(self, host, port):
-        """Return true if host port is valid."""
+        """Check host and port: 1 = ETA terminal, 0 = no ETA API, -1 = unreachable.
+
+        Also remembers whether the terminal only offers the API before v1.2
+        (legacy mode), which the next step warns about.
+        """
         session = async_get_clientsession(self.hass)
         eta_client = EtaAPI(session, host, port)
 
         try:
-            does_endpoint_exist = await eta_client.does_endpoint_exists()
-        except:  # noqa: E722
+            correct_version = await eta_client.is_correct_api_version()
+        except (aiohttp.ClientError, OSError):
+            _LOGGER.debug(
+                "ETA terminal at %s:%s not reachable", host, port, exc_info=True
+            )
             return -1
-        return 1 if does_endpoint_exist else 0
+        except Exception:
+            # an answer, but not the API version of an ETA terminal
+            _LOGGER.debug("No ETA API at %s:%s", host, port, exc_info=True)
+            return 0
+        self._legacy_api_version = not correct_version
+        return 1
 
 
 class EtaOptionsFlowHandler(OptionsFlow):

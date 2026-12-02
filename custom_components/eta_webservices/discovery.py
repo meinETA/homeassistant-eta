@@ -22,7 +22,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
 from .api import EtaAPI, ETAEndpoint, MenuNode
-from .config_flow import _sanitize_selected_entity_ids
 from .const import (
     BACKGROUND_DISCOVERY,
     CHOSEN_FLOAT_SENSORS,
@@ -38,6 +37,8 @@ from .const import (
     MAX_PARALLEL_REQUESTS,
     PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
+    PRESET,
+    PRESET_ALL,
     REQUEST_SEMAPHORE,
     STABLE_ID,
     SWITCHES_DICT,
@@ -45,6 +46,7 @@ from .const import (
     WRITABLE_DICT,
 )
 from .entity_editor.menu_tree import async_remove_menu_tree, async_save_menu_tree
+from .entity_editor.selection import CHOSEN_KEYS, preset_selection
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,12 +69,11 @@ _DISCOVERY_RESULT_KEYS = (
 # Used if a translation is missing (the keys live in the "exceptions" category).
 _FALLBACK_TEXTS = {
     "discovery_title": "ETA: entity discovery",
-    "discovery_progress": (
-        "Searching for entities of {name}: {percent} %. They are added "
-        "automatically when the search is finished."
-    ),
+    "discovery_progress": "Searching for entities of {name}: {percent} %.",
     "discovery_finished": (
-        "Entity discovery for {name} finished: {count} entities were added."
+        "Entity discovery for {name} finished: {count} entities were added. "
+        "Choose which values become entities with the list button in the ETA "
+        "sidebar panel of {name}."
     ),
     "discovery_legacy_mode": (
         "The terminal does not support API v1.2, so the compatibility mode was used."
@@ -200,15 +201,20 @@ async def async_run_background_discovery(
         if old_log_level is not None and package_logger is not None:
             package_logger.setLevel(old_log_level)
 
-    # Select everything that was found (like "auto select all entities"),
-    # except writable entities in read-only mode.
-    chosen = _sanitize_selected_entity_ids(
-        list(float_dict),
-        list(switches_dict),
-        list(text_dict),
-        [] if is_read_only(config) else list(writable_dict),
-        list(pending_dict),
+    # Select by the preset chosen in the config flow; entries created before
+    # the presets existed select everything, as they always did.
+    chosen_lists = preset_selection(
+        {
+            FLOAT_DICT: float_dict,
+            SWITCHES_DICT: switches_dict,
+            TEXT_DICT: text_dict,
+            WRITABLE_DICT: writable_dict,
+            PENDING_DICT: pending_dict,
+        },
+        config.get(PRESET, PRESET_ALL),
+        is_read_only(config),
     )
+    chosen = [chosen_lists[key] for key in CHOSEN_KEYS]
     new_data = {
         **entry.data,
         FLOAT_DICT: float_dict,
@@ -223,6 +229,7 @@ async def async_run_background_discovery(
         CHOSEN_PENDING_SENSORS: chosen[4],
     }
     new_data.pop(BACKGROUND_DISCOVERY, None)
+    new_data.pop(PRESET, None)
     new_options = {
         key: value
         for key, value in entry.options.items()

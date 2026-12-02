@@ -36,7 +36,7 @@ Your ETA plant on a dashboard, like on the touch display: detected automatically
 
 ## Features
 
-- **Automatic discovery** of every available endpoint on your ETA unit — in the background after setup, or with live values in the setup dialog so you can pick the ones you want.
+- **Automatic discovery** of every available endpoint on your ETA unit in the background after setup, with presets and an entity editor in the sidebar panel to pick the ones you want.
 - **Sensors** for all numeric values (temperatures, pressures, power, flow, counters, …).
 - **State sensors** for text states (e.g. `Ready`, `Heating`).
 - **Switches** for on/off parameters, detected language-independently.
@@ -123,12 +123,14 @@ Go to **Settings → Devices & Services → Add Integration**, search for **ETA 
 
 Enter a **name** for the unit, its host and port. The name becomes the start of the entity IDs and device names, e.g. `sensor.keller_kessel` and "ETA > Keller > Kessel".
 
-The integration then scans every endpoint of the unit once. On large systems (~800 entities) this takes **8–15 minutes**; normal operation later only polls the entities you selected.
+After the connection check, choose which entities the integration adds:
 
-- **Discover entities in the background** (default): the setup finishes right away, a notification shows the progress, and all entities found are added automatically. You can deselect entities later with `Configure`.
-- Turned off: the dialog waits for the scan and shows the counts per category, so you can pick exactly what you want:
+- **Preset**: *Recommended* (the values shown on the plant card, the default), *All* (every value found, several hundred entities on large systems) or *None* (pick them yourself afterwards).
+- **Read-only mode**: no writable entities, switches become binary sensors, and nothing is ever written to the terminal.
 
-  <img src="images/setup_choose_entities.png" alt="Choosing entities during setup" width="520">
+The setup then finishes right away, and the integration scans every endpoint of the unit once in the background. On large systems (~800 entities) this takes **8–15 minutes**; a notification shows the progress. Normal operation later only polls the entities you selected.
+
+To change the selection, open the unit's **ETA sidebar panel** and press the list button next to the gear (administrators only). The entity editor shows the menu tree of the terminal with a search, so you can tick single values or whole groups.
 
 After the scan, the integration reads the raw API answers once more in the background for the optional [plant data upload](#plant-data-upload); nothing is sent without pressing the button.
 

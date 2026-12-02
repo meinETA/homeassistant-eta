@@ -20,6 +20,9 @@ from custom_components.eta_webservices.const import (
     DOMAIN,
     FLOAT_DICT,
     PENDING_DICT,
+    PRESET_ALL,
+    PRESET_NONE,
+    PRESET_RECOMMENDED,
     READ_ONLY,
     REQUEST_SEMAPHORE,
     SWITCHES_DICT,
@@ -35,6 +38,7 @@ from custom_components.eta_webservices.entity_editor.menu_tree import (
 from custom_components.eta_webservices.entity_editor.selection import (
     clean_selection,
     editor_payload,
+    preset_selection,
 )
 from custom_components.eta_webservices.entity_editor.websocket import (
     async_register_commands,
@@ -170,6 +174,45 @@ def test_clean_selection(reference_config):
     }
     read_only = clean_selection(reference_config, selection, read_only=True)
     assert read_only[CHOSEN_WRITABLE_SENSORS] == []
+
+
+def test_preset_selection(reference_config):
+    """All, recommended and none on the reference plant."""
+    every = preset_selection(reference_config, PRESET_ALL, read_only=False)
+    for dict_key, chosen_key in (
+        (FLOAT_DICT, CHOSEN_FLOAT_SENSORS),
+        (TEXT_DICT, CHOSEN_TEXT_SENSORS),
+        (WRITABLE_DICT, CHOSEN_WRITABLE_SENSORS),
+    ):
+        assert every[chosen_key] == list(reference_config[dict_key])
+
+    none = preset_selection(reference_config, PRESET_NONE, read_only=False)
+    assert all(ids == [] for ids in none.values())
+
+    recommended = preset_selection(
+        reference_config, PRESET_RECOMMENDED, read_only=False
+    )
+    url_of = {
+        uid: endpoint["url"]
+        for key in (FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT, PENDING_DICT)
+        for uid, endpoint in reference_config[key].items()
+    }
+    chosen = [uid for ids in recommended.values() for uid in ids]
+    assert chosen
+    assert all(is_role_uri(url_of[uid]) for uid in chosen)
+    # sensor and number variant of the same value together
+    writable_urls = {url_of[uid] for uid in recommended[CHOSEN_WRITABLE_SENSORS]}
+    float_urls = {url_of[uid] for uid in recommended[CHOSEN_FLOAT_SENSORS]}
+    assert writable_urls & float_urls
+    assert len({url_of[uid] for uid in chosen}) > 20
+
+
+def test_preset_selection_read_only(reference_config):
+    """Read-only mode drops the writable entities of every preset."""
+    for preset in (PRESET_ALL, PRESET_RECOMMENDED):
+        chosen = preset_selection(reference_config, preset, read_only=True)
+        assert chosen[CHOSEN_WRITABLE_SENSORS] == []
+        assert chosen[CHOSEN_FLOAT_SENSORS]
 
 
 def test_clean_selection_sanitizes_duplicates():

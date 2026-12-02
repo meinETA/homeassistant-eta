@@ -30,6 +30,8 @@ from ..const import (  # noqa: TID252
     CUSTOM_UNITS,
     FLOAT_DICT,
     PENDING_DICT,
+    PRESET_ALL,
+    PRESET_RECOMMENDED,
     READ_ONLY,
     SWITCHES_DICT,
     TEXT_DICT,
@@ -163,17 +165,49 @@ def clean_selection(
                 len(ids) - len(cleaned[chosen_key]),
                 chosen_key,
             )
+    return _finish_selection(cleaned, read_only)
+
+
+def preset_selection(
+    config: Mapping[str, Any], preset: str, read_only: bool
+) -> dict[str, list[str]]:
+    """Return the chosen lists of a preset (background discovery of a new entry).
+
+    all: every stored endpoint; recommended: every entity of the values that
+    provide a role on the plant card (sensor and number alike, as the editor's
+    preset); none: nothing. Read-only mode drops all writable entities.
+    """
+    chosen: dict[str, list[str]] = {}
+    for dict_key, chosen_key in KINDS.values():
+        endpoints = _endpoints(config, dict_key)
+        if preset == PRESET_ALL:
+            chosen[chosen_key] = list(endpoints)
+        elif preset == PRESET_RECOMMENDED:
+            chosen[chosen_key] = [
+                uid
+                for uid, endpoint in endpoints.items()
+                if isinstance(endpoint, dict) and is_role_uri(endpoint.get("url", ""))
+            ]
+        else:
+            chosen[chosen_key] = []
+    return _finish_selection(chosen, read_only)
+
+
+def _finish_selection(
+    chosen: dict[str, list[str]], read_only: bool
+) -> dict[str, list[str]]:
+    """Drop writable entities in read-only mode, keep every id in one category."""
     if read_only:
-        cleaned[CHOSEN_WRITABLE_SENSORS] = []
+        chosen[CHOSEN_WRITABLE_SENSORS] = []
     # imported here: the config flow imports this module
     from ..config_flow import _sanitize_selected_entity_ids  # noqa: PLC0415, TID252
 
     sanitized = _sanitize_selected_entity_ids(
-        cleaned[CHOSEN_FLOAT_SENSORS],
-        cleaned[CHOSEN_SWITCHES],
-        cleaned[CHOSEN_TEXT_SENSORS],
-        cleaned[CHOSEN_WRITABLE_SENSORS],
-        cleaned[CHOSEN_PENDING_SENSORS],
+        chosen[CHOSEN_FLOAT_SENSORS],
+        chosen[CHOSEN_SWITCHES],
+        chosen[CHOSEN_TEXT_SENSORS],
+        chosen[CHOSEN_WRITABLE_SENSORS],
+        chosen[CHOSEN_PENDING_SENSORS],
     )
     return dict(
         zip(
