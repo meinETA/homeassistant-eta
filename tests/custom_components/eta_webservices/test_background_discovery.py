@@ -47,6 +47,20 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 GET_ALL_SENSORS = "custom_components.eta_webservices.discovery.EtaAPI.get_all_sensors"
+SAVE_TREE = "custom_components.eta_webservices.discovery.async_save_menu_tree"
+REMOVE_TREE = "custom_components.eta_webservices.discovery.async_remove_menu_tree"
+MENU_TREE = [
+    {
+        "uri": "/0",
+        "name": "Kessel",
+        "children": [
+            {"uri": "/1", "name": "A"},
+            {"uri": "/2", "name": "B"},
+            {"uri": "/3", "name": "C"},
+            {"uri": "/4", "name": "D"},
+        ],
+    }
+]
 NOTIFICATION = "custom_components.eta_webservices.discovery.persistent_notification"
 
 
@@ -95,9 +109,12 @@ async def _fill_dicts(
     pending_dict,
     progress_callback=None,
     stable_id=None,
+    menu_tree=None,
 ):
     assert stable_id == "boiler"
     progress_callback("halfway", 0.5)
+    if menu_tree is not None:
+        menu_tree.extend(MENU_TREE)
     float_dict["eta_boiler_1"] = _endpoint("/1")
     switches_dict["eta_boiler_2"] = _endpoint("/2", "")
     text_dict["eta_boiler_3"] = _endpoint("/3", "")
@@ -109,6 +126,73 @@ async def _fill_dicts(
 # ---------------------------------------------------------------------------
 # async_run_background_discovery
 # ---------------------------------------------------------------------------
+
+
+async def test_discovery_stores_menu_tree_before_entry_update(hass: HomeAssistant):
+    """The tree and the discovery time are stored before the reloading entry update."""
+    entry = _add_entry(hass)
+    config = _runtime_config(entry)
+    calls: list[str] = []
+
+    async def _save(hass_, entry_id, tree, last_discovery):
+        calls.append("save")
+        assert entry_id == entry.entry_id
+        assert tree == MENU_TREE
+        assert last_discovery is not None
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_fill_dicts),
+        patch(NOTIFICATION),
+        patch(SAVE_TREE, side_effect=_save),
+        patch(REMOVE_TREE) as remove_tree,
+        patch.object(
+            hass.config_entries,
+            "async_update_entry",
+            side_effect=lambda *a, **k: calls.append("update"),
+        ),
+    ):
+        await async_run_background_discovery(hass, entry, config)
+
+    assert calls == ["save", "update"]
+    remove_tree.assert_not_called()
+
+
+async def test_discovery_without_tree_removes_old_tree(hass: HomeAssistant):
+    """An empty tree never leaves an old tree next to the new data."""
+    entry = _add_entry(hass)
+    config = _runtime_config(entry)
+
+    async def _no_tree(*args, menu_tree=None, **kwargs):
+        return await _fill_dicts(*args, **kwargs)
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_no_tree),
+        patch(NOTIFICATION),
+        patch(SAVE_TREE) as save_tree,
+        patch(REMOVE_TREE) as remove_tree,
+        patch.object(hass.config_entries, "async_update_entry") as update_entry,
+    ):
+        await async_run_background_discovery(hass, entry, config)
+
+    save_tree.assert_not_called()
+    remove_tree.assert_awaited_once_with(hass, entry.entry_id)
+    update_entry.assert_called_once()
+
+
+async def test_discovery_survives_failed_tree_save(hass: HomeAssistant):
+    """A failing tree store must not lose the discovered endpoints."""
+    entry = _add_entry(hass)
+    config = _runtime_config(entry)
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_fill_dicts),
+        patch(NOTIFICATION),
+        patch(SAVE_TREE, side_effect=OSError("disk full")),
+        patch.object(hass.config_entries, "async_update_entry") as update_entry,
+    ):
+        await async_run_background_discovery(hass, entry, config)
+
+    update_entry.assert_called_once()
 
 
 async def test_discovery_stores_results_and_selects_everything(hass: HomeAssistant):

@@ -1,7 +1,7 @@
 """Type definitions for ETA API."""
 
 from datetime import datetime
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from ..const import (  # noqa: TID252
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
@@ -38,6 +38,19 @@ class ETAEndpoint(TypedDict):
     endpoint_type: str
     is_writable: bool
     is_invalid: bool
+
+
+class MenuNode(TypedDict):
+    """One node of the ETA menu tree (/user/menu).
+
+    The tree is a list of nodes, one per function block (fub), in menu order.
+    The same URI may appear under several parents, and a node can be a value
+    and a group at the same time.
+    """
+
+    uri: str
+    name: str
+    children: NotRequired[list["MenuNode"]]
 
 
 class ETAError(TypedDict):

@@ -56,6 +56,7 @@ from .coordinator import (
     ETAWritableUpdateCoordinator,
 )
 from .discovery import async_run_background_discovery, discovery_notification_id
+from .entity_editor.menu_tree import async_ensure_menu_tree, async_remove_menu_tree
 from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_remove_snapshot,
@@ -352,6 +353,13 @@ async def async_setup_entry(
             name=f"{DOMAIN} endpoint discovery {entry.entry_id}",
         )
     else:
+        # Entries discovered before the menu tree was stored get it once now;
+        # it lives in its own store, so this never reloads the entry.
+        entry.async_create_background_task(
+            hass,
+            async_ensure_menu_tree(hass, entry, config),
+            name=f"{DOMAIN} menu tree {entry.entry_id}",
+        )
         # Runs after all entities have been discovered
         await async_start_raw_data_collection(hass, entry, config)
 
@@ -586,9 +594,10 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: core.HomeAssistant, entry: config_entries.ConfigEntry
 ) -> None:
-    """Forget the sidebar settings, the raw API data and the upload token of a deleted entry."""
+    """Forget the sidebar settings, the raw API data, the menu tree and the upload token of a deleted entry."""
     async_forget_entry(hass, entry.entry_id)
     await async_remove_raw_data(hass, entry.entry_id)
+    await async_remove_menu_tree(hass, entry.entry_id)
     await async_remove_upload_info(hass, entry.entry_id)
     persistent_notification.async_dismiss(
         hass, discovery_notification_id(entry.entry_id)
