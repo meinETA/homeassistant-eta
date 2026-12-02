@@ -27,6 +27,7 @@ from custom_components.eta_webservices.const import (
     FORCE_LEGACY_MODE,
     MAX_PARALLEL_REQUESTS,
     PENDING_DICT,
+    READ_ONLY,
     RENAME_PENDING_FROM,
     STABLE_ID,
     SWITCHES_DICT,
@@ -64,6 +65,7 @@ def _make_runtime_config(overrides=None):
         MAX_PARALLEL_REQUESTS: 5,
         UPDATE_INTERVAL: DEFAULT_UPDATE_INTERVAL,
         ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: [],
+        READ_ONLY: False,
     }
     if overrides:
         base.update(overrides)
@@ -1233,3 +1235,95 @@ async def test_failed_tree_store_still_saves_options():
         )
 
     assert result == "entry_result"
+
+
+# ---------------------------------------------------------------------------
+# read-only mode
+# ---------------------------------------------------------------------------
+
+
+def _read_only_data():
+    data = _make_runtime_config(
+        {
+            FLOAT_DICT: {"f": _make_sensor()},
+            WRITABLE_DICT: {"f_writable": _make_sensor()},
+            CHOSEN_FLOAT_SENSORS: ["f"],
+            CHOSEN_WRITABLE_SENSORS: [],
+            READ_ONLY: True,
+        }
+    )
+    data[MAX_PARALLEL_REQUESTS] = 5
+    return data
+
+
+def test_selection_schema_hides_writable_in_read_only_mode():
+    """The writable selector is only offered outside read-only mode."""
+    data = _read_only_data()
+
+    plain = {str(k) for k in _build_endpoint_selection_schema(data)}
+    read_only = {str(k) for k in _build_endpoint_selection_schema(data, read_only=True)}
+
+    assert CHOSEN_WRITABLE_SENSORS in plain
+    assert CHOSEN_WRITABLE_SENSORS not in read_only
+    assert CHOSEN_FLOAT_SENSORS in read_only
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("auto_select", [False, True])
+async def test_options_save_drops_writable_and_keeps_read_only(auto_select):
+    """Saving the selection in read-only mode stores no writable ids and keeps the flag."""
+    flow = _make_flow(_read_only_data())
+    flow.data = _read_only_data()
+    flow.handler = "entry_1"
+    flow.async_create_entry = Mock(return_value="entry_result")
+
+    with (
+        patch("custom_components.eta_webservices.config_flow.er"),
+        patch("custom_components.eta_webservices.config_flow.ir"),
+        patch(
+            "custom_components.eta_webservices.config_flow.async_remove_deselected_entities"
+        ),
+    ):
+        result = await EtaOptionsFlowHandler.async_step_user(
+            flow,
+            {
+                AUTO_SELECT_ALL_ENTITIES: auto_select,
+                CHOSEN_FLOAT_SENSORS: ["f"],
+                CHOSEN_WRITABLE_SENSORS: ["f_writable"],
+            },
+        )
+
+    # no writable ids, so the advanced options step is skipped
+    assert result == "entry_result"
+    saved = flow.async_create_entry.call_args.kwargs["data"]
+    assert saved[CHOSEN_WRITABLE_SENSORS] == []
+    assert saved[CHOSEN_FLOAT_SENSORS] == ["f"]
+    assert saved[READ_ONLY] is True
+
+
+@pytest.mark.asyncio
+async def test_parallel_requests_step_keeps_read_only():
+    """Saving the request settings keeps read-only mode."""
+    flow = _make_flow(_make_runtime_config({READ_ONLY: True}))
+    flow.async_create_entry = Mock(return_value="entry_result")
+
+    await flow.async_step_parallel_requests(
+        user_input={MAX_PARALLEL_REQUESTS: "5", UPDATE_INTERVAL: "30"}
+    )
+
+    assert flow.async_create_entry.call_args.kwargs["data"][READ_ONLY] is True
+
+
+@pytest.mark.asyncio
+async def test_prepare_data_structures_carries_read_only():
+    """The prepared flow data know the mode, also when it was never set."""
+    config = _make_runtime_config({READ_ONLY: True})
+    flow = _make_flow(config)
+    await flow._prepare_data_structures()
+    assert flow.data[READ_ONLY] is True
+
+    config = _make_runtime_config()
+    config.pop(READ_ONLY)
+    flow = _make_flow(config)
+    await flow._prepare_data_structures()
+    assert flow.data[READ_ONLY] is False

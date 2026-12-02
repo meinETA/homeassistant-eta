@@ -45,6 +45,7 @@ from .const import (
     WRITABLE_DICT,
 )
 from .entity_editor.menu_tree import async_remove_menu_tree, async_save_menu_tree
+from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -199,12 +200,13 @@ async def async_run_background_discovery(
         if old_log_level is not None and package_logger is not None:
             package_logger.setLevel(old_log_level)
 
-    # Select everything that was found (like "auto select all entities").
+    # Select everything that was found (like "auto select all entities"),
+    # except writable entities in read-only mode.
     chosen = _sanitize_selected_entity_ids(
         list(float_dict),
         list(switches_dict),
         list(text_dict),
-        list(writable_dict),
+        [] if is_read_only(config) else list(writable_dict),
         list(pending_dict),
     )
     new_data = {

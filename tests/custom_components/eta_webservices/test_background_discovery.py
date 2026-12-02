@@ -31,6 +31,7 @@ from custom_components.eta_webservices.const import (
     MAX_PARALLEL_REQUESTS,
     PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
+    READ_ONLY,
     REQUEST_SEMAPHORE,
     STABLE_ID,
     SWITCHES_DICT,
@@ -500,3 +501,26 @@ async def test_options_flow_aborts_while_discovery_pending():
 
     assert await flow.async_step_init() == "aborted"
     flow.async_abort.assert_called_once_with(reason="discovery_running")
+
+
+async def test_discovery_selects_no_writable_entities_in_read_only_mode(
+    hass: HomeAssistant,
+):
+    """In read-only mode the discovery selects everything except writable entities."""
+    entry = _add_entry(hass, options={READ_ONLY: True})
+    config = {**_runtime_config(entry), READ_ONLY: True}
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_fill_dicts),
+        patch(NOTIFICATION),
+        patch(SAVE_TREE),
+        patch.object(hass.config_entries, "async_update_entry") as update_entry,
+    ):
+        await async_run_background_discovery(hass, entry, config)
+
+    data = update_entry.call_args.kwargs["data"]
+    assert data[CHOSEN_WRITABLE_SENSORS] == []
+    assert data[CHOSEN_FLOAT_SENSORS] == ["eta_boiler_1"]
+    assert data[WRITABLE_DICT]  # the endpoints are still stored
+    # the flag stays in the options
+    assert update_entry.call_args.kwargs["options"][READ_ONLY] is True

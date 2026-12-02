@@ -41,6 +41,7 @@ from .const import (
     TEXT_DICT,
     WRITABLE_DICT,
 )
+from .utils.read_only import is_read_only
 
 # Detection rules: object id -> block type ("1010*" = prefix) and, per block
 # type, [address below the object (segments 3..5), role]. Several addresses may
@@ -492,6 +493,8 @@ def async_get_topology(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "instance_uuid": entry.data.get(INSTANCE_UUID) or "",
                 "plant": plant,
                 "blocks": [block.as_dict() for block in blocks],
+                # the card offers no controls then (nothing can be written)
+                "read_only": is_read_only(conf),
             }
         )
     return result

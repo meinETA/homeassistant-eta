@@ -7,9 +7,28 @@ import logging
 from aiohttp import ClientSession
 import xmltodict
 
+from homeassistant.exceptions import HomeAssistantError
+
+from ..const import DOMAIN  # noqa: TID252
 from .types import FLOAT_SENSOR_UNITS, ETAError, MenuNode
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class EtaReadOnlyError(HomeAssistantError):
+    """A write to the terminal was refused because read-only mode is on."""
+
+    def __init__(self) -> None:
+        """Create the error with its translated message.
+
+        The English text is the fallback for str() outside Home Assistant's
+        event loop (logs, tests); the UI still shows the translation.
+        """
+        super().__init__(
+            "Read-only mode is on: writing to the ETA terminal is disabled.",
+            translation_domain=DOMAIN,
+            translation_key="read_only_mode",
+        )
 
 
 class APIClient:
@@ -22,13 +41,16 @@ class APIClient:
         port: int,
         max_concurrent_requests: int = 5,
         request_semaphore: asyncio.Semaphore | None = None,
+        read_only: bool = False,
     ) -> None:
         """Initialize HTTP client.
 
         :param session: aiohttp ClientSession for HTTP requests
         :param host: Hostname or IP address of the ETA device
         :param port: Port number of the ETA API
+        :param read_only: refuse every POST request (read-only mode)
         """
+        self.read_only = read_only
         self._session = session
         self._host = host
         self._port = int(port)
@@ -50,7 +72,9 @@ class APIClient:
             return await self._session.get(self._build_uri(suffix))
 
     async def post_request(self, suffix: str, data: dict):
-        """Execute POST request."""
+        """Execute POST request; raises EtaReadOnlyError in read-only mode."""
+        if self.read_only:
+            raise EtaReadOnlyError
         async with self._request_semaphore:
             return await self._session.post(self._build_uri(suffix), data=data)
 

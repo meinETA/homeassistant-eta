@@ -833,6 +833,8 @@
 
     // second tab: boiler / heating circuit control via the integration's switches
     _controlHtml() {
+      // read-only mode: switches are binary sensors and nothing can be written
+      if (this._topo.read_only) return null;
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
       const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower);

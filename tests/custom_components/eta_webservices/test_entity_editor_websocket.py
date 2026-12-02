@@ -389,10 +389,10 @@ async def test_ws_save_unchanged(
     assert dict(entry.options) == options
 
 
-async def test_ws_save_read_only_off_removes_flag(
+async def test_ws_save_read_only_off_is_stored(
     hass: HomeAssistant, hass_ws_client, entry, reference_config
 ):
-    """Turning read-only mode off removes the flag from the options."""
+    """Turning read-only mode off stores an explicit False."""
     hass.config_entries.async_update_entry(
         entry, options={**entry.options, READ_ONLY: True}
     )
@@ -407,4 +407,23 @@ async def test_ws_save_read_only_off_removes_flag(
     )
 
     assert res["result"] == {"changed": True}
-    assert READ_ONLY not in entry.options
+    assert entry.options[READ_ONLY] is False
+
+
+async def test_ws_save_read_only_off_overrides_entry_data(
+    hass: HomeAssistant, hass_ws_client, entry, reference_config
+):
+    """After a rename the flag sits in entry.data; the options still turn it off."""
+    hass.config_entries.async_update_entry(entry, data={**entry.data, READ_ONLY: True})
+    client = await hass_ws_client(hass)
+
+    res = await _call(
+        client,
+        type=f"{DOMAIN}/entity_selection/save",
+        entry_id=entry.entry_id,
+        selection={key: reference_config[key] for key in CHOSEN},
+        read_only=False,
+    )
+
+    assert res["result"] == {"changed": True}
+    assert {**entry.data, **entry.options}[READ_ONLY] is False

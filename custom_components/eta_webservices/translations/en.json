@@ -225,6 +225,9 @@
         "discovery_failed": {
             "message": "Entity discovery for {name} failed. It is retried on the next restart or reload of the integration. See the log for details."
         },
+        "read_only_mode": {
+            "message": "Read-only mode is on: writing to the ETA terminal is disabled."
+        },
         "raw_data_title": {
             "message": "ETA: Upload Plant Data"
         },

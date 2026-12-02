@@ -15,6 +15,7 @@ from .api import ETAEndpoint
 from .const import CHOSEN_SWITCHES, DOMAIN, SENSOR_UPDATE_COORDINATOR, SWITCHES_DICT
 from .coordinator import ETASensorUpdateCoordinator
 from .entity import EtaEntity
+from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,6 +35,9 @@ async def async_setup_entry(
     coordinator = config[SENSOR_UPDATE_COORDINATOR]
 
     chosen_entities = config[CHOSEN_SWITCHES]
+    # In read-only mode all switches are binary sensors (binary_sensor.py)
+    if is_read_only(config):
+        chosen_entities = []
     # Create switch entities for all writable chosen entities
     # We set the default for is_writable to True to keep the old behaviour of showing all entities as switches
     switches = [

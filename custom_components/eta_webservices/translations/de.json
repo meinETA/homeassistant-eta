@@ -225,6 +225,9 @@
         "discovery_failed": {
             "message": "Entitätssuche für {name} fehlgeschlagen. Sie wird beim nächsten Neustart oder Neuladen der Integration wiederholt. Details stehen im Log."
         },
+        "read_only_mode": {
+            "message": "Der Nur-Lese-Modus ist aktiv: Schreiben auf das ETA-Terminal ist deaktiviert."
+        },
         "raw_data_title": {
             "message": "ETA: Anlagendaten hochladen"
         },
