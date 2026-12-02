@@ -3,12 +3,19 @@
  *
  * Talks to the backend only through hass.callWS:
  *   {type: "eta_webservices/entity_tree", entry_id}
- *     -> {tree: [{name, uri, ep?: {kinds, ids: {kind: unique_id}, unit, value}, children?}],
+ *     -> {tree: [{name, uri, ep?: {kinds, ids: {kind: unique_id}, unit, value, binary?}, children?}],
  *         selection: {chosen_float_sensors: [...], chosen_switches: [...], chosen_text_sensors: [...],
  *                     chosen_writable_sensors: [...], chosen_pending_sensors: [...]},
  *         read_only: bool,
- *         recommended: [uri, ...]}
+ *         recommended: [uri, ...],
+ *         stale_count: int,          // stored values missing in the terminal menu -> red warning strip
+ *         last_discovery: iso|null}  // end of the last entity discovery, null = unknown
+ *     errors: not_found, not_loaded, discovery_running, tree_unavailable
  *   {type: "eta_webservices/entity_selection/save", entry_id, selection: {chosen_*...}, read_only}
+ *     -> {changed: bool}
+ *
+ * Served by the integration (entity_editor/websocket.py) and loaded by the plant sidebar panel
+ * when an admin opens it. The mock in mock/entity_editor/ loads this same file.
  *
  * The selection is the plain set of chosen unique_ids, the same lists the config entry stores.
  * Tree nodes are only a way to find and bulk-select values. One menu value can offer several
@@ -17,7 +24,8 @@
  * are not part of the tree are sent back unchanged.
  *
  * Read-only mode removes all writable entities (chosen_writable_sensors) and hides their tags.
- * Switches stay selectable; the backend creates them as read-only binary sensors then.
+ * Switches stay selectable; they are meant to become read-only binary sensors then. Switches the
+ * terminal does not allow to write (ep.binary) are binary sensors already.
  *
  * The search matches the menu path as well as the displayed value and unit (e.g. "kg").
  *
@@ -52,10 +60,23 @@
       ro_off: "read-only mode off",
       nothing: "Nothing matches the current filters.",
       loading: "Loading …",
+      errors: {
+        not_found: "This plant no longer exists.",
+        not_loaded: "The integration is not loaded right now (e.g. it is restarting). Try again in a moment.",
+        discovery_running: "The entity discovery is still running. The entities can be chosen as soon as it is finished.",
+        tree_unavailable: "The menu of the ETA terminal could not be read. Check that the terminal is reachable and try again.",
+        other: "The entities could not be loaded:",
+      },
+      retry: "Retry",
+      close: "Close",
+      save_failed: "Saving failed:",
+      stale: (n) => `The stored entity data no longer match the ETA terminal (${n} ${n === 1 ? "value is" : "values are"} missing in its menu). Open the integration options and choose \u201cRediscover available entities and update selected entities\u201d.`,
+      last_discovery: "Last discovery:",
+      unknown: "unknown",
       discard: "Discard unsaved changes?",
       filtered_hint: "Filter active: checkboxes only affect the visible values.",
       kinds: { sensor: "Sensor", switch: "Switch", text: "Text", number: "Number", pending: "Pending sensor" },
-      ro_kinds: { switch: "Binary sensor" }, // labels in read-only mode
+      ro_kinds: { switch: "Binary sensor" }, // labels in read-only mode (and for ep.binary)
       ro_kind_tips: { switch: "On/off state as read-only binary sensor" },
       kind_tips: {
         sensor: "Read-only numeric sensor",
@@ -92,6 +113,19 @@
       ro_off: "Nur-Lese-Modus aus",
       nothing: "Keine Treffer für die aktuellen Filter.",
       loading: "Wird geladen …",
+      errors: {
+        not_found: "Diese Anlage gibt es nicht mehr.",
+        not_loaded: "Die Integration ist gerade nicht geladen (z. B. weil sie neu startet). Bitte gleich noch einmal versuchen.",
+        discovery_running: "Die Suche nach Entitäten läuft noch. Die Entitäten können gewählt werden, sobald sie fertig ist.",
+        tree_unavailable: "Das Menü des ETA-Terminals konnte nicht gelesen werden. Bitte prüfen, ob das Terminal erreichbar ist, und erneut versuchen.",
+        other: "Die Entitäten konnten nicht geladen werden:",
+      },
+      retry: "Erneut versuchen",
+      close: "Schließen",
+      save_failed: "Speichern fehlgeschlagen:",
+      stale: (n) => `Die gespeicherten Entitätsdaten passen nicht mehr zum ETA-Terminal (${n} ${n === 1 ? "Wert fehlt" : "Werte fehlen"} in seinem Menü). Bitte in den Optionen der Integration \u201eVerfügbare Entitäten neu suchen und Auswahl aktualisieren\u201c wählen.`,
+      last_discovery: "Letzte Suche:",
+      unknown: "unbekannt",
       discard: "Ungespeicherte Änderungen verwerfen?",
       filtered_hint: "Filter aktiv: Häkchen wirken nur auf die sichtbaren Werte.",
       kinds: { sensor: "Sensor", switch: "Schalter", text: "Text", number: "Zahl", pending: "Später verfügbarer Sensor" },
@@ -153,27 +187,63 @@
     }
 
     // kind label / tooltip; some kinds are created differently in read-only mode
-    _kindLabel(T, k) {
-      return (this._readOnly && T.ro_kinds[k]) || T.kinds[k];
+    _kindLabel(T, k, ep) {
+      return ((this._readOnly || (ep && ep.binary)) && T.ro_kinds[k]) || T.kinds[k];
     }
 
-    _kindTip(T, k) {
-      return (this._readOnly && T.ro_kind_tips[k]) || T.kind_tips[k];
+    _kindTip(T, k, ep) {
+      return ((this._readOnly || (ep && ep.binary)) && T.ro_kind_tips[k]) || T.kind_tips[k];
     }
 
     // ---------- data ----------
 
     async _load() {
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      this._ready = false;
       this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="loading">${this._t().loading}</div>`;
-      const res = await this._hass.callWS({ type: "eta_webservices/entity_tree", entry_id: this._entry });
+      let res;
+      try {
+        res = await this._hass.callWS({ type: "eta_webservices/entity_tree", entry_id: this._entry });
+      } catch (err) {
+        this._renderError(err);
+        this.dispatchEvent(new CustomEvent("editor-ready"));
+        return;
+      }
       this._setup(res);
       this._ready = true;
       this._renderShell();
       this.dispatchEvent(new CustomEvent("editor-ready"));
     }
 
+    _renderError(err) {
+      const T = this._t();
+      const code = err && err.code;
+      const msg = T.errors[code] || `${T.errors.other} ${esc((err && err.message) || err)}`;
+      this.shadowRoot.innerHTML = `<style>${STYLE}</style>
+        <div class="head"><h2>${T.title}</h2></div>
+        <div class="error" role="alert">${msg}</div>
+        <div class="tree"></div>
+        <div class="foot"><span class="sp"></span>
+          ${code === "not_found" ? "" : `<button class="cancel retry">${T.retry}</button>`}
+          <button class="save close">${T.close}</button></div>`;
+      const retry = this.shadowRoot.querySelector(".retry");
+      if (retry) retry.addEventListener("click", () => this._load());
+      this.shadowRoot.querySelector(".close").addEventListener("click", () =>
+        this.dispatchEvent(new CustomEvent("editor-closed", { bubbles: true, composed: true })));
+    }
+
+    _lastDiscovery(T) {
+      if (!this._lastDiscoveryAt) return T.unknown;
+      const d = new Date(this._lastDiscoveryAt);
+      if (Number.isNaN(d.getTime())) return T.unknown;
+      const h = this._hass || {};
+      const l = this._language || (h.locale && h.locale.language) || h.language || "en";
+      return d.toLocaleString(l, { dateStyle: "medium", timeStyle: "short" });
+    }
+
     _setup(res) {
+      this._staleCount = res.stale_count || 0;
+      this._lastDiscoveryAt = res.last_discovery || null;
       this._nodes = [];
       this._eps = new Map(); // uri -> endpoint info
       const add = (raw, parent, depth) => {
@@ -183,7 +253,7 @@
         };
         n.path = parent ? `${parent.path} › ${raw.name}` : raw.name;
         n.lpath = n.path.toLowerCase();
-        n.val = n.ep ? `${n.ep.value}${n.ep.unit ? ` ${n.ep.unit}` : ""}` : "";
+        n.val = n.ep ? `${n.ep.value ?? ""}${n.ep.unit ? ` ${n.ep.unit}` : ""}` : "";
         n.lval = n.val.toLowerCase();
         this._nodes.push(n);
         if (n.ep) this._eps.set(n.uri, n.ep);
@@ -386,6 +456,7 @@
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
         <div class="head">
           <h2>${T.title}</h2>
+          ${this._staleCount ? `<div class="stale" role="alert">${esc(T.stale(this._staleCount))}</div>` : ""}
           <p class="intro">${T.intro}</p>
           <label class="ro"><input type="checkbox" class="ro-cb"${this._readOnly ? " checked" : ""}>
             <span><b>${T.read_only}</b><small>${T.read_only_hint}</small></span></label>
@@ -409,6 +480,7 @@
         <div class="foot">
           <span class="diff"></span>
           <span class="sp"></span>
+          <span class="disc">${T.last_discovery} ${esc(this._lastDiscovery(T))}</span>
           <button class="lnk" data-expand>${T.expand_selected}</button>
           <button class="lnk" data-collapse>${T.collapse_all}</button>
           <button class="cancel">${T.cancel}</button>
@@ -504,6 +576,7 @@
       btn.textContent = "…";
       const selection = this._selection();
       const readOnly = this._readOnly;
+      this._saveError = null;
       try {
         const result = await this._hass.callWS({
           type: "eta_webservices/entity_selection/save", entry_id: this._entry, selection, read_only: readOnly,
@@ -513,6 +586,8 @@
         this.dispatchEvent(new CustomEvent("editor-saved", {
           bubbles: true, composed: true, detail: { selection, read_only: readOnly, result },
         }));
+      } catch (err) {
+        this._saveError = `${T.save_failed} ${(err && err.message) || err}`;
       } finally {
         btn.textContent = T.save;
         this._update();
@@ -553,7 +628,7 @@
       if (n.ep) {
         const ks = this._selKinds(n.uri);
         tail = `<span class="val" title="${esc(n.val)}">${this._highlight(n.val)}</span>` +
-          this._avail(n.ep).map((k) => `<button class="chip k-${k}${ks.includes(k) ? " on" : ""}" data-k="${k}" title="${esc(this._kindTip(T, k))}">${this._kindLabel(T, k)}</button>`).join("");
+          this._avail(n.ep).map((k) => `<button class="chip k-${k}${ks.includes(k) ? " on" : ""}" data-k="${k}" title="${esc(this._kindTip(T, k, n.ep))}">${this._kindLabel(T, k, n.ep)}</button>`).join("");
       }
       return `<div class="row ${mark}" data-id="${n.id}" role="treeitem" style="--d:${n.depth}"${n.children.length ? ` aria-expanded="${open}"` : ""}>
         <span class="caret${n.children.length ? (open ? " open" : "") : " none"}">${n.children.length ? ICON_CARET : ""}</span>
@@ -611,7 +686,8 @@
       const parts = [];
       if (a + r + c) parts.push(`${a ? `<b class="add">+${a}</b> ` : ""}${r ? `<b class="rem">−${r}</b> ` : ""}${c ? `<b class="chg">~${c}</b> ` : ""}<span>${T.changes(a, r, c)}</span>`);
       if (roChanged) parts.push(`<span>${this._readOnly ? T.ro_on : T.ro_off}</span>`);
-      root.querySelector(".diff").innerHTML = parts.length ? parts.join(" · ") : `<span>${T.no_changes}</span>`;
+      root.querySelector(".diff").innerHTML = (this._saveError ? `<b class="rem">${esc(this._saveError)}</b> ` : "") +
+        (parts.length ? parts.join(" · ") : `<span>${T.no_changes}</span>`);
       root.querySelector(".save").disabled = !(a + r + c) && !roChanged;
     }
   }
@@ -619,6 +695,9 @@
   const STYLE = `
     :host{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--primary-text-color,#e1e1e1);font-family:var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif);font-size:14px}
     .loading{padding:24px;color:var(--secondary-text-color,#9b9b9b)}
+    .error{margin:16px 0;padding:12px 14px;border-radius:8px;background:rgba(229,57,53,.12);border:1px solid var(--error-color,#e53935)}
+    .stale{margin:4px 0 10px;padding:10px 12px;border-radius:8px;background:var(--error-color,#e53935);color:#fff;font-size:13px;font-weight:500}
+    .disc{font-size:12px;color:var(--secondary-text-color,#9b9b9b)}
     button{font:inherit;color:inherit;cursor:pointer}
     [hidden]{display:none!important}
     .head{padding:0 0 8px;border-bottom:1px solid var(--divider-color,#3a3a3a)}

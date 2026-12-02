@@ -63,6 +63,8 @@ def load_endpoints() -> dict[str, dict]:
                 ep["ids"][kind] = unique_id(info["url"], kind)
             if kind == "switch":
                 ep["value"] = info["value"]
+                if not info.get("is_writable", True):
+                    ep["binary"] = True  # created as a binary sensor (like selection.py)
     for ep in endpoints.values():
         if ep["unit"] in HIDDEN_UNITS:
             ep["unit"] = ""

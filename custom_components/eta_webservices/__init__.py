@@ -57,6 +57,7 @@ from .coordinator import (
 )
 from .discovery import async_run_background_discovery, discovery_notification_id
 from .entity_editor.menu_tree import async_ensure_menu_tree, async_remove_menu_tree
+from .entity_editor.websocket import async_setup_entity_editor
 from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_remove_snapshot,
@@ -241,6 +242,7 @@ async def async_setup(hass: core.HomeAssistant, config: ConfigType) -> bool:
     """Register the dashboard card and its topology API."""
     integration = await async_get_integration(hass, DOMAIN)
     await async_setup_card(hass, str(integration.version))
+    await async_setup_entity_editor(hass, str(integration.version))
     await async_setup_panels(hass)
     async_ensure_fast_label(hass)
     return True
@@ -586,7 +588,12 @@ async def async_unload_entry(
     if unload_ok:
         # Remove config entry from domain.
         hass.data[DOMAIN].pop(entry.entry_id)
-        async_remove_panel(hass, entry)
+        # Keep the sidebar entry over a reload (e.g. after saving the options
+        # or the entity editor): removing it makes the frontend jump to the
+        # default dashboard. Setup updates it again; deleting the entry
+        # removes it in async_remove_entry.
+        if entry.disabled_by is not None:
+            async_remove_panel(hass, entry)
 
     return unload_ok
 
@@ -595,6 +602,7 @@ async def async_remove_entry(
     hass: core.HomeAssistant, entry: config_entries.ConfigEntry
 ) -> None:
     """Forget the sidebar settings, the raw API data, the menu tree and the upload token of a deleted entry."""
+    async_remove_panel(hass, entry)
     async_forget_entry(hass, entry.entry_id)
     await async_remove_raw_data(hass, entry.entry_id)
     await async_remove_menu_tree(hass, entry.entry_id)

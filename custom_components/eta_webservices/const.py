@@ -23,6 +23,8 @@ FORCE_LEGACY_MODE = "force_legacy_mode"
 ENABLE_DEBUG_LOGGING = "enable_debug_logging"
 AUTO_SELECT_ALL_ENTITIES = "auto_select_all_entities"
 BACKGROUND_DISCOVERY = "background_discovery"
+# no writable entities (set in the entity editor; switches as binary sensors later)
+READ_ONLY = "read_only"
 INSTANCE_UUID = "instance_uuid"
 
 

@@ -7,6 +7,7 @@ import re
 from custom_components.eta_webservices.topology import (
     block_type_for_object,
     build_blocks,
+    is_role_uri,
     parse_unique_id,
     unselected_roles,
 )
@@ -371,3 +372,13 @@ def test_sensor_objects_win_over_parameters() -> None:
     assert roles["boiler"]["return"] == "sensor.rl_sensor"
     assert roles["boiler"]["flue_gas"] == "sensor.abgas_sensor"
     assert roles["heating_circuit"]["room"] == "sensor.raum_ist"
+
+
+def test_is_role_uri() -> None:
+    """Values that provide a card role are recommended by the entity editor."""
+    assert is_role_uri("/40/10021/0/11109/0")  # boiler temperature
+    assert is_role_uri("/120/10251/0/11330/0")  # buffer sensor 4
+    assert is_role_uri("/120/10101/12113/0/1086")  # heating time Tuesday, slot 1
+    assert not is_role_uri("/40/10021/0/0/99999")  # boiler, no role
+    assert not is_role_uri("/40/99999/0/11109/0")  # unknown object
+    assert not is_role_uri("/40/10021")  # function block

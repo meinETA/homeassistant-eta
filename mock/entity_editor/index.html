@@ -58,9 +58,12 @@
 </div>
 
 <script src="data.js"></script>
-<script src="eta-entity-editor.js"></script>
+<!-- the real editor of the integration (serve the repo root, see README.md) -->
+<script src="../../custom_components/eta_webservices/entity_editor/www/eta-entity-editor.js"></script>
 <script>
-  // Fake hass: answers the two planned websocket commands from the fixture data.
+  // Fake hass: answers the two websocket commands from the fixture data.
+  // ?stale=N fakes N stored values missing in the menu, ?error=<code> a failing load.
+  const params = new URLSearchParams(location.search);
   const state = { selection: structuredClone(window.ETA_MOCK.selection), read_only: window.ETA_MOCK.read_only };
   const hass = {
     language: "en",
@@ -69,14 +72,18 @@
     async callWS(msg) {
       if (!location.search.includes("open")) await new Promise((r) => setTimeout(r, 150)); // feel of a round trip
       if (msg.type === "eta_webservices/entity_tree") {
-        return { ...window.ETA_MOCK, selection: structuredClone(state.selection), read_only: state.read_only };
+        if (params.get("error")) throw { code: params.get("error"), message: "mock error " + params.get("error") };
+        return {
+          ...window.ETA_MOCK, selection: structuredClone(state.selection), read_only: state.read_only,
+          stale_count: +(params.get("stale") || 0), last_discovery: "2026-12-01T18:30:00+00:00",
+        };
       }
       if (msg.type === "eta_webservices/entity_selection/save") {
         state.selection = structuredClone(msg.selection);
         state.read_only = msg.read_only;
         document.getElementById("log").textContent =
           "callWS(" + JSON.stringify(msg, null, 2) + ")";
-        return { ok: true };
+        return { changed: true };
       }
       throw new Error("unknown command " + msg.type);
     },
@@ -145,7 +152,6 @@
     if (save) ed.shadowRoot.querySelector(".save").click();
     return steps.join("\n");
   }
-  const params = new URLSearchParams(location.search);
   if (params.get("lang") === "de") document.getElementById("lang").click();
   if (params.get("theme") === "light") document.getElementById("theme").click();
   if (params.has("open")) {

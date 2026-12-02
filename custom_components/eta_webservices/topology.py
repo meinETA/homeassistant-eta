@@ -129,6 +129,25 @@ def parse_unique_id(
     return node, obj, f"{a}/{b}/{c}"
 
 
+def is_role_uri(uri: str) -> bool:
+    """Return whether the value at an ETA uri provides a role on the plant card.
+
+    The entity editor recommends these values. Same rules as build_blocks, but
+    on the node uri ("/node/object/a/b/c") instead of a unique_id.
+    """
+    match = _URI_RE.match(uri.strip("/").replace("/", "_"))
+    if not match:
+        return False
+    _node, obj, a, b, c = match.groups()
+    address = f"{a}/{b}/{c}"
+    block_type = block_type_for_object(obj)
+    if block_type is None:
+        return False
+    return address in _ROLE_INDEX.get(block_type, {}) or (
+        block_type == "buffer" and _BUFFER_SENSOR_RE.match(address) is not None
+    )
+
+
 @dataclass
 class Block:
     """One function block of the plant."""
