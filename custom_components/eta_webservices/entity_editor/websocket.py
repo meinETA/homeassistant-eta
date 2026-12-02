@@ -156,11 +156,9 @@ async def ws_entity_selection_save(
         list(config.get(key) or []) != selection[key] for key in CHOSEN_KEYS
     )
     if changed:
-        options = {**entry.options, **selection}
-        if read_only:
-            options[READ_ONLY] = True
-        else:
-            options.pop(READ_ONLY, None)
+        # always explicit: after a rename a True may sit in entry.data, and
+        # only the options override it
+        options = {**entry.options, **selection, READ_ONLY: read_only}
         # the update listener reloads the entry
         hass.config_entries.async_update_entry(entry, options=options)
     connection.send_result(msg["id"], {"changed": changed})

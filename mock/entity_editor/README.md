@@ -49,4 +49,4 @@ The fake `hass` answers the two websocket commands of `entity_editor/websocket.p
   - `stale_count` is the number of stored values missing in the menu; `last_discovery` is an ISO time or `null`.
 - `eta_webservices/entity_selection/save` with `{selection: {chosen_*...}, read_only}` → `{changed}`.
 
-Chosen ids that aren't in the tree are sent back unchanged. In read-only mode, writable entities are removed and switches stay selectable; turning them into binary sensors is a later step.
+Chosen ids that aren't in the tree are sent back unchanged. In read-only mode, writable entities are removed and switches stay selectable; the integration creates them as binary sensors and refuses every write to the terminal.

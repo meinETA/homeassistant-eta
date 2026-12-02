@@ -74,6 +74,7 @@ from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
 from .utils.instance_uuid import create_new_instance_uuid
 from .utils.raw_data import async_remove_raw_data, async_start_raw_data_collection
+from .utils.read_only import apply_read_only, async_remove_mode_leftovers
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -292,6 +293,9 @@ async def async_setup_entry(
     ):
         config.setdefault(key, [])
     config.setdefault(FORCE_LEGACY_MODE, False)
+    # Read-only mode: no writable entities, and their values are not polled.
+    apply_read_only(config)
+    async_remove_mode_leftovers(hass, entry.entry_id, config)
 
     config[MAX_PARALLEL_REQUESTS] = int(
         config.get(MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS)

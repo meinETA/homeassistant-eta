@@ -48,6 +48,7 @@ from .const import (
     OPTIONS_UPDATE_ACTION,
     PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
+    READ_ONLY,
     RENAME_PENDING_FROM,
     REQUEST_SEMAPHORE,
     SIDEBAR_PANEL,
@@ -67,6 +68,7 @@ from .migration_restore import (
 from .panel import async_set_sidebar, sidebar_enabled
 from .upload import async_get_upload_info
 from .utils.instance_uuid import create_new_instance_uuid
+from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
 _HOSTNAME_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
@@ -105,6 +107,7 @@ def _build_endpoint_selection_schema(
     data: dict,
     auto_select_default: bool = False,
     defaults: dict | None = None,
+    read_only: bool = False,
 ) -> dict:
     """Build the voluptuous schema dict for the endpoint selection form.
 
@@ -112,6 +115,7 @@ def _build_endpoint_selection_schema(
         data: The flow's data dict containing the sensor category dicts.
         auto_select_default: Default value for the AUTO_SELECT_ALL_ENTITIES toggle.
         defaults: Optional dict mapping CHOSEN_* const keys to pre-selected lists.
+        read_only: Read-only mode: no selector for writable entities.
     """
     defaults = defaults or {}
     float_dict: dict[str, ETAEndpoint] = data[FLOAT_DICT]
@@ -199,6 +203,9 @@ def _build_endpoint_selection_schema(
             )
         ),
     }
+
+    if read_only:
+        schema = {k: v for k, v in schema.items() if k != CHOSEN_WRITABLE_SENSORS}
 
     if pending_dict:
         current_chosen_pending = defaults.get(
@@ -1091,6 +1098,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
                     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION, []
                 ),
                 FORCE_LEGACY_MODE: current_data[FORCE_LEGACY_MODE],
+                READ_ONLY: is_read_only(current_data),
             }
             return self.async_create_entry(title="", data=data)
 
@@ -1387,6 +1395,8 @@ class EtaOptionsFlowHandler(OptionsFlow):
         self.data[ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION] = (
             current_data.get(ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION, [])
         )
+        # set in the entity editor; the options saved below must keep it
+        self.data[READ_ONLY] = is_read_only(current_data)
         self.data[MAX_PARALLEL_REQUESTS] = self.max_parallel_requests
         self.data[UPDATE_INTERVAL] = self.update_interval
         self._on_options_progress("Loaded current configuration", 0.1)
@@ -1494,6 +1504,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 selected_writable_sensors = user_input.get(CHOSEN_WRITABLE_SENSORS, [])
                 selected_pending_sensors = user_input.get(CHOSEN_PENDING_SENSORS, [])
 
+            if is_read_only(self.data):
+                # read-only mode: no writable entities (also with "select all")
+                selected_writable_sensors = []
             (
                 selected_float_sensors,
                 selected_switches,
@@ -1539,6 +1552,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
                     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION
                 ],
                 FORCE_LEGACY_MODE: self.data[FORCE_LEGACY_MODE],
+                READ_ONLY: is_read_only(self.data),
             }
 
             # The selection was reviewed, so the reselect hint after a rename is done.
@@ -1663,6 +1677,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
             self.data,
             auto_select_default=self.auto_select_all_entities,
             defaults=defaults,
+            read_only=is_read_only(self.data),
         )
         return self.async_show_form(
             step_id="user",

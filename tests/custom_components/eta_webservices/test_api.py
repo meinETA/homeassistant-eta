@@ -1867,7 +1867,7 @@ async def test_set_switch_state_sends_correct_data():
     - Returns True on success
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     posted_data = {}
     posted_uri = None
@@ -1900,7 +1900,7 @@ async def test_write_endpoint_with_value_only():
     - Other parameters are not included when not specified
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     posted_data = {}
     posted_uri = None
@@ -1935,7 +1935,7 @@ async def test_write_endpoint_with_all_parameters():
     - All parameters are correctly formatted
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     posted_data = {}
     posted_uri = None
@@ -1972,7 +1972,7 @@ async def test_write_endpoint_with_begin_and_end_only():
     - Value parameter is not required
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     posted_data = {}
     posted_uri = None
@@ -2009,7 +2009,7 @@ async def test_set_switch_state_returns_false_on_failure():
     - Handles failure gracefully without raising exception
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     async def mock_post_request(suffix, data):
         response = AsyncMock()
@@ -2033,7 +2033,7 @@ async def test_set_switch_state_handles_exceptions():
     - Exceptions from _post_request propagate to caller
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     async def mock_post_request(suffix, data):
         raise ClientError("Connection failed")
@@ -2054,7 +2054,7 @@ async def test_set_switch_state_with_off_state():
     - Correctly sends value 1802
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     posted_data = {}
 
@@ -2084,7 +2084,7 @@ async def test_write_endpoint_returns_false_on_error_response():
     - Error is logged appropriately
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     async def mock_post_request(suffix, data):
         response = AsyncMock()
@@ -2110,7 +2110,7 @@ async def test_write_endpoint_returns_false_on_invalid_response():
     - Handles unexpected responses gracefully
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     async def mock_post_request(suffix, data):
         response = AsyncMock()
@@ -2135,7 +2135,7 @@ async def test_write_endpoint_handles_exceptions():
     - Exceptions from _post_request propagate to caller
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     async def mock_post_request(suffix, data):
         raise ClientError("Connection failed")
@@ -2156,7 +2156,7 @@ async def test_write_endpoint_with_empty_payload():
     - Sends empty payload to API
     """
     mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080, read_only=False)
 
     posted_data = {}
 

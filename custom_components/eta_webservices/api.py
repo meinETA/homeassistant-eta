@@ -12,7 +12,7 @@ from aiohttp import ClientSession
 from packaging import version
 import xmltodict
 
-from ._api.api_client import APIClient
+from ._api.api_client import APIClient, EtaReadOnlyError
 from ._api.sensor_discovery_v11 import SensorDiscoveryV11
 from ._api.sensor_discovery_v12 import SensorDiscoveryV12
 
@@ -46,6 +46,7 @@ class EtaAPI:
         port: int,
         max_concurrent_requests: int = 5,
         request_semaphore: asyncio.Semaphore | None = None,
+        read_only: bool = True,
     ) -> None:
         """Initialize the ETA API.
 
@@ -54,6 +55,9 @@ class EtaAPI:
         :param port: Port number of the ETA API
         :param max_concurrent_requests: Maximum number of concurrent API requests
         :param request_semaphore: asyncio.Semaphore to limit concurrent requests
+        :param read_only: make every write fail with EtaReadOnlyError. On by
+            default, so a caller that writes must pass read_only=False (or the
+            entry's mode) explicitly.
         """
         self._http = APIClient(
             session,
@@ -61,7 +65,13 @@ class EtaAPI:
             port,
             max_concurrent_requests=max_concurrent_requests,
             request_semaphore=request_semaphore,
+            read_only=read_only,
         )
+
+    def _raise_if_read_only(self) -> None:
+        """Refuse a write in read-only mode."""
+        if self._http.read_only:
+            raise EtaReadOnlyError
 
     async def get_all_sensors(
         self,
@@ -324,7 +334,9 @@ class EtaAPI:
         :param state: Raw switch state value, like 1802
         :return: True on success, False on failure
         :rtype: boolean
+        :raises EtaReadOnlyError: in read-only mode
         """
+        self._raise_if_read_only()
         data = {"value": state}
         response = await self._http.post_request("/user/var/" + str(uri), data)
         text = await response.text()
@@ -356,7 +368,9 @@ class EtaAPI:
         :param end: Optional end time, used for some sensors
         :return: True on success, False on failure or error
         :rtype: boolean
+        :raises EtaReadOnlyError: in read-only mode
         """
+        self._raise_if_read_only()
         data = {}
         if value is not None:
             data["value"] = value

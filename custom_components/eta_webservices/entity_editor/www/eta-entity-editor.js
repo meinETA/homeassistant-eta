@@ -24,8 +24,9 @@
  * are not part of the tree are sent back unchanged.
  *
  * Read-only mode removes all writable entities (chosen_writable_sensors) and hides their tags.
- * Switches stay selectable; they are meant to become read-only binary sensors then. Switches the
- * terminal does not allow to write (ep.binary) are binary sensors already.
+ * Switches stay selectable; the integration creates them as binary sensors then and refuses every
+ * write to the terminal. Switches the terminal does not allow to write (ep.binary) are binary
+ * sensors in any mode.
  *
  * The search matches the menu path as well as the displayed value and unit (e.g. "kg").
  *
@@ -35,7 +36,7 @@
   const TEXTS = {
     en: {
       title: "Entities",
-      intro: "Choose which ETA values become Home Assistant entities. Tick a group to select every value in it.",
+      intro: "Choose which ETA values become Home Assistant entities. Tick a group to select every value in it. For writable values, you can choose on the right-hand side whether to add the value as read-only (\"Sensor\") and/or also writable (\"Writable\").",
       read_only: "Read-only mode",
       read_only_hint: "No writable entities are created, values can only be read. Selected writable entities are removed, switches become binary sensors.",
       search: "Search name, path, value or unit …",
@@ -75,7 +76,7 @@
       unknown: "unknown",
       discard: "Discard unsaved changes?",
       filtered_hint: "Filter active: checkboxes only affect the visible values.",
-      kinds: { sensor: "Sensor", switch: "Switch", text: "Text", number: "Number", pending: "Pending sensor" },
+      kinds: { sensor: "Sensor", switch: "Switch", text: "Text", number: "Writable", pending: "Pending sensor" },
       ro_kinds: { switch: "Binary sensor" }, // labels in read-only mode (and for ep.binary)
       ro_kind_tips: { switch: "On/off state as read-only binary sensor" },
       kind_tips: {
@@ -88,7 +89,7 @@
     },
     de: {
       title: "Entitäten",
-      intro: "Wähle, welche ETA-Werte als Home-Assistant-Entitäten angelegt werden. Ein Häkchen bei einer Gruppe wählt alle Werte darin aus.",
+      intro: "Wähle, welche ETA-Werte als Home-Assistant-Entitäten angelegt werden. Ein Häkchen bei einer Gruppe wählt alle Werte darin aus. Bei schreibbaren Werten kannst du auf der rechten Seite auswählen, ob der Wert nur lesbar (\"Sensor\") und/oder auch schreibbar (\"Schreibbar\") hinzugefügt werden soll.",
       read_only: "Nur-Lese-Modus",
       read_only_hint: "Es werden keine schreibbaren Entitäten angelegt, Werte können nur gelesen werden. Ausgewählte schreibbare Entitäten werden entfernt, Schalter werden zu Binärsensoren.",
       search: "Name, Pfad, Wert oder Einheit suchen …",
@@ -128,7 +129,7 @@
       unknown: "unbekannt",
       discard: "Ungespeicherte Änderungen verwerfen?",
       filtered_hint: "Filter aktiv: Häkchen wirken nur auf die sichtbaren Werte.",
-      kinds: { sensor: "Sensor", switch: "Schalter", text: "Text", number: "Zahl", pending: "Später verfügbarer Sensor" },
+      kinds: { sensor: "Sensor", switch: "Schalter", text: "Text", number: "Schreibbar", pending: "Später verfügbarer Sensor" },
       ro_kinds: { switch: "Binärsensor" },
       ro_kind_tips: { switch: "Ein/Aus-Zustand als Binärsensor (nur lesen)" },
       kind_tips: {

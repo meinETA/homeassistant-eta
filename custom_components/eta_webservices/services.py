@@ -16,6 +16,7 @@ from .const import (
     MAX_PARALLEL_REQUESTS,
     REQUEST_SEMAPHORE,
 )
+from .utils.read_only import is_read_only
 
 WRITE_ENDPOINT_SCHEMA = vol.Schema(
     {
@@ -46,6 +47,8 @@ async def async_setup_services(hass: HomeAssistant, config_entry: ConfigEntry) -
                 MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS
             ),
             request_semaphore=config.get(REQUEST_SEMAPHORE),
+            # raises the translated EtaReadOnlyError in read-only mode
+            read_only=is_read_only(config),
         )
         success = await eta_client.write_endpoint(url, value, begin, end)
         if not success:
