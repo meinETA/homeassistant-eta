@@ -49,9 +49,10 @@ from custom_components.eta_webservices.utils.read_only import (
     async_remove_mode_leftovers,
     is_read_only,
 )
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 SUCCESS = '<?xml version="1.0" encoding="utf-8"?><eta version="1.0"><success/></eta>'
@@ -335,22 +336,32 @@ async def test_entity_writes_fail_in_read_only_mode(hass: HomeAssistant):
         await switch.async_turn_on()
 
 
+async def _setup_write_service(hass: HomeAssistant, *entries: tuple[str, dict]):
+    """Register the service and add loaded entries with the given config."""
+    created = []
+    for host, extra in entries:
+        entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: host})
+        entry.add_to_hass(hass)
+        entry.mock_state(hass, ConfigEntryState.LOADED)
+        hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
+            CONF_HOST: host,
+            CONF_PORT: 8080,
+            **extra,
+        }
+        created.append(entry)
+    await async_setup_services(hass)
+    return created
+
+
 async def test_write_value_service_fails_in_read_only_mode(hass: HomeAssistant):
     """The raw write service refuses with the translated read-only error."""
-    entry = MockConfigEntry(domain=DOMAIN)
-    entry.add_to_hass(hass)
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
-        CONF_HOST: "1.2.3.4",
-        CONF_PORT: 8080,
-        READ_ONLY: True,
-    }
     session = AsyncMock(spec=ClientSession)
 
     with patch(
         "custom_components.eta_webservices.services.async_get_clientsession",
         return_value=session,
     ):
-        await async_setup_services(hass, entry)
+        await _setup_write_service(hass, ("1.2.3.4", {READ_ONLY: True}))
         with pytest.raises(HomeAssistantError) as err:
             await hass.services.async_call(
                 DOMAIN,
@@ -361,6 +372,72 @@ async def test_write_value_service_fails_in_read_only_mode(hass: HomeAssistant):
 
     assert err.value.translation_key == "read_only_mode"
     session.post.assert_not_called()
+
+
+async def test_write_value_service_targets_selected_instance(hass: HomeAssistant):
+    """With several instances the write goes to the one named in the call."""
+    hosts = []
+
+    class FakeEtaAPI:
+        def __init__(self, session, host, port, **kwargs):
+            hosts.append(host)
+
+        async def write_endpoint(self, *args):
+            return True
+
+    with patch("custom_components.eta_webservices.services.EtaAPI", FakeEtaAPI):
+        first, second = await _setup_write_service(
+            hass, ("1.1.1.1", {}), ("2.2.2.2", {})
+        )
+        for entry in (first, second, first):
+            await hass.services.async_call(
+                DOMAIN,
+                "write_value",
+                {
+                    "config_entry_id": entry.entry_id,
+                    "endpoint_url": "/120/10101/0/0/12132",
+                    "value": "1",
+                },
+                blocking=True,
+            )
+
+    assert hosts == ["1.1.1.1", "2.2.2.2", "1.1.1.1"]
+
+
+async def test_write_value_service_requires_instance_if_ambiguous(
+    hass: HomeAssistant,
+):
+    """Without an id, several loaded instances are an error, not a guess."""
+    with patch("custom_components.eta_webservices.services.EtaAPI") as api:
+        await _setup_write_service(hass, ("1.1.1.1", {}), ("2.2.2.2", {}))
+        with pytest.raises(ServiceValidationError) as err:
+            await hass.services.async_call(
+                DOMAIN,
+                "write_value",
+                {"endpoint_url": "/120/10101/0/0/12132", "value": "1"},
+                blocking=True,
+            )
+
+    assert err.value.translation_key == "service_entry_required"
+    api.assert_not_called()
+
+
+async def test_write_value_service_unknown_instance(hass: HomeAssistant):
+    """An id that is not a loaded instance is rejected."""
+    await _setup_write_service(hass, ("1.1.1.1", {}))
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            "write_value",
+            {
+                "config_entry_id": "nope",
+                "endpoint_url": "/120/10101/0/0/12132",
+                "value": "1",
+            },
+            blocking=True,
+        )
+
+    assert err.value.translation_key == "service_entry_not_found"
 
 
 async def test_topology_reports_read_only(hass: HomeAssistant):

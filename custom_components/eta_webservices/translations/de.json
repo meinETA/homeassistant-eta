@@ -227,6 +227,15 @@
         "discovery_failed": {
             "message": "Entitätssuche für {name} fehlgeschlagen. Sie wird beim nächsten Neustart oder Neuladen der Integration wiederholt. Details stehen im Log."
         },
+        "service_entry_not_found": {
+            "message": "Es gibt keine geladene ETA-Instanz mit der ID {entry_id}."
+        },
+        "service_no_entry_loaded": {
+            "message": "Es ist keine ETA-Instanz geladen."
+        },
+        "service_entry_required": {
+            "message": "Es sind mehrere ETA-Instanzen eingerichtet. Wähle die Instanz zum Schreiben im Feld config_entry_id aus."
+        },
         "read_only_mode": {
             "message": "Der Nur-Lese-Modus ist aktiv: Schreiben auf das ETA-Terminal ist deaktiviert."
         },
@@ -269,6 +278,10 @@
             "name": "Wert setzen",
             "description": "Setzt den Wert eines Endpunkts (Achtung: Nur unter großer Vorsicht verwenden! Ein falscher Wert kann das ETA Gerät unbrauchbar machen.)",
             "fields": {
+                "config_entry_id": {
+                    "name": "Instanz",
+                    "description": "Die ETA-Instanz, auf die geschrieben wird. Optional, wenn nur eine Instanz eingerichtet ist."
+                },
                 "endpoint_url": {
                     "name": "Endpunkt URI",
                     "description": "URI des Endpunkts (nur die Zahlenfolge, ohne Host und Port) (siehe http://[eta_host]:[eta_port]/user/menu)"

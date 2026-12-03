@@ -246,6 +246,7 @@ async def async_setup(hass: core.HomeAssistant, config: ConfigType) -> bool:
     await async_setup_entity_editor(hass, str(integration.version))
     await async_setup_panels(hass)
     async_ensure_fast_label(hass)
+    await async_setup_services(hass)
     return True
 
 
@@ -347,7 +348,6 @@ async def async_setup_entry(
         hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _labels_changed)
     )
 
-    await async_setup_services(hass, entry)
     async_update_panel(hass, entry)
 
     if entry.data.get(BACKGROUND_DISCOVERY):
