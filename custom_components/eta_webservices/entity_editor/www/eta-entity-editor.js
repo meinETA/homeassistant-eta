@@ -10,15 +10,22 @@
  *         recommended: [uri, ...],
  *         stale_count: int,          // stored values missing in the terminal menu -> red warning strip
  *         last_discovery: iso|null,  // end of the last entity discovery, null = unknown
- *         values_updated_at: iso|null} // time of the shown values, null = unknown
+ *         values_updated_at: iso|null, // time of the shown values, null = unknown
+ *         rediscovering: bool}         // a rediscovery runs: the editor is locked until it is done
  *     errors: not_found, not_loaded, discovery_running, tree_unavailable
  *   hass.connection.subscribeMessage(cb, {type: "eta_webservices/entity_values/subscribe", entry_id})
  *     -> events {refreshing: true}                                  // values older than 30 min are fetched
  *               {refreshing: false, values: {uri: value}, updated_at} // new (or current) values
  *               {refreshing: false, error: true, updated_at}         // fetching failed, old values stay
+ *               {rediscovery: "running", progress: 0..100}           // a rediscovery runs
+ *               {rediscovery: "failed"}
+ *               {rediscovery: "finished", added, removed, moved}     // sent once the integration is
+ *                                                                    // loaded again: reload the tree
  *     The editor opens with the stored values and updates them in place; closing it unsubscribes.
+ *   {type: "eta_webservices/entity_rediscover", entry_id} -> {}  // starts a rediscovery in the background
+ *     errors: rediscovery_running, discovery_running, not_loaded
  *   {type: "eta_webservices/entity_selection/save", entry_id, selection: {chosen_*...}, read_only}
- *     -> {changed: bool}
+ *     -> {changed: bool}   errors: rediscovery_running
  *
  * Served by the integration (entity_editor/websocket.py) and loaded by the plant sidebar panel
  * when an admin opens it. The mock in mock/entity_editor/ loads this same file.
@@ -72,16 +79,24 @@
         not_loaded: "The integration is not loaded right now (e.g. it is restarting). Try again in a moment.",
         discovery_running: "The entity discovery is still running. The entities can be chosen as soon as it is finished.",
         tree_unavailable: "The menu of the ETA terminal could not be read. Check that the terminal is reachable and try again.",
+        rediscovery_running: "A rediscovery is running. Wait until it is finished.",
         other: "The entities could not be loaded:",
       },
       retry: "Retry",
       close: "Close",
       save_failed: "Saving failed:",
-      stale: (n) => `The stored entity data no longer match the ETA terminal (${n} ${n === 1 ? "value is" : "values are"} missing in its menu). Open the integration options and choose \u201cRediscover available entities and update selected entities\u201d.`,
+      stale: (n) => `The stored entity data no longer match the ETA terminal (${n} ${n === 1 ? "value is" : "values are"} missing in its menu). Search the terminal again with \u201cRediscover\u201d at the bottom.`,
       last_discovery: "Last discovery:",
       values_at: "Values from:",
       values_refreshing: "Refreshing values …",
       values_failed: "Values could not be refreshed",
+      rediscover: "Rediscover",
+      rediscover_tip: "Search the ETA terminal for entities again",
+      rediscover_dirty: "Save or discard your changes first",
+      rediscover_confirm: "Search the ETA terminal for entities again? This takes a few minutes; afterwards the integration reloads.",
+      rediscovering: (p) => `Rediscovering entities … ${p} %`,
+      rediscover_failed: "Rediscovery failed",
+      rediscover_done: (a, r, m) => `Rediscovery finished: ${[a && `${a}\u00a0new`, r && `${r}\u00a0removed`, m && `${m}\u00a0moved`].filter(Boolean).join(" · ") || "no changes"}`,
       unknown: "unknown",
       discard: "Discard unsaved changes?",
       filtered_hint: "Filter active: checkboxes only affect the visible values.",
@@ -128,16 +143,24 @@
         not_loaded: "Die Integration ist gerade nicht geladen (z. B. weil sie neu startet). Bitte gleich noch einmal versuchen.",
         discovery_running: "Die Suche nach Entitäten läuft noch. Die Entitäten können gewählt werden, sobald sie fertig ist.",
         tree_unavailable: "Das Menü des ETA-Terminals konnte nicht gelesen werden. Bitte prüfen, ob das Terminal erreichbar ist, und erneut versuchen.",
+        rediscovery_running: "Gerade läuft eine neue Suche. Bitte warten, bis sie fertig ist.",
         other: "Die Entitäten konnten nicht geladen werden:",
       },
       retry: "Erneut versuchen",
       close: "Schließen",
       save_failed: "Speichern fehlgeschlagen:",
-      stale: (n) => `Die gespeicherten Entitätsdaten passen nicht mehr zum ETA-Terminal (${n} ${n === 1 ? "Wert fehlt" : "Werte fehlen"} in seinem Menü). Bitte in den Optionen der Integration \u201eVerfügbare Entitäten neu suchen und Auswahl aktualisieren\u201c wählen.`,
+      stale: (n) => `Die gespeicherten Entitätsdaten passen nicht mehr zum ETA-Terminal (${n} ${n === 1 ? "Wert fehlt" : "Werte fehlen"} in seinem Menü). Bitte das Terminal mit \u201eNeu suchen\u201c unten erneut durchsuchen.`,
       last_discovery: "Letzte Suche:",
       values_at: "Werte vom:",
       values_refreshing: "Werte werden aktualisiert …",
       values_failed: "Werte konnten nicht aktualisiert werden",
+      rediscover: "Neu suchen",
+      rediscover_tip: "Das ETA-Terminal erneut nach Entitäten durchsuchen",
+      rediscover_dirty: "Bitte zuerst speichern oder die Änderungen verwerfen",
+      rediscover_confirm: "Das ETA-Terminal erneut nach Entitäten durchsuchen? Das dauert einige Minuten, danach wird die Integration neu geladen.",
+      rediscovering: (p) => `Entitäten werden neu gesucht … ${p} %`,
+      rediscover_failed: "Neue Suche fehlgeschlagen",
+      rediscover_done: (a, r, m) => `Suche abgeschlossen: ${[a && `${a}\u00a0neu`, r && `${r}\u00a0entfernt`, m && `${m}\u00a0verschoben`].filter(Boolean).join(" · ") || "keine Änderungen"}`,
       unknown: "unbekannt",
       discard: "Ungespeicherte Änderungen verwerfen?",
       filtered_hint: "Filter aktiv: Häkchen wirken nur auf die sichtbaren Werte.",
@@ -267,6 +290,10 @@
 
     _onValues(ev) {
       if (!this._ready || !ev) return;
+      if (ev.rediscovery) {
+        this._onRediscovery(ev);
+        return;
+      }
       this._refreshing = !!ev.refreshing;
       this._valuesFailed = !!ev.error;
       if (ev.updated_at) this._valuesAt = ev.updated_at;
@@ -280,17 +307,64 @@
         changed = true;
       }
       if (changed) this._update();
-      this._renderValues();
+      this._renderStatus();
     }
 
-    _renderValues() {
-      const el = this.shadowRoot && this.shadowRoot.querySelector(".vals");
-      if (!el) return;
+    // rediscovery: the editor is locked while it runs and reloads the tree when it is done
+    _onRediscovery(ev) {
+      if (ev.rediscovery === "running") {
+        this._rediscovering = true;
+        this._rediscoverProgress = ev.progress || 0;
+        this._rediscoverFailed = false;
+        this._rediscoverResult = null;
+        this._refreshing = false; // the rediscovery brings the new values
+      } else if (ev.rediscovery === "failed") {
+        this._rediscovering = false;
+        this._rediscoverFailed = true;
+      } else if (ev.rediscovery === "finished") {
+        this._rediscovering = false;
+        this._rediscoverResult = ev; // kept across the reload below
+        this._load();
+        return;
+      }
+      this._update();
+    }
+
+    async _rediscover() {
       const T = this._t();
-      el.classList.toggle("busy", !!this._refreshing);
-      el.classList.toggle("fail", !!this._valuesFailed && !this._refreshing);
-      el.textContent = this._refreshing ? T.values_refreshing
+      if (this._rediscovering || this.dirty || !window.confirm(T.rediscover_confirm)) return;
+      this._rediscoverError = null;
+      try {
+        // the subscription gets "running" before this answer, then the progress
+        await this._hass.callWS({ type: "eta_webservices/entity_rediscover", entry_id: this._entry });
+      } catch (err) {
+        this._rediscoverFailed = true;
+        this._rediscoverError = (err && T.errors[err.code]) || (err && err.message) || String(err);
+        this._update();
+      }
+    }
+
+    // footer: last discovery (or the rediscovery state) and the values state
+    _renderStatus() {
+      const root = this.shadowRoot;
+      const disc = root && root.querySelector(".disc.last");
+      const vals = root && root.querySelector(".vals");
+      if (!disc || !vals) return;
+      const T = this._t();
+      const last = `${T.last_discovery} ${this._formatTime(T, this._lastDiscoveryAt)}`;
+      const res = this._rediscoverResult;
+      disc.classList.toggle("busy", !!this._rediscovering);
+      disc.classList.toggle("fail", !this._rediscovering && !!this._rediscoverFailed);
+      disc.textContent = this._rediscovering ? T.rediscovering(this._rediscoverProgress || 0)
+        : this._rediscoverFailed ? (this._rediscoverError ? `${T.rediscover_failed}: ${this._rediscoverError}` : T.rediscover_failed)
+        : last;
+      vals.hidden = !!this._rediscovering;
+      vals.classList.toggle("busy", !!this._refreshing);
+      vals.classList.toggle("fail", !!this._valuesFailed && !this._refreshing);
+      // right after a rediscovery the values are as old as it: show its result instead
+      vals.textContent = this._refreshing ? T.values_refreshing
         : this._valuesFailed ? T.values_failed
+        : res ? T.rediscover_done(res.added || 0, res.removed || 0, res.moved || 0)
         : `${T.values_at} ${this._formatTime(T, this._valuesAt)}`;
     }
 
@@ -326,6 +400,10 @@
       this._valuesAt = res.values_updated_at || null;
       this._refreshing = false;
       this._valuesFailed = false;
+      this._rediscovering = !!res.rediscovering;
+      this._rediscoverProgress = 0;
+      this._rediscoverFailed = false;
+      this._rediscoverError = null;
       this._nodes = [];
       this._eps = new Map(); // uri -> endpoint info
       const add = (raw, parent, depth) => {
@@ -567,10 +645,11 @@
         <div class="foot">
           <span class="diff"></span>
           <span class="sp"></span>
-          <span class="times">
-            <span class="disc">${T.last_discovery} ${esc(this._formatTime(T, this._lastDiscoveryAt))}</span>
-            <span class="disc vals" aria-live="polite"></span>
+          <span class="times" aria-live="polite">
+            <span class="disc last"></span>
+            <span class="disc vals"></span>
           </span>
+          <button class="lnk redisc" data-rediscover>${T.rediscover}</button>
           <button class="lnk" data-expand>${T.expand_selected}</button>
           <button class="lnk" data-collapse>${T.collapse_all}</button>
           <button class="cancel">${T.cancel}</button>
@@ -630,9 +709,9 @@
         this.dispatchEvent(new CustomEvent("editor-closed", { bubbles: true, composed: true }));
       });
       root.querySelector(".save").addEventListener("click", () => this._save());
+      root.querySelector("[data-rediscover]").addEventListener("click", () => this._rediscover());
       root.querySelector(".tree").addEventListener("click", (e) => this._onTreeClick(e));
       this._update();
-      this._renderValues();
     }
 
     _onTreeClick(e) {
@@ -678,7 +757,7 @@
           bubbles: true, composed: true, detail: { selection, read_only: readOnly, result },
         }));
       } catch (err) {
-        this._saveError = `${T.save_failed} ${(err && err.message) || err}`;
+        this._saveError = `${T.save_failed} ${(err && T.errors[err.code]) || (err && err.message) || err}`;
       } finally {
         btn.textContent = T.save;
         this._update();
@@ -779,7 +858,15 @@
       if (roChanged) parts.push(`<span>${this._readOnly ? T.ro_on : T.ro_off}</span>`);
       root.querySelector(".diff").innerHTML = (this._saveError ? `<b class="rem">${esc(this._saveError)}</b> ` : "") +
         (parts.length ? parts.join(" · ") : `<span>${T.no_changes}</span>`);
-      root.querySelector(".save").disabled = !(a + r + c) && !roChanged;
+      const busy = !!this._rediscovering;
+      root.querySelector(".save").disabled = busy || (!(a + r + c) && !roChanged);
+      root.querySelector(".head").classList.toggle("locked", busy);
+      root.querySelector(".tree").classList.toggle("locked", busy);
+      const redisc = root.querySelector("[data-rediscover]");
+      const dirty = !!(a + r + c) || roChanged;
+      redisc.disabled = busy || dirty;
+      redisc.title = dirty ? T.rediscover_dirty : T.rediscover_tip;
+      this._renderStatus();
     }
   }
 
@@ -789,9 +876,12 @@
     .error{margin:16px 0;padding:12px 14px;border-radius:8px;background:rgba(229,57,53,.12);border:1px solid var(--error-color,#e53935)}
     .stale{margin:4px 0 10px;padding:10px 12px;border-radius:8px;background:var(--error-color,#e53935);color:#fff;font-size:13px;font-weight:500}
     .disc{font-size:12px;color:var(--secondary-text-color,#9b9b9b)}
-    .times{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-    .vals.fail{color:var(--warning-color,#ffa000)}
-    .vals.busy::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:eta-spin 1s linear infinite}
+    .times{display:flex;flex-direction:column;align-items:flex-end;gap:2px;max-width:250px;text-align:right}
+    .disc.fail{color:var(--warning-color,#ffa000)}
+    .locked{pointer-events:none;opacity:.5}
+    .lnk:disabled{opacity:.4;cursor:default}
+    .lnk.redisc{color:var(--error-color,#e53935);font-weight:700}
+    .disc.busy::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:eta-spin 1s linear infinite}
     @keyframes eta-spin{to{transform:rotate(360deg)}}
     button{font:inherit;color:inherit;cursor:pointer}
     [hidden]{display:none!important}

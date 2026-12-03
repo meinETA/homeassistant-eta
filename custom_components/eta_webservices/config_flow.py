@@ -1,11 +1,9 @@
 """Adds config flow for ETA Sensors."""
 
 import asyncio
-import copy
 import ipaddress
 import logging
 import re
-import time
 from typing import Any
 
 import aiohttp
@@ -14,16 +12,14 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import callback
-from homeassistant.helpers import issue_registry as ir, selector
+from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
-import homeassistant.helpers.entity_registry as er
-from homeassistant.util import dt as dt_util, slugify
+from homeassistant.util import slugify
 
-from .api import EtaAPI, ETAEndpoint, MenuNode
+from .api import EtaAPI
 from .const import (
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
-    AUTO_SELECT_ALL_ENTITIES,
     BACKGROUND_DISCOVERY,
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
@@ -40,21 +36,18 @@ from .const import (
     INSTANCE_UUID,
     INVISIBLE_UNITS,
     MAX_PARALLEL_REQUESTS,
+    OPTIONS_ACTION_DECIMAL_PLACES,
     OPTIONS_ACTION_PARALLEL_ONLY,
     OPTIONS_ACTION_PLANT_DATA,
-    OPTIONS_ACTION_REDISCOVER_AND_UPDATE,
     OPTIONS_ACTION_RENAME_ENTITIES,
     OPTIONS_ACTION_SIDEBAR,
-    OPTIONS_ACTION_UPDATE_SELECTED,
     OPTIONS_UPDATE_ACTION,
-    PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
     PRESET,
     PRESET_RECOMMENDED,
     PRESETS,
     READ_ONLY,
     RENAME_PENDING_FROM,
-    REQUEST_SEMAPHORE,
     SIDEBAR_PANEL,
     STABLE_ID,
     SWITCHES_DICT,
@@ -62,9 +55,7 @@ from .const import (
     UPDATE_INTERVAL,
     WRITABLE_DICT,
 )
-from .entity_editor.menu_tree import async_save_menu_tree, async_save_values
-from .entity_editor.selection import async_remove_deselected_entities
-from .entity_editor.values import value_request_list
+from .entity_editor.rediscovery import rediscovery_running
 from .migration_restore import (
     MIGRATION_GUIDE_URL,
     RESTORE_SNAPSHOT_ID,
@@ -76,226 +67,6 @@ from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
 _HOSTNAME_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
-
-
-def _format_endpoint_label(endpoint: ETAEndpoint) -> str:
-    """Format a display label for an endpoint selector option."""
-    unit = endpoint.get("unit", "")
-    if unit and unit not in INVISIBLE_UNITS:
-        return f"{endpoint['friendly_name']} ({endpoint['value']} {unit})"
-    return f"{endpoint['friendly_name']} ({endpoint['value']})"
-
-
-def _build_discovered_entity_placeholders(
-    float_count: int,
-    switch_count: int,
-    text_count: int,
-    writable_count: int,
-    pending_count: int,
-) -> dict[str, str]:
-    """Build placeholders for discovered entity counts."""
-    total_count = (
-        float_count + switch_count + text_count + writable_count + pending_count
-    )
-    return {
-        "float_count": str(float_count),
-        "switch_count": str(switch_count),
-        "text_count": str(text_count),
-        "writable_count": str(writable_count),
-        "total_count": str(total_count),
-        "pending_count": str(pending_count),
-    }
-
-
-def _build_endpoint_selection_schema(
-    data: dict,
-    auto_select_default: bool = False,
-    defaults: dict | None = None,
-    read_only: bool = False,
-) -> dict:
-    """Build the voluptuous schema dict for the endpoint selection form.
-
-    Args:
-        data: The flow's data dict containing the sensor category dicts.
-        auto_select_default: Default value for the AUTO_SELECT_ALL_ENTITIES toggle.
-        defaults: Optional dict mapping CHOSEN_* const keys to pre-selected lists.
-        read_only: Read-only mode: no selector for writable entities.
-    """
-    defaults = defaults or {}
-    float_dict: dict[str, ETAEndpoint] = data[FLOAT_DICT]
-    switches_dict: dict[str, ETAEndpoint] = data[SWITCHES_DICT]
-    text_dict: dict[str, ETAEndpoint] = data[TEXT_DICT]
-    writable_dict: dict[str, ETAEndpoint] = data[WRITABLE_DICT]
-    pending_dict: dict[str, ETAEndpoint] = data.get(PENDING_DICT, {})
-
-    schema: dict = {
-        vol.Required(AUTO_SELECT_ALL_ENTITIES, default=auto_select_default): cv.boolean,
-        vol.Optional(
-            CHOSEN_FLOAT_SENSORS,
-            **(
-                {}
-                if CHOSEN_FLOAT_SENSORS not in defaults
-                else {"default": defaults[CHOSEN_FLOAT_SENSORS]}
-            ),
-        ): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[
-                    selector.SelectOptionDict(
-                        value=key, label=_format_endpoint_label(float_dict[key])
-                    )
-                    for key in float_dict
-                ],
-                mode=selector.SelectSelectorMode.DROPDOWN,
-                multiple=True,
-            )
-        ),
-        vol.Optional(
-            CHOSEN_SWITCHES,
-            **(
-                {}
-                if CHOSEN_SWITCHES not in defaults
-                else {"default": defaults[CHOSEN_SWITCHES]}
-            ),
-        ): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[
-                    selector.SelectOptionDict(
-                        value=key, label=_format_endpoint_label(switches_dict[key])
-                    )
-                    for key in switches_dict
-                ],
-                mode=selector.SelectSelectorMode.DROPDOWN,
-                multiple=True,
-            )
-        ),
-        vol.Optional(
-            CHOSEN_TEXT_SENSORS,
-            **(
-                {}
-                if CHOSEN_TEXT_SENSORS not in defaults
-                else {"default": defaults[CHOSEN_TEXT_SENSORS]}
-            ),
-        ): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[
-                    selector.SelectOptionDict(
-                        value=key, label=_format_endpoint_label(text_dict[key])
-                    )
-                    for key in text_dict
-                ],
-                mode=selector.SelectSelectorMode.DROPDOWN,
-                multiple=True,
-            )
-        ),
-        vol.Optional(
-            CHOSEN_WRITABLE_SENSORS,
-            **(
-                {}
-                if CHOSEN_WRITABLE_SENSORS not in defaults
-                else {"default": defaults[CHOSEN_WRITABLE_SENSORS]}
-            ),
-        ): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[
-                    selector.SelectOptionDict(
-                        value=key, label=_format_endpoint_label(writable_dict[key])
-                    )
-                    for key in writable_dict
-                ],
-                mode=selector.SelectSelectorMode.DROPDOWN,
-                multiple=True,
-            )
-        ),
-    }
-
-    if read_only:
-        schema = {k: v for k, v in schema.items() if k != CHOSEN_WRITABLE_SENSORS}
-
-    if pending_dict:
-        current_chosen_pending = defaults.get(
-            CHOSEN_PENDING_SENSORS, data.get(CHOSEN_PENDING_SENSORS, [])
-        )
-        schema[vol.Optional(CHOSEN_PENDING_SENSORS, default=current_chosen_pending)] = (
-            selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[
-                        selector.SelectOptionDict(
-                            value=key,
-                            label=f"{pending_dict[key]['friendly_name']} (pending — activates automatically)",
-                        )
-                        for key in pending_dict
-                    ],
-                    mode=selector.SelectSelectorMode.DROPDOWN,
-                    multiple=True,
-                )
-            )
-        )
-
-    return schema
-
-
-def _sanitize_selected_entity_ids(
-    selected_float_sensors: list[str],
-    selected_switches: list[str],
-    selected_text_sensors: list[str],
-    selected_writable_sensors: list[str],
-    selected_pending_sensors: list[str],
-) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
-    """Ensure selected entity IDs are unique across categories.
-
-    The same unique_id must never be selected in multiple regular sensor
-    categories, otherwise HA will reject duplicated entities on setup.
-    """
-    sanitized_float_sensors = list(dict.fromkeys(selected_float_sensors))
-    float_set = set(sanitized_float_sensors)
-
-    sanitized_switches = [
-        sensor_id
-        for sensor_id in dict.fromkeys(selected_switches)
-        if sensor_id not in float_set
-    ]
-    switch_set = set(sanitized_switches)
-
-    sanitized_text_sensors = [
-        sensor_id
-        for sensor_id in dict.fromkeys(selected_text_sensors)
-        if sensor_id not in float_set and sensor_id not in switch_set
-    ]
-    text_set = set(sanitized_text_sensors)
-    sanitized_pending_sensors = [
-        sensor_id
-        for sensor_id in dict.fromkeys(selected_pending_sensors)
-        if sensor_id not in float_set
-        and sensor_id not in switch_set
-        and sensor_id not in text_set
-    ]
-    sanitized_writable_sensors = list(dict.fromkeys(selected_writable_sensors))
-
-    removed_from_switches = len(selected_switches) - len(sanitized_switches)
-    removed_from_text_sensors = len(selected_text_sensors) - len(sanitized_text_sensors)
-    removed_from_pending_sensors = len(selected_pending_sensors) - len(
-        sanitized_pending_sensors
-    )
-    if (
-        removed_from_switches > 0
-        or removed_from_text_sensors > 0
-        or removed_from_pending_sensors > 0
-    ):
-        _LOGGER.info(
-            "Removed duplicate selected entity IDs across categories: "
-            "switches=%d, text_sensors=%d, pending_sensors=%d",
-            removed_from_switches,
-            removed_from_text_sensors,
-            removed_from_pending_sensors,
-        )
-
-    return (
-        sanitized_float_sensors,
-        sanitized_switches,
-        sanitized_text_sensors,
-        sanitized_writable_sensors,
-        sanitized_pending_sensors,
-    )
 
 
 def _is_invalid_host_input(host: str) -> bool:
@@ -619,31 +390,37 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
         return 1
 
 
+def _decimal_place_candidates(config: dict) -> list[str]:
+    """Return the chosen writable values the decimal-places option applies to.
+
+    Values with a custom unit (e.g. times) have no decimal places. Read-only
+    mode clears the chosen writable values on setup, so there are none then.
+    """
+    writable = config.get(WRITABLE_DICT)
+    if not isinstance(writable, dict):
+        return []
+    return [
+        uid
+        for uid in config.get(CHOSEN_WRITABLE_SENSORS) or []
+        if isinstance(writable.get(uid), dict)
+        and writable[uid].get("unit") not in CUSTOM_UNITS
+    ]
+
+
 class EtaOptionsFlowHandler(OptionsFlow):
-    """Blueprint config flow options handler."""
+    """Options of an entry.
+
+    The entities are chosen, and the terminal is searched again, in the entity
+    editor of the sidebar panel (entity_editor/), not here.
+    """
 
     @property
     def config_entry(self):  # noqa: D102
         return self.hass.config_entries.async_get_entry(self.handler)
 
     def __init__(self) -> None:
-        """Initialize HACS options flow."""
-        self.data = {}
-        self._errors = {}
-        self.update_sensor_values = False
-        self.enumerate_new_endpoints = False
-        self.auto_select_all_entities = False
-        self.max_parallel_requests = DEFAULT_MAX_PARALLEL_REQUESTS
-        self.update_interval = DEFAULT_UPDATE_INTERVAL
-        self.request_semaphore: asyncio.Semaphore | None = None
-        self.show_unavailable_sensor_warning = False
-        self.advanced_options_writable_sensors = []
-        self._options_update_task: asyncio.Task | None = None
-        self._options_update_error: str | None = None
-        self._pending_init_error: str | None = None
-        # menu tree and end time of a rediscovery; stored when the options are saved
-        self._rediscovered_tree: list[MenuNode] = []
-        self._rediscovered_at: str | None = None
+        """Initialize the options flow."""
+        self._errors: dict[str, str] = {}
 
     def _get_runtime_config(self) -> dict | None:
         """Return the loaded runtime config for this entry if available."""
@@ -653,106 +430,112 @@ class EtaOptionsFlowHandler(OptionsFlow):
             return None
         return domain_data.get(config_entry.entry_id)
 
-    async def _get_possible_endpoints_with_progress(
-        self, host, port, force_legacy_mode, progress_callback=None
-    ):
-        session = async_get_clientsession(self.hass)
-        eta_client = EtaAPI(
-            session,
-            host,
-            port,
-            max_concurrent_requests=self.data.get(
-                MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS
-            ),
-            request_semaphore=self.request_semaphore,
-        )
-        current_data = self._get_runtime_config()
-        if current_data is not None:
-            # Set a timestamp in the runtime config to signal coordinators to pause updates during endpoint discovery.
-            # Do not use a semaphore here because it is not guaranteed to be released if the task is cancelled.
-            current_data[PAUSE_COORDINATORS_START_TIMESTAMP] = time.time()
-        float_dict = {}
-        switches_dict = {}
-        text_dict = {}
-        writable_dict = {}
-        pending_dict = {}
-        menu_tree: list[MenuNode] = []
-        stable_id = (current_data or self.data).get(STABLE_ID)
-        new_api_version = await eta_client.get_all_sensors(
-            force_legacy_mode,
-            float_dict,
-            switches_dict,
-            text_dict,
-            writable_dict,
-            pending_dict,
-            progress_callback=progress_callback,
-            stable_id=stable_id,
-            menu_tree=menu_tree,
-        )
-        self._rediscovered_tree = menu_tree
-        self._rediscovered_at = dt_util.utcnow().isoformat()
-        if current_data is not None:
-            current_data[PAUSE_COORDINATORS_START_TIMESTAMP] = None
-
-        if not new_api_version:
-            self._errors["base"] = "legacy_mode_selected"
-
-        return float_dict, switches_dict, text_dict, writable_dict, pending_dict
-
-    def _on_options_progress(self, message: str, progress: float | None) -> None:
-        """Forward options progress updates to HA's progress tracking."""
-        _LOGGER.debug("Options progress: %s", message)
-        if progress is not None:
-            self.async_update_progress(progress)
-
     async def async_step_init(self, user_input=None):  # noqa: D102
         self._errors = {}
-        if self._pending_init_error is not None:
-            self._errors["base"] = self._pending_init_error
-            self._pending_init_error = None
         current_data = self._get_runtime_config()
         if current_data is None:
             return self.async_abort(reason="integration_busy")
-        if current_data.get(BACKGROUND_DISCOVERY):
-            # A second discovery would run in parallel, and saving the options
-            # would reload the entry and cancel the running one.
+        if current_data.get(BACKGROUND_DISCOVERY) or rediscovery_running(
+            self.hass, self.handler
+        ):
+            # Saving the options would reload the entry and cancel the discovery.
             return self.async_abort(reason="discovery_running")
-        self.max_parallel_requests = current_data.get(
-            MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS
-        )
-        self.request_semaphore = current_data.get(REQUEST_SEMAPHORE)
-        self.update_interval = current_data.get(
-            UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL
-        )
 
         if user_input is not None:
             selected_action = user_input[OPTIONS_UPDATE_ACTION]
-
             if selected_action == OPTIONS_ACTION_RENAME_ENTITIES:
                 return await self.async_step_rename_entities()
             if selected_action == OPTIONS_ACTION_SIDEBAR:
                 return await self.async_step_sidebar()
             if selected_action == OPTIONS_ACTION_PLANT_DATA:
                 return await self.async_step_plant_data()
+            if selected_action == OPTIONS_ACTION_DECIMAL_PLACES:
+                return await self.async_step_decimal_places()
+            return await self.async_step_parallel_requests()
 
-            self.update_sensor_values = selected_action in (
-                OPTIONS_ACTION_UPDATE_SELECTED,
-                OPTIONS_ACTION_REDISCOVER_AND_UPDATE,
+        action_options = [OPTIONS_ACTION_PARALLEL_ONLY]
+        if _decimal_place_candidates(current_data):
+            action_options.append(OPTIONS_ACTION_DECIMAL_PLACES)
+        action_options += [OPTIONS_ACTION_SIDEBAR, OPTIONS_ACTION_PLANT_DATA]
+        # Offer the one-time v2 migration only while still on the IP-based scheme.
+        if not current_data.get(CONF_NAME):
+            action_options.append(OPTIONS_ACTION_RENAME_ENTITIES)
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        OPTIONS_UPDATE_ACTION,
+                        default=OPTIONS_ACTION_PARALLEL_ONLY,
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=action_options,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                            multiple=False,
+                            translation_key="options_update_action",
+                        )
+                    ),
+                }
+            ),
+            errors=self._errors,
+        )
+
+    async def async_step_decimal_places(self, user_input=None):
+        """Choose writable values whose decimal places are handled (a hack)."""
+        current_data = self._get_runtime_config()
+        if current_data is None:
+            return self.async_abort(reason="integration_busy")
+        entry = self.config_entry
+        candidates = _decimal_place_candidates(current_data)
+
+        if user_input is not None:
+            chosen = [
+                uid
+                for uid in user_input.get(
+                    ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION, []
+                )
+                if uid in candidates
+            ]
+            return self.async_create_entry(
+                title="",
+                data={
+                    **entry.options,
+                    ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: chosen,
+                },
             )
-            self.enumerate_new_endpoints = (
-                selected_action == OPTIONS_ACTION_REDISCOVER_AND_UPDATE
-            )
 
-            if not self.update_sensor_values and not self.enumerate_new_endpoints:
-                return await self.async_step_parallel_requests()
+        writable = current_data[WRITABLE_DICT]
+        stored = (
+            current_data.get(ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION) or []
+        )
 
-            self._options_update_error = None
-            self._options_update_task = self.hass.async_create_task(
-                self._async_prepare_entity_selection()
-            )
-            return await self.async_step_prepare_entities()
+        def label(uid: str) -> str:
+            endpoint = writable[uid]
+            unit = endpoint.get("unit", "")
+            unit = "" if unit in INVISIBLE_UNITS else f" {unit}"
+            return f"{endpoint['friendly_name']} ({endpoint.get('value')}{unit})"
 
-        return await self._show_initial_option_screen()
+        return self.async_show_form(
+            step_id="decimal_places",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
+                        default=[uid for uid in stored if uid in candidates],
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(value=uid, label=label(uid))
+                                for uid in candidates
+                            ],
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                            multiple=True,
+                        )
+                    ),
+                }
+            ),
+        )
 
     async def async_step_sidebar(self, user_input=None):
         """Show or hide the plant card as its own sidebar entry.
@@ -850,6 +633,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 CHOSEN_TEXT_SENSORS,
                 CHOSEN_WRITABLE_SENSORS,
                 CHOSEN_PENDING_SENSORS,
+                ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
             ):
                 lst = data.get(chosen_name)
                 if isinstance(lst, list):
@@ -872,80 +656,6 @@ class EtaOptionsFlowHandler(OptionsFlow):
                     vol.Required(
                         CONF_NAME, default=entry.data.get(CONF_NAME, "")
                     ): vol.All(str, vol.Length(min=1)),
-                }
-            ),
-            errors=self._errors,
-        )
-
-    async def async_step_prepare_entities(self, user_input=None):
-        """Show progress while preparing entity data in the options flow."""
-        if self._options_update_task is None:
-            return await self.async_step_init()
-
-        if not self._options_update_task.done():
-            return self.async_show_progress(
-                step_id="prepare_entities",
-                progress_action="prepare_entities",
-                progress_task=self._options_update_task,
-            )
-
-        if self._options_update_error is not None:
-            self._pending_init_error = self._options_update_error
-            self._options_update_task = None
-            self._options_update_error = None
-            return self.async_show_progress_done(next_step_id="init")
-
-        self._options_update_task = None
-        return self.async_show_progress_done(next_step_id="user")
-
-    async def _async_prepare_entity_selection(self) -> None:
-        """Prepare endpoint data in a background task for the options flow."""
-        try:
-            await self._prepare_data_structures()
-        except asyncio.CancelledError:
-            self._options_update_error = None
-            raise
-        except Exception:
-            _LOGGER.exception("Exception while preparing options data structures")
-            self._options_update_error = (
-                "endpoint_discovery_failed"
-                if self.enumerate_new_endpoints
-                else "value_update_error"
-            )
-            self._on_options_progress("Background preparation failed", None)
-
-    async def _show_initial_option_screen(self):
-        """Show the initial option form."""
-        current_data = self._get_runtime_config()
-        if current_data is None:
-            return self.async_abort(reason="integration_busy")
-
-        action_options = [
-            OPTIONS_ACTION_PARALLEL_ONLY,
-            OPTIONS_ACTION_UPDATE_SELECTED,
-            OPTIONS_ACTION_REDISCOVER_AND_UPDATE,
-            OPTIONS_ACTION_SIDEBAR,
-            OPTIONS_ACTION_PLANT_DATA,
-        ]
-        # Offer the one-time v2 migration only while still on the IP-based scheme.
-        if not current_data.get(CONF_NAME):
-            action_options.append(OPTIONS_ACTION_RENAME_ENTITIES)
-
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        OPTIONS_UPDATE_ACTION,
-                        default=OPTIONS_ACTION_PARALLEL_ONLY,
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=action_options,
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                            multiple=False,
-                            translation_key="options_update_action",
-                        )
-                    ),
                 }
             ),
             errors=self._errors,
@@ -1028,542 +738,4 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 }
             ),
             errors=self._errors,
-        )
-
-    async def _update_sensor_values(self):
-        session = async_get_clientsession(self.hass)
-        eta_client = EtaAPI(
-            session,
-            self.data[CONF_HOST],
-            self.data[CONF_PORT],
-            max_concurrent_requests=self.data[MAX_PARALLEL_REQUESTS],
-            request_semaphore=self.request_semaphore,
-        )
-
-        # first request the values for all possible sensors
-        all_data = await eta_client.get_all_data(value_request_list(self.data))
-        if all_data:
-            # the entity editor shows the stored values over the config values
-            await async_save_values(
-                self.hass, self.handler, all_data, dt_util.utcnow().isoformat()
-            )
-
-        # then loop through our lists of sensors and update the values
-        for category_key in [FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT]:
-            for entity in list(self.data[category_key].keys()):
-                if self.data[category_key][entity]["url"] not in all_data:
-                    _LOGGER.error(
-                        "Exception while updating the value for endpoint '%s' (%s)",
-                        self.data[category_key][entity]["friendly_name"],
-                        self.data[category_key][entity]["url"],
-                    )
-                    self._errors["base"] = "value_update_error"
-                else:
-                    self.data[category_key][entity]["value"] = all_data[
-                        self.data[category_key][entity]["url"]
-                    ]
-
-    def _verify_pending_sensors(
-        self,
-        new_pending_sensors: dict,
-        new_float_sensors: dict,
-        current_float_sensors: dict,
-    ) -> int:
-        # Pending sensors which are already available as regular sensors can be removed from the pending sensors list
-        deleted_pending_count = 0
-        for key in list(new_pending_sensors.keys()):
-            # Pending sensors will only be promoted to float sensors, so we don't need to check the other sensor categories here
-            if key in current_float_sensors:
-                del new_pending_sensors[key]
-                new_float_sensors[key] = current_float_sensors[key]
-                deleted_pending_count += 1
-
-        _LOGGER.info(
-            "Verified pending sensors, removed %i sensors which are now available as regular sensors from the pending sensors list",
-            deleted_pending_count,
-        )
-        return deleted_pending_count
-
-    def _handle_new_sensors(
-        self,
-        new_float_sensors: dict,
-        new_switches: dict,
-        new_text_sensors: dict,
-        new_writable_sensors: dict,
-        new_pending_sensors: dict,
-    ) -> dict[str, ETAEndpoint]:
-        added_sensors: dict[str, ETAEndpoint] = {}
-        # Add newly detected sensors to the lists of available sensors
-        category_mapping = [
-            (new_float_sensors, FLOAT_DICT),
-            (new_switches, SWITCHES_DICT),
-            (new_text_sensors, TEXT_DICT),
-            (new_writable_sensors, WRITABLE_DICT),
-            (new_pending_sensors, PENDING_DICT),
-        ]
-
-        for new_dict, category_key in category_mapping:
-            for key, value in new_dict.items():
-                if key not in self.data[category_key]:
-                    added_sensors[key] = value
-                    self.data[category_key][key] = value
-
-        return added_sensors
-
-    def _handle_deleted_sensors(
-        self,
-        new_float_sensors: dict,
-        new_switches: dict,
-        new_text_sensors: dict,
-        new_writable_sensors: dict,
-        new_pending_sensors: dict,
-    ) -> tuple[dict[str, dict], dict[str, dict]]:
-
-        unavailable_sensors: dict[str, dict] = {}
-        moved_sensors: dict[str, dict] = {}
-
-        standard_categories = [
-            (FLOAT_DICT, CHOSEN_FLOAT_SENSORS, new_float_sensors),
-            (SWITCHES_DICT, CHOSEN_SWITCHES, new_switches),
-            (TEXT_DICT, CHOSEN_TEXT_SENSORS, new_text_sensors),
-            (WRITABLE_DICT, CHOSEN_WRITABLE_SENSORS, new_writable_sensors),
-            (PENDING_DICT, CHOSEN_PENDING_SENSORS, new_pending_sensors),
-        ]
-
-        # Delete sensors which are no longer available; loop over a copy of the
-        # keys so items can be removed in-place.
-        for category_key, chosen_key, new_dict in standard_categories:
-            for key in list(self.data[category_key].keys()):
-                if key not in new_dict:
-                    if key in self.data[chosen_key]:
-                        # Remove the sensor from the list of chosen sensors
-                        # If the sensor has been moved to a different category, it will still be removed
-                        # but added back to the correct category in `async_step_user`
-                        self.data[chosen_key].remove(key)
-                    unavailable_sensors[key] = self.data[category_key][key]
-                    unavailable_sensors[key]["old_category"] = category_key
-                    self.show_unavailable_sensor_warning = True
-                    del self.data[category_key][key]
-
-        # Check if any of the unavailable sensors have been moved to a different category, and handle them accordingly
-        for key in list(unavailable_sensors.keys()):
-            for category_key, _, new_dict in standard_categories:
-                if (
-                    category_key != unavailable_sensors[key]["old_category"]
-                    and key in new_dict
-                ):
-                    # The sensor has been moved to a different category
-                    moved_sensors[key] = unavailable_sensors[key]
-                    moved_sensors[key]["new_category"] = category_key
-                    del unavailable_sensors[key]
-                    break  # break out of the inner loop once a moved sensor has been found
-
-        return unavailable_sensors, moved_sensors
-
-    def _log_sensor_list_changes(
-        self,
-        added_sensors: dict[str, ETAEndpoint],
-        unavailable_sensors: dict[str, dict],
-        moved_sensors: dict[str, dict],
-    ):
-        standard_category_strings = {
-            FLOAT_DICT: "float sensors",
-            SWITCHES_DICT: "switches",
-            TEXT_DICT: "text sensors",
-            WRITABLE_DICT: "writable sensors",
-            PENDING_DICT: "pending sensors",
-        }
-
-        for key in list(added_sensors.keys()):
-            if key in moved_sensors:
-                del added_sensors[key]
-
-        if len(added_sensors) > 0:
-            added_sensor_string = ",\n".join(
-                f"{key} ({value['friendly_name']})"
-                for key, value in added_sensors.items()
-            )
-            _LOGGER.warning(
-                "Added %i new sensors:\n%s",
-                len(added_sensors),
-                added_sensor_string,
-            )
-
-        if len(unavailable_sensors) > 0:
-            unavailable_sensor_string = ",\n".join(
-                f"{key} ({value['friendly_name']})"
-                for key, value in unavailable_sensors.items()
-            )
-            _LOGGER.warning(
-                "Removed %i unavailable sensors:\n%s",
-                len(unavailable_sensors),
-                unavailable_sensor_string,
-            )
-        if len(moved_sensors) > 0:
-            moved_sensor_string = ",\n".join(
-                f"{key} ({value['friendly_name']}): {standard_category_strings.get(value['old_category'])} -> {standard_category_strings.get(value['new_category'])}"
-                for key, value in moved_sensors.items()
-            )
-            _LOGGER.warning(
-                "Moved %i sensor categories:\n%s",
-                len(moved_sensors),
-                moved_sensor_string,
-            )
-
-    def _handle_sensor_value_updates_from_enumeration(
-        self,
-        new_float_sensors: dict,
-        new_switches: dict,
-        new_text_sensors: dict,
-        new_writable_sensors: dict,
-        new_pending_sensors: dict,
-    ):
-        try:
-            for key in self.data[FLOAT_DICT]:
-                self.data[FLOAT_DICT][key] = new_float_sensors[key]
-            for key in self.data[SWITCHES_DICT]:
-                self.data[SWITCHES_DICT][key] = new_switches[key]
-            for key in self.data[TEXT_DICT]:
-                self.data[TEXT_DICT][key] = new_text_sensors[key]
-            for key in self.data[WRITABLE_DICT]:
-                self.data[WRITABLE_DICT][key] = new_writable_sensors[key]
-            for key in self.data[PENDING_DICT]:
-                self.data[PENDING_DICT][key] = new_pending_sensors[key]
-        except Exception:
-            _LOGGER.exception("Exception while updating sensor values")
-
-    async def _prepare_data_structures(self):
-        current_data = self._get_runtime_config()
-        if current_data is None:
-            raise RuntimeError("Integration runtime config is unavailable")
-        self._on_options_progress("Loading current configuration", 0.05)
-
-        # Make a copy of the data structure to make sure we don't alter the original data
-        for key in [
-            CONF_HOST,
-            CONF_PORT,
-            FLOAT_DICT,
-            SWITCHES_DICT,
-            TEXT_DICT,
-            WRITABLE_DICT,
-            PENDING_DICT,
-            CHOSEN_FLOAT_SENSORS,
-            CHOSEN_SWITCHES,
-            CHOSEN_TEXT_SENSORS,
-            CHOSEN_WRITABLE_SENSORS,
-            CHOSEN_PENDING_SENSORS,
-            FORCE_LEGACY_MODE,
-        ]:
-            self.data[key] = copy.copy(current_data[key])
-        # Entries migrated from config version 1 stored WRITABLE_DICT as a list.
-        for key in [FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT, PENDING_DICT]:
-            if not isinstance(self.data[key], dict):
-                self.data[key] = {}
-        (
-            self.data[CHOSEN_FLOAT_SENSORS],
-            self.data[CHOSEN_SWITCHES],
-            self.data[CHOSEN_TEXT_SENSORS],
-            self.data[CHOSEN_WRITABLE_SENSORS],
-            self.data[CHOSEN_PENDING_SENSORS],
-        ) = _sanitize_selected_entity_ids(
-            # Normalize historic options data before applying updates.
-            self.data[CHOSEN_FLOAT_SENSORS],
-            self.data[CHOSEN_SWITCHES],
-            self.data[CHOSEN_TEXT_SENSORS],
-            self.data[CHOSEN_WRITABLE_SENSORS],
-            self.data[CHOSEN_PENDING_SENSORS],
-        )
-        # ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION can be unset, so we have to handle it separately
-        self.data[ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION] = (
-            current_data.get(ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION, [])
-        )
-        # set in the entity editor; the options saved below must keep it
-        self.data[READ_ONLY] = is_read_only(current_data)
-        self.data[MAX_PARALLEL_REQUESTS] = self.max_parallel_requests
-        self.data[UPDATE_INTERVAL] = self.update_interval
-        self._on_options_progress("Loaded current configuration", 0.1)
-
-        if self.enumerate_new_endpoints:
-            _LOGGER.info("Discovering new endpoints")
-            self._on_options_progress("Rediscovering available entities", 0.15)
-            (
-                new_float_sensors,
-                new_switches,
-                new_text_sensors,
-                new_writable_sensors,
-                new_pending_sensors,
-            ) = await self._get_possible_endpoints_with_progress(
-                self.data[CONF_HOST],
-                self.data[CONF_PORT],
-                self.data[FORCE_LEGACY_MODE],
-                progress_callback=self._on_options_progress,
-            )
-
-            self._verify_pending_sensors(
-                new_pending_sensors, new_float_sensors, self.data[FLOAT_DICT]
-            )
-
-            added_sensors = self._handle_new_sensors(
-                new_float_sensors,
-                new_switches,
-                new_text_sensors,
-                new_writable_sensors,
-                new_pending_sensors,
-            )
-            self._on_options_progress("Processed newly discovered entities", 0.92)
-
-            deleted_sensors, moved_sensors = self._handle_deleted_sensors(
-                new_float_sensors,
-                new_switches,
-                new_text_sensors,
-                new_writable_sensors,
-                new_pending_sensors,
-            )
-            self._on_options_progress("Processed unavailable entities", 0.95)
-
-            self._log_sensor_list_changes(added_sensors, deleted_sensors, moved_sensors)
-
-            self._handle_sensor_value_updates_from_enumeration(
-                new_float_sensors,
-                new_switches,
-                new_text_sensors,
-                new_writable_sensors,
-                new_pending_sensors,
-            )
-            _LOGGER.info("Updated sensor values")
-            self._on_options_progress("Updated values for rediscovered entities", 0.98)
-
-        elif self.update_sensor_values:
-            # Update current sensor values only if requested and no re-enumeration is running.
-            self._on_options_progress("Refreshing values of selected entities", 0.3)
-            await self._update_sensor_values()
-            self._on_options_progress(
-                "Finished refreshing selected entity values", 0.98
-            )
-
-        self._on_options_progress("Preparation finished", 1.0)
-
-    async def async_step_user(self, user_input=None):
-        """Manage the options."""
-        if self._get_runtime_config() is None:
-            return self.async_abort(reason="integration_busy")
-
-        entity_registry = er.async_get(self.hass)
-        entries = er.async_entries_for_config_entry(
-            entity_registry,
-            self.config_entry.entry_id,  # pyright: ignore[reportOptionalMemberAccess]
-        )
-
-        # If a sensor has been moved to a different category when updating the lists of sensors, it will is deleted from the chosen_*_sensors lists.
-        # However, if the entity id is still the same the sensor may be moved to the correct category here.
-        entity_map_sensors = {
-            e.unique_id: e for e in entries if e.unique_id in self.data[FLOAT_DICT]
-        }
-        entity_map_switches = {
-            e.unique_id: e for e in entries if e.unique_id in self.data[SWITCHES_DICT]
-        }
-        entity_map_text_sensors = {
-            e.unique_id: e for e in entries if e.unique_id in self.data[TEXT_DICT]
-        }
-        entity_map_writable_sensors = {
-            e.unique_id: e for e in entries if e.unique_id in self.data[WRITABLE_DICT]
-        }
-
-        if user_input is not None:
-            self.auto_select_all_entities = user_input.get(
-                AUTO_SELECT_ALL_ENTITIES, False
-            )
-            if self.auto_select_all_entities:
-                selected_float_sensors = list(self.data[FLOAT_DICT].keys())
-                selected_switches = list(self.data[SWITCHES_DICT].keys())
-                selected_text_sensors = list(self.data[TEXT_DICT].keys())
-                selected_writable_sensors = list(self.data[WRITABLE_DICT].keys())
-                selected_pending_sensors = list(self.data.get(PENDING_DICT, {}).keys())
-            else:
-                selected_float_sensors = user_input.get(CHOSEN_FLOAT_SENSORS, [])
-                selected_switches = user_input.get(CHOSEN_SWITCHES, [])
-                selected_text_sensors = user_input.get(CHOSEN_TEXT_SENSORS, [])
-                selected_writable_sensors = user_input.get(CHOSEN_WRITABLE_SENSORS, [])
-                selected_pending_sensors = user_input.get(CHOSEN_PENDING_SENSORS, [])
-
-            if is_read_only(self.data):
-                # read-only mode: no writable entities (also with "select all")
-                selected_writable_sensors = []
-            (
-                selected_float_sensors,
-                selected_switches,
-                selected_text_sensors,
-                selected_writable_sensors,
-                selected_pending_sensors,
-            ) = _sanitize_selected_entity_ids(
-                # Prevent cross-category duplicates from being written back via options.
-                selected_float_sensors,
-                selected_switches,
-                selected_text_sensors,
-                selected_writable_sensors,
-                selected_pending_sensors,
-            )
-            async_remove_deselected_entities(
-                self.hass,
-                self.config_entry.entry_id,  # pyright: ignore[reportOptionalMemberAccess]
-                self.data,
-                {
-                    CHOSEN_FLOAT_SENSORS: selected_float_sensors,
-                    CHOSEN_SWITCHES: selected_switches,
-                    CHOSEN_TEXT_SENSORS: selected_text_sensors,
-                    CHOSEN_WRITABLE_SENSORS: selected_writable_sensors,
-                },
-            )
-
-            data = {
-                CHOSEN_FLOAT_SENSORS: selected_float_sensors,
-                CHOSEN_SWITCHES: selected_switches,
-                CHOSEN_TEXT_SENSORS: selected_text_sensors,
-                CHOSEN_WRITABLE_SENSORS: selected_writable_sensors,
-                CHOSEN_PENDING_SENSORS: selected_pending_sensors,
-                FLOAT_DICT: self.data[FLOAT_DICT],
-                SWITCHES_DICT: self.data[SWITCHES_DICT],
-                TEXT_DICT: self.data[TEXT_DICT],
-                WRITABLE_DICT: self.data[WRITABLE_DICT],
-                PENDING_DICT: self.data[PENDING_DICT],
-                MAX_PARALLEL_REQUESTS: self.data[MAX_PARALLEL_REQUESTS],
-                UPDATE_INTERVAL: self.data[UPDATE_INTERVAL],
-                CONF_HOST: self.data[CONF_HOST],
-                CONF_PORT: self.data[CONF_PORT],
-                ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: self.data[
-                    ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION
-                ],
-                FORCE_LEGACY_MODE: self.data[FORCE_LEGACY_MODE],
-                READ_ONLY: is_read_only(self.data),
-            }
-
-            # The selection was reviewed, so the reselect hint after a rename is done.
-            ir.async_delete_issue(self.hass, DOMAIN, f"rename_reselect_{self.handler}")
-
-            # only show advanced options for writable sensors that do not have a custom unit like time sensors
-            self.advanced_options_writable_sensors = [
-                entity
-                for entity in data[CHOSEN_WRITABLE_SENSORS]
-                if data[WRITABLE_DICT][entity]["unit"] not in CUSTOM_UNITS
-            ]
-
-            # If the user selected at least one writable sensor, show
-            # an additional options page to configure advanced settings.
-            if len(self.advanced_options_writable_sensors) > 0:
-                # store interim data and show extra options step
-                self.data = data
-                return await self.async_step_advanced_options()
-
-            await self._async_store_rediscovered_tree()
-            return self.async_create_entry(title="", data=data)
-
-        return await self._show_config_form_endpoint(
-            list(entity_map_sensors.keys()),
-            list(entity_map_switches.keys()),
-            list(entity_map_text_sensors.keys()),
-            list(entity_map_writable_sensors.keys()),
-        )
-
-    async def async_step_advanced_options(self, user_input=None):
-        """Handle the advanced options step (only if writable sensors are selected for now)."""
-
-        if user_input is not None:
-            self.data[ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION] = user_input[
-                ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION
-            ]
-
-            await self._async_store_rediscovered_tree()
-            return self.async_create_entry(title="", data=self.data)
-
-        return await self._show_advanced_options_screen()
-
-    async def _async_store_rediscovered_tree(self) -> None:
-        """Store the menu tree of a rediscovery together with the saved options.
-
-        Only called when the options are saved, so an aborted flow keeps the old
-        tree, which still fits the old endpoint data.
-        """
-        if not self._rediscovered_tree:
-            return
-        try:
-            await async_save_menu_tree(
-                self.hass,
-                self.handler,
-                self._rediscovered_tree,
-                last_discovery=self._rediscovered_at,
-            )
-        except Exception:
-            _LOGGER.exception("Storing the menu tree failed")
-
-    async def _show_advanced_options_screen(self):
-        """Show the extra options form for writable sensors."""
-
-        # don't show errors from previous pages here
-        self._errors = {}
-
-        writable_dict = self.data[WRITABLE_DICT]
-
-        return self.async_show_form(
-            step_id="advanced_options",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
-                        default=self.data.get(
-                            ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION, []
-                        ),
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(
-                                    value=key,
-                                    label=f"{writable_dict[key]['friendly_name']} ({writable_dict[key]['value']} {writable_dict[key]['unit'] if writable_dict[key]['unit'] not in INVISIBLE_UNITS else ''})",
-                                )
-                                for key in self.advanced_options_writable_sensors
-                            ],
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                            multiple=True,
-                        )
-                    ),
-                }
-            ),
-            errors=self._errors,
-        )
-
-    async def _show_config_form_endpoint(
-        self,
-        current_chosen_sensors,
-        current_chosen_switches,
-        current_chosen_text_sensors,
-        current_chosen_writable_sensors,
-    ):
-        """Show the configuration form to select which endpoints should become entities."""
-        if self.show_unavailable_sensor_warning:
-            self._errors["base"] = "unavailable_sensors"
-
-        count_placeholders = _build_discovered_entity_placeholders(
-            len(self.data[FLOAT_DICT]),
-            len(self.data[SWITCHES_DICT]),
-            len(self.data[TEXT_DICT]),
-            len(self.data[WRITABLE_DICT]),
-            len(self.data.get(PENDING_DICT, {})),
-        )
-        # Pending sensors don't have HA entities yet, so read their selection from local data
-        defaults = {
-            CHOSEN_FLOAT_SENSORS: current_chosen_sensors,
-            CHOSEN_SWITCHES: current_chosen_switches,
-            CHOSEN_TEXT_SENSORS: current_chosen_text_sensors,
-            CHOSEN_WRITABLE_SENSORS: current_chosen_writable_sensors,
-        }
-        schema = _build_endpoint_selection_schema(
-            self.data,
-            auto_select_default=self.auto_select_all_entities,
-            defaults=defaults,
-            read_only=is_read_only(self.data),
-        )
-        return self.async_show_form(
-            step_id="user",
-            data_schema=vol.Schema(schema),
-            errors=self._errors,
-            description_placeholders=count_placeholders,
         )

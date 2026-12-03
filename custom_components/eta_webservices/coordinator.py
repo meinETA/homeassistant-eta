@@ -129,7 +129,7 @@ class ETAErrorUpdateCoordinator(DataUpdateCoordinator[list[ETAError]]):
             is not None
             and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
         ):
-            # Skip updates if the coordinators are paused because of a rediscovery in the options flow.
+            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
             _LOGGER.debug("Skipping error update because coordinators are paused")
             return []
 
@@ -254,7 +254,7 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
             is not None
             and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
         ):
-            # Skip updates if the coordinators are paused because of a rediscovery in the options flow.
+            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
             _LOGGER.debug("Skipping sensor update because coordinators are paused")
             return {}
 
@@ -347,7 +347,7 @@ class ETAWritableUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str]]
             is not None
             and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
         ):
-            # Skip updates if the coordinators are paused because of a rediscovery in the options flow.
+            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
             _LOGGER.debug("Skipping writable update because coordinators are paused")
             return {}
 
@@ -391,7 +391,7 @@ class ETAPendingNodeCoordinator(DataUpdateCoordinator[bool]):
         self.session = async_get_clientsession(hass)
         self.max_parallel_requests = int(config.get(MAX_PARALLEL_REQUESTS, 5))
         self.request_semaphore = config.get(REQUEST_SEMAPHORE)
-        # Keep a live reference so config_flow rediscoveries update us automatically.
+        # Keep a live reference so changes of the runtime config reach us automatically.
         self.pending_dict: dict[str, ETAEndpoint] = config.get(PENDING_DICT, {})
 
         super().__init__(
@@ -430,7 +430,7 @@ class ETAPendingNodeCoordinator(DataUpdateCoordinator[bool]):
             is not None
             and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
         ):
-            # Skip updates if the coordinators are paused because of a rediscovery in the options flow.
+            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
             _LOGGER.debug(
                 "Skipping pending sensor update because coordinators are paused"
             )

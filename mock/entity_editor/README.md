@@ -32,6 +32,9 @@ The dashed buttons in the top bar switch between German/English and light/dark. 
 | `refresh=fresh` | the stored values are current: no refresh (by default, the values are refreshed after 2 s and every number goes up by 1) |
 | `refresh=fail` | the value refresh fails after 2 s; the old values stay |
 | `refresh_delay=0` | the refresh takes this many milliseconds instead of 2000 |
+| `rediscover=fail` | "Rediscover" in the footer fails at 40 % (by default it finishes after about 3 s with 3 new, 1 removed and 2 moved values and reloads the tree) |
+| `rediscover_ms=0` | milliseconds per 10 % step of the rediscovery instead of 300; `sync` runs it all at once (screenshots of the end states) |
+| `demo=rediscover` | press "Rediscover" right away (confirms the question) |
 
 Example: `http://localhost:8000/mock/entity_editor/?open=1&demo=readonly&save=1`
 
@@ -51,6 +54,7 @@ The fake `hass` answers the websocket commands of `entity_editor/websocket.py`:
   - `recommended` is a list of URIs.
   - `stale_count` is the number of stored values missing in the menu; `last_discovery` and `values_updated_at` (time of the shown values) are ISO times or `null`.
 - `eta_webservices/entity_values/subscribe` (via `hass.connection.subscribeMessage`) → events `{refreshing: true}`, then `{refreshing: false, values: {uri: value}, updated_at}` or `{refreshing: false, error: true, updated_at}`. The integration only refreshes values older than 30 minutes; otherwise the first event carries the current values.
+- `eta_webservices/entity_rediscover` → `{}`; starts a rediscovery in the background. The subscription then sends `{rediscovery: "running", progress}`, and `{rediscovery: "finished", added, removed, moved}` once the integration is loaded again (the editor reloads the tree), or `{rediscovery: "failed"}`. `entity_tree` returns `rediscovering: true` while one runs.
 - `eta_webservices/entity_selection/save` with `{selection: {chosen_*...}, read_only}` → `{changed}`.
 
 Chosen ids that aren't in the tree are sent back unchanged. In read-only mode, writable entities are removed and switches stay selectable; the integration creates them as binary sensors and refuses every write to the terminal.
