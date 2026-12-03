@@ -317,7 +317,7 @@
   };
   // value roles shown with a short label (same unit as the main value)
   const LABELLED = ["flue_gas", "return", "room", "spread"];
-  const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "unavailable", "unknown"];
+  const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "pronto", "spento", "unavailable", "unknown"];
   const ON = ["ein", "an", "on", "true", "läuft", "running"];
   const CONSUMERS = ["heating_circuit", "external_demand", "fwm", "dhw", "unknown"];
   // picture of an other heat source by the name given on the terminal (German, English and Italian)
