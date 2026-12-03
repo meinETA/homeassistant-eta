@@ -64,8 +64,12 @@
   // Fake hass: answers the websocket commands from the fixture data.
   // ?stale=N fakes N stored values missing in the menu, ?error=<code> a failing load,
   // ?refresh=fresh|fail current values / a failing value refresh (default: refresh after 2 s).
+  // ?rediscover=fail makes the rediscovery fail (default: done after about 3 s).
   const params = new URLSearchParams(location.search);
-  const state = { selection: structuredClone(window.ETA_MOCK.selection), read_only: window.ETA_MOCK.read_only };
+  const state = {
+    selection: structuredClone(window.ETA_MOCK.selection), read_only: window.ETA_MOCK.read_only,
+    last_discovery: "2026-12-01T18:30:00+00:00", rediscovering: false, sub: null,
+  };
   const hass = {
     language: "en",
     locale: { language: "en" },
@@ -76,9 +80,39 @@
         if (params.get("error")) throw { code: params.get("error"), message: "mock error " + params.get("error") };
         return {
           ...window.ETA_MOCK, selection: structuredClone(state.selection), read_only: state.read_only,
-          stale_count: +(params.get("stale") || 0), last_discovery: "2026-12-01T18:30:00+00:00",
-          values_updated_at: "2026-12-01T18:30:00+00:00",
+          stale_count: state.last_discovery === "2026-12-01T18:30:00+00:00" ? +(params.get("stale") || 0) : 0,
+          last_discovery: state.last_discovery, values_updated_at: state.last_discovery,
+          rediscovering: state.rediscovering,
         };
+      }
+      if (msg.type === "eta_webservices/entity_rediscover") {
+        if (state.rediscovering) throw { code: "rediscovery_running", message: "A rediscovery is already running" };
+        state.rediscovering = true;
+        const send = (ev) => state.sub && state.sub(ev);
+        let p = 0;
+        send({ rediscovery: "running", progress: 0 });
+        const step = () => {
+          p += 10;
+          if (params.get("rediscover") === "fail" && p >= 40) {
+            state.rediscovering = false;
+            send({ rediscovery: "failed" });
+            return false;
+          }
+          if (p <= 100) send({ rediscovery: "running", progress: p });
+          if (p >= 100) {
+            state.rediscovering = false;
+            state.last_discovery = new Date().toISOString();
+            send({ rediscovery: "finished", added: 3, removed: 1, moved: 2 }); // after the "reload"
+            return false;
+          }
+          return true;
+        };
+        if (params.get("rediscover_ms") === "sync") {
+          while (step()); // everything at once (screenshots of the end states)
+        } else {
+          const timer = setInterval(() => { if (!step()) clearInterval(timer); }, +(params.get("rediscover_ms") ?? 300));
+        }
+        return {};
       }
       if (msg.type === "eta_webservices/entity_selection/save") {
         state.selection = structuredClone(msg.selection);
@@ -93,6 +127,8 @@
       // entity_values/subscribe: every number of the fixture goes up by 1 after the refresh
       async subscribeMessage(cb, msg) {
         if (msg.type !== "eta_webservices/entity_values/subscribe") throw new Error("unknown command " + msg.type);
+        state.sub = cb;
+        if (state.rediscovering) setTimeout(() => cb({ rediscovery: "running", progress: 50 }), 0);
         const values = {};
         const walk = (nodes) => nodes.forEach((n) => {
           if (n.ep && typeof n.ep.value === "number") values[n.uri] = Math.round((n.ep.value + 1) * 10) / 10;
@@ -109,7 +145,7 @@
             ? { refreshing: false, error: true, updated_at: "2026-12-01T18:30:00+00:00" }
             : { refreshing: false, values, updated_at: new Date().toISOString() }), +(params.get("refresh_delay") ?? 2000));
         }
-        return async () => { clearTimeout(timer); };
+        return async () => { clearTimeout(timer); if (state.sub === cb) state.sub = null; };
       },
     },
   };
@@ -191,7 +227,15 @@
         if (params.has("clear")) root.querySelector(".clear").click();
       }
       if (params.has("expand")) root.querySelector("[data-expand]").click();
-      if (params.has("demo")) {
+      if (params.get("demo") === "rediscover") {
+        // the editor fires editor-ready again after reloading the tree: press only once
+        if (!window.rediscoverPressed) {
+          window.rediscoverPressed = true;
+          window.confirm = () => true;
+          // after the editor has subscribed (it does so right after editor-ready)
+          queueMicrotask(() => root.querySelector("[data-rediscover]").click());
+        }
+      } else if (params.has("demo")) {
         const out = document.createElement("pre");
         out.id = "demo";
         document.body.appendChild(out);

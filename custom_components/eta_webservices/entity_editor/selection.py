@@ -203,16 +203,77 @@ def preset_selection(
     return _finish_selection(chosen, read_only)
 
 
+def sanitize_selected_entity_ids(
+    selected_float_sensors: list[str],
+    selected_switches: list[str],
+    selected_text_sensors: list[str],
+    selected_writable_sensors: list[str],
+    selected_pending_sensors: list[str],
+) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
+    """Ensure selected entity IDs are unique across categories.
+
+    The same unique_id must never be selected in multiple regular sensor
+    categories, otherwise HA will reject duplicated entities on setup.
+    """
+    sanitized_float_sensors = list(dict.fromkeys(selected_float_sensors))
+    float_set = set(sanitized_float_sensors)
+
+    sanitized_switches = [
+        sensor_id
+        for sensor_id in dict.fromkeys(selected_switches)
+        if sensor_id not in float_set
+    ]
+    switch_set = set(sanitized_switches)
+
+    sanitized_text_sensors = [
+        sensor_id
+        for sensor_id in dict.fromkeys(selected_text_sensors)
+        if sensor_id not in float_set and sensor_id not in switch_set
+    ]
+    text_set = set(sanitized_text_sensors)
+    sanitized_pending_sensors = [
+        sensor_id
+        for sensor_id in dict.fromkeys(selected_pending_sensors)
+        if sensor_id not in float_set
+        and sensor_id not in switch_set
+        and sensor_id not in text_set
+    ]
+    sanitized_writable_sensors = list(dict.fromkeys(selected_writable_sensors))
+
+    removed_from_switches = len(selected_switches) - len(sanitized_switches)
+    removed_from_text_sensors = len(selected_text_sensors) - len(sanitized_text_sensors)
+    removed_from_pending_sensors = len(selected_pending_sensors) - len(
+        sanitized_pending_sensors
+    )
+    if (
+        removed_from_switches > 0
+        or removed_from_text_sensors > 0
+        or removed_from_pending_sensors > 0
+    ):
+        _LOGGER.info(
+            "Removed duplicate selected entity IDs across categories: "
+            "switches=%d, text_sensors=%d, pending_sensors=%d",
+            removed_from_switches,
+            removed_from_text_sensors,
+            removed_from_pending_sensors,
+        )
+
+    return (
+        sanitized_float_sensors,
+        sanitized_switches,
+        sanitized_text_sensors,
+        sanitized_writable_sensors,
+        sanitized_pending_sensors,
+    )
+
+
 def _finish_selection(
     chosen: dict[str, list[str]], read_only: bool
 ) -> dict[str, list[str]]:
     """Drop writable entities in read-only mode, keep every id in one category."""
     if read_only:
         chosen[CHOSEN_WRITABLE_SENSORS] = []
-    # imported here: the config flow imports this module
-    from ..config_flow import _sanitize_selected_entity_ids  # noqa: PLC0415, TID252
-
-    sanitized = _sanitize_selected_entity_ids(
+    sanitized = sanitize_selected_entity_ids(
         chosen[CHOSEN_FLOAT_SENSORS],
         chosen[CHOSEN_SWITCHES],
         chosen[CHOSEN_TEXT_SENSORS],

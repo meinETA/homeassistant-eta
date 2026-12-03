@@ -136,6 +136,16 @@ def value_refresh_running(hass: HomeAssistant, entry_id: str) -> bool:
 
 
 @callback
+def async_cancel_value_refresh(hass: HomeAssistant, entry_id: str) -> None:
+    """Stop a running refresh of the entry's values (a rediscovery starts)."""
+    task = hass.data.get(_REFRESH_TASKS, {}).pop(entry_id, None)
+    if task is None or task.done():
+        return
+    task.cancel()
+    async_dispatcher_send(hass, values_signal(entry_id), {"refreshing": False})
+
+
+@callback
 def async_start_value_refresh(
     hass: HomeAssistant,
     entry: ConfigEntry,

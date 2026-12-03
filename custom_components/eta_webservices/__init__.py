@@ -57,6 +57,9 @@ from .coordinator import (
 )
 from .discovery import async_run_background_discovery, discovery_notification_id
 from .entity_editor.menu_tree import async_ensure_menu_tree, async_remove_menu_tree
+from .entity_editor.rediscovery import (
+    async_announce_result as async_announce_rediscovery_result,
+)
 from .entity_editor.websocket import async_setup_entity_editor
 from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
@@ -369,6 +372,9 @@ async def async_setup_entry(
         # Runs after all entities have been discovered
         await async_start_raw_data_collection(hass, entry, config)
 
+    # a rediscovery from the entity editor reloaded the entry: the editor can
+    # load the new data now
+    async_announce_rediscovery_result(hass, entry)
     return True
 
 

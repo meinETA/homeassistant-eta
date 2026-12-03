@@ -1,0 +1,363 @@
+"""Rediscovery of all endpoints, started from the entity editor.
+
+Runs in the background (several minutes) and sends no notification; the editor
+shows its progress. The result is merged into the stored endpoint data:
+
+- new values are added, but not chosen,
+- values the terminal no longer offers are removed (also from the selection),
+- a value that moved to another category stays chosen in its new category,
+- all stored values get the metadata and value of the discovery.
+
+Storing the result reloads the entry, which cancels the task. The result for
+the editor is therefore sent from the next setup (async_announce_result), when
+the entry is loaded with the new data. Events on the dispatcher signal:
+
+    {"rediscovery": "running", "progress": 0..100}
+    {"rediscovery": "failed"}
+    {"rediscovery": "finished", "added": n, "removed": n, "moved": n}
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Mapping
+import logging
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+from ..const import (  # noqa: TID252
+    CHOSEN_FLOAT_SENSORS,
+    CHOSEN_PENDING_SENSORS,
+    CHOSEN_SWITCHES,
+    CHOSEN_TEXT_SENSORS,
+    CHOSEN_WRITABLE_SENSORS,
+    DOMAIN,
+    FLOAT_DICT,
+    PENDING_DICT,
+    SWITCHES_DICT,
+    TEXT_DICT,
+    WRITABLE_DICT,
+)
+from ..discovery import async_discover_endpoints  # noqa: TID252
+from ..utils.read_only import is_read_only  # noqa: TID252
+from .menu_tree import async_remove_menu_tree, async_save_menu_tree
+from .selection import CHOSEN_KEYS, async_remove_deselected_entities, clean_selection
+from .values import async_cancel_value_refresh
+
+_LOGGER = logging.getLogger(__name__)
+
+# endpoint dict -> its chosen list
+CATEGORIES: dict[str, str] = {
+    FLOAT_DICT: CHOSEN_FLOAT_SENSORS,
+    SWITCHES_DICT: CHOSEN_SWITCHES,
+    TEXT_DICT: CHOSEN_TEXT_SENSORS,
+    WRITABLE_DICT: CHOSEN_WRITABLE_SENSORS,
+    PENDING_DICT: CHOSEN_PENDING_SENSORS,
+}
+_CATEGORY_NAMES = {
+    FLOAT_DICT: "float sensors",
+    SWITCHES_DICT: "switches",
+    TEXT_DICT: "text sensors",
+    WRITABLE_DICT: "writable sensors",
+    PENDING_DICT: "pending sensors",
+}
+
+# hass.data keys: entry_id -> state of a running rediscovery / result to announce
+_RUNNING = f"{DOMAIN}_rediscovery"
+_RESULTS = f"{DOMAIN}_rediscovery_result"
+
+
+def rediscovery_signal(entry_id: str) -> str:
+    """Return the dispatcher signal with the rediscovery events of an entry."""
+    return f"{DOMAIN}_rediscovery_{entry_id}"
+
+
+# ---------------------------------------------------------------------------
+# merging the result into the stored data
+# ---------------------------------------------------------------------------
+
+
+def verify_pending_sensors(
+    new_pending: dict[str, Any],
+    new_float: dict[str, Any],
+    current_float: Mapping[str, Any],
+) -> int:
+    """Move pending values that are already regular sensors back to the sensors.
+
+    Pending values are only promoted to float sensors, so only those are checked.
+    Returns the number of moved values.
+    """
+    moved = 0
+    for key in list(new_pending):
+        if key in current_float:
+            del new_pending[key]
+            new_float[key] = current_float[key]
+            moved += 1
+    _LOGGER.info(
+        "Verified pending sensors, removed %i sensors which are now available as "
+        "regular sensors from the pending sensors list",
+        moved,
+    )
+    return moved
+
+
+def handle_new_sensors(
+    data: dict[str, Any], new: Mapping[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """Add the values the stored data do not know yet; return them."""
+    added: dict[str, Any] = {}
+    for category in CATEGORIES:
+        for key, endpoint in new[category].items():
+            if key not in data[category]:
+                added[key] = endpoint
+                data[category][key] = endpoint
+    return added
+
+
+def handle_deleted_sensors(
+    data: dict[str, Any], new: Mapping[str, dict[str, Any]]
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Remove the values the discovery did not find again.
+
+    They also leave the chosen lists. Returns (unavailable, moved): values gone
+    from the terminal, and values found in another category, each with
+    "old_category" (and "new_category" for moved ones).
+    """
+    unavailable: dict[str, dict] = {}
+    moved: dict[str, dict] = {}
+    for category, chosen_key in CATEGORIES.items():
+        for key in list(data[category]):
+            if key in new[category]:
+                continue
+            if key in data[chosen_key]:
+                data[chosen_key].remove(key)
+            # a copy: the stored endpoint must not change
+            unavailable[key] = {**data[category][key], "old_category": category}
+            del data[category][key]
+
+    for key in list(unavailable):
+        for category in CATEGORIES:
+            if category != unavailable[key]["old_category"] and key in new[category]:
+                moved[key] = {**unavailable.pop(key), "new_category": category}
+                break
+    return unavailable, moved
+
+
+def log_sensor_list_changes(
+    added: Mapping[str, Any],
+    unavailable: Mapping[str, dict],
+    moved: Mapping[str, dict],
+) -> None:
+    """Log the added, removed and moved values."""
+    if added:
+        _LOGGER.warning(
+            "Added %i new sensors:\n%s",
+            len(added),
+            ",\n".join(
+                f"{key} ({value['friendly_name']})" for key, value in added.items()
+            ),
+        )
+    if unavailable:
+        _LOGGER.warning(
+            "Removed %i unavailable sensors:\n%s",
+            len(unavailable),
+            ",\n".join(
+                f"{key} ({value['friendly_name']})"
+                for key, value in unavailable.items()
+            ),
+        )
+    if moved:
+        _LOGGER.warning(
+            "Moved %i sensor categories:\n%s",
+            len(moved),
+            ",\n".join(
+                f"{key} ({value['friendly_name']}): "
+                f"{_CATEGORY_NAMES.get(value['old_category'])} -> "
+                f"{_CATEGORY_NAMES.get(value['new_category'])}"
+                for key, value in moved.items()
+            ),
+        )
+
+
+def update_values_from_discovery(
+    data: dict[str, Any], new: Mapping[str, dict[str, Any]]
+) -> None:
+    """Give every stored value the metadata and value of the discovery."""
+    for category in CATEGORIES:
+        for key in data[category]:
+            if key in new[category]:
+                data[category][key] = new[category][key]
+
+
+def _endpoints(config: Mapping[str, Any], key: str) -> dict[str, Any]:
+    endpoints = config.get(key)
+    # entries migrated from old config versions may hold other types here
+    return dict(endpoints) if isinstance(endpoints, dict) else {}
+
+
+def merge_discovery(
+    config: Mapping[str, Any], new: dict[str, dict[str, Any]]
+) -> tuple[dict[str, Any], dict[str, int]]:
+    """Merge a discovery result into the stored data.
+
+    Returns the new endpoint dicts and chosen lists, and the numbers of added,
+    removed and moved values. config is not changed; new is.
+    """
+    data: dict[str, Any] = {}
+    for category, chosen_key in CATEGORIES.items():
+        data[category] = _endpoints(config, category)
+        data[chosen_key] = list(config.get(chosen_key) or [])
+    chosen_before = {key: set(data[key]) for key in CHOSEN_KEYS}
+
+    verify_pending_sensors(new[PENDING_DICT], new[FLOAT_DICT], data[FLOAT_DICT])
+    added = handle_new_sensors(data, new)
+    unavailable, moved = handle_deleted_sensors(data, new)
+    for key, info in moved.items():
+        # the old flow preselected them through their registry entries
+        if key in chosen_before[CATEGORIES[info["old_category"]]]:
+            data[CATEGORIES[info["new_category"]]].append(key)
+    added = {key: value for key, value in added.items() if key not in moved}
+    log_sensor_list_changes(added, unavailable, moved)
+    update_values_from_discovery(data, new)
+
+    data.update(
+        clean_selection(
+            data, {key: data[key] for key in CHOSEN_KEYS}, is_read_only(config)
+        )
+    )
+    return data, {"added": len(added), "removed": len(unavailable), "moved": len(moved)}
+
+
+# ---------------------------------------------------------------------------
+# the background task
+# ---------------------------------------------------------------------------
+
+
+def rediscovery_running(hass: HomeAssistant, entry_id: str) -> bool:
+    """Return whether a rediscovery of the entry is running."""
+    state = hass.data.get(_RUNNING, {}).get(entry_id)
+    # a task cancelled before its start never removes itself
+    return state is not None and not state["task"].done()
+
+
+def rediscovery_progress(hass: HomeAssistant, entry_id: str) -> int:
+    """Return the progress of a running rediscovery in percent."""
+    state = hass.data.get(_RUNNING, {}).get(entry_id)
+    return state["progress"] if state else 0
+
+
+@callback
+def async_start_rediscovery(
+    hass: HomeAssistant, entry: ConfigEntry, config: dict[str, Any]
+) -> bool:
+    """Start the rediscovery of an entry; False if one is already running."""
+    if rediscovery_running(hass, entry.entry_id):
+        return False
+    # the rediscovery brings fresh values anyway
+    async_cancel_value_refresh(hass, entry.entry_id)
+    state: dict[str, Any] = {"progress": 0}
+    hass.data.setdefault(_RUNNING, {})[entry.entry_id] = state
+    task = entry.async_create_background_task(
+        hass,
+        _async_rediscover(hass, entry, config, state),
+        f"{DOMAIN} rediscovery {entry.entry_id}",
+        eager_start=False,
+    )
+    state["task"] = task
+    async_dispatcher_send(
+        hass,
+        rediscovery_signal(entry.entry_id),
+        {"rediscovery": "running", "progress": 0},
+    )
+    return True
+
+
+@callback
+def async_announce_result(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Send the result of a finished rediscovery (called at the end of setup)."""
+    result = hass.data.get(_RESULTS, {}).pop(entry.entry_id, None)
+    if result is not None:
+        async_dispatcher_send(hass, rediscovery_signal(entry.entry_id), result)
+
+
+async def _async_rediscover(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    config: dict[str, Any],
+    state: dict[str, Any],
+) -> None:
+    signal = rediscovery_signal(entry.entry_id)
+
+    @callback
+    def on_progress(message: str, progress: float | None) -> None:
+        _LOGGER.debug("Rediscovery progress: %s", message)
+        if progress is None:
+            return
+        # steps of 10 %, not every callback
+        percent = min(int(progress * 10) * 10, 100)
+        if percent > state["progress"]:
+            state["progress"] = percent
+            async_dispatcher_send(
+                hass, signal, {"rediscovery": "running", "progress": percent}
+            )
+
+    try:
+        _LOGGER.info("Starting the rediscovery of %s", entry.title)
+        try:
+            result = await async_discover_endpoints(hass, config, on_progress)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            _LOGGER.exception("Rediscovery of %s failed", entry.title)
+            async_dispatcher_send(hass, signal, {"rediscovery": "failed"})
+            return
+        if not result.is_new_api:
+            _LOGGER.warning(
+                "The terminal of %s does not support API v1.2, the rediscovery "
+                "used the compatibility mode",
+                entry.title,
+            )
+
+        current = {**entry.data, **entry.options}
+        merged, counts = merge_discovery(current, result.dicts)
+        async_remove_deselected_entities(
+            hass, entry.entry_id, merged, {key: merged[key] for key in CHOSEN_KEYS}
+        )
+        # its own store: no reload; drops the stored values, which are older
+        try:
+            if result.menu_tree:
+                await async_save_menu_tree(
+                    hass,
+                    entry.entry_id,
+                    result.menu_tree,
+                    last_discovery=result.finished_at,
+                )
+            else:
+                await async_remove_menu_tree(hass, entry.entry_id)
+        except Exception:
+            _LOGGER.exception("Storing the menu tree of %s failed", entry.title)
+        _LOGGER.info(
+            "Rediscovery of %s finished: %d added, %d removed, %d moved",
+            entry.title,
+            counts["added"],
+            counts["removed"],
+            counts["moved"],
+        )
+        hass.data.setdefault(_RESULTS, {})[entry.entry_id] = {
+            "rediscovery": "finished",
+            **counts,
+        }
+        # Must be the last statement: the update listener reloads the entry,
+        # which cancels this task; the next setup announces the result.
+        if not hass.config_entries.async_update_entry(
+            entry, options={**entry.options, **merged}
+        ):
+            # nothing changed, so there is no reload
+            async_announce_result(hass, entry)
+    finally:
+        running = hass.data.get(_RUNNING, {})
+        if running.get(entry.entry_id) is state:
+            del running[entry.entry_id]
