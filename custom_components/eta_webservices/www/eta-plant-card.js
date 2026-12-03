@@ -281,6 +281,27 @@
       lbl_today: "today", lbl_yesterday: "yesterday", lbl_flow: "Flow",
       hint_selected: "This value exists on the terminal but is not selected in the integration. Settings → Devices & services → ETA Heating → Configure → \u201cUpdate selected entities\u201d → select the value. To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
     },
+    it: {
+      silo: "Deposito", chip_store: "Deposito cippato", boiler: "Caldaia", buffer: "Puffer", heating_circuit: "Circuito riscaldamento",
+      fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
+      source_1: "Generatore 1", source_2: "Generatore 2",
+      external_demand: "Richiesta est.", external_heat: "Calore esterno",
+      no_blocks: "Nessun componente rilevato. Seleziona nelle opzioni dell'integrazione le entità di caldaia, circuito ecc. oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo",
+      heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
+      no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nelle opzioni dell'integrazione.",
+      times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
+      apply: "Applica a", only_day: "solo questo giorno", workdays: "Lun–Ven", weekend: "Sab–Dom", all_days: "tutti i giorni",
+      save: "Salva", cancel: "Annulla", saving: "Salvataggio …", ro: "Sola lettura. Modificabile da API ETA 1.2: Impostazioni → Dispositivi e servizi → ETA Heating → Configura → «Aggiorna entità selezionate» → seleziona le fasce orarie in «Sensori scrivibili disponibili».",
+      bad_slot: "Fascia oraria non valida: l'inizio deve precedere la fine.",
+      ash: "Cassetto cenere", hopper: "Serbatoio giornaliero", pellets: "Pellet", wood: "Legna", empty_now: "svuotare ora", d_unit: "giorni",
+      fc_seasonal: "previsione dall'anno scorso", fc_average: "previsione media 14 giorni",
+      in_days: (n) => `svuotare tra circa ${n} ${n === 1 ? "giorno" : "giorni"}`,
+      in_weeks: (n) => `svuotare tra circa ${n} settimane`, in_months: (n) => `svuotare tra circa ${n} mesi`,
+      not_selected: "non selezionato",
+      lbl_flue_gas: "Fumi", lbl_return: "Rit", lbl_room: "Amb", lbl_spread: "Δ",
+      lbl_today: "oggi", lbl_yesterday: "ieri", lbl_flow: "Mand",
+      hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Impostazioni → Dispositivi e servizi → ETA Heating → Configura → «Aggiorna entità selezionate» → seleziona il valore. Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
+    },
   };
   // value roles shown above the icon
   const TOP_VALUES = {
@@ -299,11 +320,11 @@
   const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "unavailable", "unknown"];
   const ON = ["ein", "an", "on", "true", "läuft", "running"];
   const CONSUMERS = ["heating_circuit", "external_demand", "fwm", "dhw", "unknown"];
-  // picture of an other heat source by the name given on the terminal (German and English)
+  // picture of an other heat source by the name given on the terminal (German, English and Italian)
   const HEAT_BY_NAME = [
-    [/holz|ofen|kamin|kachel|biomass|wood|stove|fireplace/i, "Kessel/Brenner/Biomasse_ein.webp"],
-    [/w(ä|ae)rmepumpe|\bwp\b|heat ?pump/i, "Kessel/Brenner/Waermepumpe_ein.webp"],
-    [/(ö|oe)l|gas|brenner|therme|burner/i, "Kessel/Brenner/Brenner_ein.webp"],
+    [/holz|ofen|kamin|kachel|biomass|wood|stove|fireplace|legna|stufa|camino/i, "Kessel/Brenner/Biomasse_ein.webp"],
+    [/w(ä|ae)rmepumpe|\bwp\b|heat ?pump|pompa di calore/i, "Kessel/Brenner/Waermepumpe_ein.webp"],
+    [/(ö|oe)l|gas|brenner|therme|burner|bruciatore/i, "Kessel/Brenner/Brenner_ein.webp"],
   ];
   // other heat sources (heat pump, oil / gas burner, ...) feed the buffer like a boiler:
   // parts of type "Fremdwärme", the ETA burner object 10281 and parts shown with such an image
@@ -370,6 +391,21 @@
       ["source_2", "Erzeuger 2", "Source 2", "temp"]],
     unknown: [["temperature", "Temperatur", "Temperature", "temp"], ["status", "Status", "Status", "text"]],
   };
+  // Italian names of the roles in EDIT_ROLES ("type.role" before "role")
+  const EDIT_ROLES_IT = {
+    outside: "Temperatura esterna", temperature: "Temperatura", "boiler.temperature": "Temperatura caldaia",
+    "dhw.temperature": "Temperatura acqua calda", pressure: "Pressione",
+    hopper: "Serbatoio giornaliero", oxygen: "Ossigeno residuo", flue_gas: "Fumi", return: "Ritorno",
+    status: "Stato", pump: "Pompa", switch: "Pulsante On/Off", stock: "Scorta", auger: "Coclea / Trasporto",
+    discharge: "Estrazione", top: "Alto", middle: "Centro", bottom: "Basso", hot_water: "Acqua calda",
+    charge: "Stato di carica", flow: "Temperatura mandata", "fwm.flow": "Portata", "heat_meter.flow": "Mandata",
+    room: "Temperatura ambiente", heat: "Pulsante Riscalda", lower: "Pulsante Ridotto", auto: "Pulsante Automatico",
+    collector: "Collettore", storage_top: "Accumulo alto", storage: "Accumulo",
+    primary_flow: "Mandata primario", primary_return: "Ritorno primario",
+    spread: "Salto termico", power: "Potenza", energy: "Energia", today: "Energia oggi", yesterday: "Energia ieri",
+    flow_rate: "Portata", source_1: "Generatore 1", source_2: "Generatore 2",
+  };
+  const roleText = (lang, type, [role, de, en]) => tx(lang, de, en, EDIT_ROLES_IT[`${type}.${role}`] || EDIT_ROLES_IT[role]);
   // numbered buffer sensors top to bottom; by default at most 4, spread from the top to the bottom one,
   // the others can be switched on in the editor ("+" shows, "-" hides a sensor)
   const MAX_SENSORS = 4;
@@ -585,6 +621,10 @@
   // icon choices saved by earlier versions used .png names
   const webp = (file) => (file ? String(file).replace(/\.png$/, ".webp") : file);
 
+  // card language: German, Italian, else English
+  const langOf = (l) => ["de", "it"].find((x) => String(l || "").startsWith(x)) || "en";
+  // inline text in the card language (Italian falls back to English)
+  const tx = (lang, de, en, it) => (lang === "de" ? de : lang === "it" && it !== undefined ? it : en);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   class EtaPlantCard extends HTMLElement {
@@ -636,8 +676,7 @@
     }
 
     _lang() {
-      const lang = this._config.language || (this._hass.locale && this._hass.locale.language) || this._hass.language || "en";
-      return lang.startsWith("de") ? "de" : "en";
+      return langOf(this._config.language || (this._hass.locale && this._hass.locale.language) || this._hass.language);
     }
 
     // entity with a real value (not missing, unknown or "xxx")
@@ -647,8 +686,7 @@
     }
 
     _t(key) {
-      const lang = this._lang();
-      return (LABELS[lang.startsWith("de") ? "de" : "en"] || LABELS.en)[key] || key;
+      return LABELS[this._lang()][key] || LABELS.en[key] || key;
     }
 
     _build() {
@@ -1071,7 +1109,7 @@
 
     _roleLabel(type, role) {
       const row = (EDIT_ROLES[type] || []).find((r) => r[0] === role);
-      return row ? row[this._lang() === "de" ? 1 : 2] : role;
+      return row ? roleText(this._lang(), type, row) : role;
     }
 
     // short note for a value that is not selected in the integration
@@ -1632,6 +1670,15 @@
       report_text: "Is your plant not shown correctly? First press \u201cUpload Plant Data\u201d on the ETA device: the plant data goes encrypted to the developers of the integration. \u201cOpen GitHub issue\u201d then opens a form with your instance UUID filled in. The issue is public: check the screenshot for personal names.",
       open_issue: "Open GitHub issue",
     },
+    it: {
+      settings: "Impostazioni", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
+      order: "Ordine", order_text: "Ordine dei componenti da sinistra a destra, ad es. come sul terminale ETA.", up: "sposta a sinistra", down: "sposta a destra", order_reset: "Automatico",
+      auto: "Automatico", plant: "Impianto", language: "Lingua", lang_auto: "Automatica (HA)", title: "Nome impianto",
+      store: "Deposito", no_icons: "Nessun componente con selezione icona rilevato.", loading: "Caricamento impianto …",
+      report: "Segnala impianto",
+      report_text: "Il tuo impianto non viene visualizzato correttamente? Premi prima «Carica dati impianto» sul dispositivo ETA: i dati dell'impianto vengono inviati in forma cifrata agli sviluppatori dell'integrazione. «Apri segnalazione GitHub» apre poi un modulo con il tuo UUID istanza già inserito. La segnalazione è pubblica: controlla che lo screenshot non contenga nomi personali.",
+      open_issue: "Apri segnalazione GitHub",
+    },
   };
   // English names for the icon choices (ETA model names stay)
   const ICON_EN = {
@@ -1644,6 +1691,18 @@
     "Puffer": "Buffer", "Puffer mit Wendel": "Buffer with coil", "Kombispeicher": "Combi tank", "Heizkörper": "Radiator",
     "Fußbodenheizung": "Underfloor heating", "Frischwassermodul": "Fresh water module", "FWM Brauchwasser": "FWM domestic water",
     "Modul": "Module", "Wärmepumpe": "Heat pump", "Öl-/Gasbrenner": "Oil / gas burner", "Biomasse": "Biomass",
+  };
+  // Italian names for the icon choices
+  const ICON_IT = {
+    "Pelletslager": "Deposito pellet", "Saugsystem 3-fach": "Sistema aspirazione 3 vie", "Saugsystem 4-fach": "Sistema aspirazione 4 vie",
+    "Saugsystem 8-fach": "Sistema aspirazione 8 vie", "Hackgut Rührwerk": "Agitatore cippato", "Hackgut Schnecke": "Coclea cippato",
+    "Rührer": "Agitatore", "Pendelschnecke": "Coclea oscillante", "Pendelschnecke 2-fach": "Coclea oscillante 2 vie",
+    "Schubboden": "Fondo mobile", "Schubboden 2-fach": "Fondo mobile 2 vie", "Schubboden 3-fach": "Fondo mobile 3 vie",
+    "PU / PC grau": "PU / PC grigio", "ePE (gelb)": "ePE (giallo)", "ePE (Einblick)": "ePE (vista interna)", "ePE BW (weiß)": "ePE BW (bianco)",
+    "SH alt": "SH vecchio", "SH-TWIN alt": "SH-TWIN vecchio", "HACK VR (gelb)": "HACK VR (giallo)", "HACK VR (grau)": "HACK VR (grigio)",
+    "Puffer": "Puffer", "Puffer mit Wendel": "Puffer con serpentina", "Kombispeicher": "Serbatoio combinato", "Heizkörper": "Termosifone",
+    "Fußbodenheizung": "Riscaldamento a pavimento", "Frischwassermodul": "Modulo acqua fresca", "FWM Brauchwasser": "FWM acqua sanitaria",
+    "Modul": "Modulo", "Wärmepumpe": "Pompa di calore", "Öl-/Gasbrenner": "Bruciatore gasolio / gas", "Biomasse": "Biomassa",
   };
 
   class EtaPlantCardEditor extends HTMLElement {
@@ -1668,7 +1727,8 @@
     _render() {
       if (!this._config) return;
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-      const T = EDIT_TEXTS[this._de() ? "de" : "en"];
+      const lg = this._lg();
+      const T = EDIT_TEXTS[lg];
       const icons = this._config.icons || {};
       const list = this._topo ? [...this._topo.blocks] : [];
       // plant parts added by hand get an icon choice too
@@ -1680,7 +1740,7 @@
       const rows = list.filter((b) => ICON_CHOICES[b.type]).map((b) => {
         const name = esc((this._config.names || {})[b.id] || this._label(b));
         const opts = ICON_CHOICES[b.type].map(([label, file]) =>
-          `<option value="${file}" ${webp(icons[b.id]) === file ? "selected" : ""}>${this._de() ? label : ICON_EN[label] || label}</option>`).join("");
+          `<option value="${file}" ${webp(icons[b.id]) === file ? "selected" : ""}>${tx(lg, label, ICON_EN[label] || label, ICON_IT[label])}</option>`).join("");
         return `<label>${name}<select data-b="${b.id}"><option value="">${T.auto}</option>${opts}</select></label>`;
       }).join("");
       this.shadowRoot.innerHTML = `<style>
@@ -1710,7 +1770,7 @@
       </style>
       ${this._all && this._all.length > 1 && !this.fixedEntry ? `<label>${T.plant}<select id="entry">${this._all.map((e) =>
         `<option value="${e.title}" ${this._topo && this._topo.entry_id === e.entry_id ? "selected" : ""}>${e.title}</option>`).join("")}</select></label>` : ""}
-      <label>${T.language}<select id="lang">${[["", T.lang_auto], ["de", "Deutsch"], ["en", "English"]].map(([v, l]) =>
+      <label>${T.language}<select id="lang">${[["", T.lang_auto], ["de", "Deutsch"], ["en", "English"], ["it", "Italiano"]].map(([v, l]) =>
         `<option value="${v}" ${(this._config.language || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>${T.title}<input id="title" value="${esc(this._config.title || "")}" placeholder="${esc((this._topo && this._topo.title) || "ETA")}"></label>
       ${rows || `<p>${this._all ? T.no_icons : T.loading}</p>`}
@@ -1774,21 +1834,20 @@
     }
 
     // ---- "Werte zuordnen": pick the entity of a value by hand ----
-    _de() {
+    _lg() {
       const h = this._hass || {};
-      const l = this._config.language || (h.locale && h.locale.language) || h.language || "en";
-      return l.startsWith("de");
+      return langOf(this._config.language || (h.locale && h.locale.language) || h.language);
     }
 
     _blockList() {
-      const b = [{ id: "plant", type: "plant", name: this._de() ? "Ganze Anlage" : "Whole plant", roles: this._topo.plant || {}, entities: [] }];
+      const b = [{ id: "plant", type: "plant", name: tx(this._lg(), "Ganze Anlage", "Whole plant", "Intero impianto"), roles: this._topo.plant || {}, entities: [] }];
       this._topo.blocks.filter((x) => EDIT_ROLES[x.type] || x.type === "unknown").forEach((x) => b.push(x));
       (this._config.extra || []).forEach((x) => b.push({ id: x.id, type: x.type, name: null, roles: {}, entities: [], manual: true }));
       return b;
     }
 
     _label(b) {
-      const lab = LABELS[this._de() ? "de" : "en"];
+      const lab = LABELS[this._lg()];
       if (b.type === "plant") return b.name;
       let n = (b.name || "").split(">").pop().trim().replace(/\[/g, "(").replace(/\]/g, ")");
       const title = ((this._topo && this._topo.title) || "").trim();
@@ -1858,77 +1917,80 @@
     }
 
     _valuesHtml() {
-      const de = this._de();
+      const lg = this._lg();
       const ov = this._config.roles || {};
       const hidden = new Set(this._config.hidden || []);
       const open = this._open || (this._open = new Set());
       const items = this._blockList().map((b) => {
         const changed = Object.keys(ov[b.id] || {}).length || (this._config.names || {})[b.id] || hidden.has(b.id);
-        const tag = b.type === "plant" ? "" : `<span class="tag">${LABELS[de ? "de" : "en"][b.type] || ""}</span>`;
+        const tag = b.type === "plant" ? "" : `<span class="tag">${LABELS[lg][b.type] || ""}</span>`;
         return `<details data-bid="${b.id}" ${open.has(b.id) ? "open" : ""}>
-          <summary class="${hidden.has(b.id) ? "hid" : ""}">${esc(this._label(b))}${tag}${changed ? `<span class="mod">${de ? "angepasst" : "changed"}</span>` : ""}</summary>
+          <summary class="${hidden.has(b.id) ? "hid" : ""}">${esc(this._label(b))}${tag}${changed ? `<span class="mod">${tx(lg, "angepasst", "changed", "modificato")}</span>` : ""}</summary>
           <div class="body">${open.has(b.id) ? this._blockBody(b) : ""}</div></details>`;
       }).join("");
-      const types = ADD_TYPES.map((t) => `<option value="${t}">${LABELS[de ? "de" : "en"][t]}</option>`).join("");
-      return `<div class="vals"><b>${de ? "Werte manuell zuordnen" : "Assign values manually"}</b>
-        <p>${de
-          ? "Fehlt ein Wert, steht er an der falschen Stelle oder fehlt ein ganzes Anlagenteil? Klappe das Anlagenteil auf und wähle den passenden Wert aus der Liste. „Automatisch“ verwendet die Erkennung der Karte."
-          : "Is a value missing, in the wrong place, or is a whole plant part missing? Open the plant part and pick the right value from the list. \u201cAutomatic\u201d uses the card's detection."}</p>
-        <label class="row">${de ? "Werte per Entity-ID eingeben (zum Einfügen)" : "Enter values as entity ID (for pasting)"}
+      const types = ADD_TYPES.map((t) => `<option value="${t}">${LABELS[lg][t]}</option>`).join("");
+      return `<div class="vals"><b>${tx(lg, "Werte manuell zuordnen", "Assign values manually", "Assegna valori manualmente")}</b>
+        <p>${tx(lg,
+          "Fehlt ein Wert, steht er an der falschen Stelle oder fehlt ein ganzes Anlagenteil? Klappe das Anlagenteil auf und wähle den passenden Wert aus der Liste. „Automatisch“ verwendet die Erkennung der Karte.",
+          "Is a value missing, in the wrong place, or is a whole plant part missing? Open the plant part and pick the right value from the list. \u201cAutomatic\u201d uses the card's detection.",
+          "Manca un valore, è nel posto sbagliato o manca un intero componente? Apri il componente e scegli il valore corretto dall'elenco. «Automatico» usa il rilevamento della scheda.")}</p>
+        <label class="row">${tx(lg, "Werte per Entity-ID eingeben (zum Einfügen)", "Enter values as entity ID (for pasting)", "Inserisci valori tramite ID entità (per incollare)")}
           <input type="checkbox" id="txtmode" ${this._txt ? "checked" : ""}></label>
         ${this._txt ? `<datalist id="ents">${this._candidates().map((e) => `<option value="${e}">${esc(this._optText(e))}</option>`).join("")}</datalist>` : ""}
         ${items}
-        <div class="add">${de ? "Anlagenteil hinzufügen:" : "Add plant part:"} <select id="addtype">${types}</select>
-          <button id="addbtn">${de ? "Hinzufügen" : "Add"}</button></div>
-        ${this.fixedEntry ? "" : `<div class="ft"><span></span><button id="resetall" class="danger">${de ? "Alles zurücksetzen" : "Reset everything"}</button></div>`}</div>`;
+        <div class="add">${tx(lg, "Anlagenteil hinzufügen:", "Add plant part:", "Aggiungi componente:")} <select id="addtype">${types}</select>
+          <button id="addbtn">${tx(lg, "Hinzufügen", "Add", "Aggiungi")}</button></div>
+        ${this.fixedEntry ? "" : `<div class="ft"><span></span><button id="resetall" class="danger">${tx(lg, "Alles zurücksetzen", "Reset everything", "Ripristina tutto")}</button></div>`}</div>`;
     }
 
     _blockBody(b) {
-      const de = this._de();
+      const lg = this._lg();
       const o = (this._config.roles || {})[b.id] || {};
       const cands = this._candidates();
       const own = new Set(b.entities || []);
-      const rows = (EDIT_ROLES[b.type] || EDIT_ROLES.unknown).map(([role, lde, len, kind]) => {
+      const rows = (EDIT_ROLES[b.type] || EDIT_ROLES.unknown).map((row) => {
+        const [role, , , kind] = row;
+        const lbl = roleText(lg, b.type, row);
         const cur = o[role] || "";
         const det = b.roles[role];
         const auto = det && this._hass.states[det] ? this._optText(det)
-          : (b.unselected || {})[role] ? (de ? "in der Integration nicht ausgewählt" : "not selected in the integration")
-          : (de ? "nichts erkannt" : "nothing detected");
+          : (b.unselected || {})[role] ? tx(lg, "in der Integration nicht ausgewählt", "not selected in the integration", "non selezionato nell'integrazione")
+          : tx(lg, "nichts erkannt", "nothing detected", "nessun valore rilevato");
         const fit = cands.filter((e) => this._fits(e, kind));
         fit.sort((x, y) => (own.has(y) - own.has(x)) || this._optText(x).localeCompare(this._optText(y)));
         const rest = cands.filter((e) => !fit.includes(e)).sort((x, y) => this._optText(x).localeCompare(this._optText(y)));
         const opt = (e) => `<option value="${e}" ${cur === e ? "selected" : ""}>${esc(this._optText(e))}</option>`;
         if (this._txt) {
           const bad = cur && cur !== "-" && !this._hass.states[cur];
-          return `<label class="row">${de ? lde : len}<input type="text" list="ents" data-role="${role}" value="${esc(cur)}"
-            placeholder="${de ? "leer = automatisch" : "empty = automatic"} (${esc(det || "–")})"
-            ${bad ? `style="border-color:#e53935" title="${de ? "Entität nicht gefunden" : "Entity not found"}"` : ""}></label>`;
+          return `<label class="row">${lbl}<input type="text" list="ents" data-role="${role}" value="${esc(cur)}"
+            placeholder="${tx(lg, "leer = automatisch", "empty = automatic", "vuoto = automatico")} (${esc(det || "–")})"
+            ${bad ? `style="border-color:#e53935" title="${tx(lg, "Entität nicht gefunden", "Entity not found", "Entità non trovata")}"` : ""}></label>`;
         }
-        return `<label class="row">${de ? lde : len}<select data-role="${role}">
-          <option value="">${de ? "Automatisch" : "Automatic"} (${esc(auto)})</option>
-          <option value="-" ${cur === "-" ? "selected" : ""}>${de ? "– nicht anzeigen –" : "– do not show –"}</option>
-          ${fit.length ? `<optgroup label="${de ? "Passende Werte" : "Matching values"}">${fit.map(opt).join("")}</optgroup>` : ""}
-          ${rest.length ? `<optgroup label="${de ? "Alle anderen Werte" : "All other values"}">${rest.map(opt).join("")}</optgroup>` : ""}
+        return `<label class="row">${lbl}<select data-role="${role}">
+          <option value="">${tx(lg, "Automatisch", "Automatic", "Automatico")} (${esc(auto)})</option>
+          <option value="-" ${cur === "-" ? "selected" : ""}>${tx(lg, "– nicht anzeigen –", "– do not show –", "– non mostrare –")}</option>
+          ${fit.length ? `<optgroup label="${tx(lg, "Passende Werte", "Matching values", "Valori compatibili")}">${fit.map(opt).join("")}</optgroup>` : ""}
+          ${rest.length ? `<optgroup label="${tx(lg, "Alle anderen Werte", "All other values", "Tutti gli altri valori")}">${rest.map(opt).join("")}</optgroup>` : ""}
         </select></label>`;
       }).join("");
       if (b.type === "plant") return rows;
       // numbered buffer sensors: a tick per sensor, the default is the spread of at most 4
       const keys = b.type === "buffer" ? bufferSensors(b.roles) : [];
       const def = defaultSensors(keys);
-      const sensors = keys.length ? `<div class="sub">${de ? "Pufferfühler im Tank (oben nach unten)" : "Buffer sensors in the tank (top to bottom)"}</div>`
+      const sensors = keys.length ? `<div class="sub">${tx(lg, "Pufferfühler im Tank (oben nach unten)", "Buffer sensors in the tank (top to bottom)", "Sonde del puffer (dall'alto in basso)")}</div>`
         + keys.map((r) => {
           const on = o[r] === "+" || (def.has(r) && o[r] !== "-");
           const e = b.roles[r];
-          return `<label class="row">${de ? "Fühler" : "Sensor"} ${r.slice(7)}${this._hass.states[e] ? ` <span class="dim">${esc(this._optText(e))}</span>` : ""}
+          return `<label class="row">${tx(lg, "Fühler", "Sensor", "Sonda")} ${r.slice(7)}${this._hass.states[e] ? ` <span class="dim">${esc(this._optText(e))}</span>` : ""}
             <input type="checkbox" data-sensor="${r}" data-def="${def.has(r) ? 1 : 0}" ${on ? "checked" : ""}></label>`;
         }).join("") : "";
       const name = (this._config.names || {})[b.id] || "";
       const hidden = (this._config.hidden || []).includes(b.id);
-      return `<label class="row">${de ? "Name" : "Name"}<input type="text" data-name value="${esc(name)}" placeholder="${esc(this._label(b))}"></label>
+      return `<label class="row">${tx(lg, "Name", "Name", "Nome")}<input type="text" data-name value="${esc(name)}" placeholder="${esc(this._label(b))}"></label>
         ${rows}${sensors}
-        <label class="row${sensors ? " sep" : ""}">${de ? "Auf der Karte anzeigen" : "Show on the card"}<input type="checkbox" data-show ${hidden ? "" : "checked"}></label>
-        <div class="ft"><button data-reset>${de ? "Alles auf automatisch" : "Reset to automatic"}</button>
-          ${b.manual ? `<button data-remove>${de ? "Anlagenteil entfernen" : "Remove plant part"}</button>` : ""}</div>`;
+        <label class="row${sensors ? " sep" : ""}">${tx(lg, "Auf der Karte anzeigen", "Show on the card", "Mostra sulla scheda")}<input type="checkbox" data-show ${hidden ? "" : "checked"}></label>
+        <div class="ft"><button data-reset>${tx(lg, "Alles auf automatisch", "Reset to automatic", "Ripristina tutto su automatico")}</button>
+          ${b.manual ? `<button data-remove>${tx(lg, "Anlagenteil entfernen", "Remove plant part", "Rimuovi componente")}</button>` : ""}</div>`;
     }
 
     _wireValues() {
@@ -2010,9 +2072,10 @@
 
     // back to the automatic detection: drops all manual values, names, hidden and added parts
     resetValues() {
-      if (!window.confirm(this._de()
-        ? "Alle manuellen Zuordnungen, Namen, Reihenfolge, ausgeblendeten und hinzugefügten Anlagenteile löschen und wieder die automatische Erkennung verwenden?"
-        : "Delete all manual values, names, order, hidden and added plant parts and use the automatic detection again?")) return;
+      if (!window.confirm(tx(this._lg(),
+        "Alle manuellen Zuordnungen, Namen, Reihenfolge, ausgeblendeten und hinzugefügten Anlagenteile löschen und wieder die automatische Erkennung verwenden?",
+        "Delete all manual values, names, order, hidden and added plant parts and use the automatic detection again?",
+        "Eliminare tutte le assegnazioni manuali, i nomi, l'ordine e i componenti nascosti o aggiunti e tornare al rilevamento automatico?"))) return;
       const cfg = { ...this._config };
       ["roles", "names", "hidden", "extra", "order"].forEach((k) => delete cfg[k]);
       this._open = new Set();
@@ -2089,8 +2152,7 @@
     // settings texts in the card language (panel setting, else Home Assistant)
     _texts() {
       const h = this._hass || {};
-      const l = (this._cfg && this._cfg.language) || (h.locale && h.locale.language) || h.language || "en";
-      return EDIT_TEXTS[l.startsWith("de") ? "de" : "en"];
+      return EDIT_TEXTS[langOf((this._cfg && this._cfg.language) || (h.locale && h.locale.language) || h.language)];
     }
 
     _openEditor() {
@@ -2137,7 +2199,7 @@
     window.customCards = window.customCards || [];
     window.customCards.push({
       type: "eta-plant-card",
-      name: (document.documentElement.lang || navigator.language || "").startsWith("de") ? "ETA Anlage" : "ETA Plant",
+      name: tx(langOf(document.documentElement.lang || navigator.language), "ETA Anlage", "ETA Plant", "Impianto ETA"),
       description: "Übersicht der ETA-Heizanlage mit Live-Werten und Bedienung.",
     });
   }
