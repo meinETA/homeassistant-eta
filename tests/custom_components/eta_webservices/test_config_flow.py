@@ -818,6 +818,16 @@ def test_handle_sensor_value_updates_exception_is_swallowed():
 # ---------------------------------------------------------------------------
 
 
+SAVE_VALUES = "custom_components.eta_webservices.config_flow.async_save_values"
+
+
+@pytest.fixture(autouse=True)
+def save_values():
+    """The flows here have no real hass, so the store is patched."""
+    with patch(SAVE_VALUES, AsyncMock()) as save:
+        yield save
+
+
 def _flow_for_update_sensor_values(overrides=None):
     flow = _flow_with_data(overrides)
     flow.hass = MagicMock()
@@ -878,6 +888,46 @@ async def test_update_sensor_values_updates_all_dicts():
     assert flow.data[SWITCHES_DICT]["sw1"]["value"] == "on"
     assert flow.data[TEXT_DICT]["t1"]["value"] == "new_text"
     assert flow.data[WRITABLE_DICT]["w1"]["value"] == 7.0
+
+
+@pytest.mark.asyncio
+async def test_update_sensor_values_stores_values_for_the_editor(save_values):
+    """The refreshed values go to the menu-tree store, which the editor shows."""
+    flow = _flow_for_update_sensor_values(
+        {FLOAT_DICT: {"f1": _make_sensor(url="/f1", value=0.0)}}
+    )
+    flow.handler = "entry_1"
+
+    with (
+        patch("custom_components.eta_webservices.config_flow.async_get_clientsession"),
+        patch("custom_components.eta_webservices.config_flow.EtaAPI") as mock_cls,
+    ):
+        mock_cls.return_value.get_all_data = AsyncMock(return_value={"/f1": 55.0})
+        await flow._update_sensor_values()
+
+    save_values.assert_awaited_once()
+    hass, entry_id, values, updated_at = save_values.call_args.args
+    assert hass is flow.hass
+    assert entry_id == "entry_1"
+    assert values == {"/f1": 55.0}
+    assert isinstance(updated_at, str)
+
+
+@pytest.mark.asyncio
+async def test_update_sensor_values_stores_nothing_without_values(save_values):
+    """No value at all (terminal offline) leaves the stored values alone."""
+    flow = _flow_for_update_sensor_values(
+        {FLOAT_DICT: {"f1": _make_sensor(url="/f1", value=0.0)}}
+    )
+
+    with (
+        patch("custom_components.eta_webservices.config_flow.async_get_clientsession"),
+        patch("custom_components.eta_webservices.config_flow.EtaAPI") as mock_cls,
+    ):
+        mock_cls.return_value.get_all_data = AsyncMock(return_value={})
+        await flow._update_sensor_values()
+
+    save_values.assert_not_called()
 
 
 @pytest.mark.asyncio

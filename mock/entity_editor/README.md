@@ -29,6 +29,9 @@ The dashed buttons in the top bar switch between German/English and light/dark. 
 | `save=1` | press Save after the scenario (needs `demo`) |
 | `stale=3` | the backend reports 3 stored values missing in the menu (red warning strip) |
 | `error=tree_unavailable` | loading fails with this error code (`not_found`, `not_loaded`, `discovery_running`, `tree_unavailable`, or any other text) |
+| `refresh=fresh` | the stored values are current: no refresh (by default, the values are refreshed after 2 s and every number goes up by 1) |
+| `refresh=fail` | the value refresh fails after 2 s; the old values stay |
+| `refresh_delay=0` | the refresh takes this many milliseconds instead of 2000 |
 
 Example: `http://localhost:8000/mock/entity_editor/?open=1&demo=readonly&save=1`
 
@@ -40,13 +43,14 @@ Example: `http://localhost:8000/mock/entity_editor/?open=1&demo=readonly&save=1`
 
 ## Backend contract
 
-The fake `hass` answers the two websocket commands of `entity_editor/websocket.py`:
+The fake `hass` answers the websocket commands of `entity_editor/websocket.py`:
 
 - `eta_webservices/entity_tree` → `{tree, selection, read_only, recommended}`
   - `tree` is the menu tree. Each value node has `ep: {kinds, ids: {kind: unique_id}, unit, value}`.
   - `selection` holds the existing `chosen_float_sensors`, `chosen_switches`, `chosen_text_sensors`, `chosen_writable_sensors` and `chosen_pending_sensors` lists.
   - `recommended` is a list of URIs.
-  - `stale_count` is the number of stored values missing in the menu; `last_discovery` is an ISO time or `null`.
+  - `stale_count` is the number of stored values missing in the menu; `last_discovery` and `values_updated_at` (time of the shown values) are ISO times or `null`.
+- `eta_webservices/entity_values/subscribe` (via `hass.connection.subscribeMessage`) → events `{refreshing: true}`, then `{refreshing: false, values: {uri: value}, updated_at}` or `{refreshing: false, error: true, updated_at}`. The integration only refreshes values older than 30 minutes; otherwise the first event carries the current values.
 - `eta_webservices/entity_selection/save` with `{selection: {chosen_*...}, read_only}` → `{changed}`.
 
 Chosen ids that aren't in the tree are sent back unchanged. In read-only mode, writable entities are removed and switches stay selectable; the integration creates them as binary sensors and refuses every write to the terminal.
