@@ -1,7 +1,7 @@
 /*
  * <eta-entity-editor> - tree editor for choosing which ETA values become entities.
  *
- * Talks to the backend only through hass.callWS:
+ * Talks to the backend through hass.callWS and one subscription:
  *   {type: "eta_webservices/entity_tree", entry_id}
  *     -> {tree: [{name, uri, ep?: {kinds, ids: {kind: unique_id}, unit, value, binary?}, children?}],
  *         selection: {chosen_float_sensors: [...], chosen_switches: [...], chosen_text_sensors: [...],
@@ -9,8 +9,14 @@
  *         read_only: bool,
  *         recommended: [uri, ...],
  *         stale_count: int,          // stored values missing in the terminal menu -> red warning strip
- *         last_discovery: iso|null}  // end of the last entity discovery, null = unknown
+ *         last_discovery: iso|null,  // end of the last entity discovery, null = unknown
+ *         values_updated_at: iso|null} // time of the shown values, null = unknown
  *     errors: not_found, not_loaded, discovery_running, tree_unavailable
+ *   hass.connection.subscribeMessage(cb, {type: "eta_webservices/entity_values/subscribe", entry_id})
+ *     -> events {refreshing: true}                                  // values older than 30 min are fetched
+ *               {refreshing: false, values: {uri: value}, updated_at} // new (or current) values
+ *               {refreshing: false, error: true, updated_at}         // fetching failed, old values stay
+ *     The editor opens with the stored values and updates them in place; closing it unsubscribes.
  *   {type: "eta_webservices/entity_selection/save", entry_id, selection: {chosen_*...}, read_only}
  *     -> {changed: bool}
  *
@@ -73,6 +79,9 @@
       save_failed: "Saving failed:",
       stale: (n) => `The stored entity data no longer match the ETA terminal (${n} ${n === 1 ? "value is" : "values are"} missing in its menu). Open the integration options and choose \u201cRediscover available entities and update selected entities\u201d.`,
       last_discovery: "Last discovery:",
+      values_at: "Values from:",
+      values_refreshing: "Refreshing values …",
+      values_failed: "Values could not be refreshed",
       unknown: "unknown",
       discard: "Discard unsaved changes?",
       filtered_hint: "Filter active: checkboxes only affect the visible values.",
@@ -126,6 +135,9 @@
       save_failed: "Speichern fehlgeschlagen:",
       stale: (n) => `Die gespeicherten Entitätsdaten passen nicht mehr zum ETA-Terminal (${n} ${n === 1 ? "Wert fehlt" : "Werte fehlen"} in seinem Menü). Bitte in den Optionen der Integration \u201eVerfügbare Entitäten neu suchen und Auswahl aktualisieren\u201c wählen.`,
       last_discovery: "Letzte Suche:",
+      values_at: "Werte vom:",
+      values_refreshing: "Werte werden aktualisiert …",
+      values_failed: "Werte konnten nicht aktualisiert werden",
       unknown: "unbekannt",
       discard: "Ungespeicherte Änderungen verwerfen?",
       filtered_hint: "Filter aktiv: Häkchen wirken nur auf die sichtbaren Werte.",
@@ -198,8 +210,13 @@
 
     // ---------- data ----------
 
+    disconnectedCallback() {
+      this._unsubscribeValues();
+    }
+
     async _load() {
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      this._unsubscribeValues();
       this._ready = false;
       this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="loading">${this._t().loading}</div>`;
       let res;
@@ -214,6 +231,67 @@
       this._ready = true;
       this._renderShell();
       this.dispatchEvent(new CustomEvent("editor-ready"));
+      this._subscribeValues();
+    }
+
+    // values: shown at once from the store, refreshed in the background if outdated
+    async _subscribeValues() {
+      const conn = this._hass && this._hass.connection;
+      if (!conn || !conn.subscribeMessage) return;
+      const gen = (this._valuesGen = (this._valuesGen || 0) + 1);
+      try {
+        const unsub = await conn.subscribeMessage(
+          (ev) => { if (gen === this._valuesGen) this._onValues(ev); },
+          { type: "eta_webservices/entity_values/subscribe", entry_id: this._entry });
+        if (gen === this._valuesGen) this._unsubValues = unsub;
+        else this._callUnsub(unsub); // closed or reloaded in the meantime
+      } catch (err) {
+        // the stored values stay
+      }
+    }
+
+    _unsubscribeValues() {
+      this._valuesGen = (this._valuesGen || 0) + 1;
+      const unsub = this._unsubValues;
+      this._unsubValues = null;
+      if (unsub) this._callUnsub(unsub);
+    }
+
+    _callUnsub(unsub) {
+      try {
+        Promise.resolve(unsub()).catch(() => {});
+      } catch (err) {
+        // connection already gone
+      }
+    }
+
+    _onValues(ev) {
+      if (!this._ready || !ev) return;
+      this._refreshing = !!ev.refreshing;
+      this._valuesFailed = !!ev.error;
+      if (ev.updated_at) this._valuesAt = ev.updated_at;
+      const values = ev.values || {};
+      let changed = false;
+      for (const n of this._nodes) {
+        if (!n.ep || !Object.prototype.hasOwnProperty.call(values, n.uri)) continue;
+        if (n.ep.value === values[n.uri]) continue;
+        n.ep.value = values[n.uri];
+        this._setVal(n);
+        changed = true;
+      }
+      if (changed) this._update();
+      this._renderValues();
+    }
+
+    _renderValues() {
+      const el = this.shadowRoot && this.shadowRoot.querySelector(".vals");
+      if (!el) return;
+      const T = this._t();
+      el.classList.toggle("busy", !!this._refreshing);
+      el.classList.toggle("fail", !!this._valuesFailed && !this._refreshing);
+      el.textContent = this._refreshing ? T.values_refreshing
+        : this._valuesFailed ? T.values_failed
+        : `${T.values_at} ${this._formatTime(T, this._valuesAt)}`;
     }
 
     _renderError(err) {
@@ -233,9 +311,9 @@
         this.dispatchEvent(new CustomEvent("editor-closed", { bubbles: true, composed: true })));
     }
 
-    _lastDiscovery(T) {
-      if (!this._lastDiscoveryAt) return T.unknown;
-      const d = new Date(this._lastDiscoveryAt);
+    _formatTime(T, iso) {
+      if (!iso) return T.unknown;
+      const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return T.unknown;
       const h = this._hass || {};
       const l = this._language || (h.locale && h.locale.language) || h.language || "en";
@@ -245,6 +323,9 @@
     _setup(res) {
       this._staleCount = res.stale_count || 0;
       this._lastDiscoveryAt = res.last_discovery || null;
+      this._valuesAt = res.values_updated_at || null;
+      this._refreshing = false;
+      this._valuesFailed = false;
       this._nodes = [];
       this._eps = new Map(); // uri -> endpoint info
       const add = (raw, parent, depth) => {
@@ -254,8 +335,7 @@
         };
         n.path = parent ? `${parent.path} › ${raw.name}` : raw.name;
         n.lpath = n.path.toLowerCase();
-        n.val = n.ep ? `${n.ep.value ?? ""}${n.ep.unit ? ` ${n.ep.unit}` : ""}` : "";
-        n.lval = n.val.toLowerCase();
+        this._setVal(n);
         this._nodes.push(n);
         if (n.ep) this._eps.set(n.uri, n.ep);
         for (const c of raw.children || []) n.children.push(add(c, n, depth + 1));
@@ -280,6 +360,12 @@
       if (this._readOnly) this._dropWritable();
       this._compute();
       this._initial = this._snapshot();
+    }
+
+    // displayed value and its search text
+    _setVal(n) {
+      n.val = n.ep ? `${n.ep.value ?? ""}${n.ep.unit ? ` ${n.ep.unit}` : ""}` : "";
+      n.lval = n.val.toLowerCase();
     }
 
     // entity kinds offered for a value (writable ones are gone in read-only mode)
@@ -481,7 +567,10 @@
         <div class="foot">
           <span class="diff"></span>
           <span class="sp"></span>
-          <span class="disc">${T.last_discovery} ${esc(this._lastDiscovery(T))}</span>
+          <span class="times">
+            <span class="disc">${T.last_discovery} ${esc(this._formatTime(T, this._lastDiscoveryAt))}</span>
+            <span class="disc vals" aria-live="polite"></span>
+          </span>
           <button class="lnk" data-expand>${T.expand_selected}</button>
           <button class="lnk" data-collapse>${T.collapse_all}</button>
           <button class="cancel">${T.cancel}</button>
@@ -543,6 +632,7 @@
       root.querySelector(".save").addEventListener("click", () => this._save());
       root.querySelector(".tree").addEventListener("click", (e) => this._onTreeClick(e));
       this._update();
+      this._renderValues();
     }
 
     _onTreeClick(e) {
@@ -699,6 +789,10 @@
     .error{margin:16px 0;padding:12px 14px;border-radius:8px;background:rgba(229,57,53,.12);border:1px solid var(--error-color,#e53935)}
     .stale{margin:4px 0 10px;padding:10px 12px;border-radius:8px;background:var(--error-color,#e53935);color:#fff;font-size:13px;font-weight:500}
     .disc{font-size:12px;color:var(--secondary-text-color,#9b9b9b)}
+    .times{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+    .vals.fail{color:var(--warning-color,#ffa000)}
+    .vals.busy::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:eta-spin 1s linear infinite}
+    @keyframes eta-spin{to{transform:rotate(360deg)}}
     button{font:inherit;color:inherit;cursor:pointer}
     [hidden]{display:none!important}
     .head{padding:0 0 8px;border-bottom:1px solid var(--divider-color,#3a3a3a)}

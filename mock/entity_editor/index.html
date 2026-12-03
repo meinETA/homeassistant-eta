@@ -61,8 +61,9 @@
 <!-- the real editor of the integration (serve the repo root, see README.md) -->
 <script src="../../custom_components/eta_webservices/entity_editor/www/eta-entity-editor.js"></script>
 <script>
-  // Fake hass: answers the two websocket commands from the fixture data.
-  // ?stale=N fakes N stored values missing in the menu, ?error=<code> a failing load.
+  // Fake hass: answers the websocket commands from the fixture data.
+  // ?stale=N fakes N stored values missing in the menu, ?error=<code> a failing load,
+  // ?refresh=fresh|fail current values / a failing value refresh (default: refresh after 2 s).
   const params = new URLSearchParams(location.search);
   const state = { selection: structuredClone(window.ETA_MOCK.selection), read_only: window.ETA_MOCK.read_only };
   const hass = {
@@ -76,6 +77,7 @@
         return {
           ...window.ETA_MOCK, selection: structuredClone(state.selection), read_only: state.read_only,
           stale_count: +(params.get("stale") || 0), last_discovery: "2026-12-01T18:30:00+00:00",
+          values_updated_at: "2026-12-01T18:30:00+00:00",
         };
       }
       if (msg.type === "eta_webservices/entity_selection/save") {
@@ -86,6 +88,29 @@
         return { changed: true };
       }
       throw new Error("unknown command " + msg.type);
+    },
+    connection: {
+      // entity_values/subscribe: every number of the fixture goes up by 1 after the refresh
+      async subscribeMessage(cb, msg) {
+        if (msg.type !== "eta_webservices/entity_values/subscribe") throw new Error("unknown command " + msg.type);
+        const values = {};
+        const walk = (nodes) => nodes.forEach((n) => {
+          if (n.ep && typeof n.ep.value === "number") values[n.uri] = Math.round((n.ep.value + 1) * 10) / 10;
+          walk(n.children || []);
+        });
+        walk(window.ETA_MOCK.tree);
+        const mode = params.get("refresh");
+        let timer = null;
+        if (mode === "fresh") {
+          setTimeout(() => cb({ refreshing: false, values: {}, updated_at: new Date(Date.now() - 600000).toISOString() }), 0);
+        } else {
+          setTimeout(() => cb({ refreshing: true }), 0);
+          timer = setTimeout(() => cb(mode === "fail"
+            ? { refreshing: false, error: true, updated_at: "2026-12-01T18:30:00+00:00" }
+            : { refreshing: false, values, updated_at: new Date().toISOString() }), +(params.get("refresh_delay") ?? 2000));
+        }
+        return async () => { clearTimeout(timer); };
+      },
     },
   };
 

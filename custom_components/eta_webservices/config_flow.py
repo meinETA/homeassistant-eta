@@ -62,8 +62,9 @@ from .const import (
     UPDATE_INTERVAL,
     WRITABLE_DICT,
 )
-from .entity_editor.menu_tree import async_save_menu_tree
+from .entity_editor.menu_tree import async_save_menu_tree, async_save_values
 from .entity_editor.selection import async_remove_deselected_entities
+from .entity_editor.values import value_request_list
 from .migration_restore import (
     MIGRATION_GUIDE_URL,
     RESTORE_SNAPSHOT_ID,
@@ -1039,26 +1040,13 @@ class EtaOptionsFlowHandler(OptionsFlow):
             request_semaphore=self.request_semaphore,
         )
 
-        sensor_list: dict[str, dict[str, bool]] = {
-            value["url"]: {} for value in self.data[FLOAT_DICT].values()
-        }
-        sensor_list.update(
-            {value["url"]: {} for value in self.data[SWITCHES_DICT].values()}
-        )
-        sensor_list.update(
-            {
-                value["url"]: {"force_string_handling": value["unit"] in CUSTOM_UNITS}
-                for value in self.data[TEXT_DICT].values()
-            }
-        )
-        sensor_list.update(
-            {
-                value["url"]: {"force_string_handling": value["unit"] in CUSTOM_UNITS}
-                for value in self.data[WRITABLE_DICT].values()
-            }
-        )
         # first request the values for all possible sensors
-        all_data = await eta_client.get_all_data(sensor_list)
+        all_data = await eta_client.get_all_data(value_request_list(self.data))
+        if all_data:
+            # the entity editor shows the stored values over the config values
+            await async_save_values(
+                self.hass, self.handler, all_data, dt_util.utcnow().isoformat()
+            )
 
         # then loop through our lists of sensors and update the values
         for category_key in [FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT]:

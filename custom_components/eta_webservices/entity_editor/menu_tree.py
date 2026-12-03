@@ -1,13 +1,18 @@
-"""Menu tree of a config entry and the time of its last sensor discovery.
+"""Menu tree of an entry, its last discovery time and refreshed values.
 
-Both are kept in the Home Assistant store (one file per entry) instead of the
+All are kept in the Home Assistant store (one file per entry) instead of the
 config entry, so writing them never reloads the integration:
 
-    {"tree": [MenuNode, ...], "built_at": iso, "last_discovery": iso | None}
+    {"tree": [MenuNode, ...], "built_at": iso, "last_discovery": iso | None,
+     "values": {url: value}, "values_updated_at": iso}
 
 "built_at" is the time the menu was read. "last_discovery" is the end of the
 last sensor discovery; it is None if the tree was built later on its own (first
 start after an update), because the date of the stored endpoint data is unknown.
+
+"values" are newer than the values in the endpoint dicts of the config entry
+and shown instead of them (see values.py). Storing a new tree drops them: after
+a discovery, the config values are the newer ones.
 
 The endpoint dicts in the config entry are not touched. If the terminal changed
 since the last discovery, the tree may no longer fit them: stale_urls() lists
@@ -74,6 +79,27 @@ async def async_save_menu_tree(
             "tree": tree,
             "built_at": dt_util.utcnow().isoformat(),
             "last_discovery": last_discovery,
+        }
+    )
+
+
+async def async_save_values(
+    hass: HomeAssistant, entry_id: str, values: dict[str, Any], updated_at: str
+) -> None:
+    """Store refreshed values next to the tree of an entry.
+
+    The values are merged into the stored ones, so a value that failed to load
+    keeps its last state. Nothing is stored if the entry has no tree.
+    """
+    store = _store(hass, entry_id)
+    data = await store.async_load()
+    if not data or not data.get("tree"):
+        return
+    await store.async_save(
+        {
+            **data,
+            "values": {**(data.get("values") or {}), **values},
+            "values_updated_at": updated_at,
         }
     )
 

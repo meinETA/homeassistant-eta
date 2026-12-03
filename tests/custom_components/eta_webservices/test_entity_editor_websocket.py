@@ -2,6 +2,7 @@
 
 import asyncio
 import copy
+from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -31,14 +32,20 @@ from custom_components.eta_webservices.const import (
     WRITABLE_DICT,
 )
 from custom_components.eta_webservices.entity_editor.menu_tree import (
+    async_load_menu_tree,
     async_remove_menu_tree,
     async_save_menu_tree,
+    async_save_values,
     tree_uris,
 )
 from custom_components.eta_webservices.entity_editor.selection import (
     clean_selection,
     editor_payload,
     preset_selection,
+)
+from custom_components.eta_webservices.entity_editor.values import (
+    value_refresh_running,
+    values_outdated,
 )
 from custom_components.eta_webservices.entity_editor.websocket import (
     async_register_commands,
@@ -47,6 +54,7 @@ from custom_components.eta_webservices.topology import is_role_uri
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.util import dt as dt_util
 
 DICT_NAMES = {
     "float_dict": FLOAT_DICT,
@@ -470,3 +478,204 @@ async def test_ws_save_read_only_off_overrides_entry_data(
 
     assert res["result"] == {"changed": True}
     assert {**entry.data, **entry.options}[READ_ONLY] is False
+
+
+# ---------------------------------------------------------------------------
+# value refresh
+# ---------------------------------------------------------------------------
+
+GET_ALL_DATA = (
+    "custom_components.eta_webservices.entity_editor.values.EtaAPI.get_all_data"
+)
+
+
+def _ago(**delta) -> str:
+    return (dt_util.utcnow() - timedelta(**delta)).isoformat()
+
+
+async def _subscribe(client, entry):
+    res = await _call(
+        client, type=f"{DOMAIN}/entity_values/subscribe", entry_id=entry.entry_id
+    )
+    assert res["success"], res
+    return res["id"]
+
+
+async def _event(client, sub_id):
+    msg = await client.receive_json()
+    assert msg["type"] == "event"
+    assert msg["id"] == sub_id
+    return msg["event"]
+
+
+def _first_url(config, key=FLOAT_DICT):
+    return next(iter(config[key].values()))["url"]
+
+
+async def test_ws_entity_tree_shows_refreshed_values(
+    hass: HomeAssistant, hass_ws_client, entry, reference_config
+):
+    """Stored values replace the values of the discovery; their time is sent."""
+    url = _first_url(reference_config)
+    await async_save_values(hass, entry.entry_id, {url: 1234.0}, _ago(minutes=1))
+    client = await hass_ws_client(hass)
+
+    res = await _call(client, type=f"{DOMAIN}/entity_tree", entry_id=entry.entry_id)
+
+    result = res["result"]
+    eps = {node["uri"]: node["ep"] for node in _walk(result["tree"]) if "ep" in node}
+    assert eps[url]["value"] == 1234
+    stored = await async_load_menu_tree(hass, entry.entry_id)
+    assert result["values_updated_at"] == stored["values_updated_at"]
+
+
+async def test_ws_values_current(
+    hass: HomeAssistant, hass_ws_client, entry, fixture_tree
+):
+    """Current values are sent at once; nothing is requested."""
+    await async_save_menu_tree(hass, entry.entry_id, fixture_tree, _ago(minutes=40))
+    await async_save_values(hass, entry.entry_id, {"/a": 2.0}, _ago(minutes=10))
+    client = await hass_ws_client(hass)
+
+    with patch(GET_ALL_DATA, AsyncMock()) as get_all_data:
+        sub_id = await _subscribe(client, entry)
+        event = await _event(client, sub_id)
+
+    get_all_data.assert_not_called()
+    assert event["refreshing"] is False
+    assert event["values"] == {"/a": 2}
+    stored = await async_load_menu_tree(hass, entry.entry_id)
+    assert event["updated_at"] == stored["values_updated_at"]
+
+
+async def test_ws_values_refresh(
+    hass: HomeAssistant, hass_ws_client, entry, fixture_tree, reference_config
+):
+    """Outdated values are fetched in the background and sent when done."""
+    await async_save_menu_tree(hass, entry.entry_id, fixture_tree, _ago(hours=2))
+    url = _first_url(reference_config)
+    client = await hass_ws_client(hass)
+
+    with patch(GET_ALL_DATA, AsyncMock(return_value={url: 50.0})) as get_all_data:
+        sub_id = await _subscribe(client, entry)
+        assert await _event(client, sub_id) == {"refreshing": True}
+        event = await _event(client, sub_id)
+
+    sensor_list = get_all_data.call_args.args[0]
+    assert url in sensor_list
+    assert not any(
+        ep["url"] in sensor_list for ep in reference_config[PENDING_DICT].values()
+    )
+    assert event["refreshing"] is False
+    assert event["values"] == {url: 50}
+    stored = await async_load_menu_tree(hass, entry.entry_id)
+    assert stored["values"] == {url: 50.0}
+    assert stored["values_updated_at"] == event["updated_at"]
+    assert not values_outdated(stored)
+
+
+async def test_ws_values_refresh_shared(
+    hass: HomeAssistant, hass_ws_client, entry, fixture_tree
+):
+    """Two editors share one refresh and both get its result."""
+    await async_save_menu_tree(hass, entry.entry_id, fixture_tree, None)
+    release = asyncio.Event()
+
+    async def slow(sensor_list):
+        await release.wait()
+        return {"/a": 1.0}
+
+    first = await hass_ws_client(hass)
+    second = await hass_ws_client(hass)
+    with patch(GET_ALL_DATA, side_effect=slow) as get_all_data:
+        id1 = await _subscribe(first, entry)
+        assert await _event(first, id1) == {"refreshing": True}
+        id2 = await _subscribe(second, entry)
+        assert await _event(second, id2) == {"refreshing": True}
+        release.set()
+        event1 = await _event(first, id1)
+        event2 = await _event(second, id2)
+
+    assert get_all_data.call_count == 1
+    assert event1 == event2
+    assert event1["values"] == {"/a": 1}
+
+
+@pytest.mark.parametrize("failure", [OSError("offline"), {}])
+async def test_ws_values_refresh_failed(
+    hass: HomeAssistant, hass_ws_client, entry, fixture_tree, failure
+):
+    """An error or no value at all keeps the old time, so the next opening retries."""
+    old = _ago(hours=2)
+    await async_save_menu_tree(hass, entry.entry_id, fixture_tree, old)
+    client = await hass_ws_client(hass)
+    mock = (
+        AsyncMock(side_effect=failure)
+        if isinstance(failure, Exception)
+        else AsyncMock(return_value=failure)
+    )
+
+    with patch(GET_ALL_DATA, mock):
+        sub_id = await _subscribe(client, entry)
+        assert await _event(client, sub_id) == {"refreshing": True}
+        event = await _event(client, sub_id)
+
+    assert event == {
+        "refreshing": False,
+        "error": True,
+        "updated_at": dt_util.parse_datetime(old).isoformat(),
+    }
+    stored = await async_load_menu_tree(hass, entry.entry_id)
+    assert "values_updated_at" not in stored
+    assert not value_refresh_running(hass, entry.entry_id)
+
+
+async def test_ws_values_unsubscribe(
+    hass: HomeAssistant, hass_ws_client, entry, fixture_tree
+):
+    """A closed editor gets no events; the refresh still stores its values."""
+    await async_save_menu_tree(hass, entry.entry_id, fixture_tree, None)
+    release = asyncio.Event()
+
+    async def slow(sensor_list):
+        await release.wait()
+        return {"/a": 1.0}
+
+    client = await hass_ws_client(hass)
+    with patch(GET_ALL_DATA, side_effect=slow):
+        sub_id = await _subscribe(client, entry)
+        assert await _event(client, sub_id) == {"refreshing": True}
+        res = await _call(client, type="unsubscribe_events", subscription=sub_id)
+        assert res["success"], res
+        release.set()
+        await hass.async_block_till_done()
+
+    res = await _call(client, type="ping")
+    assert res["type"] == "pong"
+    stored = await async_load_menu_tree(hass, entry.entry_id)
+    assert stored["values"] == {"/a": 1.0}
+
+
+async def test_ws_values_errors(
+    hass: HomeAssistant, hass_ws_client, hass_read_only_access_token, entry
+):
+    """The subscription gives the errors of the other commands."""
+    client = await hass_ws_client(hass)
+    msg = {"type": f"{DOMAIN}/entity_values/subscribe", "entry_id": entry.entry_id}
+
+    res = await _call(client, **{**msg, "entry_id": "nope"})
+    assert res["error"]["code"] == "not_found"
+
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, BACKGROUND_DISCOVERY: True}
+    )
+    res = await _call(client, **msg)
+    assert res["error"]["code"] == "discovery_running"
+
+    hass.data[DOMAIN].pop(entry.entry_id)
+    res = await _call(client, **msg)
+    assert res["error"]["code"] == "not_loaded"
+
+    user = await hass_ws_client(hass, hass_read_only_access_token)
+    res = await _call(user, **msg)
+    assert res["error"]["code"] == "unauthorized"

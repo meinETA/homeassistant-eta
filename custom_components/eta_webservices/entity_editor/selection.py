@@ -39,6 +39,7 @@ from ..const import (  # noqa: TID252
 )
 from ..topology import is_role_uri  # noqa: TID252
 from .menu_tree import prune_tree, stale_urls, tree_uris
+from .values import display_value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,12 +67,15 @@ def _endpoints(config: Mapping[str, Any], dict_key: str) -> dict[str, Any]:
     return endpoints if isinstance(endpoints, dict) else {}
 
 
-def endpoint_index(config: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+def endpoint_index(
+    config: Mapping[str, Any], values: Mapping[str, Any] | None = None
+) -> dict[str, dict[str, Any]]:
     """Return url -> editor info of all stored endpoints.
 
     The info holds the entity kinds the value offers, their unique_ids, and the
-    unit and value of the last discovery. "binary" marks a switch that is
-    created as a binary sensor (not writable on the terminal).
+    unit and value of the last discovery, or the refreshed value from values
+    (url -> value) if there is one. "binary" marks a switch that is created as
+    a binary sensor (not writable on the terminal).
     """
     index: dict[str, dict[str, Any]] = {}
     for kind, (dict_key, _) in KINDS.items():
@@ -102,12 +106,11 @@ def endpoint_index(config: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
                 info["value"] = endpoint.get("value")
                 if not endpoint.get("is_writable", True):
                     info["binary"] = True
-    for info in index.values():
+    values = values or {}
+    for url, info in index.items():
         if info["unit"] in _HIDDEN_UNITS:
             info["unit"] = ""
-        value = info["value"]
-        if isinstance(value, float) and value.is_integer():
-            info["value"] = int(value)
+        info["value"] = display_value(values.get(url, info["value"]))
     return index
 
 
@@ -130,9 +133,16 @@ def build_editor_tree(
     return pruned
 
 
-def editor_payload(tree: list[MenuNode], config: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the answer of the entity_tree command (without last_discovery)."""
-    index = endpoint_index(config)
+def editor_payload(
+    tree: list[MenuNode],
+    config: Mapping[str, Any],
+    values: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Return the answer of the entity_tree command (without the times).
+
+    values (url -> value) are refreshed values shown instead of the stored ones.
+    """
+    index = endpoint_index(config, values)
     editor_tree = build_editor_tree(tree, index)
     in_tree = tree_uris(editor_tree)  # type: ignore[arg-type]
     return {
