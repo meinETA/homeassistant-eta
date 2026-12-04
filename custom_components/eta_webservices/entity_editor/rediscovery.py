@@ -42,6 +42,10 @@ from ..const import (  # noqa: TID252
     WRITABLE_DICT,
 )
 from ..discovery import async_discover_endpoints  # noqa: TID252
+from ..utils.raw_data import (  # noqa: TID252
+    async_cancel_raw_data_collection,
+    async_start_raw_data_collection,
+)
 from ..utils.read_only import is_read_only  # noqa: TID252
 from .menu_tree import async_remove_menu_tree, async_save_menu_tree
 from .selection import CHOSEN_KEYS, async_remove_deselected_entities, clean_selection
@@ -256,8 +260,10 @@ def async_start_rediscovery(
     """Start the rediscovery of an entry; False if one is already running."""
     if rediscovery_running(hass, entry.entry_id):
         return False
-    # the rediscovery brings fresh values anyway
+    # the rediscovery brings fresh values anyway, and the raw API data are
+    # collected again after it; neither should load the terminal meanwhile
     async_cancel_value_refresh(hass, entry.entry_id)
+    async_cancel_raw_data_collection(hass, entry.entry_id)
     state: dict[str, Any] = {"progress": 0}
     hass.data.setdefault(_RUNNING, {})[entry.entry_id] = state
     task = entry.async_create_background_task(
@@ -355,8 +361,10 @@ async def _async_rediscover(
         if not hass.config_entries.async_update_entry(
             entry, options={**entry.options, **merged}
         ):
-            # nothing changed, so there is no reload
+            # nothing changed, so there is no reload (and no setup that would
+            # start the raw data collection)
             async_announce_result(hass, entry)
+            await async_start_raw_data_collection(hass, entry, config)
     finally:
         running = hass.data.get(_RUNNING, {})
         if running.get(entry.entry_id) is state:

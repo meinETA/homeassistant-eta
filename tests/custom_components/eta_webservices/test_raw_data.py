@@ -1,4 +1,4 @@
-"""Tests for the one-time collection of the raw ETA API data."""
+"""Tests for the collection of the raw ETA API data (after every discovery)."""
 
 import asyncio
 from contextlib import contextmanager
@@ -39,26 +39,78 @@ def _hass():
     return hass
 
 
-async def test_start_skips_collection_if_stored():
-    """No background task is started if data is stored already."""
+COLLECTED = "2026-12-01T10:00:00+00:00"
+
+
+def _tree(last_discovery):
+    return patch.object(
+        raw_data,
+        "async_load_menu_tree",
+        AsyncMock(
+            return_value=None
+            if last_discovery is False
+            else {"tree": [], "last_discovery": last_discovery}
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("stored", "last_discovery"),
+    [
+        ({"version": 1, "collected_at": COLLECTED}, False),  # no tree
+        ({"version": 1, "collected_at": COLLECTED}, None),  # discovery time unknown
+        ({"version": 1}, None),
+        ({"version": 1, "collected_at": COLLECTED}, "2026-11-30T10:00:00+00:00"),
+        ({"version": 1, "collected_at": COLLECTED}, COLLECTED),
+    ],
+)
+async def test_start_skips_collection_if_current(stored, last_discovery):
+    """No background task is started if the stored data are not outdated."""
     entry = _entry()
-    with patch.object(raw_data, "_store", return_value=_store({"version": 1})):
+    with (
+        patch.object(raw_data, "_store", return_value=_store(stored)),
+        _tree(last_discovery),
+    ):
         await raw_data.async_start_raw_data_collection(_hass(), entry, CONFIG)
 
     entry.async_create_background_task.assert_not_called()
 
 
-async def test_start_creates_background_task():
-    """Without stored data the collection starts as an entry background task."""
+@pytest.mark.parametrize(
+    "stored",
+    [{"version": 1, "collected_at": COLLECTED}, {"version": 1}],
+)
+async def test_start_collects_silently_after_a_discovery(stored):
+    """Data older than the last discovery are collected again, without notification."""
     entry = _entry()
     hass = _hass()
+    collect = Mock(return_value="coro")
+    with (
+        patch.object(raw_data, "_store", return_value=_store(stored)),
+        _tree("2026-12-03T12:00:00+00:00"),
+        patch.object(raw_data, "_async_collect_raw_data", collect),
+    ):
+        await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
+
+    collect.assert_called_once_with(hass, entry, CONFIG, False)
+    entry.async_create_background_task.assert_called_once_with(
+        hass, "coro", f"{DOMAIN}_raw_data_entry1"
+    )
+
+
+async def test_start_creates_background_task():
+    """Without stored data the collection starts and notifies (first collection)."""
+    entry = _entry()
+    hass = _hass()
+    collect = Mock(return_value="coro")
     with (
         patch.object(raw_data, "_store", return_value=_store(None)) as store_factory,
-        patch.object(raw_data, "_async_collect_raw_data", Mock(return_value="coro")),
+        patch.object(raw_data, "_async_collect_raw_data", collect),
     ):
         await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
 
     store_factory.assert_called_once_with(hass, "entry1")
+    collect.assert_called_once_with(hass, entry, CONFIG, True)
     entry.async_create_background_task.assert_called_once_with(
         hass, "coro", f"{DOMAIN}_raw_data_entry1"
     )
@@ -69,13 +121,16 @@ async def test_start_force_overwrites_stored_data():
     entry = _entry()
     hass = _hass()
     store = _store({"version": 1, "responses": {}})
+    collect = Mock(return_value="coro")
     with (
         patch.object(raw_data, "_store", return_value=store),
-        patch.object(raw_data, "_async_collect_raw_data", Mock(return_value="coro")),
+        patch.object(raw_data, "_async_collect_raw_data", collect),
     ):
         await raw_data.async_start_raw_data_collection(hass, entry, CONFIG, force=True)
 
     store.async_load.assert_not_awaited()
+    # the button always notifies
+    collect.assert_called_once_with(hass, entry, CONFIG, True)
     entry.async_create_background_task.assert_called_once_with(
         hass, "coro", f"{DOMAIN}_raw_data_entry1"
     )
@@ -206,6 +261,33 @@ async def test_collect_stores_responses_and_notifies():
         title=raw_data._text({}, "raw_data_title"),
         notification_id=f"{DOMAIN}_raw_data_entry1",
     )
+
+
+async def test_collect_without_notification():
+    """A collection after a later discovery stores the data silently."""
+    store = _store()
+    with _patched_collection(store, AsyncMock(return_value=dict(RESPONSES))) as (
+        _,
+        notification,
+    ):
+        await raw_data._async_collect_raw_data(_hass(), _entry(), CONFIG, notify=False)
+
+    store.async_save.assert_awaited_once()
+    notification.assert_not_called()
+
+
+async def test_cancel_collection():
+    """A running collection is cancelled and forgotten; nothing else happens."""
+    hass = _hass()
+    raw_data.async_cancel_raw_data_collection(hass, "entry1")  # none running
+
+    task = asyncio.create_task(asyncio.Event().wait())
+    raw_data._running_tasks(hass)["entry1"] = task
+    raw_data.async_cancel_raw_data_collection(hass, "entry1")
+
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert hass.data[raw_data._TASKS_KEY] == {}
 
 
 async def test_collect_failure_stores_nothing():

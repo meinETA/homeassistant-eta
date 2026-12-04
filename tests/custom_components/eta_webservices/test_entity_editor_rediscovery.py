@@ -58,6 +58,14 @@ CHOSEN = (
     CHOSEN_PENDING_SENSORS,
 )
 DISCOVER = "custom_components.eta_webservices.entity_editor.rediscovery.async_discover_endpoints"
+RAW_START = (
+    "custom_components.eta_webservices.entity_editor.rediscovery."
+    "async_start_raw_data_collection"
+)
+RAW_CANCEL = (
+    "custom_components.eta_webservices.entity_editor.rediscovery."
+    "async_cancel_raw_data_collection"
+)
 TREE = [{"uri": "/40", "name": "Kessel", "children": [{"uri": "/40/1", "name": "T"}]}]
 
 
@@ -301,11 +309,18 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
         progress_callback("done", 1.0)
         return _result(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0), "new": _ep("/new")}})
 
-    with patch(DISCOVER, side_effect=discover):
+    with (
+        patch(DISCOVER, side_effect=discover),
+        patch(RAW_CANCEL) as raw_cancel,
+        patch(RAW_START, AsyncMock()) as raw_start,
+    ):
         assert async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
         assert rediscovery_running(hass, entry.entry_id)
         await hass.async_block_till_done(wait_background_tasks=True)
 
+    # the raw data are collected again after the reload (setup), not by the task
+    raw_cancel.assert_called_once_with(hass, entry.entry_id)
+    raw_start.assert_not_called()
     assert events == [
         {"rediscovery": "running", "progress": 0},
         {"rediscovery": "running", "progress": 50},
@@ -344,12 +359,21 @@ async def test_rediscovery_without_changes_announces_at_once(
     )
     events = _events(hass, entry)
 
-    with patch(
-        DISCOVER,
-        AsyncMock(return_value=_result(**{FLOAT_DICT: dict(entry.data[FLOAT_DICT])})),
+    runtime = hass.data[DOMAIN][entry.entry_id]
+    with (
+        patch(
+            DISCOVER,
+            AsyncMock(
+                return_value=_result(**{FLOAT_DICT: dict(entry.data[FLOAT_DICT])})
+            ),
+        ),
+        patch(RAW_START, AsyncMock()) as raw_start,
     ):
-        async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
+        async_start_rediscovery(hass, entry, runtime)
         await hass.async_block_till_done(wait_background_tasks=True)
+
+    # no reload, so no setup that would start the raw data collection
+    raw_start.assert_awaited_once_with(hass, entry, runtime)
 
     assert events[-1] == {
         "rediscovery": "finished",
