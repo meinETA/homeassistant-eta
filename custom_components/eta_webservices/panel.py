@@ -14,6 +14,7 @@ from homeassistant.helpers.storage import Store
 
 from .card import CARD_JS_URL
 from .const import DOMAIN, PANEL_DATA, SIDEBAR_PANEL, STABLE_ID
+from .entity_editor.websocket import EDITOR_JS_URL
 
 _STORE = f"{DOMAIN}_panel_store"
 _DATA = PANEL_DATA
@@ -54,10 +55,14 @@ def async_set_sidebar(hass: HomeAssistant, entry: ConfigEntry, enabled: bool) ->
 
 @callback
 def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Register or remove the sidebar entry of a config entry."""
+    """Register, update or remove the sidebar entry of a config entry.
+
+    An existing panel is updated in place: removing it, even briefly, makes
+    the frontend leave the panel for the default dashboard.
+    """
     url = panel_url(entry)
-    frontend.async_remove_panel(hass, url, warn_if_unknown=False)
     if not sidebar_enabled(hass, entry):
+        frontend.async_remove_panel(hass, url, warn_if_unknown=False)
         return
     # the plant name set via the gear wins over the entry title
     title = hass.data[_DATA].get(entry.entry_id, {}).get("card", {}).get("title")
@@ -75,14 +80,17 @@ def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 "trust_external": False,
             },
             "entry_id": entry.entry_id,
+            # loaded by the panel when an admin opens the entity editor
+            "editor_js_url": hass.data.get(EDITOR_JS_URL),
         },
         require_admin=False,
+        update=True,
     )
 
 
 @callback
 def async_remove_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Remove the sidebar entry (entry unloaded)."""
+    """Remove the sidebar entry (entry disabled or deleted)."""
     frontend.async_remove_panel(hass, panel_url(entry), warn_if_unknown=False)
 
 

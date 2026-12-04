@@ -12,7 +12,7 @@ from aiohttp import ClientSession
 from packaging import version
 import xmltodict
 
-from ._api.api_client import APIClient
+from ._api.api_client import APIClient, EtaReadOnlyError
 from ._api.sensor_discovery_v11 import SensorDiscoveryV11
 from ._api.sensor_discovery_v12 import SensorDiscoveryV12
 
@@ -25,6 +25,7 @@ from ._api.types import (  # noqa: F401
     ETAError,
     ETAValidSwitchValues,
     ETAValidWritableValues,
+    MenuNode,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,6 +46,7 @@ class EtaAPI:
         port: int,
         max_concurrent_requests: int = 5,
         request_semaphore: asyncio.Semaphore | None = None,
+        read_only: bool = True,
     ) -> None:
         """Initialize the ETA API.
 
@@ -53,6 +55,9 @@ class EtaAPI:
         :param port: Port number of the ETA API
         :param max_concurrent_requests: Maximum number of concurrent API requests
         :param request_semaphore: asyncio.Semaphore to limit concurrent requests
+        :param read_only: make every write fail with EtaReadOnlyError. On by
+            default, so a caller that writes must pass read_only=False (or the
+            entry's mode) explicitly.
         """
         self._http = APIClient(
             session,
@@ -60,7 +65,13 @@ class EtaAPI:
             port,
             max_concurrent_requests=max_concurrent_requests,
             request_semaphore=request_semaphore,
+            read_only=read_only,
         )
+
+    def _raise_if_read_only(self) -> None:
+        """Refuse a write in read-only mode."""
+        if self._http.read_only:
+            raise EtaReadOnlyError
 
     async def get_all_sensors(
         self,
@@ -72,6 +83,7 @@ class EtaAPI:
         pending_dict: dict,
         progress_callback: Callable[[str, float | None], None] | None = None,
         stable_id: str | None = None,
+        menu_tree: list[MenuNode] | None = None,
     ) -> bool:
         """Enumerate all possible sensors on the ETA API.
 
@@ -85,6 +97,7 @@ class EtaAPI:
         :param writable_dict: Dictionary which will be filled with all writable sensors
         :param pending_dict: Dictionary which will be filled with pending sensors (v1.2 only)
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
+        :param menu_tree: Optional list which will be filled with the menu tree the discovery was based on
         :return: True if the new API version was used, false if the legacy discovery mode was used
         :rtype: boolean
         """
@@ -138,6 +151,8 @@ class EtaAPI:
             await sensor_discovery.get_all_sensors(
                 float_dict, switches_dict, text_dict, writable_dict, pending_dict
             )
+        if menu_tree is not None:
+            menu_tree.extend(self._http.menu_tree)
         return is_new_api
 
     async def does_endpoint_exists(self):
@@ -197,6 +212,10 @@ class EtaAPI:
     async def get_menu(self):
         """Request the menu from the ETA API, which includes links to all possible sensors."""
         return await self._http.get_menu()
+
+    async def get_menu_tree(self) -> list[MenuNode]:
+        """Request the menu from the ETA API and return it as a tree of nodes."""
+        return self._http.build_menu_tree(await self._http.get_menu())
 
     async def get_raw_response(self, suffix: str) -> str:
         """Request an API endpoint and return the raw response text.
@@ -311,7 +330,9 @@ class EtaAPI:
         :param state: Raw switch state value, like 1802
         :return: True on success, False on failure
         :rtype: boolean
+        :raises EtaReadOnlyError: in read-only mode
         """
+        self._raise_if_read_only()
         data = {"value": state}
         response = await self._http.post_request("/user/var/" + str(uri), data)
         text = await response.text()
@@ -343,7 +364,9 @@ class EtaAPI:
         :param end: Optional end time, used for some sensors
         :return: True on success, False on failure or error
         :rtype: boolean
+        :raises EtaReadOnlyError: in read-only mode
         """
+        self._raise_if_read_only()
         data = {}
         if value is not None:
             data["value"] = value

@@ -833,6 +833,8 @@
 
     // second tab: boiler / heating circuit control via the integration's switches
     _controlHtml() {
+      // read-only mode: switches are binary sensors and nothing can be written
+      if (this._topo.read_only) return null;
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
       const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower);
@@ -1569,7 +1571,7 @@
   // texts of the card settings
   const EDIT_TEXTS = {
     de: {
-      settings: "Einstellungen", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
+      settings: "Einstellungen", entities: "Entitäten", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
       order: "Reihenfolge", order_text: "Reihenfolge der Anlagenteile von links nach rechts, z. B. wie am ETA-Terminal.", up: "nach links", down: "nach rechts", order_reset: "Automatisch",
       auto: "Automatisch", plant: "Anlage", language: "Sprache", lang_auto: "Automatisch (HA)", title: "Name der Anlage",
       store: "Lager", no_icons: "Keine Anlagenteile mit Icon-Auswahl erkannt.", loading: "Anlage wird geladen …",
@@ -1578,7 +1580,7 @@
       open_issue: "GitHub-Issue öffnen",
     },
     en: {
-      settings: "Settings", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
+      settings: "Settings", entities: "Entities", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
       order: "Order", order_text: "Order of the plant parts from left to right, e.g. as on the ETA terminal.", up: "move left", down: "move right", order_reset: "Automatic",
       auto: "Automatic", plant: "Plant", language: "Language", lang_auto: "Automatic (HA)", title: "Plant name",
       store: "Store", no_icons: "No plant parts with an icon choice detected.", loading: "Loading plant …",
@@ -2002,19 +2004,79 @@
         .act button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
         .act .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
         .act .reset{background:#c62828;border-color:transparent;color:#fff}
+        .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
+        .dlg.wide eta-entity-editor{flex:1;min-height:0}
+        @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
       </style>
       <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span>${this._hass.user && this._hass.user.is_admin
-        ? `<button class="gear" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>` : ""}</div>
+        ? `${this._panel.config.editor_js_url ? `<button class="gear entities" title="${this._texts().entities}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg></button>` : ""}<button class="gear settings" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>` : ""}</div>
       <div class="body"></div>`;
       this._menu = this.shadowRoot.querySelector("ha-menu-button");
       this._menu.hass = this._hass;
       this._menu.narrow = this._narrow;
+      this._createCard();
+      const gear = this.shadowRoot.querySelector(".settings");
+      if (gear) gear.addEventListener("click", () => this._openSettings());
+      const entities = this.shadowRoot.querySelector(".entities");
+      if (entities) entities.addEventListener("click", () => this._openEntities());
+    }
+
+    // (re)create the card; a new card loads the topology again
+    _createCard() {
+      const body = this.shadowRoot.querySelector(".body");
+      if (this._card) this._card.remove();
       this._card = document.createElement("eta-plant-card");
       this._card.setConfig(this._cfg);
       this._card.hass = this._hass;
-      this.shadowRoot.querySelector(".body").appendChild(this._card);
-      const gear = this.shadowRoot.querySelector(".gear");
-      if (gear) gear.addEventListener("click", () => this._openEditor());
+      body.appendChild(this._card);
+    }
+
+    // entity editor (admins): loaded on first use, served by the integration
+    async _openEntities() {
+      if (this._entitiesOpen) return;
+      this._entitiesOpen = true;
+      try {
+        if (!customElements.get("eta-entity-editor")) await import(this._panel.config.editor_js_url);
+      } catch (err) {
+        this._entitiesOpen = false;
+        window.alert(String(err && err.message ? err.message : err));
+        return;
+      }
+      const dlg = document.createElement("div");
+      dlg.className = "dlg wide";
+      dlg.innerHTML = "<div></div>";
+      const editor = document.createElement("eta-entity-editor");
+      editor.entryId = this._entry;
+      if (this._cfg && this._cfg.language) editor.language = this._cfg.language;
+      editor.hass = this._hass;
+      dlg.firstChild.appendChild(editor);
+      const close = () => { dlg.remove(); this._entitiesOpen = false; };
+      editor.addEventListener("editor-closed", close);
+      editor.addEventListener("editor-saved", (ev) => {
+        close();
+        const result = ev.detail && ev.detail.result;
+        if (result && result.changed) this._refreshAfterReload();
+      });
+      this.shadowRoot.appendChild(dlg);
+    }
+
+    // saving the entities reloads the config entry: show the new topology once it is loaded again
+    async _refreshAfterReload() {
+      const deadline = Date.now() + 30000;
+      let seenReload = false;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 500));
+        let entries = [];
+        try {
+          entries = await this._hass.callWS({ type: "config_entries/get", domain: "eta_webservices" });
+        } catch (err) { break; }
+        const entry = entries.find((e) => e.entry_id === this._entry);
+        if (!entry) break;
+        if (entry.state !== "loaded") seenReload = true;
+        // the reload may already be over before the first poll
+        else if (seenReload || Date.now() > deadline - 28000) break;
+      }
+      this._createCard();
     }
 
     // settings texts in the card language (panel setting, else Home Assistant)
@@ -2024,7 +2086,7 @@
       return EDIT_TEXTS[l.startsWith("de") ? "de" : "en"];
     }
 
-    _openEditor() {
+    _openSettings() {
       const saved = this._cfg;
       const T = this._texts();
       let draft = { ...saved };

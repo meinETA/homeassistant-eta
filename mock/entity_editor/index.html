@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETA entity editor – mock</title>
+<style>
+  :root, body.dark{
+    --primary-background-color:#111111; --card-background-color:#1c1c1c; --secondary-background-color:#282828;
+    --primary-text-color:#e1e1e1; --secondary-text-color:#9b9b9b; --divider-color:rgba(225,225,225,.14);
+    --primary-color:#03a9f4; --text-primary-color:#fff;
+  }
+  body.dark{color-scheme:dark}
+  body.light{color-scheme:light;
+    --primary-background-color:#fafafa; --card-background-color:#ffffff; --secondary-background-color:#f2f2f2;
+    --primary-text-color:#212121; --secondary-text-color:#727272; --divider-color:rgba(0,0,0,.12);
+  }
+  body{margin:0;min-height:100vh;background:var(--primary-background-color);color:var(--primary-text-color);font-family:Roboto,system-ui,sans-serif}
+  /* chrome copied from EtaPlantPanel */
+  .bar{display:flex;align-items:center;height:48px;padding:0 8px;gap:2px}
+  .sp{flex:1}
+  .gear{background:none;border:0;color:var(--primary-text-color);cursor:pointer;padding:8px;line-height:0;border-radius:50%}
+  .gear:hover{background:rgba(127,127,127,.2)}
+  .menu{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color)}
+  .body{padding:0 12px 12px}
+  .card{border-radius:12px;background:var(--card-background-color);height:360px;display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color)}
+  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
+  .dlg>div{background:var(--card-background-color);color:var(--primary-text-color);border-radius:16px;padding:20px 24px;box-sizing:border-box}
+  .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);display:flex;flex-direction:column}
+  .dlg.wide eta-entity-editor{flex:1;min-height:0}
+  @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
+  /* mock-only review controls */
+  .mock{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--secondary-text-color);margin-right:8px}
+  .mock button{font:inherit;color:inherit;background:none;border:1px dashed var(--divider-color);border-radius:6px;padding:3px 8px;cursor:pointer}
+  #demo{position:fixed;left:8px;bottom:8px;z-index:20;max-width:60vw;border:1px solid #fbc02d}
+  pre{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--card-background-color);font-size:12px;max-height:40vh;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body class="dark">
+<div class="bar">
+  <span class="menu">☰</span>
+  <span class="sp"></span>
+  <span class="mock">mock:
+    <button id="lang">DE / EN</button>
+    <button id="theme">light / dark</button>
+  </span>
+  <!-- new: entity editor button (admin only), left of the existing gear -->
+  <button class="gear" id="entities" title="Entities">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg>
+  </button>
+  <button class="gear" title="Settings (existing, not part of the mock)" disabled>
+    <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>
+  </button>
+</div>
+<div class="body">
+  <div class="card">eta-plant-card (not part of the mock)</div>
+  <pre id="log">Last saved payload appears here.</pre>
+</div>
+
+<script src="data.js"></script>
+<!-- the real editor of the integration (serve the repo root, see README.md) -->
+<script src="../../custom_components/eta_webservices/entity_editor/www/eta-entity-editor.js"></script>
+<script>
+  // Fake hass: answers the websocket commands from the fixture data.
+  // ?stale=N fakes N stored values missing in the menu, ?error=<code> a failing load,
+  // ?refresh=fresh|fail current values / a failing value refresh (default: refresh after 2 s).
+  // ?rediscover=fail makes the rediscovery fail (default: done after about 3 s).
+  const params = new URLSearchParams(location.search);
+  const state = {
+    selection: structuredClone(window.ETA_MOCK.selection), read_only: window.ETA_MOCK.read_only,
+    last_discovery: "2026-12-01T18:30:00+00:00", rediscovering: false, sub: null,
+  };
+  const hass = {
+    language: "en",
+    locale: { language: "en" },
+    user: { is_admin: true },
+    async callWS(msg) {
+      if (!location.search.includes("open")) await new Promise((r) => setTimeout(r, 150)); // feel of a round trip
+      if (msg.type === "eta_webservices/entity_tree") {
+        if (params.get("error")) throw { code: params.get("error"), message: "mock error " + params.get("error") };
+        return {
+          ...window.ETA_MOCK, selection: structuredClone(state.selection), read_only: state.read_only,
+          stale_count: state.last_discovery === "2026-12-01T18:30:00+00:00" ? +(params.get("stale") || 0) : 0,
+          last_discovery: state.last_discovery, values_updated_at: state.last_discovery,
+          rediscovering: state.rediscovering,
+        };
+      }
+      if (msg.type === "eta_webservices/entity_rediscover") {
+        if (state.rediscovering) throw { code: "rediscovery_running", message: "A rediscovery is already running" };
+        state.rediscovering = true;
+        const send = (ev) => state.sub && state.sub(ev);
+        let p = 0;
+        send({ rediscovery: "running", progress: 0 });
+        const step = () => {
+          p += 10;
+          if (params.get("rediscover") === "fail" && p >= 40) {
+            state.rediscovering = false;
+            send({ rediscovery: "failed" });
+            return false;
+          }
+          if (p <= 100) send({ rediscovery: "running", progress: p });
+          if (p >= 100) {
+            state.rediscovering = false;
+            state.last_discovery = new Date().toISOString();
+            send({ rediscovery: "finished", added: 3, removed: 1, moved: 2 }); // after the "reload"
+            return false;
+          }
+          return true;
+        };
+        if (params.get("rediscover_ms") === "sync") {
+          while (step()); // everything at once (screenshots of the end states)
+        } else {
+          const timer = setInterval(() => { if (!step()) clearInterval(timer); }, +(params.get("rediscover_ms") ?? 300));
+        }
+        return {};
+      }
+      if (msg.type === "eta_webservices/entity_selection/save") {
+        state.selection = structuredClone(msg.selection);
+        state.read_only = msg.read_only;
+        document.getElementById("log").textContent =
+          "callWS(" + JSON.stringify(msg, null, 2) + ")";
+        return { changed: true };
+      }
+      throw new Error("unknown command " + msg.type);
+    },
+    connection: {
+      // entity_values/subscribe: every number of the fixture goes up by 1 after the refresh
+      async subscribeMessage(cb, msg) {
+        if (msg.type !== "eta_webservices/entity_values/subscribe") throw new Error("unknown command " + msg.type);
+        state.sub = cb;
+        if (state.rediscovering) setTimeout(() => cb({ rediscovery: "running", progress: 50 }), 0);
+        const values = {};
+        const walk = (nodes) => nodes.forEach((n) => {
+          if (n.ep && typeof n.ep.value === "number") values[n.uri] = Math.round((n.ep.value + 1) * 10) / 10;
+          walk(n.children || []);
+        });
+        walk(window.ETA_MOCK.tree);
+        const mode = params.get("refresh");
+        let timer = null;
+        if (mode === "fresh") {
+          setTimeout(() => cb({ refreshing: false, values: {}, updated_at: new Date(Date.now() - 600000).toISOString() }), 0);
+        } else {
+          setTimeout(() => cb({ refreshing: true }), 0);
+          timer = setTimeout(() => cb(mode === "fail"
+            ? { refreshing: false, error: true, updated_at: "2026-12-01T18:30:00+00:00" }
+            : { refreshing: false, values, updated_at: new Date().toISOString() }), +(params.get("refresh_delay") ?? 2000));
+        }
+        return async () => { clearTimeout(timer); if (state.sub === cb) state.sub = null; };
+      },
+    },
+  };
+
+  let editor = null;
+  function openEditor() {
+    const dlg = document.createElement("div");
+    dlg.className = "dlg wide";
+    dlg.innerHTML = "<div></div>";
+    editor = document.createElement("eta-entity-editor");
+    editor.entryId = "mock_entry";
+    editor.hass = hass;
+    dlg.firstChild.appendChild(editor);
+    const close = () => { dlg.remove(); editor = null; };
+    editor.addEventListener("editor-closed", close);
+    editor.addEventListener("editor-saved", close);
+    document.body.appendChild(dlg);
+  }
+  document.getElementById("entities").addEventListener("click", openEditor);
+  document.getElementById("lang").addEventListener("click", () => {
+    const l = hass.language === "en" ? "de" : "en";
+    hass.language = l;
+    hass.locale = { language: l };
+    if (editor) editor.language = l;
+  });
+  document.getElementById("theme").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    document.body.classList.toggle("dark");
+  });
+  // ?demo=edit | all | recommended | readonly   (+ &save=1 to save afterwards)
+  function runDemo(ed, demo, save) {
+    const find = (path) => ed._nodes.find((n) => n.path === path.replaceAll(" > ", " › "));
+    const lists = () => Object.entries(ed._selection()).map(([k, v]) => `${k.replace("chosen_", "")}=${v.length}`).join(" ");
+    const steps = [`initial: ${lists()}`];
+    const kessel = find("Kessel");
+    const inputs = find("Kessel > Eingänge");
+    if (demo === "edit" || demo === "readonly") {
+      ed._expanded.add(kessel.id);
+      ed._expanded.add(inputs.id);
+      ed._toggleNode(inputs);
+      steps.push(`group on: ${inputs.path} (${inputs.selCount}/${inputs.total})`);
+      const firstLeaf = inputs.children.find((c) => !c.children.length);
+      ed._toggleNode(firstLeaf);
+      steps.push(`value off: ${firstLeaf.path} -> kinds=[${ed._selKinds(firstLeaf.uri)}]`);
+      const writable = ed._nodes.find((c) => c.ep && c.ep.kinds.includes("number") && ed._selKinds(c.uri).join() === "number");
+      ed._toggleKind(writable.uri, "sensor");
+      steps.push(`kind on: ${writable.path} -> [${ed._selKinds(writable.uri)}]`);
+      const ww = find("WW");
+      ed._toggleNode(ww);
+      steps.push(`group toggle: WW (${ww.selCount}/${ww.total})`);
+    }
+    if (demo === "readonly") {
+      ed._setReadOnly(true);
+      steps.push(`read-only on -> writable entities left: ${ed._selection().chosen_writable_sensors.length}`);
+    }
+    if (demo === "all" || demo === "recommended") {
+      ed._preset(demo);
+      ed._expanded = new Set(ed._nodes.filter((n) => n.children.length && n.selCount > 0 && n.depth < 1).map((n) => n.id));
+      ed._update();
+      steps.push(`preset ${demo}`);
+    }
+    const d = ed._diff();
+    steps.push(`diff: +${d.added.size} -${d.removed.size} ~${d.changed.size}`);
+    steps.push(`result: ${lists()}`);
+    if (save) ed.shadowRoot.querySelector(".save").click();
+    return steps.join("\n");
+  }
+  if (params.get("lang") === "de") document.getElementById("lang").click();
+  if (params.get("theme") === "light") document.getElementById("theme").click();
+  if (params.has("open")) {
+    openEditor();
+    // mock-only: drive a state for screenshots, e.g. ?open=1&q=vorlauf or ?open=1&expand=1
+    editor.addEventListener("editor-ready", () => {
+      const root = editor.shadowRoot;
+      if (params.get("q")) {
+        const input = root.querySelector("input.q");
+        input.value = params.get("q");
+        input.dispatchEvent(new Event("input"));
+        if (params.has("clear")) root.querySelector(".clear").click();
+      }
+      if (params.has("expand")) root.querySelector("[data-expand]").click();
+      if (params.get("demo") === "rediscover") {
+        // the editor fires editor-ready again after reloading the tree: press only once
+        if (!window.rediscoverPressed) {
+          window.rediscoverPressed = true;
+          window.confirm = () => true;
+          // after the editor has subscribed (it does so right after editor-ready)
+          queueMicrotask(() => root.querySelector("[data-rediscover]").click());
+        }
+      } else if (params.has("demo")) {
+        const out = document.createElement("pre");
+        out.id = "demo";
+        document.body.appendChild(out);
+        try { out.textContent = runDemo(editor, params.get("demo"), params.has("save")); } catch (err) { out.textContent = "DEMO ERROR: " + err + "\n" + err.stack; }
+      }
+    });
+  }
+</script>
+</body>
+</html>
