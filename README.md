@@ -30,6 +30,8 @@ Your ETA plant on a dashboard, like on the touch display: detected automatically
 | **Heating times** | **Card settings** |
 | ![Plant card: editing the heating times of a heating circuit](images/plant-card-times.png) | ![Plant card settings: name, language, icons and manually assigned values](images/plant-card-settings.png) |
 
+![Entity Editor](images/entity-editor.png)
+
 ## Contents
 
 [Features](#features) · [Plant card](#plant-card) · [Prerequisites](#prerequisites) · [Installation](#installation) · [Moving from the previous repository](#moving-from-the-previous-repository) · [Updating the sensor list](#updating-the-list-of-sensors) · [Error events](#error-events) · [Writable sensors](#writable-sensors) · [Services](#custom-services) · [Energy Dashboard](#integrating-the-eta-unit-into-the-energy-dashboard) · [Plant data upload](#plant-data-upload) · [Troubleshooting](#troubleshooting)
@@ -132,7 +134,7 @@ The setup then finishes right away, and the integration scans every endpoint of 
 
 To change the selection, open the unit's **ETA sidebar panel** and press the list button next to the gear (administrators only; the panel needs `Configure` → **ETA Plant in the sidebar**, which is on by default). The entity editor shows the menu tree of the terminal with a search, so you can tick single values or whole groups. Old sensor values in the tree are refreshed in the background when the editor is opened.
 
-After the scan, the integration reads the raw API answers once more in the background for the optional [plant data upload](#plant-data-upload); nothing is sent without pressing the button.
+After the scan, the integration stores the raw API answers for the optional [plant data upload](#plant-data-upload); nothing is sent without pressing the button.
 
 ## Moving from the Previous Repository
 
