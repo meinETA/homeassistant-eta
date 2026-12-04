@@ -15,12 +15,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
-from ..const import (  # noqa: TID252
-    CHOSEN_WRITABLE_SENSORS,
-    READ_ONLY,
-    SWITCHES_DICT,
-    WRITABLE_DICT,
-)
+from ..const import CHOSEN_WRITABLE_SENSORS, READ_ONLY, SWITCHES_DICT, WRITABLE_DICT  # noqa: TID252
 
 _LOGGER = logging.getLogger(__name__)
 
