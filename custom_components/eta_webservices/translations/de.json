@@ -96,7 +96,7 @@
             },
             "plant_data": {
                 "title": "Status der hochgeladenen Anlagendaten",
-                "description": "Anlagendaten werden nur gesendet, wenn du am ETA-Gerät auf **Anlagendaten hochladen** drückst. Sie werden verschlüsselt, bevor sie Home Assistant verlassen.\n\n**Instanz-UUID:** `{uuid}`\n\n**Löschcode:** `{code}`\n\n**Letzter Upload:** {last}\n\nWenn hochgeladene Daten gelöscht werden sollen, eröffne im Repository der Integration ein Issue mit Instanz-UUID und Löschcode."
+                "description": "Anlagendaten werden nur gesendet, wenn du am ETA-Gerät auf **Anlagendaten hochladen** drückst. Sie werden verschlüsselt, bevor sie Home Assistant verlassen.\n\n**Instanz-UUID:** `{uuid}`\n\n**Löschcode:** `{code}`\n\n**Letzter Upload:** {last}\n\n**Letzte Erfassung der Rohdaten:** {collected}\n\nWenn hochgeladene Daten gelöscht werden sollen, eröffne im Repository der Integration ein Issue mit Instanz-UUID und Löschcode."
             }
         },
         "error": {

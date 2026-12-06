@@ -96,7 +96,7 @@
             },
             "plant_data": {
                 "title": "Plant data upload status",
-                "description": "Plant data is only sent when you press **Upload Plant Data** on the ETA device. It is encrypted before it leaves Home Assistant.\n\n**Instance UUID:** `{uuid}`\n\n**Deletion code:** `{code}`\n\n**Last upload:** {last}\n\nTo have uploaded data deleted, open an issue in the repository of the integration with the instance UUID and the deletion code."
+                "description": "Plant data is only sent when you press **Upload Plant Data** on the ETA device. It is encrypted before it leaves Home Assistant.\n\n**Instance UUID:** `{uuid}`\n\n**Deletion code:** `{code}`\n\n**Last upload:** {last}\n\n**Last raw data collection:** {collected}\n\nTo have uploaded data deleted, open an issue in the repository of the integration with the instance UUID and the deletion code."
             }
         },
         "error": {

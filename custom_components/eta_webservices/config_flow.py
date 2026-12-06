@@ -63,6 +63,7 @@ from .migration_restore import (
 )
 from .panel import async_set_sidebar, sidebar_enabled
 from .upload import async_get_upload_info
+from .utils.raw_data import async_get_raw_data_collected_at
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -558,11 +559,12 @@ class EtaOptionsFlowHandler(OptionsFlow):
         )
 
     async def async_step_plant_data(self, user_input=None):
-        """Show the instance UUID, the deletion code and the last upload (read only)."""
+        """Show the plant data of the entry (read only): instance UUID, deletion code, last upload and last raw data collection."""
         entry = self.config_entry
         if user_input is not None:
             return self.async_create_entry(title="", data=dict(entry.options))
         info = await async_get_upload_info(self.hass, entry.entry_id)
+        collected_at = await async_get_raw_data_collected_at(self.hass, entry.entry_id)
         current = self._get_runtime_config() or {}
         last = info.get("last_upload_id")
         return self.async_show_form(
@@ -573,6 +575,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 "code": info["code"],
                 "last": f"{last} ({info.get('last_upload_at', '')[:16].replace('T', ' ')} UTC)"
                 if last
+                else "–",
+                "collected": f"{collected_at[:16].replace('T', ' ')} UTC"
+                if collected_at
                 else "–",
             },
         )

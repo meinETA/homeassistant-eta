@@ -1,7 +1,7 @@
 """Unit tests for the config flow helpers and the options flow."""
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock, PropertyMock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, PropertyMock, patch
 
 import pytest
 
@@ -22,6 +22,7 @@ from custom_components.eta_webservices.const import (
     DEFAULT_UPDATE_INTERVAL,
     FLOAT_DICT,
     FORCE_LEGACY_MODE,
+    INSTANCE_UUID,
     MAX_PARALLEL_REQUESTS,
     OPTIONS_ACTION_DECIMAL_PLACES,
     OPTIONS_ACTION_PARALLEL_ONLY,
@@ -363,6 +364,42 @@ async def test_decimal_places_saves_and_keeps_other_options():
         UPDATE_INTERVAL: 60,
         READ_ONLY: False,
         ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION: ["w_temp"],
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("collected_at", "shown"),
+    [("2026-12-05T08:30:12.345678+00:00", "2026-12-05 08:30 UTC"), (None, "–")],
+)
+async def test_plant_data_shows_last_raw_data_collection(collected_at, shown):
+    """The plant data step shows when the raw data were collected last."""
+    flow = _make_flow(_make_runtime_config({INSTANCE_UUID: "uuid-1"}))
+    entry = SimpleNamespace(entry_id="entry_1", options={})
+    info = {"code": "ABC234", "last_upload_id": None}
+
+    with (
+        patch.object(
+            type(flow), "config_entry", new_callable=PropertyMock, return_value=entry
+        ),
+        patch(
+            "custom_components.eta_webservices.config_flow.async_get_upload_info",
+            AsyncMock(return_value=info),
+        ),
+        patch(
+            "custom_components.eta_webservices.config_flow.async_get_raw_data_collected_at",
+            AsyncMock(return_value=collected_at),
+        ) as collected,
+    ):
+        assert await flow.async_step_plant_data() == "form"
+
+    collected.assert_awaited_once_with(flow.hass, "entry_1")
+    placeholders = flow.async_show_form.call_args.kwargs["description_placeholders"]
+    assert placeholders == {
+        "uuid": "uuid-1",
+        "code": "ABC234",
+        "last": "–",
+        "collected": shown,
     }
 
 

@@ -323,6 +323,26 @@ def test_broken_translation_falls_back():
     )
 
 
+@pytest.mark.parametrize(
+    ("stored", "expected"),
+    [
+        (
+            {"version": 1, "collected_at": "2026-12-05T08:30:00+00:00"},
+            "2026-12-05T08:30:00+00:00",
+        ),
+        ({"version": 1}, None),
+        (None, None),
+    ],
+)
+async def test_get_raw_data_collected_at(stored, expected):
+    """The time of the stored data, None without data or time."""
+    with patch.object(raw_data, "_store", return_value=_store(stored)):
+        assert (
+            await raw_data.async_get_raw_data_collected_at(_hass(), "entry1")
+            == expected
+        )
+
+
 async def test_remove_raw_data_removes_store_file():
     """Deleting an entry removes its stored raw data."""
     store = _store()

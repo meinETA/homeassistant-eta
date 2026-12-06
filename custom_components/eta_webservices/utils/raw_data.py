@@ -176,6 +176,15 @@ async def async_remove_raw_data(hass: HomeAssistant, entry_id: str) -> None:
     await _store(hass, entry_id).async_remove()
 
 
+async def async_get_raw_data_collected_at(
+    hass: HomeAssistant, entry_id: str
+) -> str | None:
+    """Return when the stored raw API data were collected (ISO), None if unknown."""
+    data = await _store(hass, entry_id).async_load()
+    collected_at = (data or {}).get("collected_at")
+    return collected_at if isinstance(collected_at, str) else None
+
+
 async def async_get_raw_data(hass: HomeAssistant, entry: ConfigEntry) -> dict | None:
     """Load the stored raw API data and return them.
 
