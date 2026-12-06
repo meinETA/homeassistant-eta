@@ -262,9 +262,20 @@
       const conn = this._hass && this._hass.connection;
       if (!conn || !conn.subscribeMessage) return;
       const gen = (this._valuesGen = (this._valuesGen || 0) + 1);
+      let first = true;
       try {
         const unsub = await conn.subscribeMessage(
-          (ev) => { if (gen === this._valuesGen) this._onValues(ev); },
+          (ev) => {
+            if (gen !== this._valuesGen) return;
+            // a running rediscovery is always the first event; without it, a
+            // rediscovery reported by the tree has ended in the meantime
+            if (first && ev && !ev.rediscovery && this._rediscovering) {
+              this._rediscovering = false;
+              this._update();
+            }
+            first = false;
+            this._onValues(ev);
+          },
           { type: "eta_webservices/entity_values/subscribe", entry_id: this._entry });
         if (gen === this._valuesGen) this._unsubValues = unsub;
         else this._callUnsub(unsub); // closed or reloaded in the meantime

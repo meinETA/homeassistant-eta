@@ -71,6 +71,7 @@ MENU_TREE = [
         ],
     }
 ]
+PROGRESS_INTERVAL = "custom_components.eta_webservices.utils.progress.PROGRESS_INTERVAL"
 NOTIFICATION = "custom_components.eta_webservices.discovery.persistent_notification"
 
 
@@ -218,6 +219,8 @@ async def test_discovery_stores_results_and_selects_everything(hass: HomeAssista
         patch(GET_ALL_SENSORS, side_effect=_fill_dicts),
         patch(NOTIFICATION) as notification,
         patch.object(hass.config_entries, "async_update_entry") as update_entry,
+        # every progress step at once (the interval itself: test_progress.py)
+        patch(PROGRESS_INTERVAL, 0),
     ):
         await async_run_background_discovery(hass, entry, config)
 

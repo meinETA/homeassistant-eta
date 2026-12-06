@@ -42,6 +42,7 @@ from ..const import (  # noqa: TID252
     WRITABLE_DICT,
 )
 from ..discovery import async_discover_endpoints  # noqa: TID252
+from ..utils.progress import ProgressThrottle  # noqa: TID252
 from ..utils.raw_data import (  # noqa: TID252
     async_cancel_raw_data_collection,
     async_start_raw_data_collection,
@@ -298,17 +299,20 @@ async def _async_rediscover(
     signal = rediscovery_signal(entry.entry_id)
 
     @callback
+    def report(percent: int) -> None:
+        state["progress"] = percent
+        async_dispatcher_send(
+            hass, signal, {"rediscovery": "running", "progress": percent}
+        )
+
+    # async_start_rediscovery has sent the 0 %
+    throttle = ProgressThrottle(hass, report)
+    announce = False
+
+    @callback
     def on_progress(message: str, progress: float | None) -> None:
         _LOGGER.debug("Rediscovery progress: %s", message)
-        if progress is None:
-            return
-        # steps of 10 %, not every callback
-        percent = min(int(progress * 10) * 10, 100)
-        if percent > state["progress"]:
-            state["progress"] = percent
-            async_dispatcher_send(
-                hass, signal, {"rediscovery": "running", "progress": percent}
-            )
+        throttle.update(progress)
 
     try:
         _LOGGER.info("Starting the rediscovery of %s", entry.title)
@@ -320,6 +324,8 @@ async def _async_rediscover(
             _LOGGER.exception("Rediscovery of %s failed", entry.title)
             async_dispatcher_send(hass, signal, {"rediscovery": "failed"})
             return
+        finally:
+            throttle.close()
         if not result.is_new_api:
             _LOGGER.warning(
                 "The terminal of %s does not support API v1.2, the rediscovery "
@@ -362,10 +368,14 @@ async def _async_rediscover(
             entry, options={**entry.options, **merged}
         ):
             # nothing changed, so there is no reload (and no setup that would
-            # start the raw data collection)
-            async_announce_result(hass, entry)
+            # announce the result and start the raw data collection)
+            announce = True
             await async_start_raw_data_collection(hass, entry, config)
     finally:
         running = hass.data.get(_RUNNING, {})
         if running.get(entry.entry_id) is state:
             del running[entry.entry_id]
+        if announce:
+            # Only now: the editor loads the tree again on "finished" and must
+            # not find the rediscovery still running, it would stay locked.
+            async_announce_result(hass, entry)

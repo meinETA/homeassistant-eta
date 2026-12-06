@@ -57,6 +57,7 @@ CHOSEN = (
     CHOSEN_WRITABLE_SENSORS,
     CHOSEN_PENDING_SENSORS,
 )
+PROGRESS_INTERVAL = "custom_components.eta_webservices.utils.progress.PROGRESS_INTERVAL"
 DISCOVER = "custom_components.eta_webservices.entity_editor.rediscovery.async_discover_endpoints"
 RAW_START = (
     "custom_components.eta_webservices.entity_editor.rediscovery."
@@ -313,6 +314,8 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
         patch(DISCOVER, side_effect=discover),
         patch(RAW_CANCEL) as raw_cancel,
         patch(RAW_START, AsyncMock()) as raw_start,
+        # every progress step at once (the interval itself: test_progress.py)
+        patch(PROGRESS_INTERVAL, 0),
     ):
         assert async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
         assert rediscovery_running(hass, entry.entry_id)
@@ -323,7 +326,9 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
     raw_start.assert_not_called()
     assert events == [
         {"rediscovery": "running", "progress": 0},
-        {"rediscovery": "running", "progress": 50},
+        {"rediscovery": "running", "progress": 5},
+        {"rediscovery": "running", "progress": 55},
+        {"rediscovery": "running", "progress": 58},
         {"rediscovery": "running", "progress": 100},
     ]
     assert not rediscovery_running(hass, entry.entry_id)
@@ -343,13 +348,17 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
     }
     # only once
     async_announce_result(hass, entry)
-    assert len(events) == 4
+    assert len(events) == 6
 
 
 async def test_rediscovery_without_changes_announces_at_once(
     hass: HomeAssistant, entry
 ):
-    """No change means no reload, so the result is sent right away."""
+    """No change means no reload, so the result is sent right away.
+
+    It comes after the rediscovery is no longer running: the editor loads the
+    tree again on "finished" and would stay locked otherwise.
+    """
     hass.config_entries.async_update_entry(
         entry,
         options={
@@ -358,6 +367,19 @@ async def test_rediscovery_without_changes_announces_at_once(
         },
     )
     events = _events(hass, entry)
+    running_when_finished = []
+
+    @callback
+    def check(event):
+        if event.get("rediscovery") == "finished":
+            running_when_finished.append(rediscovery_running(hass, entry.entry_id))
+
+    async_dispatcher_connect(hass, rediscovery_signal(entry.entry_id), check)
+
+    async def raw_start(*_args):
+        # the store loads of the real one: the editor may ask meanwhile
+        await asyncio.sleep(0)
+        assert not any(e.get("rediscovery") == "finished" for e in events)
 
     runtime = hass.data[DOMAIN][entry.entry_id]
     with (
@@ -367,7 +389,7 @@ async def test_rediscovery_without_changes_announces_at_once(
                 return_value=_result(**{FLOAT_DICT: dict(entry.data[FLOAT_DICT])})
             ),
         ),
-        patch(RAW_START, AsyncMock()) as raw_start,
+        patch(RAW_START, AsyncMock(side_effect=raw_start)) as raw_start,
     ):
         async_start_rediscovery(hass, entry, runtime)
         await hass.async_block_till_done(wait_background_tasks=True)
@@ -381,6 +403,7 @@ async def test_rediscovery_without_changes_announces_at_once(
         "removed": 0,
         "moved": 0,
     }
+    assert running_when_finished == [False]
 
 
 async def test_rediscovery_failed(hass: HomeAssistant, entry):

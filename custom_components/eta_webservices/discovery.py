@@ -49,6 +49,7 @@ from .const import (
 )
 from .entity_editor.menu_tree import async_remove_menu_tree, async_save_menu_tree
 from .entity_editor.selection import CHOSEN_KEYS, preset_selection
+from .utils.progress import ProgressThrottle
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -183,22 +184,15 @@ async def async_run_background_discovery(
             hass, message, title=title, notification_id=notification_id
         )
 
-    last_progress_step = -1
+    @callback
+    def _report(percent: int) -> None:
+        _notify(_text(texts, "discovery_progress", name=name, percent=percent))
 
     @callback
     def _on_progress(message: str, progress: float | None) -> None:
-        nonlocal last_progress_step
         _LOGGER.debug("Background discovery progress: %s", message)
-        if progress is None:
-            return
-        # Update the notification in steps of 10 %, not on every callback.
-        progress_step = int(progress * 10)
-        if progress_step <= last_progress_step:
-            return
-        last_progress_step = progress_step
-        _notify(
-            _text(texts, "discovery_progress", name=name, percent=progress_step * 10)
-        )
+        # the notification follows at most every PROGRESS_INTERVAL seconds
+        throttle.update(progress)
 
     # The config flow used to raise the log level while it discovered the
     # endpoints; do the same here, because the flow is already finished.
@@ -208,7 +202,8 @@ async def async_run_background_discovery(
         old_log_level = package_logger.level
         package_logger.setLevel(logging.DEBUG)
 
-    _on_progress("Starting background discovery", 0.0)
+    _report(0)
+    throttle = ProgressThrottle(hass, _report)
     _LOGGER.info("Starting background endpoint discovery for %s", name)
 
     try:
@@ -225,6 +220,7 @@ async def async_run_background_discovery(
         _notify(_text(texts, "discovery_failed", name=name))
         return
     finally:
+        throttle.close()
         if old_log_level is not None and package_logger is not None:
             package_logger.setLevel(old_log_level)
 
