@@ -9,6 +9,10 @@ Setup starts a collection if nothing is stored yet, or if the stored data are
 older than the last discovery (menu-tree store, entity_editor/menu_tree.py).
 Only the very first collection, and one started with the button, shows the
 upload notification.
+
+A discovery hands over the responses it has read (in memory, see
+async_keep_discovery_responses), so the collection after it only requests the
+missing endpoints. After a restart in between, it requests all of them.
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ from typing import Any
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -42,6 +46,8 @@ RAW_DATA_MAX_PARALLEL_REQUESTS = 2
 # hass.data key of the running collection tasks, by config entry id.
 # this must be a global key in case of multiple config entries
 _TASKS_KEY = f"{DOMAIN}_raw_data_tasks"
+# hass.data key of the responses handed over by the last discovery, by entry id
+_DISCOVERY_RESPONSES_KEY = f"{DOMAIN}_raw_data_discovery_responses"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,6 +69,24 @@ def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
 
 def _running_tasks(hass: HomeAssistant) -> dict[str, asyncio.Task[None]]:
     return hass.data.setdefault(_TASKS_KEY, {})
+
+
+@callback
+def async_keep_discovery_responses(
+    hass: HomeAssistant, entry_id: str, responses: dict[str, str]
+) -> None:
+    """Keep the responses of a finished discovery for the next collection."""
+    kept: dict[str, dict[str, str]] = hass.data.setdefault(_DISCOVERY_RESPONSES_KEY, {})
+    if responses:
+        kept[entry_id] = responses
+    else:
+        kept.pop(entry_id, None)
+
+
+def _pop_discovery_responses(
+    hass: HomeAssistant, entry_id: str
+) -> dict[str, str] | None:
+    return hass.data.get(_DISCOVERY_RESPONSES_KEY, {}).pop(entry_id, None)
 
 
 def _device_name(hass: HomeAssistant, config: dict[str, Any]) -> str:
@@ -137,6 +161,11 @@ async def async_start_raw_data_collection(
                 translation_placeholders={"name": entry.title},
             )
         return
+    # only after a discovery: the button reads everything fresh, and a skipped
+    # start means they are older than the stored data
+    known = _pop_discovery_responses(hass, entry.entry_id)
+    if force:
+        known = None
     notify = True
     if not force:
         stored = await _store(hass, entry.entry_id).async_load()
@@ -152,7 +181,7 @@ async def async_start_raw_data_collection(
     # then, so the collection runs again on the next setup.
     task = entry.async_create_background_task(
         hass,
-        _async_collect_raw_data(hass, entry, config, notify),
+        _async_collect_raw_data(hass, entry, config, notify, known),
         f"{DOMAIN}_raw_data_{entry.entry_id}",
     )
     tasks[entry.entry_id] = task
@@ -173,6 +202,7 @@ def async_cancel_raw_data_collection(hass: HomeAssistant, entry_id: str) -> None
 
 async def async_remove_raw_data(hass: HomeAssistant, entry_id: str) -> None:
     """Remove the stored raw API data of a deleted entry."""
+    _pop_discovery_responses(hass, entry_id)
     await _store(hass, entry_id).async_remove()
 
 
@@ -197,9 +227,16 @@ async def async_get_raw_data(hass: HomeAssistant, entry: ConfigEntry) -> dict | 
 
 
 async def _async_collect_raw_data(
-    hass: HomeAssistant, entry: ConfigEntry, config: dict[str, Any], notify: bool = True
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    config: dict[str, Any],
+    notify: bool = True,
+    known: dict[str, str] | None = None,
 ) -> None:
-    """Request all endpoints, store the responses and notify the user if asked."""
+    """Request all endpoints, store the responses and notify the user if asked.
+
+    :param known: Responses of the discovery before; only the others are requested
+    """
     name = entry.title
     texts = await translation.async_get_translations(
         hass, hass.config.language, "exceptions", {DOMAIN}
@@ -218,7 +255,7 @@ async def _async_collect_raw_data(
     _LOGGER.info("Starting raw API data collection for %s", name)
     try:
         responses = await eta_client.get_all_raw_responses(
-            progress_callback=_on_progress
+            progress_callback=_on_progress, known=known
         )
     except asyncio.CancelledError:
         _LOGGER.info(

@@ -45,6 +45,7 @@ from ..discovery import async_discover_endpoints  # noqa: TID252
 from ..utils.progress import ProgressThrottle  # noqa: TID252
 from ..utils.raw_data import (  # noqa: TID252
     async_cancel_raw_data_collection,
+    async_keep_discovery_responses,
     async_start_raw_data_collection,
 )
 from ..utils.read_only import is_read_only  # noqa: TID252
@@ -362,6 +363,8 @@ async def _async_rediscover(
             "rediscovery": "finished",
             **counts,
         }
+        # the raw data collection afterwards only reads what is missing
+        async_keep_discovery_responses(hass, entry.entry_id, result.raw_responses)
         # Must be the last statement: the update listener reloads the entry,
         # which cancels this task; the next setup announces the result.
         if not hass.config_entries.async_update_entry(

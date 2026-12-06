@@ -71,6 +71,9 @@ MENU_TREE = [
         ],
     }
 ]
+KEEP_RESPONSES = (
+    "custom_components.eta_webservices.discovery.async_keep_discovery_responses"
+)
 PROGRESS_INTERVAL = "custom_components.eta_webservices.utils.progress.PROGRESS_INTERVAL"
 NOTIFICATION = "custom_components.eta_webservices.discovery.persistent_notification"
 
@@ -111,6 +114,9 @@ def _runtime_config(entry: MockConfigEntry) -> dict:
     return {**entry.data, REQUEST_SEMAPHORE: asyncio.Semaphore(5)}
 
 
+RAW_RESPONSES = {"/user/menu": "<menu/>", "/user/var//40/1": "<value/>"}
+
+
 async def _fill_dicts(
     force_legacy_mode,
     float_dict,
@@ -121,11 +127,14 @@ async def _fill_dicts(
     progress_callback=None,
     stable_id=None,
     menu_tree=None,
+    raw_responses=None,
 ):
     assert stable_id == "boiler"
     progress_callback("halfway", 0.5)
     if menu_tree is not None:
         menu_tree.extend(MENU_TREE)
+    if raw_responses is not None:
+        raw_responses.update(RAW_RESPONSES)
     float_dict["eta_boiler_1"] = _endpoint("/1")
     switches_dict["eta_boiler_2"] = _endpoint("/2", "")
     text_dict["eta_boiler_3"] = _endpoint("/3", "")
@@ -140,10 +149,15 @@ async def _fill_dicts(
 
 
 async def test_discovery_stores_menu_tree_before_entry_update(hass: HomeAssistant):
-    """The tree and the discovery time are stored before the reloading entry update."""
+    """Tree, discovery time and raw responses are kept before the reloading update."""
     entry = _add_entry(hass)
     config = _runtime_config(entry)
     calls: list[str] = []
+
+    def _keep(hass_, entry_id, responses):
+        calls.append("keep")
+        assert entry_id == entry.entry_id
+        assert responses == RAW_RESPONSES
 
     async def _save(hass_, entry_id, tree, last_discovery):
         calls.append("save")
@@ -156,6 +170,7 @@ async def test_discovery_stores_menu_tree_before_entry_update(hass: HomeAssistan
         patch(NOTIFICATION),
         patch(SAVE_TREE, side_effect=_save),
         patch(REMOVE_TREE) as remove_tree,
+        patch(KEEP_RESPONSES, side_effect=_keep),
         patch.object(
             hass.config_entries,
             "async_update_entry",
@@ -164,7 +179,7 @@ async def test_discovery_stores_menu_tree_before_entry_update(hass: HomeAssistan
     ):
         await async_run_background_discovery(hass, entry, config)
 
-    assert calls == ["save", "update"]
+    assert calls == ["save", "keep", "update"]
     remove_tree.assert_not_called()
 
 
@@ -667,6 +682,7 @@ async def _fill_role_dicts(
     progress_callback=None,
     stable_id=None,
     menu_tree=None,
+    raw_responses=None,
 ):
     float_dict["eta_boiler_role"] = _endpoint(_ROLE_URL)
     writable_dict["eta_boiler_role_writable"] = _endpoint(_ROLE_URL)

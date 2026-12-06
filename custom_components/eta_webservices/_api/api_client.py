@@ -61,6 +61,9 @@ class APIClient:
         self._num_duplicates = 0
         # tree of the menu read by the last get_sensors_dict() call
         self.menu_tree: list[MenuNode] = []
+        # set during a discovery: every response text read by get_text(), by
+        # path (like /user/var//120/1/123), for the raw data collection
+        self.raw_responses: dict[str, str] | None = None
 
     def _build_uri(self, suffix: str) -> str:
         """Build full URI from suffix."""
@@ -70,6 +73,18 @@ class APIClient:
         """Execute GET request."""
         async with self._request_semaphore:
             return await self._session.get(self._build_uri(suffix))
+
+    async def get_text(self, suffix: str) -> str:
+        """Execute a GET request and return the response text.
+
+        The text is recorded in self.raw_responses if that is set, error
+        answers of the terminal included.
+        """
+        response = await self.get_request(suffix)
+        text = await response.text()
+        if self.raw_responses is not None:
+            self.raw_responses[suffix] = text
+        return text
 
     async def post_request(self, suffix: str, data: dict):
         """Execute POST request; raises EtaReadOnlyError in read-only mode."""
@@ -106,9 +121,7 @@ class APIClient:
 
     async def get_menu(self):
         """Request the menu from the ETA API."""
-        data = await self.get_request("/user/menu")
-        text = await data.text()
-        return xmltodict.parse(text)
+        return xmltodict.parse(await self.get_text("/user/menu"))
 
     def extract_uris(self, menu: dict) -> list[str]:
         """Return all unique URIs of a parsed menu, in the order of the menu.
@@ -196,8 +209,7 @@ class APIClient:
         :param float_sensor_units: List of units for float parsing
         :return: Tuple of (value, unit, raw_dict)
         """
-        data = await self.get_request("/user/var/" + str(uri))
-        text = await data.text()
+        text = await self.get_text("/user/var/" + str(uri))
         data = xmltodict.parse(text)["eta"]["value"]
         value, unit = self.parse_data(data)
         return value, unit, data
@@ -213,8 +225,7 @@ class APIClient:
         :return: Parsed data as a Tuple[Value, Unit]
         :rtype: Tuple[Any,str]
         """
-        data = await self.get_request("/user/var/" + str(uri))
-        text = await data.text()
+        text = await self.get_text("/user/var/" + str(uri))
         data = xmltodict.parse(text)["eta"]["value"]
         return self.parse_data(
             data,

@@ -2881,3 +2881,125 @@ async def test_get_all_raw_responses_cancel_cancels_all_requests(load_fixture):
     for _ in range(5):
         await asyncio.sleep(0)
     assert len(sent) == 2
+
+
+API_XML = '<eta><api version="{}"/></eta>'
+
+
+def _fixture_api(api_endpoint_data: dict, api_version: str, requested: list[str]):
+    """Return an EtaAPI answering from the fixture; requested paths are listed."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+
+    async def mock_get_request(suffix):
+        requested.append(suffix)
+        if suffix == "/user/api":
+            return _raw_response(API_XML.format(api_version))
+        if suffix in api_endpoint_data:
+            return _raw_response(api_endpoint_data[suffix])
+        raise ClientError(f"not in fixture: {suffix}")
+
+    api._http.get_request = mock_get_request
+    return api
+
+
+async def _discover(api: EtaAPI, raw_responses: dict | None) -> bool:
+    return await api.get_all_sensors(
+        False, {}, {}, {}, {}, {}, raw_responses=raw_responses
+    )
+
+
+@pytest.mark.parametrize(
+    ("load_fixture", "api_version"),
+    [
+        pytest.param("", "1.2", id="default-v12"),
+        pytest.param("", "1.1", id="default-v11"),
+        pytest.param("additional_data", "1.2", id="additional_data-v12"),
+        pytest.param("additional_data", "1.1", id="additional_data-v11"),
+    ],
+    indirect=["load_fixture"],
+)
+@pytest.mark.asyncio
+async def test_raw_data_collection_reuses_discovery_responses(
+    load_fixture, api_version
+):
+    """The discovery records its responses; the collection only reads the rest.
+
+    The result is the same as without the discovery's responses.
+    """
+    api_endpoint_data = load_fixture("api_endpoint_data.json")
+    discovery_requests: list[str] = []
+    recorded: dict[str, str] = {}
+    discovery_api = _fixture_api(api_endpoint_data, api_version, discovery_requests)
+
+    is_new_api = await _discover(discovery_api, recorded)
+
+    assert is_new_api is (api_version == "1.2")
+    # every successful response, by the path it was requested with
+    assert set(recorded) == set(discovery_requests) & {"/user/api", *api_endpoint_data}
+    assert recorded["/user/api"] == API_XML.format(api_version)
+    assert discovery_api._http.raw_responses is None
+
+    requested: list[str] = []
+    collection_api = _fixture_api(api_endpoint_data, api_version, requested)
+    result = await collection_api.get_all_raw_responses(known=recorded)
+
+    expected = {**api_endpoint_data, "/user/api": API_XML.format(api_version)}
+    assert result == expected
+    assert list(result)[0] == "/user/menu"
+    assert set(requested) == set(expected) - set(recorded)
+    assert "/user/menu" not in requested
+    if api_version == "1.1":
+        # the compatibility mode reads no varinfo
+        assert requested
+        assert all(path.startswith("/user/varinfo/") for path in requested)
+    else:
+        # only var endpoints whose varinfo was an error
+        assert all(path.startswith("/user/var/") for path in requested)
+
+
+@pytest.mark.asyncio
+async def test_raw_data_collection_with_all_known_requests_nothing(load_fixture):
+    """Responses known for everything: no request at all."""
+    api_endpoint_data = load_fixture("api_endpoint_data.json")
+    known = {**api_endpoint_data, "/user/api": API_XML.format("1.2")}
+    requested: list[str] = []
+    api = _fixture_api(api_endpoint_data, "1.2", requested)
+
+    assert await api.get_all_raw_responses(known=known) == known
+    assert requested == []
+
+
+@pytest.mark.asyncio
+async def test_get_text_records_only_when_asked():
+    """Responses are recorded while raw_responses is set, error answers included."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    api._http.get_request = AsyncMock(return_value=_raw_response(API_XML.format("1.2")))
+
+    await api.get_api_version()
+    assert api._http.raw_responses is None
+
+    api._http.raw_responses = {}
+    await api.get_api_version()
+    error = '<eta version="1.0"><error>Not found</error></eta>'
+    api._http.get_request = AsyncMock(return_value=_raw_response(error))
+    assert await api._http.get_text("/user/varinfo//1") == error
+
+    assert api._http.raw_responses == {
+        "/user/api": API_XML.format("1.2"),
+        "/user/varinfo//1": error,
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_all_sensors_stops_recording_after_failure():
+    """A failed discovery leaves the recording off."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    api.is_correct_api_version = AsyncMock(return_value=True)
+    api._http.get_request = AsyncMock(side_effect=ClientError("boom"))
+    recorded: dict[str, str] = {}
+
+    with pytest.raises(ClientError):
+        await _discover(api, recorded)
+
+    assert api._http.raw_responses is None
+    assert recorded == {}

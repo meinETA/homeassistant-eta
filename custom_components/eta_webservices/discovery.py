@@ -50,6 +50,7 @@ from .const import (
 from .entity_editor.menu_tree import async_remove_menu_tree, async_save_menu_tree
 from .entity_editor.selection import CHOSEN_KEYS, preset_selection
 from .utils.progress import ProgressThrottle
+from .utils.raw_data import async_keep_discovery_responses
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -90,12 +91,14 @@ _FALLBACK_TEXTS = {
 
 @dataclass
 class DiscoveryResult:
-    """Endpoints, menu tree and end time of one discovery."""
+    """Endpoints, menu tree, raw API responses and end time of one discovery."""
 
     dicts: dict[str, dict[str, ETAEndpoint]]
     menu_tree: list[MenuNode] = field(default_factory=list)
     is_new_api: bool = True
     finished_at: str = ""
+    # raw response text by path, for the raw data collection afterwards
+    raw_responses: dict[str, str] = field(default_factory=dict)
 
 
 async def async_discover_endpoints(
@@ -113,6 +116,7 @@ async def async_discover_endpoints(
         for key in (FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT, PENDING_DICT)
     }
     menu_tree: list[MenuNode] = []
+    raw_responses: dict[str, str] = {}
     eta_client = EtaAPI(
         async_get_clientsession(hass),
         config[CONF_HOST],
@@ -134,6 +138,7 @@ async def async_discover_endpoints(
             progress_callback=progress_callback,
             stable_id=config.get(STABLE_ID),
             menu_tree=menu_tree,
+            raw_responses=raw_responses,
         )
     finally:
         config[PAUSE_COORDINATORS_START_TIMESTAMP] = None
@@ -142,6 +147,7 @@ async def async_discover_endpoints(
         menu_tree=menu_tree,
         is_new_api=bool(is_new_api),
         finished_at=dt_util.utcnow().isoformat(),
+        raw_responses=raw_responses,
     )
 
 
@@ -274,6 +280,8 @@ async def async_run_background_discovery(
     except Exception:
         _LOGGER.exception("Storing the menu tree of %s failed", name)
 
+    # the raw data collection after the reload only reads what is missing
+    async_keep_discovery_responses(hass, entry.entry_id, result.raw_responses)
     # Must be the last statement: the update listener reloads the entry, which
     # cancels this task. Nothing is awaited afterwards, so that is harmless.
     hass.config_entries.async_update_entry(entry, data=new_data, options=new_options)

@@ -58,6 +58,7 @@ CHOSEN = (
     CHOSEN_PENDING_SENSORS,
 )
 PROGRESS_INTERVAL = "custom_components.eta_webservices.utils.progress.PROGRESS_INTERVAL"
+KEEP_RESPONSES = "custom_components.eta_webservices.entity_editor.rediscovery.async_keep_discovery_responses"
 DISCOVER = "custom_components.eta_webservices.entity_editor.rediscovery.async_discover_endpoints"
 RAW_START = (
     "custom_components.eta_webservices.entity_editor.rediscovery."
@@ -278,12 +279,16 @@ async def entry(hass: HomeAssistant):
     return entry
 
 
+RAW_RESPONSES = {"/user/menu": "<menu/>", "/user/var//40/1": "<value/>"}
+
+
 def _result(**dicts):
     return DiscoveryResult(
         dicts=_new(**dicts),
         menu_tree=TREE,
         is_new_api=True,
         finished_at="2026-12-03T12:00:00+00:00",
+        raw_responses=dict(RAW_RESPONSES),
     )
 
 
@@ -310,8 +315,17 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
         progress_callback("done", 1.0)
         return _result(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0), "new": _ep("/new")}})
 
+    def keep(hass_, entry_id, responses):
+        # before the update of the entry (and its reload)
+        assert entry_id == entry.entry_id
+        assert responses == RAW_RESPONSES
+        assert "new" not in entry.options.get(FLOAT_DICT, {})
+        kept.append(responses)
+
+    kept = []
     with (
         patch(DISCOVER, side_effect=discover),
+        patch(KEEP_RESPONSES, side_effect=keep),
         patch(RAW_CANCEL) as raw_cancel,
         patch(RAW_START, AsyncMock()) as raw_start,
         # every progress step at once (the interval itself: test_progress.py)
@@ -324,6 +338,7 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
     # the raw data are collected again after the reload (setup), not by the task
     raw_cancel.assert_called_once_with(hass, entry.entry_id)
     raw_start.assert_not_called()
+    assert len(kept) == 1
     assert events == [
         {"rediscovery": "running", "progress": 0},
         {"rediscovery": "running", "progress": 5},

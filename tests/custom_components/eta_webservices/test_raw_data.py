@@ -92,7 +92,7 @@ async def test_start_collects_silently_after_a_discovery(stored):
     ):
         await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
 
-    collect.assert_called_once_with(hass, entry, CONFIG, False)
+    collect.assert_called_once_with(hass, entry, CONFIG, False, None)
     entry.async_create_background_task.assert_called_once_with(
         hass, "coro", f"{DOMAIN}_raw_data_entry1"
     )
@@ -110,7 +110,7 @@ async def test_start_creates_background_task():
         await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
 
     store_factory.assert_called_once_with(hass, "entry1")
-    collect.assert_called_once_with(hass, entry, CONFIG, True)
+    collect.assert_called_once_with(hass, entry, CONFIG, True, None)
     entry.async_create_background_task.assert_called_once_with(
         hass, "coro", f"{DOMAIN}_raw_data_entry1"
     )
@@ -130,10 +130,102 @@ async def test_start_force_overwrites_stored_data():
 
     store.async_load.assert_not_awaited()
     # the button always notifies
-    collect.assert_called_once_with(hass, entry, CONFIG, True)
+    collect.assert_called_once_with(hass, entry, CONFIG, True, None)
     entry.async_create_background_task.assert_called_once_with(
         hass, "coro", f"{DOMAIN}_raw_data_entry1"
     )
+
+
+KNOWN = {"/user/menu": "<menu/>", "/user/varinfo//120/1": "<varInfo/>"}
+
+
+def _kept(hass) -> dict:
+    return hass.data.get(raw_data._DISCOVERY_RESPONSES_KEY, {})
+
+
+async def test_keep_discovery_responses():
+    """The responses are kept by entry; empty ones replace nothing but remove."""
+    hass = _hass()
+    raw_data.async_keep_discovery_responses(hass, "entry1", KNOWN)
+    raw_data.async_keep_discovery_responses(hass, "entry2", KNOWN)
+    assert _kept(hass) == {"entry1": KNOWN, "entry2": KNOWN}
+
+    raw_data.async_keep_discovery_responses(hass, "entry1", {})
+    assert _kept(hass) == {"entry2": KNOWN}
+
+
+async def test_start_uses_discovery_responses():
+    """After a discovery, the collection gets its responses; they are used once."""
+    entry = _entry()
+    hass = _hass()
+    raw_data.async_keep_discovery_responses(hass, "entry1", KNOWN)
+    collect = Mock(return_value="coro")
+    with (
+        patch.object(raw_data, "_store", return_value=_store(None)),
+        patch.object(raw_data, "_async_collect_raw_data", collect),
+    ):
+        await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
+
+    collect.assert_called_once_with(hass, entry, CONFIG, True, KNOWN)
+    assert _kept(hass) == {}
+
+
+async def test_start_force_discards_discovery_responses():
+    """The button reads everything fresh."""
+    entry = _entry()
+    hass = _hass()
+    raw_data.async_keep_discovery_responses(hass, "entry1", KNOWN)
+    collect = Mock(return_value="coro")
+    with (
+        patch.object(raw_data, "_store", return_value=_store(None)),
+        patch.object(raw_data, "_async_collect_raw_data", collect),
+    ):
+        await raw_data.async_start_raw_data_collection(hass, entry, CONFIG, force=True)
+
+    collect.assert_called_once_with(hass, entry, CONFIG, True, None)
+    assert _kept(hass) == {}
+
+
+async def test_skipped_start_discards_discovery_responses():
+    """Responses older than the stored data are of no use."""
+    entry = _entry()
+    hass = _hass()
+    raw_data.async_keep_discovery_responses(hass, "entry1", KNOWN)
+    with (
+        patch.object(
+            raw_data, "_store", return_value=_store({"collected_at": COLLECTED})
+        ),
+        _tree("2026-11-30T10:00:00+00:00"),
+    ):
+        await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
+
+    entry.async_create_background_task.assert_not_called()
+    assert _kept(hass) == {}
+
+
+async def test_running_collection_keeps_discovery_responses():
+    """A start that finds a collection running leaves the responses alone."""
+    entry = _entry()
+    hass = _hass()
+    raw_data.async_keep_discovery_responses(hass, "entry1", KNOWN)
+    running = Mock()
+    running.done.return_value = False
+    raw_data._running_tasks(hass)["entry1"] = running
+
+    await raw_data.async_start_raw_data_collection(hass, entry, CONFIG)
+
+    assert _kept(hass) == {"entry1": KNOWN}
+
+
+async def test_collect_passes_known_responses():
+    """Only the missing endpoints are requested."""
+    get_all = AsyncMock(return_value=dict(RESPONSES))
+    with _patched_collection(_store(), get_all):
+        await raw_data._async_collect_raw_data(
+            _hass(), _entry(), CONFIG, notify=False, known=KNOWN
+        )
+
+    assert get_all.await_args.kwargs["known"] == KNOWN
 
 
 async def test_start_while_running():
@@ -351,6 +443,16 @@ async def test_remove_raw_data_removes_store_file():
 
     store_factory.assert_called_once_with(hass, "entry1")
     store.async_remove.assert_awaited_once()
+
+
+async def test_remove_raw_data_drops_discovery_responses():
+    """Responses kept for a deleted entry are dropped."""
+    hass = _hass()
+    raw_data.async_keep_discovery_responses(hass, "entry1", KNOWN)
+    with patch.object(raw_data, "_store", return_value=_store()):
+        await raw_data.async_remove_raw_data(hass, "entry1")
+
+    assert _kept(hass) == {}
 
 
 async def test_get_raw_data_fills_missing_uuid():
