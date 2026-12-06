@@ -15,7 +15,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
-from homeassistant.util import slugify
+from homeassistant.util import dt as dt_util, slugify
 
 from .api import EtaAPI
 from .const import (
@@ -391,6 +391,19 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
         return 1
 
 
+def _local_time(timestamp: str | None) -> str | None:
+    """Return an ISO timestamp as local time of the instance, None if invalid.
+
+    Timestamps without a time zone are UTC.
+    """
+    parsed = dt_util.parse_datetime(timestamp) if isinstance(timestamp, str) else None
+    if parsed is None:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.UTC)
+    return dt_util.as_local(parsed).strftime("%Y-%m-%d %H:%M")
+
+
 def _decimal_place_candidates(config: dict) -> list[str]:
     """Return the chosen writable values the decimal-places option applies to.
 
@@ -573,12 +586,10 @@ class EtaOptionsFlowHandler(OptionsFlow):
             description_placeholders={
                 "uuid": str(current.get(INSTANCE_UUID) or "–"),
                 "code": info["code"],
-                "last": f"{last} ({info.get('last_upload_at', '')[:16].replace('T', ' ')} UTC)"
+                "last": f"{last} ({_local_time(info.get('last_upload_at')) or '–'})"
                 if last
                 else "–",
-                "collected": f"{collected_at[:16].replace('T', ' ')} UTC"
-                if collected_at
-                else "–",
+                "collected": _local_time(collected_at) or "–",
             },
         )
 

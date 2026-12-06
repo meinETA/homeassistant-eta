@@ -9,6 +9,7 @@ from custom_components.eta_webservices.config_flow import (
     EtaOptionsFlowHandler,
     _decimal_place_candidates,
     _is_invalid_host_input,
+    _local_time,
 )
 from custom_components.eta_webservices.const import (
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
@@ -43,6 +44,7 @@ from custom_components.eta_webservices.entity_editor.selection import (
     sanitize_selected_entity_ids as _sanitize_selected_entity_ids,
 )
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
+from homeassistant.util import dt as dt_util
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -367,16 +369,54 @@ async def test_decimal_places_saves_and_keeps_other_options():
     }
 
 
+@pytest.fixture
+def vienna_time_zone():
+    """Use a local time zone other than UTC."""
+    old = dt_util.get_default_time_zone()
+    dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Vienna"))
+    yield
+    dt_util.set_default_time_zone(old)
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "shown"),
+    [
+        ("2026-12-05T08:30:12.345678+00:00", "2026-12-05 09:30"),
+        ("2026-07-05T08:30:12+00:00", "2026-07-05 10:30"),
+        ("2026-12-05T08:30:12", "2026-12-05 09:30"),
+        ("garbage", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_local_time(vienna_time_zone, timestamp, shown):
+    """Times are shown in the local time zone; without a zone they are UTC."""
+    assert _local_time(timestamp) == shown
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("collected_at", "shown"),
-    [("2026-12-05T08:30:12.345678+00:00", "2026-12-05 08:30 UTC"), (None, "–")],
+    ("info", "collected_at", "last", "collected"),
+    [
+        (
+            {
+                "code": "ABC234",
+                "last_upload_id": "up-1",
+                "last_upload_at": "2026-12-04T17:05:00+00:00",
+            },
+            "2026-12-05T08:30:12.345678+00:00",
+            "up-1 (2026-12-04 18:05)",
+            "2026-12-05 09:30",
+        ),
+        ({"code": "ABC234", "last_upload_id": None}, None, "–", "–"),
+    ],
 )
-async def test_plant_data_shows_last_raw_data_collection(collected_at, shown):
-    """The plant data step shows when the raw data were collected last."""
+async def test_plant_data_shows_local_times(
+    vienna_time_zone, info, collected_at, last, collected
+):
+    """The plant data step shows the last upload and raw data collection locally."""
     flow = _make_flow(_make_runtime_config({INSTANCE_UUID: "uuid-1"}))
     entry = SimpleNamespace(entry_id="entry_1", options={})
-    info = {"code": "ABC234", "last_upload_id": None}
 
     with (
         patch.object(
@@ -389,17 +429,17 @@ async def test_plant_data_shows_last_raw_data_collection(collected_at, shown):
         patch(
             "custom_components.eta_webservices.config_flow.async_get_raw_data_collected_at",
             AsyncMock(return_value=collected_at),
-        ) as collected,
+        ) as get_collected,
     ):
         assert await flow.async_step_plant_data() == "form"
 
-    collected.assert_awaited_once_with(flow.hass, "entry_1")
+    get_collected.assert_awaited_once_with(flow.hass, "entry_1")
     placeholders = flow.async_show_form.call_args.kwargs["description_placeholders"]
     assert placeholders == {
         "uuid": "uuid-1",
         "code": "ABC234",
-        "last": "–",
-        "collected": shown,
+        "last": last,
+        "collected": collected,
     }
 
 
