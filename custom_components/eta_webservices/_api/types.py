@@ -60,6 +60,8 @@ FLOAT_SENSOR_UNITS = [
     "Ohm",
     "Pa",
     "U/min",
+    "rpm",
+    "giri/min",  # units are sent in the local language, so we have to add all variants
     "V",
     "W",
     "W/m²",
@@ -76,6 +78,8 @@ FLOAT_SENSOR_UNITS = [
     "%rH",
     "m³",
     "m³/h",
+    "kV",
+    "mA",
     CUSTOM_UNIT_UNITLESS,
 ]
 # The inclusion of CUSTOM_UNIT_UNITLESS in FLOAT_SENSOR_UNITS will also detect the serial number as a float sensor,

@@ -7,6 +7,9 @@ from aiohttp import ClientError, ClientResponseError, ClientSession
 import pytest
 
 from custom_components.eta_webservices._api.api_client import APIClient
+from custom_components.eta_webservices._api.sensor_discovery_v12 import (
+    SensorDiscoveryV12,
+)
 from custom_components.eta_webservices.api import EtaAPI
 from custom_components.eta_webservices.const import (
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
@@ -1706,6 +1709,42 @@ async def test_get_errors_returns_empty_list_when_no_errors():
     assert result == [], "Should return empty list when fubs have no errors"
 
 
+@pytest.mark.parametrize(
+    "errors_node",
+    [
+        '<errors uri="/user/errors"/>',
+        '<errors uri="/user/errors"></errors>',
+    ],
+)
+@pytest.mark.asyncio
+async def test_get_errors_returns_empty_list_without_fub_elements(errors_node):
+    """Test that get_errors returns an empty list if the errors node has no fub elements.
+
+    Some ETA terminals return an empty errors node instead of a list of empty fubs.
+    """
+    mock_session = AsyncMock(spec=ClientSession)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+
+    errors_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        f"{errors_node}"
+        "</eta>"
+    )
+
+    async def mock_get_request(suffix):
+        assert suffix == "/user/errors"
+        response = AsyncMock()
+        response.text = AsyncMock(return_value=errors_xml)
+        return response
+
+    api._http.get_request = mock_get_request
+
+    result = await api.get_errors()
+
+    assert result == [], "Should return empty list when there are no fub elements"
+
+
 @pytest.mark.asyncio
 async def test_get_errors_returns_list_of_errors():
     """Test that get_errors returns a list of error objects.
@@ -2496,6 +2535,243 @@ async def test_get_all_sensors_v12_non_writable_custom_unit_nodes():
     assert CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT in units_in_text_dict, (
         "MINUTES_SINCE_MIDNIGHT sensor should be detected and placed in text_dict"
     )
+
+
+@pytest.mark.asyncio
+async def test_get_all_sensors_v12_timeslot_with_decimal_temperature():
+    """Test that timeslots with a decimal temperature (e.g. `23,5`) are detected.
+
+    The ETA API formats the temperature of a timeslot with a decimal comma if the
+    endpoint has decPlaces > 0. Such endpoints must be detected as writable
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE sensors, and not as read-only °C float sensors.
+    """
+    mock_session = AsyncMock(spec=ClientSession)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api.is_correct_api_version = AsyncMock(return_value=True)
+
+    uri = "/120/10101/12113/0/1086"
+    menu_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        "<menu>"
+        '<fub uri="/120/10101" name="HK">'
+        f'<object uri="{uri}" name="Zeitfenster 1"/>'
+        "</fub>"
+        "</menu>"
+        "</eta>"
+    )
+
+    # Real-world response, taken from a plant with decPlaces=1
+    varinfo_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        '<varInfo uri="/user/varinfo//120/10101/12113/0/1086">'
+        '<variable advTextOffset="0" unit="°C" uri="120/10101/12113/0/1086" '
+        'isWritable="1" scaleFactor="10" name="Zeitfenster 1" '
+        'fullName="Heizkreis &gt; Heizzeiten &gt; Dienstag &gt; Zeitfenster 1" decPlaces="1">'
+        "<type>TIMESLOT</type>"
+        "<validValues>"
+        '<min unit="°C" strValue="00:00 - 00:00 0,0"><begin>0</begin><end>0</end><value>0</value></min>'
+        '<def unit="°C" strValue="00:00 - 24:00 21,0"><begin>0</begin><end>96</end><value>210</value></def>'
+        '<max unit="°C" strValue="24:00 - 24:00 80,0"><begin>96</begin><end>96</end><value>800</value></max>'
+        "</validValues>"
+        "</variable>"
+        "</varInfo>"
+        "</eta>"
+    )
+    var_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        '<value advTextOffset="0" unit="°C" uri="/user/var//120/10101/12113/0/1086" '
+        'strValue="06:00 - 22:00 23,5" scaleFactor="10" decPlaces="1">0</value>'
+        "</eta>"
+    )
+
+    async def mock_get_request(suffix):
+        response = AsyncMock()
+        if suffix == "/user/menu":
+            response.text = AsyncMock(return_value=menu_xml)
+        elif suffix == f"/user/varinfo/{uri}":
+            response.text = AsyncMock(return_value=varinfo_xml)
+        elif suffix == f"/user/var/{uri}":
+            response.text = AsyncMock(return_value=var_xml)
+        else:
+            response.text = AsyncMock(
+                return_value='<?xml version="1.0" encoding="utf-8"?>'
+                '<eta version="1.0"><error>Not found</error></eta>'
+            )
+        return response
+
+    api._http.get_request = mock_get_request
+
+    float_dict = {}
+    switches_dict = {}
+    text_dict = {}
+    writable_dict = {}
+
+    result = await api.get_all_sensors(
+        False, float_dict, switches_dict, text_dict, writable_dict, {}
+    )
+
+    assert result is True  # v12 path was used
+
+    # Must not be misdetected as a read-only °C float sensor
+    assert len(float_dict) == 0, (
+        f"Timeslot must not be detected as float sensor, got: {list(float_dict)}"
+    )
+
+    assert len(text_dict) == 1, f"Expected 1 text sensor, got: {list(text_dict)}"
+    sensor = next(iter(text_dict.values()))
+    assert sensor["url"] == uri
+    assert sensor["unit"] == CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
+    assert sensor["value"] == "06:00 - 22:00 23,5"
+
+    assert len(writable_dict) == 1, (
+        f"Expected 1 writable sensor, got: {list(writable_dict)}"
+    )
+    writable = next(iter(writable_dict.values()))
+    assert writable["url"] == uri
+    assert writable["unit"] == CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
+    assert writable["valid_values"] == {
+        "scaled_min_value": 0.0,
+        "scaled_max_value": 80.0,
+        "scale_factor": 10,
+        "dec_places": 1,
+    }
+
+
+@pytest.mark.parametrize(
+    ("min_value", "min_str", "max_value", "max_str"),
+    [
+        (0, "00:00", 1439, "23:59"),  # full day
+        (0, "00:00", 1200, "20:00"),  # Solar > Startfunktion > Beginn
+        (360, "06:00", 1440, "24:00"),  # Solar > Startfunktion > Ende
+        (0, "00:00", 1440, "24:00"),  # Pelletsbehälter > Saugzeitpunkt
+    ],
+)
+@pytest.mark.asyncio
+async def test_get_all_sensors_v12_minutes_since_midnight_with_custom_range(
+    min_value, min_str, max_value, max_str, caplog
+):
+    """Test that writable time endpoints with any min/max range are detected as writable.
+
+    Not all time endpoints cover the full day (0..1439 minutes). Some have a
+    restricted range, or use 1440 (24:00) as maximum. These endpoints must still
+    be detected as writable CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT sensors with their
+    actual range as valid values.
+    """
+    mock_session = AsyncMock(spec=ClientSession)
+    api = EtaAPI(mock_session, "192.168.0.1", 8080)
+    api.is_correct_api_version = AsyncMock(return_value=True)
+
+    uri = "/120/10221/0/0/12643"
+    menu_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        "<menu>"
+        '<fub uri="/120/10221" name="Solar">'
+        f'<object uri="{uri}" name="Ende"/>'
+        "</fub>"
+        "</menu>"
+        "</eta>"
+    )
+
+    # Based on a real-world response of Solar > Startfunktion > Ende
+    varinfo_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        '<varInfo uri="/user/varinfo//120/10221/0/0/12643">'
+        '<variable unit="" uri="120/10221/0/0/12643" '
+        'fullName="Solaranlage &gt; Startfunktion &gt; Ende" isWritable="1" '
+        'advTextOffset="0" name="Ende" scaleFactor="1" decPlaces="0">'
+        "<type>DEFAULT</type>"
+        "<validValues>"
+        f'<min unit="" strValue="{min_str}">{min_value}</min>'
+        '<def unit="" strValue="08:00">480</def>'
+        f'<max unit="" strValue="{max_str}">{max_value}</max>'
+        "</validValues>"
+        "</variable>"
+        "</varInfo>"
+        "</eta>"
+    )
+    var_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+        '<value unit="" uri="/user/var//120/10221/0/0/12643" advTextOffset="0" '
+        'strValue="08:00" scaleFactor="1" decPlaces="0">480</value>'
+        "</eta>"
+    )
+
+    async def mock_get_request(suffix):
+        response = AsyncMock()
+        if suffix == "/user/menu":
+            response.text = AsyncMock(return_value=menu_xml)
+        elif suffix == f"/user/varinfo/{uri}":
+            response.text = AsyncMock(return_value=varinfo_xml)
+        elif suffix == f"/user/var/{uri}":
+            response.text = AsyncMock(return_value=var_xml)
+        else:
+            response.text = AsyncMock(
+                return_value='<?xml version="1.0" encoding="utf-8"?>'
+                '<eta version="1.0"><error>Not found</error></eta>'
+            )
+        return response
+
+    api._http.get_request = mock_get_request
+
+    float_dict = {}
+    switches_dict = {}
+    text_dict = {}
+    writable_dict = {}
+
+    result = await api.get_all_sensors(
+        False, float_dict, switches_dict, text_dict, writable_dict, {}
+    )
+
+    assert result is True  # v12 path was used
+
+    assert len(writable_dict) == 1, (
+        f"Expected 1 writable sensor, got: {list(writable_dict)}"
+    )
+    writable = next(iter(writable_dict.values()))
+    assert writable["url"] == uri
+    assert writable["unit"] == CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT
+    assert writable["valid_values"] == {
+        "scaled_min_value": float(min_value),
+        "scaled_max_value": float(max_value),
+        "scale_factor": 1,
+        "dec_places": 0,
+    }
+
+    # The read-only variant is still detected as text sensor
+    assert len(text_dict) == 1, f"Expected 1 text sensor, got: {list(text_dict)}"
+    assert next(iter(text_dict.values()))["unit"] == CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT
+
+    assert "Invalid validValues" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("value", "expected_unit"),
+    [
+        ("06:00 - 22:00", CUSTOM_UNIT_TIMESLOT),
+        ("06:00 - 22:00 23", CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE),
+        ("06:00 - 22:00 23,5", CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE),
+        ("00:00 - 24:00 0,0", CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE),
+        ("06:00 - 22:00 abc", None),
+        ("06:00 - 22:00 23,5,1", None),
+    ],
+)
+def test_try_parse_timeslot_optional_value(value, expected_unit, caplog):
+    """Test the detection of the optional (decimal) temperature of timeslots."""
+    discovery = SensorDiscoveryV12(APIClient(AsyncMock(spec=ClientSession), "h", 1))
+
+    assert discovery._try_parse_timeslot(value, "/120/10101/0/0/1") == expected_unit
+
+    has_warning = any(
+        "Invalid optional number in timeslot" in record.getMessage()
+        for record in caplog.records
+    )
+    assert has_warning == (expected_unit is None)
 
 
 def _raw_response(text: str):

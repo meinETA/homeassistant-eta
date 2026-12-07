@@ -137,7 +137,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
 
         return start_time, end_time, optional_value
 
-    def _try_parse_timeslot(self, value: str) -> str | None:
+    def _try_parse_timeslot(self, value: str, uri: str) -> str | None:
         """Check if a string is a valid timeslot in the format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"."""
         start_time, end_time, optional_value = self._parse_timeslot_value(value)
 
@@ -148,7 +148,12 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             return None
 
         # If there's an optional value, check if it's numeric
-        if optional_value is not None and not str(optional_value).isnumeric():
+        if optional_value is not None and not self._is_number(optional_value):
+            _LOGGER.warning(
+                "Invalid optional number in timeslot for %s: Expected number, got %s",
+                uri,
+                optional_value,
+            )
             return None
 
         return (
@@ -158,7 +163,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         )
 
     def _parse_unit(
-        self, varinfo_data, var_data_entry: tuple[float | str, str, dict]
+        self, varinfo_data, var_data_entry: tuple[float | str, str, dict], uri: str
     ) -> str:
         """Parse and detect custom units (v1.2 specific)."""
         _, var_unit, var_raw = var_data_entry
@@ -188,7 +193,11 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         elif (
             varinfo_data["type"] == "TIMESLOT"
             and unit in ["", "°C"]
-            and (parsed_unit := self._try_parse_timeslot(var_raw.get("@strValue", "")))
+            and (
+                parsed_unit := self._try_parse_timeslot(
+                    var_raw.get("@strValue", ""), uri
+                )
+            )
             is not None
         ):
             if parsed_unit == CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE:
@@ -220,6 +229,10 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         self, unit: str, data: dict, uri: str
     ) -> dict | ETAValidWritableValues | None:
         # The validValues node can be in multiple formats:
+        # 0) A single discrete valid value, e.g. "Warmwasser Ladepumpe" on some plants:
+        # <validValues>
+        #   <value strValue="Aus">1040</value>
+        # </validValues>
         # 1) A list of discrete valid values, e.g. for a switch:
         # <validValues>
         #   <value strValue="Ein">1</value>
@@ -267,6 +280,10 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         if data.get("validValues") is not None and "value" in data["validValues"]:
             # Parse discrete valid values into a dict, e.g. {"Ein": 1, "Aus": 0}
             values = data["validValues"]["value"]
+            if not isinstance(values, list):
+                # if the list of valid values only has a single element, the endpoint can not really be considered writable
+                return None
+
             return dict(
                 zip(
                     [k["@strValue"] for k in values],
@@ -355,21 +372,14 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             and data.get("validValues") is not None
             and "min" in data["validValues"]
             and "#text" in data["validValues"]["min"]
+            and "max" in data["validValues"]
+            and "#text" in data["validValues"]["max"]
         ):
-            if (min_value := int(data["validValues"]["min"]["#text"])) == 0 and (
-                max_value := int(data["validValues"]["max"]["#text"])
-            ) == 24 * 60 - 1:
-                return self._createETAValidWritableValues(
-                    raw_min_value=min_value,
-                    raw_max_value=max_value,
-                    scale_factor=int(data["@scaleFactor"]),
-                    dec_places=int(data["@decPlaces"]),
-                )
-            _LOGGER.warning(
-                "Invalid validValues for %s: expected min=0 and max=1439, got min=%s and max=%s",
-                uri,
-                data["validValues"]["min"]["#text"],
-                data["validValues"]["max"]["#text"],
+            return self._createETAValidWritableValues(
+                raw_min_value=int(data["validValues"]["min"]["#text"]),
+                raw_max_value=int(data["validValues"]["max"]["#text"]),
+                scale_factor=int(data["@scaleFactor"]),
+                dec_places=int(data["@decPlaces"]),
             )
         return None
 
@@ -383,7 +393,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         """Parse varinfo XML response."""
         _LOGGER.debug("Parsing varinfo %s", data)
 
-        unit = self._parse_unit(data, var_data_entry)
+        unit = self._parse_unit(data, var_data_entry, uri)
         valid_values = self._parse_valid_values(unit, data, uri)
 
         var_value, _, raw_var_data = var_data_entry
@@ -687,7 +697,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                     raw, fub, uri, var_data_entry=var_data[uri]
                 )
             except Exception:
-                _LOGGER.debug("Failed to parse varinfo for %s", uri, exc_info=True)
+                _LOGGER.warning("Failed to parse varinfo for %s", uri, exc_info=True)
 
         # Phase 5: Sanitize duplicate nodes using the pre-fetched var data
         self._emit_progress("Resolving duplicate endpoints", 0.88)
@@ -797,7 +807,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                     _LOGGER.debug("Not adding endpoint %s: Unknown type", uri)
 
             except Exception:
-                _LOGGER.debug("Invalid endpoint %s", uri, exc_info=True)
+                _LOGGER.warning("Invalid endpoint %s", uri, exc_info=True)
 
         # Log final statistics
         valid_endpoints = (

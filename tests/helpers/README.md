@@ -31,6 +31,35 @@ These scripts are used to update the fixture file if the sensor enumeration func
 ./update_sensor_reference_v12.py --mode update -v
 ```
 
+## Find undetected endpoints
+
+This script runs `EtaAPI.get_all_sensors` with all API calls redirected to the `api_endpoint_data.json` fixture, compares the result with all endpoints listed in the `/user/menu` endpoint, and writes `tests/undetected_endpoints.md`.\
+The report lists every endpoint which was not detected, together with the reason why it was skipped. Duplicate endpoints (same menu path) are omitted if at least one of their URIs was detected, as are endpoints whose varinfo request failed. By default, endpoints whose var value is `xxx` (`--no-filter-xxx`) or which have `advTextOffset` 0 and an empty `strValue` (`--no-filter-empty`) are omitted as well.
+
+```
+./find_undetected_endpoints.py
+./find_undetected_endpoints.py --force-legacy --output ../undetected_endpoints_v11.md
+```
+
+Endpoints which are marked as writable in their varinfo response (`isWritable="1"`) are not part of this report, they are handled by `find_undetected_writable_endpoints.py`.\
+This script lists all writable endpoints which were neither detected as writable sensor nor as switch, together with the category they were detected as instead (or the reason why they were not detected at all) and the reason why they are not writable.
+The same filters apply, and by default endpoints whose unit is not a writable unit are omitted as well (`--no-filter-non-writable-units`).
+The report is written to `tests/undetected_writable_endpoints.md`.
+
+```
+./find_undetected_writable_endpoints.py
+./find_undetected_writable_endpoints.py --endpoint-data ../fixtures/additional_data/plant-0c209b39-0c209b39-api_endpoint_data.json
+```
+
+## Summarize undetected endpoints of multiple plants
+
+This script runs both `find_undetected_endpoints.py` and `find_undetected_writable_endpoints.py` with their default filters for every subfolder of `tests/plants` which contains an `api_endpoint_data.json`.\
+The reports of both scripts are written into each subfolder, and a summary of all missing endpoints of all plants is written to `tests/plants/SUMMARY.md`.
+
+```
+./summarize_plants.py
+```
+
 ## Convert fixture file to Unicode
 
 This script will open the fixture file and replace all escaped unicode sequences (`\u...`) with the actual unicode characters.\
