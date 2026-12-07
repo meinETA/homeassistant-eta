@@ -175,6 +175,70 @@
         pending: "Später verfügbarer Sensor: derzeit ohne gültigen Wert, wird aktiviert, sobald der Wert gültig ist",
       },
     },
+    it: {
+      title: "Entità",
+      intro: "Scegli quali valori ETA diventano entità di Home Assistant. Spunta un gruppo per selezionare tutti i valori al suo interno. Per i valori scrivibili puoi scegliere sul lato destro se aggiungere il valore in sola lettura (\"Sensore\") e/o anche scrivibile (\"Scrivibile\").",
+      read_only: "Modalità sola lettura",
+      read_only_hint: "Non vengono create entità scrivibili, i valori possono essere solo letti. Le entità scrivibili selezionate vengono rimosse, gli interruttori diventano sensori binari. Poiché come sensori binari gli interruttori ricevono nuovi ID entità, le tue automazioni e plance che li utilizzano potrebbero smettere di funzionare.",
+      search: "Cerca nome, percorso, valore o unità …",
+      clear: "Cancella ricerca",
+      preset: "Preimpostazione",
+      recommended: "Consigliate",
+      all: "Tutte",
+      none: "Nessuna",
+      selected_only: "Solo selezionati",
+      changed_only: "Solo modificati",
+      select_matches: "Seleziona risultati",
+      deselect_matches: "Deseleziona risultati",
+      matches: "risultati",
+      count: (n, total, ent) => `${n} di ${total} valori selezionati · ${ent} entità`,
+      expand_selected: "Espandi selezionati",
+      collapse_all: "Comprimi tutto",
+      cancel: "Annulla",
+      save: "Salva",
+      no_changes: "Nessuna modifica",
+      changes: (a, r, c) => [a && `+${a} aggiunti`, r && `−${r} rimossi`, c && `${c} modificati`].filter(Boolean).join(" · "),
+      ro_on: "modalità sola lettura attiva",
+      ro_off: "modalità sola lettura disattivata",
+      nothing: "Nessun risultato per i filtri attuali.",
+      loading: "Caricamento …",
+      errors: {
+        not_found: "Questo impianto non esiste più.",
+        not_loaded: "L'integrazione al momento non è caricata (ad es. perché si sta riavviando). Riprova tra un momento.",
+        discovery_running: "Il rilevamento delle entità è ancora in corso. Potrai scegliere le entità non appena sarà terminato.",
+        tree_unavailable: "Impossibile leggere il menu del terminale ETA. Verifica che il terminale sia raggiungibile e riprova.",
+        rediscovery_running: "È in corso un nuovo rilevamento. Attendi che sia terminato.",
+        other: "Impossibile caricare le entità:",
+      },
+      retry: "Riprova",
+      close: "Chiudi",
+      save_failed: "Salvataggio non riuscito:",
+      stale: (n) => `I dati delle entità salvati non corrispondono più al terminale ETA (${n} ${n === 1 ? "valore manca" : "valori mancano"} nel suo menu). Cerca di nuovo sul terminale con «Rileva di nuovo» in basso.`,
+      last_discovery: "Ultimo rilevamento:",
+      values_at: "Valori del:",
+      values_refreshing: "Aggiornamento valori …",
+      values_failed: "Impossibile aggiornare i valori",
+      rediscover: "Rileva di nuovo",
+      rediscover_tip: "Cerca di nuovo le entità sul terminale ETA",
+      rediscover_dirty: "Prima salva o annulla le modifiche",
+      rediscover_confirm: "Cercare di nuovo le entità sul terminale ETA? L'operazione richiede alcuni minuti; al termine l'integrazione viene ricaricata.",
+      rediscovering: (p) => `Nuovo rilevamento delle entità … ${p} %`,
+      rediscover_failed: "Nuovo rilevamento non riuscito",
+      rediscover_done: (a, r, m) => `Rilevamento completato: ${[a && `${a} nuovi`, r && `${r} rimossi`, m && `${m} spostati`].filter(Boolean).join(" · ") || "nessuna modifica"}`,
+      unknown: "sconosciuto",
+      discard: "Annullare le modifiche non salvate?",
+      filtered_hint: "Filtro attivo: le caselle di spunta agiscono solo sui valori visibili.",
+      kinds: { sensor: "Sensore", switch: "Interruttore", text: "Testo", number: "Scrivibile", pending: "Sensore in attesa" },
+      ro_kinds: { switch: "Sensore binario" },
+      ro_kind_tips: { switch: "Stato on/off come sensore binario in sola lettura" },
+      kind_tips: {
+        sensor: "Sensore numerico in sola lettura",
+        switch: "Interruttore on/off",
+        text: "Sensore di testo / stato",
+        number: "Valore scrivibile (entità numero / orario)",
+        pending: "Sensore in attesa: al momento senza un valore valido, viene attivato non appena il valore diventa valido",
+      },
+    },
   };
   const KINDS = ["sensor", "switch", "text", "number", "pending"];
   const WRITABLE = new Set(["number"]);
@@ -219,7 +283,7 @@
     _t() {
       const h = this._hass || {};
       const l = this._language || (h.locale && h.locale.language) || h.language || "en";
-      return TEXTS[l.startsWith("de") ? "de" : "en"];
+      return TEXTS[l.slice(0, 2)] || TEXTS.en;
     }
 
     // kind label / tooltip; some kinds are created differently in read-only mode
