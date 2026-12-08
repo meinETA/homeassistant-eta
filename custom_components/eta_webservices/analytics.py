@@ -344,12 +344,13 @@ class EtaAnalyticsSensor(CoordinatorEntity[EtaAnalyticsCoordinator], SensorEntit
         if spec.options:
             self._attr_options = list(spec.options)
         # fixed identifier (German name), shown name in the terminal language
-        info = create_device_info(
-            host, config.get(CONF_PORT, ""), DEVICE_NAMES["de"], config.get(CONF_NAME)
+        self._attr_device_info = create_device_info(
+            host,
+            config.get(CONF_PORT, ""),
+            DEVICE_NAMES["de"],
+            config.get(CONF_NAME),
+            display_name=coordinator.device_name,
         )
-        name = str(info.get("name") or "")
-        info["name"] = name[: -len(DEVICE_NAMES["de"])] + coordinator.device_name
-        self._attr_device_info = info
 
     async def async_added_to_hass(self) -> None:
         """Recompute once the source values are loaded after startup."""
