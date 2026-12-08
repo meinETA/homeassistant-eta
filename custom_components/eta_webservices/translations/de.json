@@ -24,7 +24,7 @@
                     "read_only": "Nur-Lese-Modus"
                 },
                 "data_description": {
-                    "preset": "Empfohlen: die Werte, die die Anlagenkarte zeigt. Alle: jeder gefundene Wert (bei großen Anlagen mehrere hundert Entitäten). Keine: Entitäten selbst im Seitenleisten-Panel auswählen.",
+                    "preset": "- **Empfohlen:** die Werte, die die Anlagenkarte zeigt\n- **Alle:** jeder gefundene Wert (bei großen Anlagen mehrere hundert Entitäten)\n- **Keine:** Entitäten selbst im Seitenleisten-Panel auswählen",
                     "read_only": "Es werden keine schreibbaren Entitäten angelegt, Schalter werden zu Binärsensoren und alle Schreibversuche auf das Terminal werden blockiert."
                 }
             },

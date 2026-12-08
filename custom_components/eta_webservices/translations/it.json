@@ -24,7 +24,7 @@
                     "read_only": "Modalità sola lettura"
                 },
                 "data_description": {
-                    "preset": "Consigliate: i valori mostrati nella scheda dell'impianto. Tutte: ogni valore trovato (diverse centinaia di entità su impianti di grandi dimensioni). Nessuna: scegli tu le entità nel pannello della barra laterale.",
+                    "preset": "- **Consigliate:** i valori mostrati nella scheda dell'impianto\n- **Tutte:** ogni valore trovato (diverse centinaia di entità su impianti di grandi dimensioni)\n- **Nessuna:** scegli tu le entità nel pannello della barra laterale",
                     "read_only": "Non vengono create entità scrivibili, gli interruttori diventano sensori binari e ogni tentativo di scrittura sul terminale viene bloccato."
                 }
             },

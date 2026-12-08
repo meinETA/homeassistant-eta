@@ -24,7 +24,7 @@
                     "read_only": "Read-only mode"
                 },
                 "data_description": {
-                    "preset": "Recommended: the values shown on the plant card. All: every value found (several hundred entities on large systems). None: choose the entities yourself in the sidebar panel.",
+                    "preset": "- **Recommended:** the values shown on the plant card\n- **All:** every value found (several hundred entities on large systems)\n- **None:** choose the entities yourself in the sidebar panel",
                     "read_only": "No writable entities are created, switches become binary sensors and any attempt to write to the terminal is blocked."
                 }
             },
