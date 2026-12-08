@@ -1738,7 +1738,7 @@
         el.querySelectorAll(".tk i").forEach((t) => t.classList.toggle("on", v !== null && +t.dataset.v === v));
         const lang = this._lang();
         const k = v === null ? null : v * SHIFT_K_PER_PCT;
-        const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±");
+        const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "");
         const pct = v === null ? "" : `${sign(v)}${Math.abs(v)} %`;
         const deg = v === null ? "–" : `${sign(k)}${Math.abs(k).toLocaleString(lang, { maximumFractionDigits: 1 })} °C`;
         const b = el.querySelector(".info b");
