@@ -368,7 +368,8 @@
       ["hopper", "Vorratsbehälter", "Hopper", "level"], ["oxygen", "Restsauerstoff", "Residual oxygen", "level"],
       ["flue_gas", "Abgas", "Flue gas", "temp"], ["return", "Rücklauf", "Return", "temp"],
       ["status", "Status", "Status", "text"],
-      ["pump", "Pumpe", "Pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"]],
+      ["pump", "Pumpe", "Pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"],
+      ["power", "Leistung", "Power", "power"]],
     silo: [["stock", "Vorrat", "Stock", "level"], ["status", "Status", "Status", "text"], ["auger", "Förderung", "Conveyor", "onoff"]],
     chip_store: [["auger", "Förderung", "Conveyor", "onoff"], ["discharge", "Austragung", "Discharge", "onoff"]],
     buffer: [["top", "Oben", "Top", "temp"], ["middle", "Mitte", "Middle", "temp"], ["bottom", "Unten", "Bottom", "temp"],
@@ -1074,7 +1075,8 @@
       ];
       return `<div class="tiles">${tiles.map((b) => {
         const name = this._name(b);
-        const vals = (TOP_VALUES[b.type] || []).filter((r) => b.roles[r]).slice(0, 2)
+        // all values of the part, the boiler also with its power (measured, else target or requested)
+        const vals = [...(TOP_VALUES[b.type] || []), ...(b.type === "boiler" ? ["power"] : [])].filter((r) => b.roles[r])
           .map((r) => `<div class="pill" data-e="${b.roles[r]}"${LABELLED.includes(r) ? ` data-lbl="${esc(this._t(`lbl_${r}`))}"` : ""}></div>`).join("");
         // temporary keys when available: "Heizen" = ETA "Kommen" (until the next setback time),
         // "Absenken" = ETA "Gehen" (until the next heating time)
@@ -1090,7 +1092,7 @@
             <div class="tx"><div class="tn">${name}</div>${b.roles.status ? `<div class="chip" data-chip="${b.roles.status}"></div>` : ""}</div>
             ${b.roles.switch ? `<div class="tg" data-sw="${b.roles.switch}" data-n="${name}">0<b></b>I</div>` : ""}
           </div>
-          ${vals ? `<div class="vrow">${vals}</div>` : ""}
+          ${vals ? `<div class="vrow wrap">${vals}</div>` : ""}
           ${b.type === "boiler" && plant.ash_fill && b === this._blocks.find((x) => x.type === "boiler")
             ? `<div class="ash" data-ash="${plant.ash_fill}">${ashSvg(38)}
                 <div class="col"><div class="tx"><b></b><span></span></div><div class="bar"><i></i></div><div class="fc"></div></div></div>` : ""}
