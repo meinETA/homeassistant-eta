@@ -23,6 +23,7 @@ from homeassistant.helpers import (
 )
 
 from .const import (
+    BACKGROUND_DISCOVERY,
     CARD_LABEL_ID,
     CARD_LABEL_NAME,
     CHOSEN_FLOAT_SENSORS,
@@ -495,6 +496,8 @@ def async_get_topology(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "blocks": [block.as_dict() for block in blocks],
                 # the card offers no controls then (nothing can be written)
                 "read_only": is_read_only(conf),
+                # first discovery still running: the card says so instead of "nothing detected"
+                "discovering": bool(entry.data.get(BACKGROUND_DISCOVERY)),
             }
         )
     return result

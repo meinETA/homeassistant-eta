@@ -256,6 +256,7 @@
       in_days: (n) => `leeren in ca. ${n} ${n === 1 ? "Tag" : "Tagen"}`,
       in_weeks: (n) => `leeren in ca. ${n} Wochen`, in_months: (n) => `leeren in ca. ${n} Monaten`,
       not_selected: "nicht ausgewählt",
+      setup: "Anlage wird eingerichtet",
       lbl_flue_gas: "Abgas", lbl_return: "RL", lbl_room: "Raum", lbl_spread: "Δ",
       lbl_today: "heute", lbl_yesterday: "gestern", lbl_flow: "VL",
       hint_selected: "Dieser Wert ist am Terminal vorhanden, aber in der Integration nicht ausgewählt. Im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Soll er nicht angezeigt werden: Zahnrad → Werte manuell zuordnen → „nicht anzeigen“.",
@@ -277,6 +278,7 @@
       in_days: (n) => `empty in approx. ${n} ${n === 1 ? "day" : "days"}`,
       in_weeks: (n) => `empty in approx. ${n} weeks`, in_months: (n) => `empty in approx. ${n} months`,
       not_selected: "not selected",
+      setup: "Setting up the plant",
       lbl_flue_gas: "Flue", lbl_return: "Ret", lbl_room: "Room", lbl_spread: "Δ",
       lbl_today: "today", lbl_yesterday: "yesterday", lbl_flow: "Flow",
       hint_selected: "This value exists on the terminal but is not selected in the integration. Select it in the entity editor: the list button in the ETA sidebar panel (admins only). To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
@@ -298,6 +300,7 @@
       in_days: (n) => `svuotare tra circa ${n} ${n === 1 ? "giorno" : "giorni"}`,
       in_weeks: (n) => `svuotare tra circa ${n} settimane`, in_months: (n) => `svuotare tra circa ${n} mesi`,
       not_selected: "non selezionato",
+      setup: "Configurazione dell'impianto",
       lbl_flue_gas: "Fumi", lbl_return: "Rit", lbl_room: "Amb", lbl_spread: "Δ",
       lbl_today: "oggi", lbl_yesterday: "ieri", lbl_flow: "Mand",
       hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Selezionalo nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
@@ -556,7 +559,9 @@
   .tank{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;
         justify-content:space-around;align-items:center;padding:18% 0 6%}
   .tank.many .pill{font-size:19px;padding:3px 9px}
-  .empty{padding:40px;font-size:24px}
+  .empty{position:absolute;left:0;right:0;top:160px;padding:0 120px;font-size:30px;line-height:1.45;text-align:center}
+  .dots i{font-style:normal}.dots i:nth-child(n+2){animation:1.5s step-end infinite}.dots i:nth-child(2){animation-name:dot2}.dots i:nth-child(3){animation-name:dot3}
+  @keyframes dot2{0%{opacity:0}33.3%{opacity:1}}@keyframes dot3{0%{opacity:0}66.6%{opacity:1}}
   .pill,.chip,.hdr .m{cursor:pointer}
   .tabs{display:flex;gap:6px}
   .tabs button{font:inherit;font-size:21px;font-weight:600;color:#ddd;background:#1b1b1b;border:1px solid #444;
@@ -660,6 +665,11 @@
       else if (this._built) this._update();
     }
 
+    // back on the page while the first discovery runs: resume asking for the topology
+    connectedCallback() {
+      if (this._setupPending() && this._hass && !this._loading) this._load();
+    }
+
     async _load() {
       this._loading = true;
       try {
@@ -673,6 +683,20 @@
       }
       this._loading = false;
       this._build();
+      // the first discovery is still running: ask again until it is done
+      clearTimeout(this._setupTimer);
+      if (this._setupPending()) {
+        this._setupTimer = setTimeout(() => { if (this.isConnected) this._load(); }, 5000);
+      }
+    }
+
+    // setup notice: while the first discovery runs, and up to a minute after it, until
+    // the entry has reloaded and its entities are there
+    _setupPending() {
+      const raw = this._raw;
+      if (!raw) return false;
+      if (raw.discovering) { this._setupUntil = Date.now() + 60000; return true; }
+      return !raw.blocks.length && Date.now() < (this._setupUntil || 0);
     }
 
     _lang() {
@@ -757,7 +781,9 @@
       const plant = this._topo.plant || {};
       const firstBoiler = blocks.find((x) => x.type === "boiler");
       let html = `<div class="pg plant"><div class="floor"></div>${this._pipes()}`;
-      if (!blocks.length) html += `<div class="empty">${this._t("no_blocks")}</div>`;
+      // first discovery still running: no parts yet, say so instead of "nothing detected"
+      if (!blocks.length) html += `<div class="empty">${this._setupPending()
+        ? `${this._t("setup")}<span class="dots"><i>.</i><i>.</i><i>.</i></span>` : this._t("no_blocks")}</div>`;
       for (const g of this._geo) {
         const b = g.b;
         let shown = (TOP_VALUES[b.type] || []).filter((r) => b.roles[r]).map((r) => b.roles[r]);
