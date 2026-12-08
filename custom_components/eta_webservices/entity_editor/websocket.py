@@ -56,6 +56,7 @@ from .selection import (
     async_remove_deselected_entities,
     clean_selection,
     editor_payload,
+    selection_revision,
 )
 from .values import (
     async_start_value_refresh,
@@ -75,6 +76,7 @@ ERR_NOT_LOADED = "not_loaded"
 ERR_DISCOVERY_RUNNING = "discovery_running"
 ERR_TREE_UNAVAILABLE = "tree_unavailable"
 ERR_REDISCOVERY_RUNNING = "rediscovery_running"
+ERR_SELECTION_CHANGED = "selection_changed"
 
 
 async def async_setup_entity_editor(hass: HomeAssistant, version: str) -> None:
@@ -256,6 +258,8 @@ def ws_entity_rediscover(
         vol.Required("entry_id"): str,
         vol.Required("selection"): {vol.Optional(key): [str] for key in CHOSEN_KEYS},
         vol.Required("read_only"): bool,
+        # from entity_tree: the save is refused if the selection changed meanwhile
+        vol.Optional("revision"): str,
     }
 )
 @websocket_api.async_response
@@ -276,6 +280,13 @@ async def ws_entity_selection_save(
         )
         return
     config = {**entry.data, **entry.options}
+    if "revision" in msg and msg["revision"] != selection_revision(config):
+        connection.send_error(
+            msg["id"],
+            ERR_SELECTION_CHANGED,
+            "The selection changed since the editor was opened",
+        )
+        return
     read_only = msg["read_only"]
     selection = clean_selection(config, msg["selection"], read_only)
 

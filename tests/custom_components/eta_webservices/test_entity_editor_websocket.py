@@ -282,6 +282,7 @@ async def test_ws_entity_tree(hass: HomeAssistant, hass_ws_client, entry):
     assert set(result["selection"]) == set(CHOSEN)
     assert result["tree"]
     assert result["recommended"]
+    assert result["revision"]
 
 
 async def test_ws_entity_tree_builds_missing_tree(
@@ -438,6 +439,46 @@ async def test_ws_save_unchanged(
     assert res["result"] == {"changed": False}
     update_entry.assert_not_called()
     assert dict(entry.options) == options
+
+
+async def test_ws_save_refuses_outdated_revision(
+    hass: HomeAssistant, hass_ws_client, entry, reference_config
+):
+    """A selection changed after the tree was loaded is not overwritten."""
+    client = await hass_ws_client(hass)
+    tree = await _call(client, type=f"{DOMAIN}/entity_tree", entry_id=entry.entry_id)
+    revision = tree["result"]["revision"]
+    selection = {key: reference_config[key] for key in CHOSEN}
+
+    # e.g. another editor saved meanwhile
+    chosen = list(entry.options.get(CHOSEN[0]) or entry.data.get(CHOSEN[0]) or [])
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CHOSEN[0]: chosen[1:]}
+    )
+    with patch.object(hass.config_entries, "async_update_entry") as update_entry:
+        res = await _call(
+            client,
+            type=f"{DOMAIN}/entity_selection/save",
+            entry_id=entry.entry_id,
+            selection=selection,
+            read_only=False,
+            revision=revision,
+        )
+
+    assert res["error"]["code"] == "selection_changed"
+    update_entry.assert_not_called()
+
+    tree = await _call(client, type=f"{DOMAIN}/entity_tree", entry_id=entry.entry_id)
+    with patch.object(hass.config_entries, "async_update_entry"):
+        res = await _call(
+            client,
+            type=f"{DOMAIN}/entity_selection/save",
+            entry_id=entry.entry_id,
+            selection=selection,
+            read_only=False,
+            revision=tree["result"]["revision"],
+        )
+    assert res["success"], res
 
 
 async def test_ws_save_read_only_off_is_stored(

@@ -14,6 +14,8 @@ entity kind:
 from __future__ import annotations
 
 from collections.abc import Mapping
+import hashlib
+import json
 import logging
 from typing import Any
 
@@ -133,6 +135,23 @@ def build_editor_tree(
     return pruned
 
 
+def selection_revision(config: Mapping[str, Any]) -> str:
+    """Return a short fingerprint of the selection and the stored endpoints.
+
+    The editor sends it back on save: a selection changed meanwhile (another
+    editor, or a pending sensor promoted to a regular one) is not overwritten.
+    """
+    state = {
+        "chosen": {key: sorted(config.get(key) or []) for key in CHOSEN_KEYS},
+        "kinds": {
+            dict_key: sorted(_endpoints(config, dict_key))
+            for dict_key, _ in KINDS.values()
+        },
+        "read_only": bool(config.get(READ_ONLY, False)),
+    }
+    return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def editor_payload(
     tree: list[MenuNode],
     config: Mapping[str, Any],
@@ -153,6 +172,7 @@ def editor_payload(
             url for url in index if url in in_tree and is_role_uri(url)
         ),
         "stale_count": len(stale_urls(tree, dict(config))),
+        "revision": selection_revision(config),
     }
 
 

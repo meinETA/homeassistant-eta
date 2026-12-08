@@ -11,7 +11,8 @@
  *         stale_count: int,          // stored values missing in the terminal menu -> red warning strip
  *         last_discovery: iso|null,  // end of the last entity discovery, null = unknown
  *         values_updated_at: iso|null, // time of the shown values, null = unknown
- *         rediscovering: bool}         // a rediscovery runs: the editor is locked until it is done
+ *         rediscovering: bool,         // a rediscovery runs: the editor is locked until it is done
+ *         revision: str}               // sent back on save
  *     errors: not_found, not_loaded, discovery_running, tree_unavailable
  *   hass.connection.subscribeMessage(cb, {type: "eta_webservices/entity_values/subscribe", entry_id})
  *     -> events {refreshing: true}                                  // values older than 30 min are fetched
@@ -24,8 +25,8 @@
  *     The editor opens with the stored values and updates them in place; closing it unsubscribes.
  *   {type: "eta_webservices/entity_rediscover", entry_id} -> {}  // starts a rediscovery in the background
  *     errors: rediscovery_running, discovery_running, not_loaded
- *   {type: "eta_webservices/entity_selection/save", entry_id, selection: {chosen_*...}, read_only}
- *     -> {changed: bool}   errors: rediscovery_running
+ *   {type: "eta_webservices/entity_selection/save", entry_id, selection: {chosen_*...}, read_only, revision}
+ *     -> {changed: bool}   errors: rediscovery_running, selection_changed (changed since the tree was loaded)
  *
  * Served by the integration (entity_editor/websocket.py) and loaded by the plant sidebar panel
  * when an admin opens it. The mock in mock/entity_editor/ loads this same file.
@@ -80,6 +81,7 @@
         discovery_running: "The entity discovery is still running. The entities can be chosen as soon as it is finished.",
         tree_unavailable: "The menu of the ETA terminal could not be read. Check that the terminal is reachable and try again.",
         rediscovery_running: "A rediscovery is running. Wait until it is finished.",
+        selection_changed: "The selection was changed meanwhile (in another window, or a value became available). Close the editor and open it again.",
         other: "The entities could not be loaded:",
       },
       retry: "Retry",
@@ -144,6 +146,7 @@
         discovery_running: "Die Suche nach Entitäten läuft noch. Die Entitäten können gewählt werden, sobald sie fertig ist.",
         tree_unavailable: "Das Menü des ETA-Terminals konnte nicht gelesen werden. Bitte prüfen, ob das Terminal erreichbar ist, und erneut versuchen.",
         rediscovery_running: "Gerade läuft eine neue Suche. Bitte warten, bis sie fertig ist.",
+        selection_changed: "Die Auswahl wurde inzwischen geändert (in einem anderen Fenster, oder ein Wert ist verfügbar geworden). Bitte den Editor schließen und neu öffnen.",
         other: "Die Entitäten konnten nicht geladen werden:",
       },
       retry: "Erneut versuchen",
@@ -208,6 +211,7 @@
         discovery_running: "Il rilevamento delle entità è ancora in corso. Potrai scegliere le entità non appena sarà terminato.",
         tree_unavailable: "Impossibile leggere il menu del terminale ETA. Verifica che il terminale sia raggiungibile e riprova.",
         rediscovery_running: "È in corso un nuovo rilevamento. Attendi che sia terminato.",
+        selection_changed: "La selezione è stata modificata nel frattempo (in un'altra finestra, oppure un valore è diventato disponibile). Chiudi l'editor e riaprilo.",
         other: "Impossibile caricare le entità:",
       },
       retry: "Riprova",
@@ -470,6 +474,7 @@
     }
 
     _setup(res) {
+      this._revision = res.revision || null;
       this._staleCount = res.stale_count || 0;
       this._lastDiscoveryAt = res.last_discovery || null;
       this._valuesAt = res.values_updated_at || null;
@@ -825,6 +830,7 @@
       try {
         const result = await this._hass.callWS({
           type: "eta_webservices/entity_selection/save", entry_id: this._entry, selection, read_only: readOnly,
+          ...(this._revision ? { revision: this._revision } : {}),
         });
         this._initial = this._snapshot();
         this._initialReadOnly = readOnly;
