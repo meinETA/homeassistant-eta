@@ -427,6 +427,13 @@
     if (keys.length <= MAX_SENSORS) return new Set(keys);
     return new Set(Array.from({ length: MAX_SENSORS }, (_, i) => keys[Math.round(i * (keys.length - 1) / (MAX_SENSORS - 1))]));
   };
+  // values a part can show on the plant page, in this order: the default ones first (TOP_VALUES),
+  // then every other measurement of the part; the editor picks which of them stand there
+  const VALUE_KINDS = ["temp", "bar", "level", "flow", "power", "energy"];
+  const topChoices = (type) => {
+    const more = (EDIT_ROLES[type] || []).filter((r) => VALUE_KINDS.includes(r[3])).map((r) => r[0]);
+    return [...new Set([...(TOP_VALUES[type] || []), ...more])];
+  };
   // block types a user can add by hand
   const ADD_TYPES = ["boiler", "silo", "buffer", "heating_circuit", "dhw", "solar", "fwm", "external_heat"];
 
@@ -826,7 +833,9 @@
         ? `${this._t("setup")}<span class="dots"><i>.</i><i>.</i><i>.</i></span>` : this._t("no_blocks")}</div>`;
       for (const g of this._geo) {
         const b = g.b;
-        let shown = (TOP_VALUES[b.type] || []).filter((r) => b.roles[r]).map((r) => b.roles[r]);
+        const picked = (this._config.top || {})[b.id];
+        let shown = (picked ? topChoices(b.type).filter((r) => picked.includes(r)) : TOP_VALUES[b.type] || [])
+          .filter((r) => b.roles[r]).map((r) => b.roles[r]);
         // more temperatures next to the main one: a short label tells them apart
         const lbl = {};
         for (const r of LABELLED) if (b.roles[r]) lbl[b.roles[r]] = this._t(`lbl_${r}`);
@@ -1925,6 +1934,10 @@
         .vals .sub{margin:12px 0 2px;font-size:13px;font-weight:600;opacity:.8}
         .vals .row.sep{margin-top:14px;padding-top:10px;border-top:1px solid rgba(127,127,127,.25)}
         .vals .row .dim{opacity:.6;font-size:12px;margin-left:6px;flex:1}
+        .vals .dim2{opacity:.6;font-size:12px;margin:0 0 4px}
+        .vals div.row{gap:8px}.vals .row .rl{flex:0 0 34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .vals .row .ck{flex:0 0 18px;width:18px;min-width:0;height:18px;margin:0;padding:0}
+        .vals div.row select,.vals div.row input[type=text]{flex:1;width:auto;min-width:0}
         .vals .hid{opacity:.5}
         .vals .ft{display:flex;justify-content:space-between;gap:8px;margin:8px 0 10px}
         .vals .ft button,.vals .add button{padding:5px 10px;cursor:pointer}
@@ -2087,7 +2100,7 @@
       const hidden = new Set(this._config.hidden || []);
       const open = this._open || (this._open = new Set());
       const items = this._blockList().map((b) => {
-        const changed = Object.keys(ov[b.id] || {}).length || (this._config.names || {})[b.id] || hidden.has(b.id);
+        const changed = Object.keys(ov[b.id] || {}).length || (this._config.names || {})[b.id] || hidden.has(b.id) || (this._config.top || {})[b.id];
         const tag = b.type === "plant" ? "" : `<span class="tag">${LABELS[lg][b.type] || ""}</span>`;
         return `<details data-bid="${b.id}" ${open.has(b.id) ? "open" : ""}>
           <summary class="${hidden.has(b.id) ? "hid" : ""}">${esc(this._label(b))}${tag}${changed ? `<span class="mod">${tx(lg, "angepasst", "changed", "modificato")}</span>` : ""}</summary>
@@ -2113,9 +2126,19 @@
       const o = (this._config.roles || {})[b.id] || {};
       const cands = this._candidates();
       const own = new Set(b.entities || []);
+      // tick in front of a value: show it on the plant page (default: the values the card shows anyway)
+      const picked = (this._config.top || {})[b.id];
+      const choices = b.type === "plant" ? [] : topChoices(b.type);
+      const has = (r) => o[r] !== "-" && !!(o[r] || b.roles[r]);
+      const tick = (r) => {
+        if (!choices.includes(r)) return '<span class="ck"></span>';
+        const on = has(r) && (picked ? picked.includes(r) : (TOP_VALUES[b.type] || []).includes(r));
+        return `<input type="checkbox" class="ck" data-top="${r}" title="${tx(lg, "Auf der Seite Anlage anzeigen", "Show on the plant page", "Mostra nella pagina impianto")}"
+          ${on ? "checked" : ""} ${has(r) ? "" : "disabled"}>`;
+      };
       const rows = (EDIT_ROLES[b.type] || EDIT_ROLES.unknown).map((row) => {
         const [role, , , kind] = row;
-        const lbl = roleText(lg, b.type, row);
+        const lbl = `${tick(role)}<span class="rl">${roleText(lg, b.type, row)}</span>`;
         const cur = o[role] || "";
         const det = b.roles[role];
         const auto = det && this._hass.states[det] ? this._optText(det)
@@ -2127,16 +2150,16 @@
         const opt = (e) => `<option value="${e}" ${cur === e ? "selected" : ""}>${esc(this._optText(e))}</option>`;
         if (this._txt) {
           const bad = cur && cur !== "-" && !this._hass.states[cur];
-          return `<label class="row">${lbl}<input type="text" list="ents" data-role="${role}" value="${esc(cur)}"
+          return `<div class="row">${lbl}<input type="text" list="ents" data-role="${role}" value="${esc(cur)}"
             placeholder="${tx(lg, "leer = automatisch", "empty = automatic", "vuoto = automatico")} (${esc(det || "–")})"
-            ${bad ? `style="border-color:#e53935" title="${tx(lg, "Entität nicht gefunden", "Entity not found", "Entità non trovata")}"` : ""}></label>`;
+            ${bad ? `style="border-color:#e53935" title="${tx(lg, "Entität nicht gefunden", "Entity not found", "Entità non trovata")}"` : ""}></div>`;
         }
-        return `<label class="row">${lbl}<select data-role="${role}">
+        return `<div class="row">${lbl}<select data-role="${role}">
           <option value="">${tx(lg, "Automatisch", "Automatic", "Automatico")} (${esc(auto)})</option>
           <option value="-" ${cur === "-" ? "selected" : ""}>${tx(lg, "– nicht anzeigen –", "– do not show –", "– non mostrare –")}</option>
           ${fit.length ? `<optgroup label="${tx(lg, "Passende Werte", "Matching values", "Valori compatibili")}">${fit.map(opt).join("")}</optgroup>` : ""}
           ${rest.length ? `<optgroup label="${tx(lg, "Alle anderen Werte", "All other values", "Tutti gli altri valori")}">${rest.map(opt).join("")}</optgroup>` : ""}
-        </select></label>`;
+        </select></div>`;
       }).join("");
       if (b.type === "plant") return rows;
       // numbered buffer sensors: a tick per sensor, the default is the spread of at most 4
@@ -2152,7 +2175,9 @@
       const name = (this._config.names || {})[b.id] || "";
       const hidden = (this._config.hidden || []).includes(b.id);
       return `<label class="row">${tx(lg, "Name", "Name", "Nome")}<input type="text" data-name value="${esc(name)}" placeholder="${esc(this._label(b))}"></label>
-        ${rows}${sensors}
+        ${choices.length ? `<div class="dim2">${tx(lg, "☑ = auf der Seite Anlage anzeigen, so viele wie Platz haben. Die Bedienung zeigt immer alle.",
+          "☑ = show on the plant page, as many as fit. The control tab always shows all of them.",
+          "☑ = mostra nella pagina impianto, quanti ne entrano. La pagina controllo li mostra sempre tutti.")}</div>` : ""}${rows}${sensors}
         <label class="row${sensors ? " sep" : ""}">${tx(lg, "Auf der Karte anzeigen", "Show on the card", "Mostra sulla scheda")}<input type="checkbox" data-show ${hidden ? "" : "checked"}></label>
         <div class="ft"><button data-reset>${tx(lg, "Alles auf automatisch", "Reset to automatic", "Ripristina tutto su automatico")}</button>
           ${b.manual ? `<button data-remove>${tx(lg, "Anlagenteil entfernen", "Remove plant part", "Rimuovi componente")}</button>` : ""}</div>`;
@@ -2162,7 +2187,7 @@
       const root = this.shadowRoot;
       const set = (patch) => {
         const cfg = { ...this._config, ...patch };
-        ["roles", "names", "hidden", "extra"].forEach((k) => {
+        ["roles", "names", "hidden", "extra", "top"].forEach((k) => {
           const v = cfg[k];
           if (!v || (Array.isArray(v) ? !v.length : !Object.keys(v).length)) delete cfg[k];
         });
@@ -2192,6 +2217,15 @@
           if (Object.keys(o).length) roles[bid] = o; else delete roles[bid];
           set({ roles });
         }));
+        d.querySelectorAll("[data-top]").forEach((cb) => cb.addEventListener("change", () => {
+          const top = { ...(this._config.top || {}) };
+          const b = this._blockList().find((x) => x.id === bid);
+          const def = (TOP_VALUES[b.type] || []).filter((r) => d.querySelector(`[data-top="${r}"]:not(:disabled)`));
+          const now = [...d.querySelectorAll("[data-top]")].filter((x) => x.checked).map((x) => x.dataset.top);
+          // the default ticks need no entry
+          if (now.length === def.length && now.every((r) => def.includes(r))) delete top[bid]; else top[bid] = now;
+          set({ top });
+        }));
         const nm = d.querySelector("[data-name]");
         if (nm) nm.addEventListener("change", () => {
           const names = { ...(this._config.names || {}) };
@@ -2208,9 +2242,11 @@
         if (reset) reset.addEventListener("click", () => {
           const roles = { ...(this._config.roles || {}) };
           const names = { ...(this._config.names || {}) };
+          const top = { ...(this._config.top || {}) };
           delete roles[bid];
           delete names[bid];
-          set({ roles, names, hidden: (this._config.hidden || []).filter((x) => x !== bid) });
+          delete top[bid];
+          set({ roles, names, top, hidden: (this._config.hidden || []).filter((x) => x !== bid) });
         });
         const rm = d.querySelector("[data-remove]");
         if (rm) rm.addEventListener("click", () => {
@@ -2242,7 +2278,7 @@
         "Delete all manual values, names, order, hidden and added plant parts and use the automatic detection again?",
         "Eliminare tutte le assegnazioni manuali, i nomi, l'ordine e i componenti nascosti o aggiunti e tornare al rilevamento automatico?"))) return;
       const cfg = { ...this._config };
-      ["roles", "names", "hidden", "extra", "order"].forEach((k) => delete cfg[k]);
+      ["roles", "names", "hidden", "extra", "order", "top"].forEach((k) => delete cfg[k]);
       this._open = new Set();
       this._emit(cfg);
       this._render();
