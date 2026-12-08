@@ -449,7 +449,7 @@ def _make_config_flow() -> EtaFlowHandler:
 
 
 async def test_user_form_has_no_background_option():
-    """Background discovery is always on, the first form no longer offers it."""
+    """Background discovery and legacy mode are no longer offered in the first form."""
     flow = _make_config_flow()
     flow.async_show_form = Mock(return_value="form")
 
@@ -458,7 +458,8 @@ async def test_user_form_has_no_background_option():
     schema = flow.async_show_form.call_args.kwargs["data_schema"].schema
     keys = {str(key) for key in schema}
     assert BACKGROUND_DISCOVERY not in keys
-    assert {CONF_NAME, CONF_HOST, CONF_PORT, FORCE_LEGACY_MODE} <= keys
+    assert FORCE_LEGACY_MODE not in keys
+    assert {CONF_NAME, CONF_HOST, CONF_PORT} <= keys
 
 
 async def test_connection_check_discovers_nothing():
@@ -579,12 +580,10 @@ async def test_entities_form_offers_preset_and_read_only():
     assert kwargs["errors"] == {}
 
 
-@pytest.mark.parametrize(("old_api", "forced"), [(True, False), (False, True)])
-async def test_entities_form_warns_about_legacy_api(old_api, forced):
-    """An API before v1.2 or the force checkbox shows the legacy warning."""
+async def test_entities_form_warns_about_legacy_api():
+    """An API before v1.2 shows the legacy warning."""
     flow = _make_config_flow()
-    flow._legacy_api_version = old_api
-    flow.data[FORCE_LEGACY_MODE] = forced
+    flow._legacy_api_version = True
     flow.async_show_form = Mock(return_value="form")
 
     await flow.async_step_entities()
@@ -752,18 +751,16 @@ async def test_discovery_preset_all(hass: HomeAssistant):
 
 
 @pytest.mark.parametrize(
-    ("correct_version", "force_legacy", "errors"),
+    ("correct_version", "errors"),
     [
-        (True, False, {}),
-        (False, False, {"base": "legacy_mode_selected"}),
-        (True, True, {"base": "legacy_mode_selected"}),
+        (True, {}),
+        (False, {"base": "legacy_mode_selected"}),
     ],
 )
 async def test_full_config_flow(
     hass: HomeAssistant,
     enable_custom_integrations,
     correct_version,
-    force_legacy,
     errors,
 ):
     """Name/host -> connection check -> preset step -> entry, through HA's flow manager."""
@@ -800,7 +797,6 @@ async def test_full_config_flow(
                 CONF_NAME: "Keller",
                 CONF_HOST: "192.168.0.25",
                 CONF_PORT: 8080,
-                FORCE_LEGACY_MODE: force_legacy,
                 ENABLE_DEBUG_LOGGING: False,
             },
         )
@@ -824,6 +820,8 @@ async def test_full_config_flow(
         assert data[PRESET] == PRESET_ALL
         assert data[READ_ONLY] is True
         assert data[STABLE_ID] == "keller"
+        # the option is gone from the form, but stays in the data
+        assert data[FORCE_LEGACY_MODE] is False
         assert result["result"].options == {}
 
 
@@ -852,7 +850,6 @@ async def test_full_config_flow_connection_error(
                 CONF_NAME: "Keller",
                 CONF_HOST: "192.168.0.25",
                 CONF_PORT: 8080,
-                FORCE_LEGACY_MODE: False,
                 ENABLE_DEBUG_LOGGING: False,
             },
         )

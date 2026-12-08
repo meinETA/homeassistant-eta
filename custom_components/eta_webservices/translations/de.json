@@ -8,11 +8,9 @@
                     "name": "Anlagenname",
                     "host": "Host",
                     "port": "Port",
-                    "force_legacy_mode": "Erzwinge die alte API Version",
                     "enable_debug_logging": "Aktiviere ausführliche Protokolle"
                 },
                 "data_description": {
-                    "force_legacy_mode": "Aktiviere diesen Modus wenn du Probleme mit der neuesten ETA API version hast (fehlende Entitäten, etc).",
                     "enable_debug_logging": "Aktiviere ausführliche Protokolle für die Einrichtung (nützlich wenn du Probleme hast und ein Github Issue erstellen willst)."
                 }
             },

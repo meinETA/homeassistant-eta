@@ -8,11 +8,9 @@
                     "name": "Name of the unit",
                     "host": "Host",
                     "port": "Port",
-                    "force_legacy_mode": "Force old API mode",
                     "enable_debug_logging": "Enable verbose logging"
                 },
                 "data_description": {
-                    "force_legacy_mode": "Activate this if you're having problems with the latest ETA API version (missing entities, etc).",
                     "enable_debug_logging": "Activate verbose logging for the discovery process (useful if you're having problems and want to open a Github Issue)."
                 }
             },

@@ -8,11 +8,9 @@
                     "name": "Nome dell'unità",
                     "host": "Host",
                     "port": "Porta",
-                    "force_legacy_mode": "Forza modalità API precedente",
                     "enable_debug_logging": "Abilita log dettagliati"
                 },
                 "data_description": {
-                    "force_legacy_mode": "Attiva questa opzione se riscontri problemi con l'ultima versione delle API ETA (entità mancanti, ecc.).",
                     "enable_debug_logging": "Attiva la registrazione dettagliata per il processo di rilevamento (utile se riscontri problemi e vuoi aprire una segnalazione su GitHub)."
                 }
             },

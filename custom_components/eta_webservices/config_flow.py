@@ -176,6 +176,8 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                 _LOGGER.parent.setLevel(logging.DEBUG)
 
             self.data = user_input
+            # the legacy mode is no longer offered in the form, but stays in the data
+            self.data[FORCE_LEGACY_MODE] = False
             # Name = frozen identity (konzept-v2): unique_id = eta_<slug(name)>_<uri>.
             self.data.setdefault(STABLE_ID, slugify(self.data[CONF_NAME]))
             self._endpoint_discovery_error = None
@@ -294,11 +296,9 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                     vol.Required(READ_ONLY, default=False): cv.boolean,
                 }
             ),
-            # the background discovery uses the legacy mode in both cases
+            # the background discovery uses the legacy mode for APIs before v1.2
             errors=(
-                {"base": "legacy_mode_selected"}
-                if self._legacy_api_version or self.data.get(FORCE_LEGACY_MODE)
-                else {}
+                {"base": "legacy_mode_selected"} if self._legacy_api_version else {}
             ),
         )
 
@@ -355,7 +355,6 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_PORT, default=user_input[CONF_PORT]): vol.All(
                         vol.Coerce(int), vol.Range(min=1, max=65535)
                     ),
-                    vol.Required(FORCE_LEGACY_MODE, default=False): cv.boolean,
                     vol.Required(ENABLE_DEBUG_LOGGING, default=False): cv.boolean,
                 }
             ),
