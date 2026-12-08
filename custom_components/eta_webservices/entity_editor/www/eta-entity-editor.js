@@ -52,6 +52,8 @@
       title: "Entities",
       intro: "Choose which ETA values become Home Assistant entities. Tick a group to select every value in it. For writable values, you can choose on the right-hand side whether to add the value as read-only (\"Sensor\") and/or also writable (\"Writable\").",
       read_only: "Read-only mode",
+      read_only_short: "Read only",
+      read_only_confirm: "Switch read-only mode on?",
       read_only_hint: "No writable entities are created, values can only be read. Selected writable entities are removed, switches become binary sensors. Because the switches get new entity IDs as binary sensors, your own automations and dashboards that use them may stop working.",
       search: "Search name, path, value or unit …",
       clear: "Clear search",
@@ -117,6 +119,8 @@
       title: "Entitäten",
       intro: "Wähle, welche ETA-Werte als Home-Assistant-Entitäten angelegt werden. Ein Häkchen bei einer Gruppe wählt alle Werte darin aus. Bei schreibbaren Werten kannst du auf der rechten Seite auswählen, ob der Wert nur lesbar (\"Sensor\") und/oder auch schreibbar (\"Schreibbar\") hinzugefügt werden soll.",
       read_only: "Nur-Lese-Modus",
+      read_only_short: "Nur lesen",
+      read_only_confirm: "Nur-Lese-Modus einschalten?",
       read_only_hint: "Es werden keine schreibbaren Entitäten angelegt, Werte können nur gelesen werden. Ausgewählte schreibbare Entitäten werden entfernt, Schalter werden zu Binärsensoren. Da die Schalter als Binärsensoren neue Entitäts-IDs bekommen, funktionieren eigene Automationen und Dashboards, die sie verwenden, eventuell nicht mehr.",
       search: "Name, Pfad, Wert oder Einheit suchen …",
       clear: "Suche löschen",
@@ -182,6 +186,8 @@
       title: "Entità",
       intro: "Scegli quali valori ETA diventano entità di Home Assistant. Spunta un gruppo per selezionare tutti i valori al suo interno. Per i valori scrivibili puoi scegliere sul lato destro se aggiungere il valore in sola lettura (\"Sensore\") e/o anche scrivibile (\"Scrivibile\").",
       read_only: "Modalità sola lettura",
+      read_only_short: "Sola lettura",
+      read_only_confirm: "Attivare la modalità sola lettura?",
       read_only_hint: "Non vengono create entità scrivibili, i valori possono essere solo letti. Le entità scrivibili selezionate vengono rimosse, gli interruttori diventano sensori binari. Poiché come sensori binari gli interruttori ricevono nuovi ID entità, le tue automazioni e plance che li utilizzano potrebbero smettere di funzionare.",
       search: "Cerca nome, percorso, valore o unità …",
       clear: "Cancella ricerca",
@@ -259,6 +265,7 @@
   const ICON_CHECK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"/></svg>';
   const ICON_DASH = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5,11H19V13H5Z"/></svg>';
   const ICON_CARET = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/></svg>';
+  const ICON_LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>';
   const ICON_CLOSE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/></svg>';
   const ICON_SEARCH = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg>';
 
@@ -646,6 +653,13 @@
       if (on) {
         this._dropWritable();
         for (const k of WRITABLE) this._f.kinds.delete(k);
+      } else {
+        // switched off again before saving: the writable values chosen when the editor opened come back
+        for (const [uri, kinds] of this._initial) {
+          const ep = this._eps.get(uri);
+          if (!ep) continue;
+          for (const k of kinds.split(",")) if (WRITABLE.has(k) && ep.ids[k]) this._chosen.add(ep.ids[k]);
+        }
       }
       this._commit();
     }
@@ -700,11 +714,9 @@
       const T = this._t();
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
         <div class="head">
-          <h2>${T.title}</h2>
+          <h2>${T.title}<span class="ro-badge" title="${esc(T.read_only)}"${this._readOnly ? "" : " hidden"}>${ICON_LOCK}${T.read_only_short}</span></h2>
           ${this._staleCount ? `<div class="stale" role="alert">${esc(T.stale(this._staleCount))}</div>` : ""}
           <p class="intro">${T.intro}</p>
-          <label class="ro"><input type="checkbox" class="ro-cb"${this._readOnly ? " checked" : ""}>
-            <span><b>${T.read_only}</b><small>${T.read_only_hint}</small></span></label>
           <div class="tools">
             <label class="search">${ICON_SEARCH}<input type="search" class="q" placeholder="${esc(T.search)}" value="${esc(this._f.q)}"><button class="clear" title="${esc(T.clear)}" aria-label="${esc(T.clear)}"${this._f.q ? "" : " hidden"}>${ICON_CLOSE}</button></label>
             <div class="preset"><span>${T.preset}:</span>
@@ -723,6 +735,7 @@
         </div>
         <div class="tree" role="tree"></div>
         <div class="foot">
+          <label class="ro-sw" title="${esc(T.read_only_hint)}"><input type="checkbox" class="ro-cb"${this._readOnly ? " checked" : ""}>${ICON_LOCK}${T.read_only_short}</label>
           <span class="diff"></span>
           <span class="sp"></span>
           <span class="times" aria-live="polite">
@@ -757,7 +770,14 @@
           input.dispatchEvent(new Event("input"));
         }
       });
-      root.querySelector(".ro-cb").addEventListener("change", (e) => this._setReadOnly(e.target.checked));
+      // read-only is rarely changed: switching it on asks first, with what it does
+      root.querySelector(".ro-cb").addEventListener("change", (e) => {
+        if (e.target.checked && !window.confirm(`${T.read_only_confirm}\n\n${T.read_only_hint}`)) {
+          e.target.checked = false;
+          return;
+        }
+        this._setReadOnly(e.target.checked);
+      });
       root.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => this._preset(b.dataset.preset)));
       root.querySelectorAll("[data-fkind]").forEach((b) =>
         b.addEventListener("click", () => {
@@ -910,6 +930,7 @@
 
       // toolbar state
       root.querySelector(".ro-cb").checked = this._readOnly;
+      root.querySelector(".ro-badge").hidden = !this._readOnly;
       root.querySelectorAll("[data-fkind]").forEach((b) => {
         b.classList.toggle("on", this._f.kinds.has(b.dataset.fkind));
         b.hidden = this._readOnly && WRITABLE.has(b.dataset.fkind);
@@ -942,6 +963,7 @@
       const busy = !!this._rediscovering;
       root.querySelector(".save").disabled = busy || (!(a + r + c) && !roChanged);
       root.querySelector(".head").classList.toggle("locked", busy);
+      root.querySelector(".ro-cb").disabled = busy;
       root.querySelector(".tree").classList.toggle("locked", busy);
       const redisc = root.querySelector("[data-rediscover]");
       const dirty = !!(a + r + c) || roChanged;
@@ -969,12 +991,17 @@
     .head{padding:0 0 8px;border-bottom:1px solid var(--divider-color,#3a3a3a)}
     h2{margin:0 0 4px;font-size:20px;font-weight:500}
     .intro{margin:0 0 12px;color:var(--secondary-text-color,#9b9b9b);font-size:13px}
-    .ro{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:8px;cursor:pointer;
-      background:var(--secondary-background-color,#2a2a2a);border:1px solid var(--divider-color,#3a3a3a)}
-    .ro input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--primary-color,#03a9f4);flex:none;cursor:pointer}
-    .ro span{display:flex;flex-direction:column;gap:2px}
-    .ro b{font-weight:500}
-    .ro small{font-size:12px;color:var(--secondary-text-color,#9b9b9b)}
+    .ro-badge{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 8px;border-radius:6px;vertical-align:middle;
+      font-size:12px;font-weight:500;color:var(--warning-color,#ffa600);background:rgba(255,166,0,.15)}
+    .ro-badge svg{width:13px;height:13px}
+    .ro-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--secondary-text-color,#9b9b9b);cursor:pointer;margin-right:8px}
+    .ro-sw svg{width:15px;height:15px}
+    .ro-sw input{appearance:none;-webkit-appearance:none;width:30px;height:16px;margin:0;border-radius:8px;flex:none;cursor:pointer;position:relative;
+      background:var(--divider-color,#4a4a4a);transition:background .15s}
+    .ro-sw input::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+    .ro-sw input:checked{background:var(--primary-color,#03a9f4)}
+    .ro-sw input:checked::after{left:16px}
+    .ro-sw:has(input:checked){color:var(--primary-text-color,#e1e1e1)}
     .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
     .search{flex:1 1 260px;display:flex;align-items:center;gap:6px;padding:0 10px;height:38px;border-radius:8px;
       background:var(--secondary-background-color,#2a2a2a);border:1px solid var(--divider-color,#3a3a3a)}
