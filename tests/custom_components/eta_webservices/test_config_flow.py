@@ -313,6 +313,28 @@ async def test_init_aborts_while_discovering(initial):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("step", "user_input"),
+    [
+        ("async_step_decimal_places", {}),
+        ("async_step_parallel_requests", {}),
+    ],
+)
+async def test_saving_aborts_when_rediscovery_started_meanwhile(step, user_input):
+    """A rediscovery started after the menu was opened is not cancelled by saving."""
+    flow = _make_flow(_writable_config())
+
+    with patch(
+        "custom_components.eta_webservices.config_flow.rediscovery_running",
+        return_value=True,
+    ):
+        result = await getattr(flow, step)(user_input)
+
+    assert result == "aborted:discovery_running"
+    flow.async_create_entry.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_init_aborts_without_runtime_config():
     """An entry that is not loaded cannot be configured."""
     flow = _make_flow()

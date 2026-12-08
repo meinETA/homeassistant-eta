@@ -445,14 +445,19 @@ class EtaOptionsFlowHandler(OptionsFlow):
             return None
         return domain_data.get(config_entry.entry_id)
 
+    def _discovery_busy(self) -> bool:
+        """Return whether a discovery or rediscovery of the entry is running."""
+        current_data = self._get_runtime_config() or {}
+        return bool(current_data.get(BACKGROUND_DISCOVERY)) or rediscovery_running(
+            self.hass, self.handler
+        )
+
     async def async_step_init(self, user_input=None):  # noqa: D102
         self._errors = {}
         current_data = self._get_runtime_config()
         if current_data is None:
             return self.async_abort(reason="integration_busy")
-        if current_data.get(BACKGROUND_DISCOVERY) or rediscovery_running(
-            self.hass, self.handler
-        ):
+        if self._discovery_busy():
             # Saving the options would reload the entry and cancel the discovery.
             return self.async_abort(reason="discovery_running")
 
@@ -504,6 +509,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
         entry = self.config_entry
         candidates = _decimal_place_candidates(current_data)
 
+        if user_input is not None and self._discovery_busy():
+            # a (re)discovery started meanwhile: saving would reload the entry and cancel it
+            return self.async_abort(reason="discovery_running")
         if user_input is not None:
             chosen = [
                 uid
@@ -618,6 +626,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
         if entry.data.get(CONF_NAME):
             return self.async_abort(reason="already_named_scheme")
 
+        if user_input is not None and self._discovery_busy():
+            # a (re)discovery started meanwhile: saving would reload the entry and cancel it
+            return self.async_abort(reason="discovery_running")
         if user_input is not None:
             name = str(user_input[CONF_NAME]).strip()
             new_stable = slugify(name)
@@ -706,6 +717,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
         if default_update_interval not in update_interval_options:
             default_update_interval = str(DEFAULT_UPDATE_INTERVAL)
 
+        if user_input is not None and self._discovery_busy():
+            # a (re)discovery started meanwhile: saving would reload the entry and cancel it
+            return self.async_abort(reason="discovery_running")
         if user_input is not None:
             self.max_parallel_requests = int(user_input[MAX_PARALLEL_REQUESTS])
             self.update_interval = int(user_input[UPDATE_INTERVAL])
