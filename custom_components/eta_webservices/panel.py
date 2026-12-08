@@ -1,4 +1,4 @@
-"""Optional sidebar entry per plant showing the plant card full screen."""
+"""Optional sidebar entries per plant: the plant card full screen and the entity editor."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ from .const import DOMAIN, PANEL_DATA, SIDEBAR_PANEL, STABLE_ID
 from .entity_editor.websocket import EDITOR_JS_URL
 
 _STORE = f"{DOMAIN}_panel_store"
+# name of the editor's sidebar entry after the plant name
+_EDITOR_TITLE = {"de": "Entitäten", "en": "Entities", "it": "Entità"}
 _DATA = PANEL_DATA
 
 
@@ -35,10 +37,20 @@ def panel_url(entry: ConfigEntry) -> str:
     return "eta-" + "".join(c if c.isalnum() else "-" for c in stable.lower())
 
 
+def editor_url(entry: ConfigEntry) -> str:
+    """Return the sidebar url of the entity editor of an entry."""
+    return f"{panel_url(entry)}-entities"
+
+
 def sidebar_enabled(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Return whether the entry shows a sidebar entry."""
+    """Return whether the entry shows the plant card in the sidebar."""
     stored = hass.data[_DATA].get(entry.entry_id, {})
     return stored.get("sidebar", bool(entry.data.get(SIDEBAR_PANEL, True)))
+
+
+def editor_sidebar_enabled(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Return whether the entry shows the entity editor in the sidebar."""
+    return bool(hass.data[_DATA].get(entry.entry_id, {}).get("editor_sidebar", True))
 
 
 def _save(hass: HomeAssistant) -> None:
@@ -46,52 +58,81 @@ def _save(hass: HomeAssistant) -> None:
 
 
 @callback
-def async_set_sidebar(hass: HomeAssistant, entry: ConfigEntry, enabled: bool) -> None:
-    """Store the sidebar setting and apply it right away."""
-    hass.data[_DATA].setdefault(entry.entry_id, {})["sidebar"] = enabled
+def async_set_sidebar(
+    hass: HomeAssistant, entry: ConfigEntry, enabled: bool, editor: bool = True
+) -> None:
+    """Store the sidebar settings and apply them right away."""
+    stored = hass.data[_DATA].setdefault(entry.entry_id, {})
+    stored["sidebar"] = enabled
+    stored["editor_sidebar"] = editor
     _save(hass)
     async_update_panel(hass, entry)
 
 
 @callback
 def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Register, update or remove the sidebar entry of a config entry.
+    """Register, update or remove the sidebar entries of a config entry.
+
+    Plant card on: one entry with the card, the entity editor opens from its
+    list button (only with the editor on). Plant card off and editor on: the
+    editor alone as its own entry (admins only).
 
     An existing panel is updated in place: removing it, even briefly, makes
     the frontend leave the panel for the default dashboard.
     """
-    url = panel_url(entry)
-    if not sidebar_enabled(hass, entry):
-        frontend.async_remove_panel(hass, url, warn_if_unknown=False)
-        return
     # the plant name set via the gear wins over the entry title
     title = hass.data[_DATA].get(entry.entry_id, {}).get("card", {}).get("title")
-    frontend.async_register_built_in_panel(
-        hass,
-        component_name="custom",
-        sidebar_title=title or entry.title,
-        sidebar_icon="mdi:fire",
-        frontend_url_path=url,
-        config={
-            "_panel_custom": {
-                "name": "eta-plant-panel",
-                "js_url": hass.data[CARD_JS_URL],
-                "embed_iframe": False,
-                "trust_external": False,
-            },
-            "entry_id": entry.entry_id,
-            # loaded by the panel when an admin opens the entity editor
-            "editor_js_url": hass.data.get(EDITOR_JS_URL),
+    title = title or entry.title
+    card = sidebar_enabled(hass, entry)
+    editor = editor_sidebar_enabled(hass, entry)
+    config = {
+        "_panel_custom": {
+            "name": "eta-plant-panel",
+            "js_url": hass.data[CARD_JS_URL],
+            "embed_iframe": False,
+            "trust_external": False,
         },
-        require_admin=False,
-        update=True,
-    )
+        "entry_id": entry.entry_id,
+        # loaded by the panel when an admin opens the entity editor; without it
+        # the panel has no list button
+        "editor_js_url": hass.data.get(EDITOR_JS_URL) if editor else None,
+    }
+    url = panel_url(entry)
+    if card:
+        frontend.async_register_built_in_panel(
+            hass,
+            component_name="custom",
+            sidebar_title=title,
+            sidebar_icon="mdi:fire",
+            frontend_url_path=url,
+            config=config,
+            require_admin=False,
+            update=True,
+        )
+    else:
+        frontend.async_remove_panel(hass, url, warn_if_unknown=False)
+    url = editor_url(entry)
+    if editor and not card:
+        frontend.async_register_built_in_panel(
+            hass,
+            component_name="custom",
+            sidebar_title=f"{title} · {_EDITOR_TITLE.get(hass.config.language[:2], _EDITOR_TITLE['en'])}",
+            sidebar_icon="mdi:format-list-checks",
+            frontend_url_path=url,
+            # the panel shows the entity editor instead of the card
+            config={**config, "mode": "entities"},
+            require_admin=True,
+            update=True,
+        )
+    else:
+        frontend.async_remove_panel(hass, url, warn_if_unknown=False)
 
 
 @callback
 def async_remove_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Remove the sidebar entry (entry disabled or deleted)."""
+    """Remove the sidebar entries (entry disabled or deleted)."""
     frontend.async_remove_panel(hass, panel_url(entry), warn_if_unknown=False)
+    frontend.async_remove_panel(hass, editor_url(entry), warn_if_unknown=False)
 
 
 @callback

@@ -41,6 +41,8 @@ OPTIONS_ACTION_SIDEBAR = "sidebar_panel"
 OPTIONS_ACTION_PLANT_DATA = "plant_data_upload"
 # sidebar panel on/off (on unless switched off in the options)
 SIDEBAR_PANEL = "sidebar_panel"
+# own sidebar entry for the entity editor (admins only)
+SIDEBAR_EDITOR = "sidebar_editor"
 # Old stable id, staged by the opt-in migration; consumed once in async_setup_entry.
 RENAME_PENDING_FROM = "rename_pending_from"
 ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION = (

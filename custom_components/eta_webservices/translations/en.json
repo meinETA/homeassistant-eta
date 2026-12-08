@@ -60,7 +60,7 @@
         "step": {
             "init": {
                 "title": "Options",
-                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the ETA sidebar panel (admins only; needs **ETA Plant in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA Plant in the sidebar**: shows the ETA Plant card as its own sidebar entry, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.",
+                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.",
                 "data": {
                     "options_update_action": "Action"
                 }
@@ -88,10 +88,15 @@
                 }
             },
             "sidebar": {
-                "title": "ETA Plant in the sidebar",
-                "description": "Shows the ETA Plant card as its own entry in the Home Assistant sidebar. Name, language and icons are set there via the gear (admins only).",
+                "title": "ETA in the sidebar",
+                "description": "Own pages in the sidebar, no dashboard needed.",
                 "data": {
-                    "sidebar_panel": "Show in sidebar"
+                    "sidebar_panel": "Plant card",
+                    "sidebar_editor": "Entity editor"
+                },
+                "data_description": {
+                    "sidebar_panel": "The plant as a full page. Name, language and icons via the gear.",
+                    "sidebar_editor": "Selection of the entities, admins only: in the plant card via the list button, without the plant card as its own entry."
                 }
             },
             "plant_data": {
@@ -179,7 +184,7 @@
                 "update_parallel_requests": "Update API & polling settings",
                 "decimal_places": "Decimal places of writable values",
                 "rename_entities_to_named_scheme": "Migrate to the name-based scheme (v2)",
-                "sidebar_panel": "ETA Plant in the sidebar",
+                "sidebar_panel": "ETA in the sidebar",
                 "plant_data_upload": "Plant data upload status"
             }
         },

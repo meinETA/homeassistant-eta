@@ -60,7 +60,7 @@
         "step": {
             "init": {
                 "title": "Opzioni",
-                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori; richiede **Impianto ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**Impianto ETA nella barra laterale**: mostra la scheda Impianto ETA come voce dedicata nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.",
+                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**ETA nella barra laterale**: scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.",
                 "data": {
                     "options_update_action": "Azione"
                 }
@@ -88,10 +88,15 @@
                 }
             },
             "sidebar": {
-                "title": "Impianto ETA nella barra laterale",
-                "description": "Mostra la scheda Impianto ETA come voce dedicata nella barra laterale di Home Assistant. Nome, lingua e icone si impostano lì tramite l'ingranaggio (solo amministratori).",
+                "title": "ETA nella barra laterale",
+                "description": "Pagine dedicate nella barra laterale, senza plancia.",
                 "data": {
-                    "sidebar_panel": "Mostra nella barra laterale"
+                    "sidebar_panel": "Scheda impianto",
+                    "sidebar_editor": "Editor delle entità"
+                },
+                "data_description": {
+                    "sidebar_panel": "L'impianto a pagina intera. Nome, lingua e icone tramite l'ingranaggio.",
+                    "sidebar_editor": "Selezione delle entità, solo amministratori: nella scheda impianto tramite il pulsante elenco, senza scheda impianto come voce dedicata."
                 }
             },
             "plant_data": {
@@ -179,7 +184,7 @@
                 "update_parallel_requests": "Aggiorna impostazioni API e polling",
                 "decimal_places": "Cifre decimali dei valori scrivibili",
                 "rename_entities_to_named_scheme": "Migra allo schema basato sul nome (v2)",
-                "sidebar_panel": "Impianto ETA nella barra laterale",
+                "sidebar_panel": "ETA nella barra laterale",
                 "plant_data_upload": "Stato caricamento dati impianto"
             }
         },

@@ -48,7 +48,8 @@ def test_update_keeps_panel_registered(hass):
         panel.async_update_panel(hass, entry)
         panel.async_update_panel(hass, entry)  # e.g. setup after a reload
 
-    remove.assert_not_called()
+    # the card's entry is never removed (only the unused editor entry)
+    assert all(call.args[1] != url for call in remove.call_args_list)
     assert url in hass.data[frontend.DATA_PANELS]
     assert hass.data[frontend.DATA_PANELS][url].config["entry_id"] == entry.entry_id
 
@@ -101,3 +102,35 @@ async def test_remove_entry_removes_panel(hass):
         await async_remove_entry(hass, entry)
 
     assert panel.panel_url(entry) not in hass.data[frontend.DATA_PANELS]
+
+
+def test_editor_sidebar_entry(hass):
+    """Editor with the card: list button in the card; without it: own admin-only entry."""
+    _setup_panel_data(hass)
+    entry = _entry(**{STABLE_ID: "a"})
+    hass.data[panel.EDITOR_JS_URL] = "/eta_webservices_editor/eta-entity-editor.js"
+    card_url = panel.panel_url(entry)
+    url = panel.editor_url(entry)
+    assert url == "eta-a-entities"
+    assert panel.editor_sidebar_enabled(hass, entry)
+    panels = hass.data.setdefault(frontend.DATA_PANELS, {})
+
+    panel.async_update_panel(hass, entry)
+    assert panels[card_url].config["editor_js_url"] is not None
+    assert url not in panels
+
+    hass.data[panel._DATA][entry.entry_id] = {"editor_sidebar": False}
+    panel.async_update_panel(hass, entry)
+    assert panels[card_url].config["editor_js_url"] is None
+    assert url not in panels
+
+    hass.data[panel._DATA][entry.entry_id] = {"sidebar": False, "editor_sidebar": True}
+    panel.async_update_panel(hass, entry)
+    assert card_url not in panels
+    assert panels[url].require_admin
+    assert panels[url].config["mode"] == "entities"
+
+    hass.data[panel._DATA][entry.entry_id] = {"sidebar": False, "editor_sidebar": False}
+    panel.async_update_panel(hass, entry)
+    assert card_url not in panels
+    assert url not in panels

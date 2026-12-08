@@ -60,7 +60,7 @@
         "step": {
             "init": {
                 "title": "Optionen",
-                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins; dazu muss **ETA Anlage in der Seitenleiste** eingeschaltet sein).\n\n**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Dezimalstellen schreibbarer Werte**: Dezimalstellen für schreibbare Entitäten ändern, wird nur angezeigt wenn schreibbare Entitäten ausgewählt sind.\n\n**ETA Anlage in der Seitenleiste**: Zeigt die Anlagenkarte ETA Anlage als eigenen Eintrag in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.",
+                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche in der Anlagenkarte der Seitenleiste oder ein eigener Seitenleisten-Eintrag (nur Admins; beides unter **ETA in der Seitenleiste**).\n\n**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Dezimalstellen schreibbarer Werte**: Dezimalstellen für schreibbare Entitäten ändern, wird nur angezeigt wenn schreibbare Entitäten ausgewählt sind.\n\n**ETA in der Seitenleiste**: Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.",
                 "data": {
                     "options_update_action": "Aktion"
                 }
@@ -88,10 +88,15 @@
                 }
             },
             "sidebar": {
-                "title": "ETA Anlage in der Seitenleiste",
-                "description": "Zeigt die Anlagenkarte ETA Anlage als eigenen Eintrag in der Home-Assistant-Seitenleiste. Name, Sprache und Icons stellst du dort über das Zahnrad ein (nur Admins).",
+                "title": "ETA in der Seitenleiste",
+                "description": "Eigene Seiten in der Seitenleiste, ohne Dashboard.",
                 "data": {
-                    "sidebar_panel": "In Seitenleiste anzeigen"
+                    "sidebar_panel": "Anlagenkarte",
+                    "sidebar_editor": "Entitäten-Editor"
+                },
+                "data_description": {
+                    "sidebar_panel": "Die Anlage als ganze Seite. Name, Sprache und Icons über das Zahnrad.",
+                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins: in der Anlagenkarte über die Listen-Schaltfläche, ohne Anlagenkarte als eigener Eintrag."
                 }
             },
             "plant_data": {
@@ -179,7 +184,7 @@
                 "update_parallel_requests": "API- & Aktualisierungseinstellungen ändern",
                 "decimal_places": "Dezimalstellen schreibbarer Werte",
                 "rename_entities_to_named_scheme": "Auf das namensbasierte Schema migrieren (v2)",
-                "sidebar_panel": "ETA Anlage in der Seitenleiste",
+                "sidebar_panel": "ETA in der Seitenleiste",
                 "plant_data_upload": "Status der hochgeladenen Anlagendaten"
             }
         },

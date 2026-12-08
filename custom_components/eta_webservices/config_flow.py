@@ -48,6 +48,7 @@ from .const import (
     PRESETS,
     READ_ONLY,
     RENAME_PENDING_FROM,
+    SIDEBAR_EDITOR,
     SIDEBAR_PANEL,
     STABLE_ID,
     SWITCHES_DICT,
@@ -61,7 +62,7 @@ from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_find_snapshot,
 )
-from .panel import async_set_sidebar, sidebar_enabled
+from .panel import async_set_sidebar, editor_sidebar_enabled, sidebar_enabled
 from .upload import async_get_upload_info
 from .utils.raw_data import async_get_raw_data_collected_at
 from .utils.read_only import is_read_only
@@ -552,13 +553,18 @@ class EtaOptionsFlowHandler(OptionsFlow):
         )
 
     async def async_step_sidebar(self, user_input=None):
-        """Show or hide the plant card as its own sidebar entry.
+        """Show or hide the plant card and the entity editor as sidebar entries.
 
         Stored outside the entry options, so toggling needs no reload.
         """
         entry = self.config_entry
         if user_input is not None:
-            async_set_sidebar(self.hass, entry, bool(user_input[SIDEBAR_PANEL]))
+            async_set_sidebar(
+                self.hass,
+                entry,
+                bool(user_input[SIDEBAR_PANEL]),
+                bool(user_input[SIDEBAR_EDITOR]),
+            )
             return self.async_create_entry(title="", data=dict(entry.options))
         return self.async_show_form(
             step_id="sidebar",
@@ -566,6 +572,9 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 {
                     vol.Required(
                         SIDEBAR_PANEL, default=sidebar_enabled(self.hass, entry)
+                    ): cv.boolean,
+                    vol.Required(
+                        SIDEBAR_EDITOR, default=editor_sidebar_enabled(self.hass, entry)
                     ): cv.boolean,
                 }
             ),
