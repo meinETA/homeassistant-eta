@@ -3,7 +3,10 @@
 # pyright: reportTypedDictNotRequiredAccess=false
 
 from custom_components.eta_webservices.const import DOMAIN
-from custom_components.eta_webservices.utils import create_device_info
+from custom_components.eta_webservices.utils import (
+    create_device_info,
+    create_device_name,
+)
 
 
 def test_create_device_info_with_device_name():
@@ -38,3 +41,20 @@ def test_create_device_info_install_name_eta_is_not_repeated():
         assert info["name"] == "ETA > Kessel"
         assert (DOMAIN, "eta_192_168_1_10_8080_Kessel") in info["identifiers"]
     assert create_device_info("192.168.1.10", "8080", None, "ETA")["name"] == "ETA"
+
+
+def test_create_device_info_display_name_keeps_identifier():
+    """display_name changes the shown name but not the identifier."""
+    info = create_device_info(
+        "192.168.1.10", "8080", "Auswertung", "Keller", display_name="Analytics"
+    )
+    plain = create_device_info("192.168.1.10", "8080", "Auswertung", "Keller")
+    assert info["name"] == "ETA > Keller > Analytics"
+    assert info["identifiers"] == plain["identifiers"]
+
+
+def test_create_device_name():
+    """The shown name matches the one in the device info."""
+    assert create_device_name(None) == "ETA"
+    assert create_device_name(None, "Keller") == "ETA > Keller"
+    assert create_device_name("Kessel", "eta") == "ETA > Kessel"

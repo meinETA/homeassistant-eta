@@ -34,7 +34,7 @@ from homeassistant.util import dt as dt_util
 from ..api import EtaAPI  # noqa: TID252
 from ..const import DOMAIN, INSTANCE_UUID  # noqa: TID252
 from ..entity_editor.menu_tree import async_load_menu_tree  # noqa: TID252
-from .utils import create_device_info
+from .utils import create_device_name
 
 STORAGE_VERSION = 1
 # Version of the layout of the stored dict.
@@ -91,13 +91,7 @@ def _pop_discovery_responses(
 
 def _device_name(hass: HomeAssistant, config: dict[str, Any]) -> str:
     """Return the name of the general ETA device as shown in the UI."""
-    device_info = create_device_info(
-        config.get(CONF_HOST, ""),
-        config.get(CONF_PORT, ""),
-        None,
-        config.get(CONF_NAME),
-    )
-    return str(device_info.get("name") or "ETA")
+    return create_device_name(None, config.get(CONF_NAME))
 
 
 def raw_data_notification_id(entry_id: str) -> str:
