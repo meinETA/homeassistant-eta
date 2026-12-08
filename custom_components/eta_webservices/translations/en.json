@@ -3,34 +3,27 @@
         "step": {
             "user": {
                 "title": "ETA connection",
-                "description": "Enter the host (IP) and port of your ETA terminal. The scan for available endpoints can take several minutes on large systems; by default it runs in the background after the setup.",
+                "description": "Enter the name, host (IP) and port of your ETA terminal. After the setup, the integration searches the terminal for entities in the background; on large systems this takes several minutes.",
                 "data": {
                     "name": "Name of the unit",
                     "host": "Host",
                     "port": "Port",
-                    "background_discovery": "Discover entities in the background",
-                    "force_legacy_mode": "Force old API mode",
                     "enable_debug_logging": "Enable verbose logging"
                 },
                 "data_description": {
-                    "background_discovery": "Finish the setup right away and search for entities afterwards. All found entities are added automatically. Disable to select entities manually now.",
-                    "force_legacy_mode": "Activate this if you're having problems with the latest ETA API version (missing entities, etc).",
                     "enable_debug_logging": "Activate verbose logging for the discovery process (useful if you're having problems and want to open a Github Issue)."
                 }
             },
-            "select_entities": {
-                "title": "Choose entities",
-                "description": "Select which discovered ETA entities should be added to Home Assistant.\n\nSensors: {float_count}\nSwitches: {switch_count}\nState sensors: {text_count}\nWritable sensors: {writable_count}\nPending sensors: {pending_count}\n**Total: {total_count}**",
+            "entities": {
+                "title": "Entities",
+                "description": "Choose which entities the search adds after the setup. You can change the selection any time with the list button in the ETA sidebar panel.",
                 "data": {
-                    "auto_select_all_entities": "Automatically select all discovered entities",
-                    "chosen_float_sensors": "Possible sensors",
-                    "chosen_switches": "Possible switches",
-                    "chosen_text_sensors": "Possible state sensors",
-                    "chosen_writable_sensors": "Possible writable sensors",
-                    "chosen_pending_sensors": "Possible pending sensors, which may become available later"
+                    "preset": "Preset",
+                    "read_only": "Read-only mode"
                 },
                 "data_description": {
-                    "auto_select_all_entities": "Enable this if you want to add everything at once. On large systems this can create several hundred entities."
+                    "preset": "- **Recommended:** the values shown on the plant card\n- **All:** every value found (several hundred entities on large systems)\n- **None:** choose the entities yourself in the sidebar panel",
+                    "read_only": "No writable entities are created, switches become binary sensors and any attempt to write to the terminal is blocked."
                 }
             },
             "restore_choice": {
@@ -50,7 +43,7 @@
             "value_update_error": "At least one endpoint is reporting an error. The respective entities won't be shown in the list."
         },
         "progress": {
-            "discover_entities": "Searching your ETA system for available entities. This can take several minutes on large systems. Home Assistant will continue automatically as soon as the scan is finished."
+            "check_connection": "Connecting to the ETA terminal …"
         },
         "abort": {
             "single_instance_allowed": "Host already configured. Only a single instance is allowed."
@@ -60,15 +53,12 @@
         "abort": {
             "integration_busy": "The integration is still starting up or reloading. Please wait a moment and try configuring it again.",
             "already_named_scheme": "This installation already uses the name-based scheme (v2) – no migration needed.",
-            "discovery_running": "The initial entity discovery is still running. Please try again once it has finished."
-        },
-        "progress": {
-            "prepare_entities": "Preparing entity data in the background. This can take several minutes on large systems. Home Assistant will continue automatically as soon as the process is finished."
+            "discovery_running": "An entity discovery is still running. Please try again once it has finished."
         },
         "step": {
             "init": {
                 "title": "Options",
-                "description": "**Update API & polling settings**: the request limit and update interval are changed.\n\n**Update selected entities**: update the list of entities added to Home Assistant.\n\n**Rediscover available entities and update selected entities**: refreshes the entity list and then lets you adjust your selection.\n\n**ETA Plant in the sidebar**: shows the ETA Plant card as its own sidebar entry, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.",
+                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.",
                 "data": {
                     "options_update_action": "Action"
                 }
@@ -88,42 +78,31 @@
                     "update_interval": "Sensor update interval (seconds)"
                 }
             },
-            "user": {
-                "title": "Choose entities",
-                "description": "Select which discovered ETA entities should be added to Home Assistant.\n\nSensors: {float_count}\nSwitches: {switch_count}\nState sensors: {text_count}\nWritable sensors: {writable_count}\nPending sensors: {pending_count}\n**Total: {total_count}**\n\nEnable auto-select-all if you want to add everything at once. On large systems this can create several hundred entities.",
-                "data": {
-                    "auto_select_all_entities": "Automatically select all discovered entities",
-                    "chosen_float_sensors": "Possible sensors",
-                    "chosen_switches": "Possible switches",
-                    "chosen_text_sensors": "Possible state sensors",
-                    "chosen_writable_sensors": "Possible writable sensors",
-                    "chosen_pending_sensors": "Possible pending sensors, which may become available later"
-                }
-            },
-            "advanced_options": {
-                "title": "Advanced options",
-                "description": "Configure advanced integration options.",
+            "decimal_places": {
+                "title": "Decimal places of writable values",
+                "description": "The ETA terminal will report some writable values without their decimal places. This is a hack to override the terminal so that decimal places are handled anyway.\n\nThis can cause the terminal to reject updates to these sensor values! Only activate this option if you know what you are doing!",
                 "data": {
                     "ignore_decimal_places_restriction_for_writable_entities": "HACK: Handle decimal places for these writable sensor values"
                 }
             },
             "sidebar": {
-                "title": "ETA Plant in the sidebar",
-                "description": "Shows the ETA Plant card as its own entry in the Home Assistant sidebar. Name, language and icons are set there via the gear (admins only).",
+                "title": "ETA in the sidebar",
+                "description": "Own pages in the sidebar, no dashboard needed.",
                 "data": {
-                    "sidebar_panel": "Show in sidebar"
+                    "sidebar_panel": "Plant card",
+                    "sidebar_editor": "Entity editor"
+                },
+                "data_description": {
+                    "sidebar_panel": "The plant as a full page. Name, language and icons via the gear.",
+                    "sidebar_editor": "Selection of the entities, admins only: in the plant card via the list button, without the plant card as its own entry."
                 }
             },
             "plant_data": {
                 "title": "Plant data upload status",
-                "description": "Plant data is only sent when you press **Upload Plant Data** on the ETA device. It is encrypted before it leaves Home Assistant.\n\n**Instance UUID:** `{uuid}`\n\n**Deletion code:** `{code}`\n\n**Last upload:** {last}\n\nTo have uploaded data deleted, open an issue in the repository of the integration with the instance UUID and the deletion code."
+                "description": "Plant data is only sent when you press **Upload Plant Data** on the ETA device. It is encrypted before it leaves Home Assistant.\n\n**Instance UUID:** `{uuid}`\n\n**Deletion code:** `{code}`\n\n**Last upload:** {last}\n\n**Last raw data collection:** {collected}\n\nTo have uploaded data deleted, open an issue in the repository of the integration with the instance UUID and the deletion code."
             }
         },
         "error": {
-            "legacy_mode_selected": "Using legacy API mode. Some entities may not be detected, or may be detected in the wrong category.",
-            "endpoint_discovery_failed": "Rediscovering available entities failed. Please try again and check the logs if the problem persists.",
-            "value_update_error": "At least one endpoint could not be updated. You may have to update the list of available sensors.",
-            "unavailable_sensors": "One or more selected sensors are not available any more or have been moved to a different category. Please check the lists of selected sensors for any missing or wrong sensors. You can find a list of affected sensors in the logs.",
             "migration_warning": "Warning: the entity ids will change. All automations, scripts, templates and dashboards that reference the old entity ids must be updated manually afterwards. The history is preserved."
         }
     },
@@ -134,7 +113,7 @@
         },
         "rename_reselect": {
             "title": "ETA Heating: select missing sensors again",
-            "description": "The rename to the name-based scheme in version 2.0.0 removed sensors that were added after the initial setup from the selection. They now show as unavailable. Duplicate `_2` entities have been removed automatically.\n\nSelect the missing sensors again under Settings → Devices & Services → ETA Heating → Configure → Update selected entities. Their entity ids and history are kept. This notice disappears once the selection is saved."
+            "description": "The rename to the name-based scheme in version 2.0.0 removed sensors that were added after the initial setup from the selection. They now show as unavailable. Duplicate `_2` entities have been removed automatically.\n\nSelect the missing sensors again in the entity editor: the list button in the ETA sidebar panel (admins only). Their entity ids and history are kept. This notice disappears once the selection is saved."
         }
     },
     "entity": {
@@ -201,11 +180,17 @@
         "options_update_action": {
             "options": {
                 "update_parallel_requests": "Update API & polling settings",
-                "update_selected_entities": "Update selected entities",
-                "rediscover_and_update_entities": "Rediscover available entities and update selected entities",
+                "decimal_places": "Decimal places of writable values",
                 "rename_entities_to_named_scheme": "Migrate to the name-based scheme (v2)",
-                "sidebar_panel": "ETA Plant in the sidebar",
+                "sidebar_panel": "ETA in the sidebar",
                 "plant_data_upload": "Plant data upload status"
+            }
+        },
+        "preset": {
+            "options": {
+                "recommended": "Recommended",
+                "all": "All",
+                "none": "None"
             }
         }
     },
@@ -214,16 +199,28 @@
             "message": "ETA: entity discovery"
         },
         "discovery_progress": {
-            "message": "Searching for entities of {name}: {percent} %. They are added automatically when the search is finished."
+            "message": "Searching for entities of {name}: {percent} %."
         },
         "discovery_finished": {
-            "message": "Entity discovery for {name} finished: {count} entities were added."
+            "message": "Entity discovery for {name} finished: {count} entities were added.\n\nYou can choose the entities later by opening the entity editor with the list button in the ETA sidebar panel of {name}."
         },
         "discovery_legacy_mode": {
             "message": "The terminal does not support API v1.2, so the compatibility mode was used."
         },
         "discovery_failed": {
             "message": "Entity discovery for {name} failed. It is retried on the next restart or reload of the integration. See the log for details."
+        },
+        "service_entry_not_found": {
+            "message": "No loaded ETA instance with the ID {entry_id} exists."
+        },
+        "service_no_entry_loaded": {
+            "message": "No ETA instance is loaded."
+        },
+        "service_entry_required": {
+            "message": "Several ETA instances are set up. Select the instance to write to with the config_entry_id field."
+        },
+        "read_only_mode": {
+            "message": "Read-only mode is on: writing to the ETA terminal is disabled."
         },
         "raw_data_title": {
             "message": "ETA: Upload Plant Data"
@@ -264,6 +261,10 @@
             "name": "Set value",
             "description": "Sets the value of an endpoint (Attention: Exercise caution! A wrong value can render your ETA unit unusable.)",
             "fields": {
+                "config_entry_id": {
+                    "name": "Instance",
+                    "description": "The ETA instance to write to. Optional if only one instance is set up."
+                },
                 "endpoint_url": {
                     "name": "Endpoint URI",
                     "description": "URI of the endpoint (only the numeric part, without host and port) (see http://[eta_host]:[eta_port]/user/menu)"

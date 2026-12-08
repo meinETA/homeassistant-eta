@@ -3,34 +3,27 @@
         "step": {
             "user": {
                 "title": "ETA Verbindung",
-                "description": "Gib Host und Port deines ETA-Geräts ein. Die Suche nach verfügbaren Endpunkten kann bei großen Anlagen mehrere Minuten dauern; standardmäßig läuft sie nach der Einrichtung im Hintergrund.",
+                "description": "Gib Name, Host (IP) und Port deines ETA-Terminals ein. Nach der Einrichtung durchsucht die Integration das Terminal im Hintergrund nach Entitäten; bei großen Anlagen dauert das mehrere Minuten.",
                 "data": {
                     "name": "Anlagenname",
                     "host": "Host",
                     "port": "Port",
-                    "background_discovery": "Entitäten im Hintergrund suchen",
-                    "force_legacy_mode": "Erzwinge die alte API Version",
                     "enable_debug_logging": "Aktiviere ausführliche Protokolle"
                 },
                 "data_description": {
-                    "background_discovery": "Einrichtung sofort abschließen und danach nach Entitäten suchen. Alle gefundenen Entitäten werden automatisch hinzugefügt. Deaktiviere dies, um die Entitäten jetzt manuell auszuwählen.",
-                    "force_legacy_mode": "Aktiviere diesen Modus wenn du Probleme mit der neuesten ETA API version hast (fehlende Entitäten, etc).",
                     "enable_debug_logging": "Aktiviere ausführliche Protokolle für die Einrichtung (nützlich wenn du Probleme hast und ein Github Issue erstellen willst)."
                 }
             },
-            "select_entities": {
-                "title": "Entitäten auswählen",
-                "description": "Wähle aus, welche gefundenen ETA-Entitäten zu Home Assistant hinzugefügt werden sollen.\n\nSensoren: {float_count}\nSchalter: {switch_count}\nZustandssensoren: {text_count}\nSchreibbare Sensoren: {writable_count}\nAusstehende Sensoren: {pending_count}\n**Gesamt: {total_count}**",
+            "entities": {
+                "title": "Entitäten",
+                "description": "Wähle, welche Entitäten die Suche nach der Einrichtung hinzufügt. Die Auswahl lässt sich jederzeit über die Listen-Schaltfläche im ETA-Seitenleisten-Panel ändern.",
                 "data": {
-                    "auto_select_all_entities": "Alle gefundenen Entitäten automatisch auswählen",
-                    "chosen_float_sensors": "Sensoren",
-                    "chosen_switches": "Schalter",
-                    "chosen_text_sensors": "Zustandssensoren",
-                    "chosen_writable_sensors": "Schreibbare Sensoren",
-                    "chosen_pending_sensors": "Sensoren, die erst später verfügbar werden könnten"
+                    "preset": "Vorlage",
+                    "read_only": "Nur-Lese-Modus"
                 },
                 "data_description": {
-                    "auto_select_all_entities": "Aktiviere dies, wenn du alles auf einmal hinzufügen möchtest. Bei großen Anlagen können das mehrere hundert Entitäten sein."
+                    "preset": "- **Empfohlen:** die Werte, die die Anlagenkarte zeigt\n- **Alle:** jeder gefundene Wert (bei großen Anlagen mehrere hundert Entitäten)\n- **Keine:** Entitäten selbst im Seitenleisten-Panel auswählen",
+                    "read_only": "Es werden keine schreibbaren Entitäten angelegt, Schalter werden zu Binärsensoren und alle Schreibversuche auf das Terminal werden blockiert."
                 }
             },
             "restore_choice": {
@@ -50,7 +43,7 @@
             "value_update_error": "Mindestens ein Endpunkt meldet einen Fehler. Die entsprechenden Entitäten werden in der Liste nicht angezeigt."
         },
         "progress": {
-            "discover_entities": "Dein ETA-System wird nach verfügbaren Entitäten durchsucht. Das kann bei großen Anlagen mehrere Minuten dauern. Home Assistant fährt automatisch fort, sobald die Suche abgeschlossen ist."
+            "check_connection": "Verbindung zum ETA-Terminal wird hergestellt …"
         },
         "abort": {
             "single_instance_allowed": "Host bereits konfiguriert. Nur eine Instanz ist erlaubt."
@@ -60,15 +53,12 @@
         "abort": {
             "integration_busy": "Die Integration wird gerade noch gestartet oder neu geladen. Bitte warte einen Moment und versuche das Konfigurieren dann erneut.",
             "already_named_scheme": "Diese Anlage nutzt bereits das namensbasierte Schema (v2) – eine Migration ist nicht mehr nötig.",
-            "discovery_running": "Die erste Suche nach Entitäten läuft noch. Bitte versuche es erneut, sobald sie abgeschlossen ist."
-        },
-        "progress": {
-            "prepare_entities": "Entitätsdaten werden im Hintergrund vorbereitet. Das kann bei großen Anlagen mehrere Minuten dauern. Home Assistant fährt automatisch fort, sobald der Vorgang abgeschlossen ist."
+            "discovery_running": "Eine Suche nach Entitäten läuft noch. Bitte versuche es erneut, sobald sie abgeschlossen ist."
         },
         "step": {
             "init": {
                 "title": "Optionen",
-                "description": "**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Ausgewählte Entitäten aktualisieren**: Wähle aus welche Entitäten zu Home Assistant hinzugefügt werden sollen.\n\n**Verfügbare Entitäten neu suchen und Auswahl aktualisieren**: Die Entitätsliste wird neu gesucht und danach kannst du deine Auswahl anpassen.\n\n**ETA Anlage in der Seitenleiste**: Zeigt die Anlagenkarte ETA Anlage als eigenen Eintrag in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.",
+                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche in der Anlagenkarte der Seitenleiste oder ein eigener Seitenleisten-Eintrag (nur Admins; beides unter **ETA in der Seitenleiste**).\n\n**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Dezimalstellen schreibbarer Werte**: Dezimalstellen für schreibbare Entitäten ändern, wird nur angezeigt wenn schreibbare Entitäten ausgewählt sind.\n\n**ETA in der Seitenleiste**: Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.",
                 "data": {
                     "options_update_action": "Aktion"
                 }
@@ -88,42 +78,31 @@
                     "update_interval": "Sensor-Aktualisierungsintervall (Sekunden)"
                 }
             },
-            "user": {
-                "title": "Entitäten auswählen",
-                "description": "Wähle aus, welche gefundenen ETA-Entitäten zu Home Assistant hinzugefügt werden sollen.\n\nSensoren: {float_count}\nSchalter: {switch_count}\nZustandssensoren: {text_count}\nSchreibbare Sensoren: {writable_count}\nAusstehende Sensoren: {pending_count}\n**Gesamt: {total_count}**\n\nAktiviere die automatische Auswahl, wenn du alles auf einmal hinzufügen möchtest. Bei großen Anlagen können das mehrere hundert Entitäten sein.",
-                "data": {
-                    "auto_select_all_entities": "Alle gefundenen Entitäten automatisch auswählen",
-                    "chosen_float_sensors": "Sensoren",
-                    "chosen_switches": "Schalter",
-                    "chosen_text_sensors": "Zustandssensoren",
-                    "chosen_writable_sensors": "Schreibbare Sensoren",
-                    "chosen_pending_sensors": "Sensoren, die erst später verfügbar werden könnten"
-                }
-            },
-            "advanced_options": {
-                "title": "Erweiterte Optionen",
-                "description": "Konfiguriere erweiterte Optionen für die Integration.",
+            "decimal_places": {
+                "title": "Dezimalstellen schreibbarer Werte",
+                "description": "Das ETA Terminal sendet manche Werte ohne ihre Dezimalstellen. Hier kannst du einen Hack aktivieren, damit Dezimalstellen trotzdem verarbeitet werden.\n\nDies kann dazu führen, dass das Terminal Änderungen dieser Sensorwerte nicht akzeptiert! Aktiviere diese Option nur wenn du weißt was du tust!",
                 "data": {
                     "ignore_decimal_places_restriction_for_writable_entities": "HACK: Füge Dezimalstellen zu den Werten dieser schreibbaren Sensoren hinzu"
                 }
             },
             "sidebar": {
-                "title": "ETA Anlage in der Seitenleiste",
-                "description": "Zeigt die Anlagenkarte ETA Anlage als eigenen Eintrag in der Home-Assistant-Seitenleiste. Name, Sprache und Icons stellst du dort über das Zahnrad ein (nur Admins).",
+                "title": "ETA in der Seitenleiste",
+                "description": "Eigene Seiten in der Seitenleiste, ohne Dashboard.",
                 "data": {
-                    "sidebar_panel": "In Seitenleiste anzeigen"
+                    "sidebar_panel": "Anlagenkarte",
+                    "sidebar_editor": "Entitäten-Editor"
+                },
+                "data_description": {
+                    "sidebar_panel": "Die Anlage als ganze Seite. Name, Sprache und Icons über das Zahnrad.",
+                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins: in der Anlagenkarte über die Listen-Schaltfläche, ohne Anlagenkarte als eigener Eintrag."
                 }
             },
             "plant_data": {
                 "title": "Status der hochgeladenen Anlagendaten",
-                "description": "Anlagendaten werden nur gesendet, wenn du am ETA-Gerät auf **Anlagendaten hochladen** drückst. Sie werden verschlüsselt, bevor sie Home Assistant verlassen.\n\n**Instanz-UUID:** `{uuid}`\n\n**Löschcode:** `{code}`\n\n**Letzter Upload:** {last}\n\nWenn hochgeladene Daten gelöscht werden sollen, eröffne im Repository der Integration ein Issue mit Instanz-UUID und Löschcode."
+                "description": "Anlagendaten werden nur gesendet, wenn du am ETA-Gerät auf **Anlagendaten hochladen** drückst. Sie werden verschlüsselt, bevor sie Home Assistant verlassen.\n\n**Instanz-UUID:** `{uuid}`\n\n**Löschcode:** `{code}`\n\n**Letzter Upload:** {last}\n\n**Letzte Erfassung der Rohdaten:** {collected}\n\nWenn hochgeladene Daten gelöscht werden sollen, eröffne im Repository der Integration ein Issue mit Instanz-UUID und Löschcode."
             }
         },
         "error": {
-            "legacy_mode_selected": "Alter API Modus wird verwendet. Einige Entitäten werden möglicherweise nicht oder falsch erkannt.",
-            "endpoint_discovery_failed": "Die Suche nach verfügbaren Entitäten ist fehlgeschlagen. Bitte versuche es erneut und prüfe die Protokolle, falls das Problem bestehen bleibt.",
-            "value_update_error": "Mindestens ein Endpunkt konnte nicht aktualisiert werden. Du musst die Liste der verfügbaren Sensoren eventuell aktualisieren..",
-            "unavailable_sensors": "Mindestens ein ausgewählter Sensor ist nicht mehr verfügbar oder wurde verschoben. Bitte überprüfe die Listen der ausgewählten Sensoren auf fehlende oder falsch detektierte Sensoren. Du findest eine Liste der betroffenen Sensoren in den Protokollen.",
             "migration_warning": "Achtung: Die Entity-IDs ändern sich. Alle Automationen, Skripte, Templates und Dashboards, die die alten Entity-IDs verwenden, müssen danach manuell angepasst werden. Die Historie bleibt erhalten."
         }
     },
@@ -134,7 +113,7 @@
         },
         "rename_reselect": {
             "title": "ETA Heating: fehlende Sensoren erneut auswählen",
-            "description": "Die Umbenennung auf das namensbasierte Schema in Version 2.0.0 hat Sensoren, die nach der Ersteinrichtung hinzugefügt wurden, aus der Auswahl entfernt. Sie werden jetzt als nicht verfügbar angezeigt. Doppelte `_2`-Entitäten wurden automatisch entfernt.\n\nWähle die fehlenden Sensoren unter Einstellungen → Geräte & Dienste → ETA Heating → Konfigurieren → Ausgewählte Entitäten aktualisieren erneut aus. Entity-IDs und Verlauf bleiben erhalten. Dieser Hinweis verschwindet, sobald die Auswahl gespeichert ist."
+            "description": "Die Umbenennung auf das namensbasierte Schema in Version 2.0.0 hat Sensoren, die nach der Ersteinrichtung hinzugefügt wurden, aus der Auswahl entfernt. Sie werden jetzt als nicht verfügbar angezeigt. Doppelte `_2`-Entitäten wurden automatisch entfernt.\n\nWähle die fehlenden Sensoren im Entitäten-Editor erneut aus: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Entity-IDs und Verlauf bleiben erhalten. Dieser Hinweis verschwindet, sobald die Auswahl gespeichert ist."
         }
     },
     "entity": {
@@ -201,11 +180,17 @@
         "options_update_action": {
             "options": {
                 "update_parallel_requests": "API- & Aktualisierungseinstellungen ändern",
-                "update_selected_entities": "Ausgewählte Entitäten aktualisieren",
-                "rediscover_and_update_entities": "Verfügbare Entitäten neu suchen und Auswahl aktualisieren",
+                "decimal_places": "Dezimalstellen schreibbarer Werte",
                 "rename_entities_to_named_scheme": "Auf das namensbasierte Schema migrieren (v2)",
-                "sidebar_panel": "ETA Anlage in der Seitenleiste",
+                "sidebar_panel": "ETA in der Seitenleiste",
                 "plant_data_upload": "Status der hochgeladenen Anlagendaten"
+            }
+        },
+        "preset": {
+            "options": {
+                "recommended": "Empfohlen",
+                "all": "Alle",
+                "none": "Keine"
             }
         }
     },
@@ -214,16 +199,28 @@
             "message": "ETA: Entitätssuche"
         },
         "discovery_progress": {
-            "message": "Suche nach Entitäten für {name}: {percent} %. Sie werden automatisch hinzugefügt, sobald die Suche abgeschlossen ist."
+            "message": "Suche nach Entitäten für {name}: {percent} %."
         },
         "discovery_finished": {
-            "message": "Entitätssuche für {name} abgeschlossen: {count} Entitäten wurden hinzugefügt."
+            "message": "Entitätssuche für {name} abgeschlossen: {count} Entitäten wurden hinzugefügt.\n\nDu kannst die Entitäten nachträglich ändern, indem du den Entitäts-Editor über die Listen-Schaltfläche im ETA-Seitenleisten-Panel von {name} öffnest."
         },
         "discovery_legacy_mode": {
             "message": "Das Gerät unterstützt API v1.2 nicht, daher wurde der Kompatibilitätsmodus verwendet."
         },
         "discovery_failed": {
             "message": "Entitätssuche für {name} fehlgeschlagen. Sie wird beim nächsten Neustart oder Neuladen der Integration wiederholt. Details stehen im Log."
+        },
+        "service_entry_not_found": {
+            "message": "Es gibt keine geladene ETA-Instanz mit der ID {entry_id}."
+        },
+        "service_no_entry_loaded": {
+            "message": "Es ist keine ETA-Instanz geladen."
+        },
+        "service_entry_required": {
+            "message": "Es sind mehrere ETA-Instanzen eingerichtet. Wähle die Instanz zum Schreiben im Feld config_entry_id aus."
+        },
+        "read_only_mode": {
+            "message": "Der Nur-Lese-Modus ist aktiv: Schreiben auf das ETA-Terminal ist deaktiviert."
         },
         "raw_data_title": {
             "message": "ETA: Anlagendaten hochladen"
@@ -264,6 +261,10 @@
             "name": "Wert setzen",
             "description": "Setzt den Wert eines Endpunkts (Achtung: Nur unter großer Vorsicht verwenden! Ein falscher Wert kann das ETA Gerät unbrauchbar machen.)",
             "fields": {
+                "config_entry_id": {
+                    "name": "Instanz",
+                    "description": "Die ETA-Instanz, auf die geschrieben wird. Optional, wenn nur eine Instanz eingerichtet ist."
+                },
                 "endpoint_url": {
                     "name": "Endpunkt URI",
                     "description": "URI des Endpunkts (nur die Zahlenfolge, ohne Host und Port) (siehe http://[eta_host]:[eta_port]/user/menu)"

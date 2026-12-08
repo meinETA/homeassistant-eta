@@ -26,6 +26,7 @@ from .const import (
 )
 from .coordinator import ETAErrorUpdateCoordinator, ETASensorUpdateCoordinator
 from .entity import EtaEntity, EtaErrorEntity
+from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,6 +43,8 @@ async def async_setup_entry(
     coordinator = config[SENSOR_UPDATE_COORDINATOR]
 
     chosen_entities = config[CHOSEN_SWITCHES]
+    # switches the terminal does not let write; in read-only mode all of them
+    read_only = is_read_only(config)
 
     sensors: list[BinarySensorEntity] = [
         EtaErrorSensor(config, hass, error_coordinator)
@@ -52,7 +55,7 @@ async def async_setup_entry(
                 config, hass, entity, config[SWITCHES_DICT][entity], coordinator
             )
             for entity in chosen_entities
-            if not config[SWITCHES_DICT][entity].get("is_writable", True)
+            if read_only or not config[SWITCHES_DICT][entity].get("is_writable", True)
         ]
     )
     async_add_entities(sensors, update_before_add=False)

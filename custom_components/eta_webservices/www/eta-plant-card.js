@@ -244,63 +244,66 @@
       fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
       source_1: "Erzeuger 1", source_2: "Erzeuger 2",
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
-      no_blocks: "Keine Anlagenteile erkannt. Wähle in den Integrationsoptionen die Entitäten von Kessel, Heizkreis usw. aus oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung",
+      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
-      no_ctl: "Keine Schalter gefunden. In den Optionen der Integration die Schalter (z. B. Ein/Aus Taste) auswählen.",
+      no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
       times: "Heizzeiten", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
       apply: "Übernehmen für", only_day: "nur diesen Tag", workdays: "Mo–Fr", weekend: "Sa–So", all_days: "alle Tage",
-      save: "Speichern", cancel: "Abbrechen", saving: "Wird geschrieben …", ro: "Nur lesbar. Bearbeiten ab ETA-API 1.2: Einstellungen → Geräte & Dienste → ETA Heating → Konfigurieren → „Ausgewählte Entitäten aktualisieren“ → Heizzeiten unter „Schreibbare Sensoren“ auswählen.",
+      save: "Speichern", cancel: "Abbrechen", saving: "Wird geschrieben …", ro: "Nur lesbar. Bearbeiten ab ETA-API 1.2: im Entitäten-Editor (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) bei den Heizzeiten „Schreibbar“ auswählen.",
       bad_slot: "Ungültiges Zeitfenster: Beginn muss vor dem Ende liegen.",
       ash: "Aschebox", hopper: "Tagesbehälter", pellets: "Pellets", wood: "Holz", empty_now: "jetzt leeren", d_unit: "Tage",
       fc_seasonal: "Prognose aus Vorjahr", fc_average: "Prognose aus Ø 14 Tagen",
       in_days: (n) => `leeren in ca. ${n} ${n === 1 ? "Tag" : "Tagen"}`,
       in_weeks: (n) => `leeren in ca. ${n} Wochen`, in_months: (n) => `leeren in ca. ${n} Monaten`,
       not_selected: "nicht ausgewählt",
+      setup: "Anlage wird gescannt und eingerichtet",
       lbl_flue_gas: "Abgas", lbl_return: "RL", lbl_room: "Raum", lbl_spread: "Δ",
       lbl_today: "heute", lbl_yesterday: "gestern", lbl_flow: "VL",
-      hint_selected: "Dieser Wert ist am Terminal vorhanden, aber in der Integration nicht ausgewählt. Einstellungen → Geräte & Dienste → ETA Heating → Konfigurieren → „Ausgewählte Entitäten aktualisieren“ → Wert auswählen. Soll er nicht angezeigt werden: Zahnrad → Werte manuell zuordnen → „nicht anzeigen“.",
+      hint_selected: "Dieser Wert ist am Terminal vorhanden, aber in der Integration nicht ausgewählt. Im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Soll er nicht angezeigt werden: Zahnrad → Werte manuell zuordnen → „nicht anzeigen“.",
     },
     en: {
       silo: "Storage", chip_store: "Chip store", boiler: "Boiler", buffer: "Buffer", heating_circuit: "Heating circuit",
       fwm: "Fresh water", dhw: "Hot water", solar: "Solar", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
       source_1: "Source 1", source_2: "Source 2",
       external_demand: "Ext. demand", external_heat: "External heat",
-      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the integration options or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control",
+      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", ro_mode: "Read-only mode: no controls available.",
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
-      no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the integration options.",
+      no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
       times: "Heating times", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
       apply: "Apply to", only_day: "this day only", workdays: "Mon–Fri", weekend: "Sat–Sun", all_days: "all days",
-      save: "Save", cancel: "Cancel", saving: "Writing …", ro: "Read only. Editing from ETA API 1.2: Settings → Devices & services → ETA Heating → Configure → \u201cUpdate selected entities\u201d → select the heating times under \u201cPossible writable sensors\u201d.",
+      save: "Save", cancel: "Cancel", saving: "Writing …", ro: "Read only. Editing from ETA API 1.2: in the entity editor (list button in the ETA sidebar panel, admins only), select \u201cWritable\u201d for the heating times.",
       bad_slot: "Invalid time slot: start must be before end.",
       ash: "Ash box", hopper: "Hopper", pellets: "Pellets", wood: "Wood", empty_now: "empty now", d_unit: "days",
       fc_seasonal: "forecast from last year", fc_average: "forecast from 14-day average",
       in_days: (n) => `empty in approx. ${n} ${n === 1 ? "day" : "days"}`,
       in_weeks: (n) => `empty in approx. ${n} weeks`, in_months: (n) => `empty in approx. ${n} months`,
       not_selected: "not selected",
+      setup: "Scanning and setting up the plant",
       lbl_flue_gas: "Flue", lbl_return: "Ret", lbl_room: "Room", lbl_spread: "Δ",
       lbl_today: "today", lbl_yesterday: "yesterday", lbl_flow: "Flow",
-      hint_selected: "This value exists on the terminal but is not selected in the integration. Settings → Devices & services → ETA Heating → Configure → \u201cUpdate selected entities\u201d → select the value. To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
+      hint_selected: "This value exists on the terminal but is not selected in the integration. Select it in the entity editor: the list button in the ETA sidebar panel (admins only). To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
     },
     it: {
       silo: "Deposito", chip_store: "Deposito cippato", boiler: "Caldaia", buffer: "Puffer", heating_circuit: "Circuito riscaldamento",
       fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
       source_1: "Generatore 1", source_2: "Generatore 2",
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
-      no_blocks: "Nessun componente rilevato. Seleziona nelle opzioni dell'integrazione le entità di caldaia, circuito ecc. oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo",
+      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
-      no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nelle opzioni dell'integrazione.",
+      no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
       times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
       apply: "Applica a", only_day: "solo questo giorno", workdays: "Lun–Ven", weekend: "Sab–Dom", all_days: "tutti i giorni",
-      save: "Salva", cancel: "Annulla", saving: "Salvataggio …", ro: "Sola lettura. Modificabile da API ETA 1.2: Impostazioni → Dispositivi e servizi → ETA Heating → Configura → «Aggiorna entità selezionate» → seleziona le fasce orarie in «Sensori scrivibili disponibili».",
+      save: "Salva", cancel: "Annulla", saving: "Salvataggio …", ro: "Sola lettura. Modificabile da API ETA 1.2: nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) seleziona «Scrivibile» per le fasce orarie.",
       bad_slot: "Fascia oraria non valida: l'inizio deve precedere la fine.",
       ash: "Cassetto cenere", hopper: "Serbatoio giornaliero", pellets: "Pellet", wood: "Legna", empty_now: "svuotare ora", d_unit: "giorni",
       fc_seasonal: "previsione dall'anno scorso", fc_average: "previsione media 14 giorni",
       in_days: (n) => `svuotare tra circa ${n} ${n === 1 ? "giorno" : "giorni"}`,
       in_weeks: (n) => `svuotare tra circa ${n} settimane`, in_months: (n) => `svuotare tra circa ${n} mesi`,
       not_selected: "non selezionato",
+      setup: "Scansione e configurazione dell'impianto",
       lbl_flue_gas: "Fumi", lbl_return: "Rit", lbl_room: "Amb", lbl_spread: "Δ",
       lbl_today: "oggi", lbl_yesterday: "ieri", lbl_flow: "Mand",
-      hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Impostazioni → Dispositivi e servizi → ETA Heating → Configura → «Aggiorna entità selezionate» → seleziona il valore. Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
+      hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Selezionalo nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
     },
   };
   // value roles shown above the icon
@@ -556,7 +559,9 @@
   .tank{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;
         justify-content:space-around;align-items:center;padding:18% 0 6%}
   .tank.many .pill{font-size:19px;padding:3px 9px}
-  .empty{padding:40px;font-size:24px}
+  .empty{position:absolute;left:0;right:0;top:160px;padding:0 120px;font-size:30px;line-height:1.45;text-align:center}
+  .dots i{font-style:normal}.dots i:nth-child(n+2){animation:1.5s step-end infinite}.dots i:nth-child(2){animation-name:dot2}.dots i:nth-child(3){animation-name:dot3}
+  @keyframes dot2{0%{opacity:0}33.3%{opacity:1}}@keyframes dot3{0%{opacity:0}66.6%{opacity:1}}
   .pill,.chip,.hdr .m{cursor:pointer}
   .tabs{display:flex;gap:6px}
   .tabs button{font:inherit;font-size:21px;font-weight:600;color:#ddd;background:#1b1b1b;border:1px solid #444;
@@ -564,6 +569,10 @@
   .tabs button.act{color:#1a1a1a;background:linear-gradient(90deg,#ffd31a,#ffc000);border-color:#ffc000}
   .pg{position:absolute;left:0;top:0;right:0;bottom:0}
   .pg.hide{display:none}
+  .pg.ctl.ro .tg,.pg.ctl.ro .md{pointer-events:none;cursor:default}
+  .pg.ctl.ro .tg{opacity:.7}
+  .rohint{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:18px;color:#aaa;margin:-12px 0 2px}
+  .rohint svg{width:20px;height:20px}
   .tiles{position:absolute;left:0;right:0;top:64px;bottom:0;padding:30px 28px;display:flex;flex-wrap:wrap;
     gap:26px;align-content:flex-start;overflow-y:auto}
   .tile{width:490px;box-sizing:border-box;background:#1b1b1b;border:1px solid #3b3b3b;border-radius:14px;padding:18px 20px;
@@ -625,6 +634,7 @@
   const langOf = (l) => ["de", "it"].find((x) => String(l || "").startsWith(x)) || "en";
   // inline text in the card language (Italian falls back to English)
   const tx = (lang, de, en, it) => (lang === "de" ? de : lang === "it" && it !== undefined ? it : en);
+  const ICON_LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   class EtaPlantCard extends HTMLElement {
@@ -660,6 +670,11 @@
       else if (this._built) this._update();
     }
 
+    // back on the page while the first discovery runs: resume asking for the topology
+    connectedCallback() {
+      if (this._setupPending() && this._hass && !this._loading) this._load();
+    }
+
     async _load() {
       this._loading = true;
       try {
@@ -673,6 +688,26 @@
       }
       this._loading = false;
       this._build();
+      // the first discovery is still running: ask again until it is done
+      clearTimeout(this._setupTimer);
+      const setup = this._setupPending();
+      if (setup) {
+        this._setupTimer = setTimeout(() => { if (this.isConnected) this._load(); }, 5000);
+      }
+      // the sidebar panel hides its settings and editor buttons meanwhile
+      if (setup !== this._setupShown) {
+        this._setupShown = setup;
+        this.dispatchEvent(new CustomEvent("eta-setup", { detail: { pending: setup }, bubbles: true, composed: true }));
+      }
+    }
+
+    // setup notice: while the first discovery runs, and up to a minute after it, until
+    // the entry has reloaded and its entities are there
+    _setupPending() {
+      const raw = this._raw;
+      if (!raw) return false;
+      if (raw.discovering) { this._setupUntil = Date.now() + 60000; return true; }
+      return !raw.blocks.length && Date.now() < (this._setupUntil || 0);
     }
 
     _lang() {
@@ -757,7 +792,9 @@
       const plant = this._topo.plant || {};
       const firstBoiler = blocks.find((x) => x.type === "boiler");
       let html = `<div class="pg plant"><div class="floor"></div>${this._pipes()}`;
-      if (!blocks.length) html += `<div class="empty">${this._t("no_blocks")}</div>`;
+      // first discovery still running: no parts yet, say so instead of "nothing detected"
+      if (!blocks.length) html += `<div class="empty">${this._setupPending()
+        ? `${this._t("setup")}<span class="dots"><i>.</i><i>.</i><i>.</i></span>` : this._t("no_blocks")}</div>`;
       for (const g of this._geo) {
         const b = g.b;
         let shown = (TOP_VALUES[b.type] || []).filter((r) => b.roles[r]).map((r) => b.roles[r]);
@@ -804,10 +841,13 @@
       }
       const ctl = this._controlHtml();
       const tab = ctl && this._tab === "ctl" ? "ctl" : "plant";
-      html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}">${ctl || ""}</div>`;
+      // read-only mode: the tab shows the states as they are, nothing can be changed
+      const ro = !!this._topo.read_only;
+      const ctlHtml = ro && ctl ? ctl.replace('<div class="tiles">', `<div class="tiles"><div class="rohint">${ICON_LOCK}${this._t("ro_mode")}</div>`) : ctl;
+      html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}${ro ? " ro" : ""}">${ctlHtml || ""}</div>`;
       html = html.replace('<div class="pg plant">', `<div class="pg plant ${tab === "plant" ? "" : "hide"}">`);
       html += `<div class="hdr"><h1>${esc(this._config.title || this._topo.title || "ETA")}<span class="beta">BETA</span></h1>
-        ${ctl ? `<div class="tabs"><button data-tab="plant" class="${tab === "plant" ? "act" : ""}">${this._t("tab_plant")}</button><button data-tab="ctl" class="${tab === "ctl" ? "act" : ""}">${this._t("tab_ctl")}</button></div>` : ""}
+        ${ctl ? `<div class="tabs"><button data-tab="plant" class="${tab === "plant" ? "act" : ""}">${this._t("tab_plant")}</button><button data-tab="ctl" class="${tab === "ctl" ? "act" : ""}">${this._t(ro ? "tab_ops" : "tab_ctl")}</button></div>` : ""}
         <span class="m" id="outside"></span></div>`;
       cv.innerHTML = html;
       cv.querySelectorAll(".tabs button").forEach((btn) => btn.addEventListener("click", () => {
@@ -818,6 +858,7 @@
       }));
       // on/off switches directly; switching off asks first, so nothing goes off by accident
       cv.querySelectorAll(".tg").forEach((el) => el.addEventListener("click", () => {
+        if (ro) return;
         const sw = el.dataset.sw;
         const want = !this._shownOn(sw);
         if (!want && !window.confirm(`${el.dataset.n} ${this._t("ask_off")}`)) return;
@@ -832,7 +873,7 @@
         if (b) this._openTimes(b);
       }));
       cv.querySelectorAll(".md").forEach((el) => el.addEventListener("click", () => {
-        if (el.classList.contains("act")) return;
+        if (ro || el.classList.contains("act")) return;
         // the other mode keys only update with the next poll: show the chosen one alone until then
         this._pending = this._pending || {};
         this._pending[el.closest(".tile").dataset.tile] = { md: el.dataset.md, until: Date.now() + 180000 };
@@ -1038,7 +1079,7 @@
           ${writable ? `<div class="ap">${t("apply")} <select id="ap">
             <option value="day">${t("only_day")}</option><option value="wd">${t("workdays")}</option>
             <option value="we">${t("weekend")}</option><option value="all">${t("all_days")}</option></select></div>`
-            : `<div class="hint">${t("ro")}</div>`}
+            : `<div class="hint">${t(this._topo.read_only ? "ro_mode" : "ro")}</div>`}
           <div class="msg"></div>
           <div class="bt"><button class="no">${t("cancel")}</button>${writable ? `<button class="ok">${t("save")}</button>` : ""}</div></div>`;
         dlg.querySelectorAll(".dy button").forEach((x) => x.addEventListener("click", () => { day = +x.dataset.d; render(); }));
@@ -1653,7 +1694,7 @@
   // texts of the card settings
   const EDIT_TEXTS = {
     de: {
-      settings: "Einstellungen", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
+      settings: "Einstellungen", entities: "Entitäten", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
       order: "Reihenfolge", order_text: "Reihenfolge der Anlagenteile von links nach rechts, z. B. wie am ETA-Terminal.", up: "nach links", down: "nach rechts", order_reset: "Automatisch",
       auto: "Automatisch", plant: "Anlage", language: "Sprache", lang_auto: "Automatisch (HA)", title: "Name der Anlage",
       store: "Lager", no_icons: "Keine Anlagenteile mit Icon-Auswahl erkannt.", loading: "Anlage wird geladen …",
@@ -1662,7 +1703,7 @@
       open_issue: "GitHub-Issue öffnen",
     },
     en: {
-      settings: "Settings", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
+      settings: "Settings", entities: "Entities", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
       order: "Order", order_text: "Order of the plant parts from left to right, e.g. as on the ETA terminal.", up: "move left", down: "move right", order_reset: "Automatic",
       auto: "Automatic", plant: "Plant", language: "Language", lang_auto: "Automatic (HA)", title: "Plant name",
       store: "Store", no_icons: "No plant parts with an icon choice detected.", loading: "Loading plant …",
@@ -1671,7 +1712,7 @@
       open_issue: "Open GitHub issue",
     },
     it: {
-      settings: "Impostazioni", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
+      settings: "Impostazioni", entities: "Entità", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
       order: "Ordine", order_text: "Ordine dei componenti da sinistra a destra, ad es. come sul terminale ETA.", up: "sposta a sinistra", down: "sposta a destra", order_reset: "Automatico",
       auto: "Automatico", plant: "Impianto", language: "Lingua", lang_auto: "Automatica (HA)", title: "Nome impianto",
       store: "Deposito", no_icons: "Nessun componente con selezione icona rilevato.", loading: "Caricamento impianto …",
@@ -2095,6 +2136,7 @@
       this._hass = hass;
       if (this._card) this._card.hass = hass;
       if (this._editor) this._editor.hass = hass;
+      if (this._entEditor) this._entEditor.hass = hass;
       if (this._menu) this._menu.hass = hass;
       this._init();
     }
@@ -2125,6 +2167,7 @@
         .sp{flex:1}
         .gear{background:none;border:0;color:var(--primary-text-color,#ddd);cursor:pointer;padding:8px;line-height:0;border-radius:50%}
         .gear:hover{background:rgba(127,127,127,.2)}
+        .gear[hidden]{display:none}
         .body{padding:0 12px 12px}
         .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
         .dlg>div{background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#ddd);border-radius:16px;
@@ -2134,19 +2177,115 @@
         .act button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
         .act .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
         .act .reset{background:#c62828;border-color:transparent;color:#fff}
+        .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
+        .dlg.wide eta-entity-editor{flex:1;min-height:0}
+        @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
+        .body.full{height:calc(100vh - 60px);display:flex;flex-direction:column;box-sizing:border-box}
+        .body.full eta-entity-editor{flex:1;min-height:0}
       </style>
-      <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span>${this._hass.user && this._hass.user.is_admin
-        ? `<button class="gear" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>` : ""}</div>
+      <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span>${this._hass.user && this._hass.user.is_admin && this._panel.config.mode !== "entities"
+        ? `${this._panel.config.editor_js_url ? `<button class="gear entities" title="${this._texts().entities}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg></button>` : ""}<button class="gear settings" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>` : ""}</div>
       <div class="body"></div>`;
       this._menu = this.shadowRoot.querySelector("ha-menu-button");
       this._menu.hass = this._hass;
       this._menu.narrow = this._narrow;
+      // own sidebar entry of the entity editor: the editor full screen instead of the card
+      if (this._panel.config.mode === "entities") {
+        this._mountEditor();
+        return;
+      }
+      this._createCard();
+      const gear = this.shadowRoot.querySelector(".settings");
+      if (gear) gear.addEventListener("click", () => this._openSettings());
+      const entities = this.shadowRoot.querySelector(".entities");
+      if (entities) entities.addEventListener("click", () => this._openEntities());
+    }
+
+    // (re)create the card; a new card loads the topology again
+    _createCard() {
+      const body = this.shadowRoot.querySelector(".body");
+      if (this._card) this._card.remove();
       this._card = document.createElement("eta-plant-card");
       this._card.setConfig(this._cfg);
       this._card.hass = this._hass;
-      this.shadowRoot.querySelector(".body").appendChild(this._card);
-      const gear = this.shadowRoot.querySelector(".gear");
-      if (gear) gear.addEventListener("click", () => this._openEditor());
+      // no settings or entity editor while the plant is still being set up
+      this._card.addEventListener("eta-setup", (ev) => {
+        this.shadowRoot.querySelectorAll(".bar .gear").forEach((b) => { b.hidden = ev.detail.pending; });
+      });
+      body.appendChild(this._card);
+    }
+
+    // entity editor as the page (own sidebar entry); recreated after saving or cancelling
+    async _mountEditor() {
+      const body = this.shadowRoot.querySelector(".body");
+      body.classList.add("full");
+      try {
+        if (!customElements.get("eta-entity-editor")) await import(this._panel.config.editor_js_url);
+      } catch (err) {
+        body.textContent = String(err && err.message ? err.message : err);
+        return;
+      }
+      if (this._entEditor) this._entEditor.remove();
+      const editor = document.createElement("eta-entity-editor");
+      editor.entryId = this._entry;
+      if (this._cfg && this._cfg.language) editor.language = this._cfg.language;
+      editor.hass = this._hass;
+      editor.addEventListener("editor-closed", () => this._mountEditor());
+      editor.addEventListener("editor-saved", (ev) => {
+        const result = ev.detail && ev.detail.result;
+        if (result && result.changed) this._refreshAfterReload(() => this._mountEditor());
+        else this._mountEditor();
+      });
+      this._entEditor = editor;
+      body.appendChild(editor);
+    }
+
+    // entity editor (admins): loaded on first use, served by the integration
+    async _openEntities() {
+      if (this._entitiesOpen) return;
+      this._entitiesOpen = true;
+      try {
+        if (!customElements.get("eta-entity-editor")) await import(this._panel.config.editor_js_url);
+      } catch (err) {
+        this._entitiesOpen = false;
+        window.alert(String(err && err.message ? err.message : err));
+        return;
+      }
+      const dlg = document.createElement("div");
+      dlg.className = "dlg wide";
+      dlg.innerHTML = "<div></div>";
+      const editor = document.createElement("eta-entity-editor");
+      editor.entryId = this._entry;
+      if (this._cfg && this._cfg.language) editor.language = this._cfg.language;
+      editor.hass = this._hass;
+      dlg.firstChild.appendChild(editor);
+      const close = () => { dlg.remove(); this._entitiesOpen = false; };
+      editor.addEventListener("editor-closed", close);
+      editor.addEventListener("editor-saved", (ev) => {
+        close();
+        const result = ev.detail && ev.detail.result;
+        if (result && result.changed) this._refreshAfterReload();
+      });
+      this.shadowRoot.appendChild(dlg);
+    }
+
+    // saving the entities reloads the config entry: show the new topology once it is loaded again
+    async _refreshAfterReload(done = () => this._createCard()) {
+      const deadline = Date.now() + 30000;
+      let seenReload = false;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 500));
+        let entries = [];
+        try {
+          entries = await this._hass.callWS({ type: "config_entries/get", domain: "eta_webservices" });
+        } catch (err) { break; }
+        const entry = entries.find((e) => e.entry_id === this._entry);
+        if (!entry) break;
+        if (entry.state !== "loaded") seenReload = true;
+        // the reload may already be over before the first poll
+        else if (seenReload || Date.now() > deadline - 28000) break;
+      }
+      done();
     }
 
     // settings texts in the card language (panel setting, else Home Assistant)
@@ -2155,7 +2294,7 @@
       return EDIT_TEXTS[langOf((this._cfg && this._cfg.language) || (h.locale && h.locale.language) || h.language)];
     }
 
-    _openEditor() {
+    _openSettings() {
       const saved = this._cfg;
       const T = this._texts();
       let draft = { ...saved };

@@ -30,13 +30,15 @@ Your ETA plant on a dashboard, like on the touch display: detected automatically
 | **Heating times** | **Card settings** |
 | ![Plant card: editing the heating times of a heating circuit](images/plant-card-times.png) | ![Plant card settings: name, language, icons and manually assigned values](images/plant-card-settings.png) |
 
+<img src="images/entity-editor.png" alt="Entity editor: menu tree of the terminal with search, presets and filters" width="560">
+
 ## Contents
 
 [Features](#features) · [Plant card](#plant-card) · [Prerequisites](#prerequisites) · [Installation](#installation) · [Moving from the previous repository](#moving-from-the-previous-repository) · [Updating the sensor list](#updating-the-list-of-sensors) · [Error events](#error-events) · [Writable sensors](#writable-sensors) · [Services](#custom-services) · [Energy Dashboard](#integrating-the-eta-unit-into-the-energy-dashboard) · [Plant data upload](#plant-data-upload) · [Troubleshooting](#troubleshooting)
 
 ## Features
 
-- **Automatic discovery** of every available endpoint on your ETA unit — in the background after setup, or with live values in the setup dialog so you can pick the ones you want.
+- **Automatic discovery** of every available endpoint on your ETA unit in the background after setup, with presets and an entity editor in the sidebar panel to pick the ones you want.
 - **Sensors** for all numeric values (temperatures, pressures, power, flow, counters, …).
 - **State sensors** for text states (e.g. `Ready`, `Heating`).
 - **Switches** for on/off parameters, detected language-independently.
@@ -54,10 +56,10 @@ Your ETA plant on a dashboard, like on the touch display: detected automatically
 The integration ships a dashboard card that shows the plant like the ETA touch display: storage, boiler, buffer, heating circuits and fresh water module with live values and animated pipes. No extra installation is needed; the card is loaded automatically.
 
 - **Add it:** edit a dashboard, add a card and pick **ETA Plant**. A panel view gives the best result.
-- **Sidebar:** alternatively, show the card as its own sidebar entry, no dashboard needed: `Configure` → **ETA Plant in the sidebar**. On by default. Admins change name, language and icons there via the gear; the sidebar shows the plant name.
-- **Detection:** the plant layout is detected automatically from the selected sensors. If a value is missing on the card, add the matching sensor in the integration options.
+- **Sidebar:** alternatively, show the card as its own sidebar entry, no dashboard needed: `Configure` → **ETA in the sidebar** → *Plant card*. On by default. Admins change name, language and icons there via the gear and the entities via the list button; the sidebar shows the plant name.
+- **Detection:** the plant layout is detected automatically from the selected sensors. If a value is missing on the card, select the matching value in the entity editor.
 - **Assign values manually:** if a value is still missing or wrong, pick the right entity per value in the card settings (from a list or by pasting the entity ID), rename, hide or add plant parts. **Reset everything** returns to the automatic detection.
-- **Control tab:** switch the boiler and heating circuits on or off and select heat, setback or time program. This needs the corresponding switches (e.g. *On/Off button*) to be selected in the integration options.
+- **Control tab:** switch the boiler and heating circuits on or off and select heat, setback or time program. This needs the corresponding switches (e.g. *On/Off button*) to be selected in the entity editor. In read-only mode the tab is called **Operation** and only shows the states.
 - **Heating times:** click the time bar of a heating circuit to edit its three time slots per day, for one day, Mon–Fri, Sat–Sun or all days. Needs ETA API 1.2 or newer and the time slots selected as writable sensors; otherwise they are read only.
 - **Live values:** values shown on the card are read every 10 seconds, all other entities at the normal update interval.
 - **Ash box:** fill level as a bar above the boiler (orange from 80 %, red from 100 % when ETA asks to empty it) and in the control tab with the expected emptying date.
@@ -123,14 +125,16 @@ Go to **Settings → Devices & Services → Add Integration**, search for **ETA 
 
 Enter a **name** for the unit, its host and port. The name becomes the start of the entity IDs and device names, e.g. `sensor.keller_kessel` and "ETA > Keller > Kessel".
 
-The integration then scans every endpoint of the unit once. On large systems (~800 entities) this takes **8–15 minutes**; normal operation later only polls the entities you selected.
+After the connection check, choose which entities the integration adds:
 
-- **Discover entities in the background** (default): the setup finishes right away, a notification shows the progress, and all entities found are added automatically. You can deselect entities later with `Configure`.
-- Turned off: the dialog waits for the scan and shows the counts per category, so you can pick exactly what you want:
+- **Preset**: *Recommended* (the values shown on the plant card, the default), *All* (every value found, several hundred entities on large systems) or *None* (pick them yourself afterwards).
+- **Read-only mode**: no writable entities, switches become binary sensors, and nothing is ever written to the terminal. The plant card shows the states in the **Operation** tab, without controls.
 
-  <img src="images/setup_choose_entities.png" alt="Choosing entities during setup" width="520">
+The setup then finishes right away, and the integration scans every endpoint of the unit once in the background. On large systems (~800 entities) this takes **8–15 minutes**; a notification shows the progress, and the plant card shows *Scanning and setting up the plant …* until it is done. Normal operation later only polls the entities you selected.
 
-After the scan, the integration reads the raw API answers once more in the background for the optional [plant data upload](#plant-data-upload); nothing is sent without pressing the button.
+To change the selection, open the **entity editor** (administrators only): the list button next to the gear in the plant card of the sidebar, or its own sidebar entry when the plant card is switched off. Both are set under `Configure` → **ETA in the sidebar** and on by default. The entity editor shows the menu tree of the terminal with a search, so you can tick single values or whole groups. Old sensor values in the tree are refreshed in the background when the editor is opened.
+
+After the scan, the integration stores the raw API answers for the optional [plant data upload](#plant-data-upload); nothing is sent without pressing the button.
 
 ## Moving from the Previous Repository
 
@@ -138,17 +142,21 @@ Coming from `Tidone/homeassistant_eta_integration`? Update it to version 1.4.3 f
 
 ## Updating the List of Sensors
 
-If the sensors on the ETA unit change (e.g. new hardware is added), you can refresh the list:
+If the sensors on the ETA unit change (e.g. new hardware is added), search the terminal again: open the entity editor (list button in the ETA sidebar panel) and press **Rediscover** at the bottom. The search runs in the background and takes a few minutes; the footer shows its progress, and the editor stays locked meanwhile. Afterwards the integration reloads and the editor shows the result:
 
-1. Go to `Settings → Devices & Services → ETA Heating`.
-2. Click the gear symbol (`Configure`).
-3. Choose one of the actions:
-   - **Update API & polling settings** — only changes the request limit and update interval.
-   - **Update selected entities** — refreshes the values of your selected entities without rediscovering.
-   - **Rediscover available entities and update selected entities** — performs a full rediscovery, then lets you review and adjust your selection.
-   - **Migrate to the name-based scheme (v2)** — for installations from before 2.0: changes entity IDs from `sensor.eta_<ip>_…` to `sensor.<name>_…`. History is kept; automations and dashboards that use entity IDs need to be adjusted.
-   - **ETA Plant in the sidebar** — shows or hides the [plant card](#plant-card) as its own sidebar entry.
-   - **Plant data upload** — shows the instance UUID, the deletion code and the last [upload](#plant-data-upload).
+- New values are added to the editor but not selected; tick the ones you want and save.
+- Values the terminal no longer offers are removed. Their entities stay in Home Assistant as *unavailable* until you delete them under Settings → Entities.
+- A selected value that moved to another category (e.g. from sensor to switch) stays selected in its new category.
+
+## Options
+
+`Settings → Devices & Services → ETA Heating` → gear symbol (`Configure`):
+
+- **Update API & polling settings** — changes the request limit and update interval.
+- **Decimal places of writable values** — only shown if writable values are selected; see [Writable Sensors](#writable-sensors).
+- **ETA in the sidebar** — two ticks: *Plant card* shows the [plant card](#plant-card) as its own sidebar entry, *Entity editor* adds the list button to it (or, without the plant card, the editor as its own sidebar entry).
+- **Plant data upload** — shows the instance UUID, the deletion code and the last [upload](#plant-data-upload).
+- **Migrate to the name-based scheme (v2)** — only for installations from before 2.0: changes entity IDs from `sensor.eta_<ip>_…` to `sensor.<name>_…`. History is kept; automations and dashboards that use entity IDs need to be adjusted.
 
 **Maximum parallel API requests** controls how many requests are sent at once. Higher values are faster but put more load on the unit and can cause timeouts on older devices.
 
@@ -205,9 +213,9 @@ Each event carries this data:
 
 ## Writable Sensors
 
-Parameters with a unit of `°C`, `kg` or `%` can be written back to the unit. After adding them via `Configure`, they appear on the ETA device page under **Configuration**.
+Parameters with a unit of `°C`, `kg` or `%` can be written back to the unit. After choosing them as *Writable* in the entity editor, they appear on the ETA device page under **Configuration**. Read-only mode turns all of this off.
 
-- The first time you open `Configure` after updating from a version without writable-sensor support, the step takes a while because the integration re-queries the list of valid values from the unit.
+- **Decimal places:** some writable values are sent and shown by the terminal without their decimal places. Choose the ones whose decimal places should be handled anyway under `Configure` → **Decimal places of writable values**.
 - **API v1.1 caveat:** v1.1 lacks the endpoints to query valid value ranges and to tell whether a sensor is writable at all. In compatibility mode the integration guesses the ranges and lists all sensors as potentially writable — you choose the ones that actually are.
 
 > **Caution:** setting a parameter to an invalid value can render your ETA unit unusable. The authors are not responsible for damage caused by writing wrong values.

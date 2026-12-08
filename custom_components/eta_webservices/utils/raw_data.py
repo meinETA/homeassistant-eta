@@ -1,9 +1,18 @@
-"""Collect the raw responses of all ETA API endpoints once per config entry.
+"""Collect the raw responses of all ETA API endpoints after every discovery.
 
 The data is stored in the Home Assistant store (one file per entry) as
 {"version": 1, "instance_uuid": ..., "collected_at": ..., "responses": {...}}.
 "responses" has the same format as the test fixture
 tests/fixtures/api_endpoint_data.json.
+
+Setup starts a collection if nothing is stored yet, or if the stored data are
+older than the last discovery (menu-tree store, entity_editor/menu_tree.py).
+Only the very first collection, and one started with the button, shows the
+upload notification.
+
+A discovery hands over the responses it has read (in memory, see
+async_keep_discovery_responses), so the collection after it only requests the
+missing endpoints. After a restart in between, it requests all of them.
 """
 
 from __future__ import annotations
@@ -15,7 +24,7 @@ from typing import Any
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -24,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from ..api import EtaAPI  # noqa: TID252
 from ..const import DOMAIN, INSTANCE_UUID  # noqa: TID252
+from ..entity_editor.menu_tree import async_load_menu_tree  # noqa: TID252
 from .utils import create_device_info
 
 STORAGE_VERSION = 1
@@ -36,6 +46,8 @@ RAW_DATA_MAX_PARALLEL_REQUESTS = 2
 # hass.data key of the running collection tasks, by config entry id.
 # this must be a global key in case of multiple config entries
 _TASKS_KEY = f"{DOMAIN}_raw_data_tasks"
+# hass.data key of the responses handed over by the last discovery, by entry id
+_DISCOVERY_RESPONSES_KEY = f"{DOMAIN}_raw_data_discovery_responses"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,6 +69,24 @@ def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
 
 def _running_tasks(hass: HomeAssistant) -> dict[str, asyncio.Task[None]]:
     return hass.data.setdefault(_TASKS_KEY, {})
+
+
+@callback
+def async_keep_discovery_responses(
+    hass: HomeAssistant, entry_id: str, responses: dict[str, str]
+) -> None:
+    """Keep the responses of a finished discovery for the next collection."""
+    kept: dict[str, dict[str, str]] = hass.data.setdefault(_DISCOVERY_RESPONSES_KEY, {})
+    if responses:
+        kept[entry_id] = responses
+    else:
+        kept.pop(entry_id, None)
+
+
+def _pop_discovery_responses(
+    hass: HomeAssistant, entry_id: str
+) -> dict[str, str] | None:
+    return hass.data.get(_DISCOVERY_RESPONSES_KEY, {}).pop(entry_id, None)
 
 
 def _device_name(hass: HomeAssistant, config: dict[str, Any]) -> str:
@@ -87,15 +117,38 @@ def _text(texts: dict[str, str], key: str, **placeholders: Any) -> str:
         return _FALLBACK_TEXTS[key].format(**placeholders)
 
 
+def _outdated(stored: dict[str, Any], last_discovery: Any) -> bool:
+    """Return whether stored data are older than the last discovery.
+
+    An unknown discovery time never makes the data outdated.
+    """
+    discovered = (
+        dt_util.parse_datetime(last_discovery)
+        if isinstance(last_discovery, str)
+        else None
+    )
+    if discovered is None:
+        return False
+    collected_at = stored.get("collected_at")
+    collected = (
+        dt_util.parse_datetime(collected_at) if isinstance(collected_at, str) else None
+    )
+    return collected is None or collected < discovered
+
+
 async def async_start_raw_data_collection(
     hass: HomeAssistant,
     entry: ConfigEntry,
     config: dict[str, Any],
     force: bool = False,
 ) -> None:
-    """Start collecting the raw API data if it was not stored for this entry yet.
+    """Start collecting the raw API data if none or only outdated data are stored.
 
-    :param force: Collect the data again and overwrite the stored data
+    The first collection of an entry notifies the user; one after a later
+    discovery does not.
+
+    :param force: Collect the data again and overwrite the stored data (button,
+        always notifies)
     :raises HomeAssistantError: If force is set and a collection is already running
     """
     tasks = _running_tasks(hass)
@@ -108,13 +161,27 @@ async def async_start_raw_data_collection(
                 translation_placeholders={"name": entry.title},
             )
         return
-    if not force and await _store(hass, entry.entry_id).async_load() is not None:
-        return
+    # only after a discovery: the button reads everything fresh, and a skipped
+    # start means they are older than the stored data
+    known = _pop_discovery_responses(hass, entry.entry_id)
+    if force:
+        known = None
+    notify = True
+    if not force:
+        stored = await _store(hass, entry.entry_id).async_load()
+        if stored is not None:
+            tree = await async_load_menu_tree(hass, entry.entry_id) or {}
+            if not _outdated(stored, tree.get("last_discovery")):
+                return
+            _LOGGER.debug(
+                "Raw API data of %s are older than the last discovery", entry.title
+            )
+            notify = False
     # Cancelled by Home Assistant when the entry is unloaded; nothing is stored
     # then, so the collection runs again on the next setup.
     task = entry.async_create_background_task(
         hass,
-        _async_collect_raw_data(hass, entry, config),
+        _async_collect_raw_data(hass, entry, config, notify, known),
         f"{DOMAIN}_raw_data_{entry.entry_id}",
     )
     tasks[entry.entry_id] = task
@@ -126,9 +193,26 @@ async def async_start_raw_data_collection(
     task.add_done_callback(_forget_task)
 
 
+def async_cancel_raw_data_collection(hass: HomeAssistant, entry_id: str) -> None:
+    """Stop a running collection (a rediscovery starts); nothing is stored."""
+    task = _running_tasks(hass).pop(entry_id, None)
+    if task is not None and not task.done():
+        task.cancel()
+
+
 async def async_remove_raw_data(hass: HomeAssistant, entry_id: str) -> None:
     """Remove the stored raw API data of a deleted entry."""
+    _pop_discovery_responses(hass, entry_id)
     await _store(hass, entry_id).async_remove()
+
+
+async def async_get_raw_data_collected_at(
+    hass: HomeAssistant, entry_id: str
+) -> str | None:
+    """Return when the stored raw API data were collected (ISO), None if unknown."""
+    data = await _store(hass, entry_id).async_load()
+    collected_at = (data or {}).get("collected_at")
+    return collected_at if isinstance(collected_at, str) else None
 
 
 async def async_get_raw_data(hass: HomeAssistant, entry: ConfigEntry) -> dict | None:
@@ -143,9 +227,16 @@ async def async_get_raw_data(hass: HomeAssistant, entry: ConfigEntry) -> dict | 
 
 
 async def _async_collect_raw_data(
-    hass: HomeAssistant, entry: ConfigEntry, config: dict[str, Any]
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    config: dict[str, Any],
+    notify: bool = True,
+    known: dict[str, str] | None = None,
 ) -> None:
-    """Request all endpoints, store the responses and notify the user."""
+    """Request all endpoints, store the responses and notify the user if asked.
+
+    :param known: Responses of the discovery before; only the others are requested
+    """
     name = entry.title
     texts = await translation.async_get_translations(
         hass, hass.config.language, "exceptions", {DOMAIN}
@@ -164,7 +255,7 @@ async def _async_collect_raw_data(
     _LOGGER.info("Starting raw API data collection for %s", name)
     try:
         responses = await eta_client.get_all_raw_responses(
-            progress_callback=_on_progress
+            progress_callback=_on_progress, known=known
         )
     except asyncio.CancelledError:
         _LOGGER.info(
@@ -193,6 +284,8 @@ async def _async_collect_raw_data(
         "Raw API data collection for %s finished: %d responses stored", name, count
     )
 
+    if not notify:
+        return
     persistent_notification.async_create(
         hass,
         _text(texts, "raw_data_finished", devicename=_device_name(hass, config)),

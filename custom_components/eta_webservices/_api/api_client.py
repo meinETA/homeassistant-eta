@@ -7,9 +7,28 @@ import logging
 from aiohttp import ClientSession
 import xmltodict
 
-from .types import FLOAT_SENSOR_UNITS, ETAError
+from homeassistant.exceptions import HomeAssistantError
+
+from ..const import DOMAIN  # noqa: TID252
+from .types import FLOAT_SENSOR_UNITS, ETAError, MenuNode
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class EtaReadOnlyError(HomeAssistantError):
+    """A write to the terminal was refused because read-only mode is on."""
+
+    def __init__(self) -> None:
+        """Create the error with its translated message.
+
+        The English text is the fallback for str() outside Home Assistant's
+        event loop (logs, tests); the UI still shows the translation.
+        """
+        super().__init__(
+            "Read-only mode is on: writing to the ETA terminal is disabled.",
+            translation_domain=DOMAIN,
+            translation_key="read_only_mode",
+        )
 
 
 class APIClient:
@@ -22,13 +41,16 @@ class APIClient:
         port: int,
         max_concurrent_requests: int = 5,
         request_semaphore: asyncio.Semaphore | None = None,
+        read_only: bool = False,
     ) -> None:
         """Initialize HTTP client.
 
         :param session: aiohttp ClientSession for HTTP requests
         :param host: Hostname or IP address of the ETA device
         :param port: Port number of the ETA API
+        :param read_only: refuse every POST request (read-only mode)
         """
+        self.read_only = read_only
         self._session = session
         self._host = host
         self._port = int(port)
@@ -37,6 +59,11 @@ class APIClient:
             self._max_concurrent_requests
         )
         self._num_duplicates = 0
+        # tree of the menu read by the last get_sensors_dict() call
+        self.menu_tree: list[MenuNode] = []
+        # set during a discovery: every response text read by get_text(), by
+        # path (like /user/var//120/1/123), for the raw data collection
+        self.raw_responses: dict[str, str] | None = None
 
     def _build_uri(self, suffix: str) -> str:
         """Build full URI from suffix."""
@@ -47,8 +74,22 @@ class APIClient:
         async with self._request_semaphore:
             return await self._session.get(self._build_uri(suffix))
 
+    async def get_text(self, suffix: str) -> str:
+        """Execute a GET request and return the response text.
+
+        The text is recorded in self.raw_responses if that is set, error
+        answers of the terminal included.
+        """
+        response = await self.get_request(suffix)
+        text = await response.text()
+        if self.raw_responses is not None:
+            self.raw_responses[suffix] = text
+        return text
+
     async def post_request(self, suffix: str, data: dict):
-        """Execute POST request."""
+        """Execute POST request; raises EtaReadOnlyError in read-only mode."""
+        if self.read_only:
+            raise EtaReadOnlyError
         async with self._request_semaphore:
             return await self._session.post(self._build_uri(suffix), data=data)
 
@@ -80,14 +121,7 @@ class APIClient:
 
     async def get_menu(self):
         """Request the menu from the ETA API."""
-        data = await self.get_request("/user/menu")
-        text = await data.text()
-        return xmltodict.parse(text)
-
-    async def _get_raw_sensor_dict(self):
-        """Get raw sensor dictionary from menu."""
-        data = await self.get_menu()
-        return data["eta"]["menu"]["fub"]
+        return xmltodict.parse(await self.get_text("/user/menu"))
 
     def extract_uris(self, menu: dict) -> list[str]:
         """Return all unique URIs of a parsed menu, in the order of the menu.
@@ -99,11 +133,44 @@ class APIClient:
         self._evaluate_xml_dict(menu["eta"]["menu"]["fub"], uri_dict)
         return list(dict.fromkeys(uri for uris in uri_dict.values() for uri in uris))
 
+    @staticmethod
+    def build_menu_tree(menu: dict) -> list[MenuNode]:
+        """Return the menu as a tree of nodes, one root node per fub.
+
+        Keeps the menu order and duplicated nodes (the same URI under several
+        parents). Only groups get a "children" list.
+
+        :param menu: Menu as returned by get_menu()
+        :return: List of root nodes
+        """
+
+        def as_list(value) -> list:
+            # xmltodict returns a single child as a dict instead of a list
+            if value is None:
+                return []
+            return value if isinstance(value, list) else [value]
+
+        def to_node(element: dict) -> MenuNode:
+            node = MenuNode(uri=element["@uri"], name=element["@name"])
+            children = [to_node(child) for child in as_list(element.get("object"))]
+            if children:
+                node["children"] = children
+            return node
+
+        root = menu["eta"]["menu"]
+        if not isinstance(root, dict):
+            return []
+        return [to_node(fub) for fub in as_list(root.get("fub"))]
+
     async def get_sensors_dict(self):
-        """Get flattened sensor dictionary with URIs."""
-        raw_dict = await self._get_raw_sensor_dict()
+        """Get flattened sensor dictionary with URIs.
+
+        The tree of the menu that was read is kept in self.menu_tree.
+        """
+        menu = await self.get_menu()
+        self.menu_tree = self.build_menu_tree(menu)
         uri_dict = {}
-        self._evaluate_xml_dict(raw_dict, uri_dict)
+        self._evaluate_xml_dict(menu["eta"]["menu"]["fub"], uri_dict)
         return uri_dict
 
     def parse_data(
@@ -142,8 +209,7 @@ class APIClient:
         :param float_sensor_units: List of units for float parsing
         :return: Tuple of (value, unit, raw_dict)
         """
-        data = await self.get_request("/user/var/" + str(uri))
-        text = await data.text()
+        text = await self.get_text("/user/var/" + str(uri))
         data = xmltodict.parse(text)["eta"]["value"]
         value, unit = self.parse_data(data)
         return value, unit, data
@@ -159,8 +225,7 @@ class APIClient:
         :return: Parsed data as a Tuple[Value, Unit]
         :rtype: Tuple[Any,str]
         """
-        data = await self.get_request("/user/var/" + str(uri))
-        text = await data.text()
+        text = await self.get_text("/user/var/" + str(uri))
         data = xmltodict.parse(text)["eta"]["value"]
         return self.parse_data(
             data,

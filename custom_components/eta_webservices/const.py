@@ -21,20 +21,28 @@ STABLE_ID = "stable_id"
 
 FORCE_LEGACY_MODE = "force_legacy_mode"
 ENABLE_DEBUG_LOGGING = "enable_debug_logging"
-AUTO_SELECT_ALL_ENTITIES = "auto_select_all_entities"
 BACKGROUND_DISCOVERY = "background_discovery"
+# no writable entities (set in the entity editor; switches as binary sensors later)
+READ_ONLY = "read_only"
+# entities selected by the background discovery of a new entry (config flow)
+PRESET = "preset"
+PRESET_RECOMMENDED = "recommended"
+PRESET_ALL = "all"
+PRESET_NONE = "none"
+PRESETS = (PRESET_RECOMMENDED, PRESET_ALL, PRESET_NONE)
 INSTANCE_UUID = "instance_uuid"
 
 
 OPTIONS_UPDATE_ACTION = "options_update_action"
 OPTIONS_ACTION_PARALLEL_ONLY = "update_parallel_requests"
-OPTIONS_ACTION_UPDATE_SELECTED = "update_selected_entities"
-OPTIONS_ACTION_REDISCOVER_AND_UPDATE = "rediscover_and_update_entities"
+OPTIONS_ACTION_DECIMAL_PLACES = "decimal_places"
 OPTIONS_ACTION_RENAME_ENTITIES = "rename_entities_to_named_scheme"
 OPTIONS_ACTION_SIDEBAR = "sidebar_panel"
 OPTIONS_ACTION_PLANT_DATA = "plant_data_upload"
 # sidebar panel on/off (on unless switched off in the options)
 SIDEBAR_PANEL = "sidebar_panel"
+# own sidebar entry for the entity editor (admins only)
+SIDEBAR_EDITOR = "sidebar_editor"
 # Old stable id, staged by the opt-in migration; consumed once in async_setup_entry.
 RENAME_PENDING_FROM = "rename_pending_from"
 ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION = (

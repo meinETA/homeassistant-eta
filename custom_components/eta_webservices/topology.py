@@ -23,6 +23,7 @@ from homeassistant.helpers import (
 )
 
 from .const import (
+    BACKGROUND_DISCOVERY,
     CARD_LABEL_ID,
     CARD_LABEL_NAME,
     CHOSEN_FLOAT_SENSORS,
@@ -41,6 +42,7 @@ from .const import (
     TEXT_DICT,
     WRITABLE_DICT,
 )
+from .utils.read_only import is_read_only
 
 # Detection rules: object id -> block type ("1010*" = prefix) and, per block
 # type, [address below the object (segments 3..5), role]. Several addresses may
@@ -127,6 +129,25 @@ def parse_unique_id(
         return None
     node, obj, a, b, c = match.groups()
     return node, obj, f"{a}/{b}/{c}"
+
+
+def is_role_uri(uri: str) -> bool:
+    """Return whether the value at an ETA uri provides a role on the plant card.
+
+    The entity editor recommends these values. Same rules as build_blocks, but
+    on the node uri ("/node/object/a/b/c") instead of a unique_id.
+    """
+    match = _URI_RE.match(uri.strip("/").replace("/", "_"))
+    if not match:
+        return False
+    _node, obj, a, b, c = match.groups()
+    address = f"{a}/{b}/{c}"
+    block_type = block_type_for_object(obj)
+    if block_type is None:
+        return False
+    return address in _ROLE_INDEX.get(block_type, {}) or (
+        block_type == "buffer" and _BUFFER_SENSOR_RE.match(address) is not None
+    )
 
 
 @dataclass
@@ -473,6 +494,10 @@ def async_get_topology(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "instance_uuid": entry.data.get(INSTANCE_UUID) or "",
                 "plant": plant,
                 "blocks": [block.as_dict() for block in blocks],
+                # the card offers no controls then (nothing can be written)
+                "read_only": is_read_only(conf),
+                # first discovery still running: the card says so instead of "nothing detected"
+                "discovering": bool(entry.data.get(BACKGROUND_DISCOVERY)),
             }
         )
     return result

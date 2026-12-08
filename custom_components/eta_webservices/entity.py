@@ -21,6 +21,7 @@ from .const import (
 )
 from .coordinator import ETAErrorUpdateCoordinator
 from .utils import create_device_info
+from .utils.read_only import is_read_only
 
 _EntityT = TypeVar("_EntityT")
 
@@ -44,6 +45,8 @@ class EtaEntity(Entity):
             config.get(MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS)
         )
         self.request_semaphore = config.get(REQUEST_SEMAPHORE)
+        # writes fail in read-only mode (no writable entities exist then anyway)
+        self._read_only = is_read_only(config)
 
         # Extract the FUB from the friendly name, e.g. "ETA > Living Room" -> "ETA"
         fub_name = (
@@ -83,6 +86,7 @@ class EtaEntity(Entity):
             self.port,
             max_concurrent_requests=self.max_parallel_requests,
             request_semaphore=self.request_semaphore,
+            read_only=self._read_only,
         )
 
 

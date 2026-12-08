@@ -5,14 +5,14 @@ version detection and routing to the appropriate sensor discovery implementation
 """
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 import logging
 
 from aiohttp import ClientSession
 from packaging import version
 import xmltodict
 
-from ._api.api_client import APIClient
+from ._api.api_client import APIClient, EtaReadOnlyError
 from ._api.sensor_discovery_v11 import SensorDiscoveryV11
 from ._api.sensor_discovery_v12 import SensorDiscoveryV12
 
@@ -25,6 +25,7 @@ from ._api.types import (  # noqa: F401
     ETAError,
     ETAValidSwitchValues,
     ETAValidWritableValues,
+    MenuNode,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,6 +46,7 @@ class EtaAPI:
         port: int,
         max_concurrent_requests: int = 5,
         request_semaphore: asyncio.Semaphore | None = None,
+        read_only: bool = True,
     ) -> None:
         """Initialize the ETA API.
 
@@ -53,6 +55,9 @@ class EtaAPI:
         :param port: Port number of the ETA API
         :param max_concurrent_requests: Maximum number of concurrent API requests
         :param request_semaphore: asyncio.Semaphore to limit concurrent requests
+        :param read_only: make every write fail with EtaReadOnlyError. On by
+            default, so a caller that writes must pass read_only=False (or the
+            entry's mode) explicitly.
         """
         self._http = APIClient(
             session,
@@ -60,7 +65,13 @@ class EtaAPI:
             port,
             max_concurrent_requests=max_concurrent_requests,
             request_semaphore=request_semaphore,
+            read_only=read_only,
         )
+
+    def _raise_if_read_only(self) -> None:
+        """Refuse a write in read-only mode."""
+        if self._http.read_only:
+            raise EtaReadOnlyError
 
     async def get_all_sensors(
         self,
@@ -72,6 +83,8 @@ class EtaAPI:
         pending_dict: dict,
         progress_callback: Callable[[str, float | None], None] | None = None,
         stable_id: str | None = None,
+        menu_tree: list[MenuNode] | None = None,
+        raw_responses: dict[str, str] | None = None,
     ) -> bool:
         """Enumerate all possible sensors on the ETA API.
 
@@ -85,60 +98,69 @@ class EtaAPI:
         :param writable_dict: Dictionary which will be filled with all writable sensors
         :param pending_dict: Dictionary which will be filled with pending sensors (v1.2 only)
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
+        :param menu_tree: Optional list which will be filled with the menu tree the discovery was based on
+        :param raw_responses: Optional dict which will be filled with the raw text of every response read, by path (for get_all_raw_responses)
         :return: True if the new API version was used, false if the legacy discovery mode was used
         :rtype: boolean
         """
-        if progress_callback is not None:
-            progress_callback("Checking ETA API version", 0.01)
-
-        is_new_api = False
-        if not force_legacy_mode:
-            try:
-                # Avoid long "no progress" stalls before discovery starts.
-                is_new_api = await asyncio.wait_for(
-                    self.is_correct_api_version(), timeout=20
-                )
-            except TimeoutError:
-                _LOGGER.warning(
-                    "ETA API version check timed out after 20s, falling back to legacy discovery mode"
-                )
-                if progress_callback is not None:
-                    progress_callback(
-                        "API version check timed out, using compatibility discovery",
-                        0.03,
-                    )
-            except Exception:
-                _LOGGER.warning(
-                    "ETA API version check failed, falling back to legacy discovery mode",
-                    exc_info=True,
-                )
-                if progress_callback is not None:
-                    progress_callback(
-                        "API version check failed, using compatibility discovery",
-                        0.03,
-                    )
-
-        if is_new_api:
-            # New version with varinfo endpoint detected
+        # every response text read meanwhile goes to raw_responses
+        self._http.raw_responses = raw_responses
+        try:
             if progress_callback is not None:
-                progress_callback("Using ETA API v1.2 discovery mode", 0.05)
-            sensor_discovery = SensorDiscoveryV12(
-                self._http, progress_callback=progress_callback, stable_id=stable_id
-            )
-            await sensor_discovery.get_all_sensors(
-                float_dict, switches_dict, text_dict, writable_dict, pending_dict
-            )
-        else:
-            # varinfo not available -> fall back to compatibility mode
-            if progress_callback is not None:
-                progress_callback("Using ETA compatibility discovery mode", 0.05)
-            sensor_discovery = SensorDiscoveryV11(
-                self._http, progress_callback=progress_callback, stable_id=stable_id
-            )
-            await sensor_discovery.get_all_sensors(
-                float_dict, switches_dict, text_dict, writable_dict, pending_dict
-            )
-        return is_new_api
+                progress_callback("Checking ETA API version", 0.01)
+
+            is_new_api = False
+            if not force_legacy_mode:
+                try:
+                    # Avoid long "no progress" stalls before discovery starts.
+                    is_new_api = await asyncio.wait_for(
+                        self.is_correct_api_version(), timeout=20
+                    )
+                except TimeoutError:
+                    _LOGGER.warning(
+                        "ETA API version check timed out after 20s, falling back to legacy discovery mode"
+                    )
+                    if progress_callback is not None:
+                        progress_callback(
+                            "API version check timed out, using compatibility discovery",
+                            0.03,
+                        )
+                except Exception:
+                    _LOGGER.warning(
+                        "ETA API version check failed, falling back to legacy discovery mode",
+                        exc_info=True,
+                    )
+                    if progress_callback is not None:
+                        progress_callback(
+                            "API version check failed, using compatibility discovery",
+                            0.03,
+                        )
+
+            if is_new_api:
+                # New version with varinfo endpoint detected
+                if progress_callback is not None:
+                    progress_callback("Using ETA API v1.2 discovery mode", 0.05)
+                sensor_discovery = SensorDiscoveryV12(
+                    self._http, progress_callback=progress_callback, stable_id=stable_id
+                )
+                await sensor_discovery.get_all_sensors(
+                    float_dict, switches_dict, text_dict, writable_dict, pending_dict
+                )
+            else:
+                # varinfo not available -> fall back to compatibility mode
+                if progress_callback is not None:
+                    progress_callback("Using ETA compatibility discovery mode", 0.05)
+                sensor_discovery = SensorDiscoveryV11(
+                    self._http, progress_callback=progress_callback, stable_id=stable_id
+                )
+                await sensor_discovery.get_all_sensors(
+                    float_dict, switches_dict, text_dict, writable_dict, pending_dict
+                )
+            if menu_tree is not None:
+                menu_tree.extend(self._http.menu_tree)
+            return is_new_api
+        finally:
+            self._http.raw_responses = None
 
     async def does_endpoint_exists(self):
         """Returns true if the ETA API is accessible."""
@@ -154,8 +176,7 @@ class EtaAPI:
         :return: Version of the ETA API
         :rtype: Version
         """
-        data = await self._http.get_request("/user/api")
-        text = await data.text()
+        text = await self._http.get_text("/user/api")
         return version.parse(xmltodict.parse(text)["eta"]["api"]["@version"])
 
     async def is_correct_api_version(self):
@@ -198,6 +219,10 @@ class EtaAPI:
         """Request the menu from the ETA API, which includes links to all possible sensors."""
         return await self._http.get_menu()
 
+    async def get_menu_tree(self) -> list[MenuNode]:
+        """Request the menu from the ETA API and return it as a tree of nodes."""
+        return self._http.build_menu_tree(await self._http.get_menu())
+
     async def get_raw_response(self, suffix: str) -> str:
         """Request an API endpoint and return the raw response text.
 
@@ -205,12 +230,12 @@ class EtaAPI:
         :return: Raw (XML) response text
         :rtype: str
         """
-        response = await self._http.get_request(suffix)
-        return await response.text()
+        return await self._http.get_text(suffix)
 
     async def get_all_raw_responses(
         self,
         progress_callback: Callable[[str, float | None], None] | None = None,
+        known: Mapping[str, str] | None = None,
     ) -> dict[str, str]:
         """Request the menu and the varinfo and var endpoints of all its URIs.
 
@@ -218,20 +243,34 @@ class EtaAPI:
         cancelled, all queued and running requests are cancelled as well.
 
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
+        :param known: Responses already read, by path (like the raw_responses of a discovery); only the missing ones are requested
         :return: Mapping from the requested path (like /user/var//120/1/123) to the raw response text
         :rtype: Dict[str, str]
         """
-        menu_xml = await self.get_raw_response("/user/menu")
+        known = known or {}
+        # the menu of the discovery, so the URIs are the ones it read
+        menu_xml = known.get("/user/menu") or await self.get_raw_response("/user/menu")
         responses: dict[str, str] = {"/user/menu": menu_xml}
-        try:
-            responses["/user/api"] = await self.get_raw_response("/user/api")
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Failed to get raw response for /user/api: %s", err)
+        if "/user/api" in known:
+            responses["/user/api"] = known["/user/api"]
+        else:
+            try:
+                responses["/user/api"] = await self.get_raw_response("/user/api")
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("Failed to get raw response for /user/api: %s", err)
 
         uris = self._http.extract_uris(xmltodict.parse(menu_xml))
-        suffixes = [
+        all_suffixes = [
             f"/user/{kind}/{uri}" for uri in uris for kind in ("varinfo", "var")
         ]
+        suffixes = [suffix for suffix in all_suffixes if suffix not in known]
+        if known:
+            _LOGGER.debug(
+                "%d of %d endpoints known from the discovery, requesting %d",
+                len(all_suffixes) - len(suffixes),
+                len(all_suffixes),
+                len(suffixes),
+            )
         total = len(suffixes)
         done = 0
         last_step = -1
@@ -261,11 +300,18 @@ class EtaAPI:
             await asyncio.gather(*tasks, return_exceptions=True)
             raise
 
+        fetched: dict[str, str] = {}
         for suffix, result in zip(suffixes, results, strict=True):
             if isinstance(result, BaseException):
                 _LOGGER.debug("Failed to get raw response for %s: %s", suffix, result)
             else:
-                responses[suffix] = result
+                fetched[suffix] = result
+        # in the order of the menu, as without known responses
+        for suffix in all_suffixes:
+            if suffix in known:
+                responses[suffix] = known[suffix]
+            elif suffix in fetched:
+                responses[suffix] = fetched[suffix]
         return responses
 
     async def get_errors(self):
@@ -315,7 +361,9 @@ class EtaAPI:
         :param state: Raw switch state value, like 1802
         :return: True on success, False on failure
         :rtype: boolean
+        :raises EtaReadOnlyError: in read-only mode
         """
+        self._raise_if_read_only()
         data = {"value": state}
         response = await self._http.post_request("/user/var/" + str(uri), data)
         text = await response.text()
@@ -347,7 +395,9 @@ class EtaAPI:
         :param end: Optional end time, used for some sensors
         :return: True on success, False on failure or error
         :rtype: boolean
+        :raises EtaReadOnlyError: in read-only mode
         """
+        self._raise_if_read_only()
         data = {}
         if value is not None:
             data["value"] = value

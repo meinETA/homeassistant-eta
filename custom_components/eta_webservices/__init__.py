@@ -56,6 +56,11 @@ from .coordinator import (
     ETAWritableUpdateCoordinator,
 )
 from .discovery import async_run_background_discovery, discovery_notification_id
+from .entity_editor.menu_tree import async_ensure_menu_tree, async_remove_menu_tree
+from .entity_editor.rediscovery import (
+    async_announce_result as async_announce_rediscovery_result,
+)
+from .entity_editor.websocket import async_setup_entity_editor
 from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_remove_snapshot,
@@ -72,6 +77,7 @@ from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
 from .utils.instance_uuid import create_new_instance_uuid
 from .utils.raw_data import async_remove_raw_data, async_start_raw_data_collection
+from .utils.read_only import apply_read_only, async_remove_mode_leftovers
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -240,8 +246,10 @@ async def async_setup(hass: core.HomeAssistant, config: ConfigType) -> bool:
     """Register the dashboard card and its topology API."""
     integration = await async_get_integration(hass, DOMAIN)
     await async_setup_card(hass, str(integration.version))
+    await async_setup_entity_editor(hass, str(integration.version))
     await async_setup_panels(hass)
     async_ensure_fast_label(hass)
+    await async_setup_services(hass)
     return True
 
 
@@ -289,6 +297,9 @@ async def async_setup_entry(
     ):
         config.setdefault(key, [])
     config.setdefault(FORCE_LEGACY_MODE, False)
+    # Read-only mode: no writable entities, and their values are not polled.
+    apply_read_only(config)
+    async_remove_mode_leftovers(hass, entry.entry_id, config)
 
     config[MAX_PARALLEL_REQUESTS] = int(
         config.get(MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS)
@@ -340,7 +351,6 @@ async def async_setup_entry(
         hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _labels_changed)
     )
 
-    await async_setup_services(hass, entry)
     async_update_panel(hass, entry)
 
     if entry.data.get(BACKGROUND_DISCOVERY):
@@ -352,9 +362,19 @@ async def async_setup_entry(
             name=f"{DOMAIN} endpoint discovery {entry.entry_id}",
         )
     else:
+        # Entries discovered before the menu tree was stored get it once now;
+        # it lives in its own store, so this never reloads the entry.
+        entry.async_create_background_task(
+            hass,
+            async_ensure_menu_tree(hass, entry, config),
+            name=f"{DOMAIN} menu tree {entry.entry_id}",
+        )
         # Runs after all entities have been discovered
         await async_start_raw_data_collection(hass, entry, config)
 
+    # a rediscovery from the entity editor reloaded the entry: the editor can
+    # load the new data now
+    async_announce_rediscovery_result(hass, entry)
     return True
 
 
@@ -578,7 +598,12 @@ async def async_unload_entry(
     if unload_ok:
         # Remove config entry from domain.
         hass.data[DOMAIN].pop(entry.entry_id)
-        async_remove_panel(hass, entry)
+        # Keep the sidebar entry over a reload (e.g. after saving the options
+        # or the entity editor): removing it makes the frontend jump to the
+        # default dashboard. Setup updates it again; deleting the entry
+        # removes it in async_remove_entry.
+        if entry.disabled_by is not None:
+            async_remove_panel(hass, entry)
 
     return unload_ok
 
@@ -586,9 +611,11 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: core.HomeAssistant, entry: config_entries.ConfigEntry
 ) -> None:
-    """Forget the sidebar settings, the raw API data and the upload token of a deleted entry."""
+    """Forget the sidebar settings, the raw API data, the menu tree and the upload token of a deleted entry."""
+    async_remove_panel(hass, entry)
     async_forget_entry(hass, entry.entry_id)
     await async_remove_raw_data(hass, entry.entry_id)
+    await async_remove_menu_tree(hass, entry.entry_id)
     await async_remove_upload_info(hass, entry.entry_id)
     persistent_notification.async_dismiss(
         hass, discovery_notification_id(entry.entry_id)

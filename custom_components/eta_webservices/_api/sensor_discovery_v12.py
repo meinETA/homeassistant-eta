@@ -423,8 +423,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
 
     async def _fetch_varinfo_raw(self, fub: str, uri: str) -> dict:
         """Fetch raw varinfo variable dict from API. Raises on network error or error node."""
-        data = await self._http.get_request("/user/varinfo/" + str(uri))
-        text = await data.text()
+        text = await self._http.get_text("/user/varinfo/" + str(uri))
         parsed = xmltodict.parse(text)["eta"]
         if "error" in parsed:
             raise ValueError(f"varinfo returned error for {uri}: {parsed['error']}")

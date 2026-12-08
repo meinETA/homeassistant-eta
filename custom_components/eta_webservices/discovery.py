@@ -9,6 +9,8 @@ all platforms create the new entities.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass, field
 import logging
 import time
 from typing import Any
@@ -19,9 +21,9 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
-from .api import EtaAPI, ETAEndpoint
-from .config_flow import _sanitize_selected_entity_ids
+from .api import EtaAPI, ETAEndpoint, MenuNode
 from .const import (
     BACKGROUND_DISCOVERY,
     CHOSEN_FLOAT_SENSORS,
@@ -37,12 +39,19 @@ from .const import (
     MAX_PARALLEL_REQUESTS,
     PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
+    PRESET,
+    PRESET_ALL,
     REQUEST_SEMAPHORE,
     STABLE_ID,
     SWITCHES_DICT,
     TEXT_DICT,
     WRITABLE_DICT,
 )
+from .entity_editor.menu_tree import async_remove_menu_tree, async_save_menu_tree
+from .entity_editor.selection import CHOSEN_KEYS, preset_selection
+from .utils.progress import ProgressThrottle
+from .utils.raw_data import async_keep_discovery_responses
+from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,12 +73,11 @@ _DISCOVERY_RESULT_KEYS = (
 # Used if a translation is missing (the keys live in the "exceptions" category).
 _FALLBACK_TEXTS = {
     "discovery_title": "ETA: entity discovery",
-    "discovery_progress": (
-        "Searching for entities of {name}: {percent} %. They are added "
-        "automatically when the search is finished."
-    ),
+    "discovery_progress": "Searching for entities of {name}: {percent} %.",
     "discovery_finished": (
-        "Entity discovery for {name} finished: {count} entities were added."
+        "Entity discovery for {name} finished: {count} entities were added. "
+        "Choose which values become entities with the list button in the ETA "
+        "sidebar panel of {name}."
     ),
     "discovery_legacy_mode": (
         "The terminal does not support API v1.2, so the compatibility mode was used."
@@ -79,6 +87,68 @@ _FALLBACK_TEXTS = {
         "or reload of the integration. See the log for details."
     ),
 }
+
+
+@dataclass
+class DiscoveryResult:
+    """Endpoints, menu tree, raw API responses and end time of one discovery."""
+
+    dicts: dict[str, dict[str, ETAEndpoint]]
+    menu_tree: list[MenuNode] = field(default_factory=list)
+    is_new_api: bool = True
+    finished_at: str = ""
+    # raw response text by path, for the raw data collection afterwards
+    raw_responses: dict[str, str] = field(default_factory=dict)
+
+
+async def async_discover_endpoints(
+    hass: HomeAssistant,
+    config: dict[str, Any],
+    progress_callback: Callable[[str, float | None], None] | None = None,
+) -> DiscoveryResult:
+    """Discover all endpoints of the terminal (several minutes).
+
+    The coordinators skip their updates meanwhile (they would time out waiting
+    for the request semaphore, which is shared with them).
+    """
+    dicts: dict[str, dict[str, ETAEndpoint]] = {
+        key: {}
+        for key in (FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT, PENDING_DICT)
+    }
+    menu_tree: list[MenuNode] = []
+    raw_responses: dict[str, str] = {}
+    eta_client = EtaAPI(
+        async_get_clientsession(hass),
+        config[CONF_HOST],
+        config[CONF_PORT],
+        max_concurrent_requests=config.get(
+            MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS
+        ),
+        request_semaphore=config.get(REQUEST_SEMAPHORE),
+    )
+    config[PAUSE_COORDINATORS_START_TIMESTAMP] = time.time()
+    try:
+        is_new_api = await eta_client.get_all_sensors(
+            config.get(FORCE_LEGACY_MODE, False),
+            dicts[FLOAT_DICT],
+            dicts[SWITCHES_DICT],
+            dicts[TEXT_DICT],
+            dicts[WRITABLE_DICT],
+            dicts[PENDING_DICT],
+            progress_callback=progress_callback,
+            stable_id=config.get(STABLE_ID),
+            menu_tree=menu_tree,
+            raw_responses=raw_responses,
+        )
+    finally:
+        config[PAUSE_COORDINATORS_START_TIMESTAMP] = None
+    return DiscoveryResult(
+        dicts=dicts,
+        menu_tree=menu_tree,
+        is_new_api=bool(is_new_api),
+        finished_at=dt_util.utcnow().isoformat(),
+        raw_responses=raw_responses,
+    )
 
 
 def discovery_notification_id(entry_id: str) -> str:
@@ -120,38 +190,15 @@ async def async_run_background_discovery(
             hass, message, title=title, notification_id=notification_id
         )
 
-    last_progress_step = -1
+    @callback
+    def _report(percent: int) -> None:
+        _notify(_text(texts, "discovery_progress", name=name, percent=percent))
 
     @callback
     def _on_progress(message: str, progress: float | None) -> None:
-        nonlocal last_progress_step
         _LOGGER.debug("Background discovery progress: %s", message)
-        if progress is None:
-            return
-        # Update the notification in steps of 10 %, not on every callback.
-        progress_step = int(progress * 10)
-        if progress_step <= last_progress_step:
-            return
-        last_progress_step = progress_step
-        _notify(
-            _text(texts, "discovery_progress", name=name, percent=progress_step * 10)
-        )
-
-    float_dict: dict[str, ETAEndpoint] = {}
-    switches_dict: dict[str, ETAEndpoint] = {}
-    text_dict: dict[str, ETAEndpoint] = {}
-    writable_dict: dict[str, ETAEndpoint] = {}
-    pending_dict: dict[str, ETAEndpoint] = {}
-
-    eta_client = EtaAPI(
-        async_get_clientsession(hass),
-        config[CONF_HOST],
-        config[CONF_PORT],
-        max_concurrent_requests=config.get(
-            MAX_PARALLEL_REQUESTS, DEFAULT_MAX_PARALLEL_REQUESTS
-        ),
-        request_semaphore=config.get(REQUEST_SEMAPHORE),
-    )
+        # the notification follows at most every PROGRESS_INTERVAL seconds
+        throttle.update(progress)
 
     # The config flow used to raise the log level while it discovered the
     # endpoints; do the same here, because the flow is already finished.
@@ -161,23 +208,12 @@ async def async_run_background_discovery(
         old_log_level = package_logger.level
         package_logger.setLevel(logging.DEBUG)
 
-    # Let the coordinators skip their updates (same as the options flow
-    # rediscovery), so they do not time out waiting for the request semaphore.
-    config[PAUSE_COORDINATORS_START_TIMESTAMP] = time.time()
-    _on_progress("Starting background discovery", 0.0)
+    _report(0)
+    throttle = ProgressThrottle(hass, _report)
     _LOGGER.info("Starting background endpoint discovery for %s", name)
 
     try:
-        is_new_api = await eta_client.get_all_sensors(
-            config.get(FORCE_LEGACY_MODE, False),
-            float_dict,
-            switches_dict,
-            text_dict,
-            writable_dict,
-            pending_dict,
-            progress_callback=_on_progress,
-            stable_id=config.get(STABLE_ID),
-        )
+        result = await async_discover_endpoints(hass, config, _on_progress)
     except asyncio.CancelledError:
         _LOGGER.info(
             "Background endpoint discovery for %s cancelled, it is retried on the next setup",
@@ -190,25 +226,23 @@ async def async_run_background_discovery(
         _notify(_text(texts, "discovery_failed", name=name))
         return
     finally:
-        config[PAUSE_COORDINATORS_START_TIMESTAMP] = None
+        throttle.close()
         if old_log_level is not None and package_logger is not None:
             package_logger.setLevel(old_log_level)
 
-    # Select everything that was found (like "auto select all entities").
-    chosen = _sanitize_selected_entity_ids(
-        list(float_dict),
-        list(switches_dict),
-        list(text_dict),
-        list(writable_dict),
-        list(pending_dict),
+    dicts = result.dicts
+    menu_tree = result.menu_tree
+    # Select by the preset chosen in the config flow; entries created before
+    # the presets existed select everything, as they always did.
+    chosen_lists = preset_selection(
+        dicts,
+        config.get(PRESET, PRESET_ALL),
+        is_read_only(config),
     )
+    chosen = [chosen_lists[key] for key in CHOSEN_KEYS]
     new_data = {
         **entry.data,
-        FLOAT_DICT: float_dict,
-        SWITCHES_DICT: switches_dict,
-        TEXT_DICT: text_dict,
-        WRITABLE_DICT: writable_dict,
-        PENDING_DICT: pending_dict,
+        **dicts,
         CHOSEN_FLOAT_SENSORS: chosen[0],
         CHOSEN_SWITCHES: chosen[1],
         CHOSEN_TEXT_SENSORS: chosen[2],
@@ -216,6 +250,7 @@ async def async_run_background_discovery(
         CHOSEN_PENDING_SENSORS: chosen[4],
     }
     new_data.pop(BACKGROUND_DISCOVERY, None)
+    new_data.pop(PRESET, None)
     new_options = {
         key: value
         for key, value in entry.options.items()
@@ -227,10 +262,26 @@ async def async_run_background_discovery(
         "Background endpoint discovery for %s finished: %d entities found", name, count
     )
     message = _text(texts, "discovery_finished", name=name, count=count)
-    if not is_new_api:
+    if not result.is_new_api:
         message += "\n\n" + _text(texts, "discovery_legacy_mode")
     _notify(message)
 
+    # The tree has its own store, so saving it does not reload the entry. It
+    # must happen before the entry update below, which cancels this task.
+    try:
+        if menu_tree:
+            await async_save_menu_tree(
+                hass, entry.entry_id, menu_tree, last_discovery=result.finished_at
+            )
+        else:
+            # never keep a tree that does not belong to the new data; the next
+            # setup builds it again
+            await async_remove_menu_tree(hass, entry.entry_id)
+    except Exception:
+        _LOGGER.exception("Storing the menu tree of %s failed", name)
+
+    # the raw data collection after the reload only reads what is missing
+    async_keep_discovery_responses(hass, entry.entry_id, result.raw_responses)
     # Must be the last statement: the update listener reloads the entry, which
     # cancels this task. Nothing is awaited afterwards, so that is harmless.
     hass.config_entries.async_update_entry(entry, data=new_data, options=new_options)
