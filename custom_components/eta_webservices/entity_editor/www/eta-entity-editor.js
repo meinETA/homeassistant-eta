@@ -714,7 +714,8 @@
       const T = this._t();
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
         <div class="head">
-          <h2>${T.title}<span class="ro-badge" title="${esc(T.read_only)}"${this._readOnly ? "" : " hidden"}>${ICON_LOCK}${T.read_only_short}</span></h2>
+          <div class="titlebar"><h2>${T.title}</h2>
+            <label class="ro-sw" title="${esc(T.read_only_hint)}"><input type="checkbox" class="ro-cb"${this._readOnly ? " checked" : ""}>${ICON_LOCK}${T.read_only_short}</label></div>
           ${this._staleCount ? `<div class="stale" role="alert">${esc(T.stale(this._staleCount))}</div>` : ""}
           <p class="intro">${T.intro}</p>
           <div class="tools">
@@ -735,7 +736,6 @@
         </div>
         <div class="tree" role="tree"></div>
         <div class="foot">
-          <label class="ro-sw" title="${esc(T.read_only_hint)}"><input type="checkbox" class="ro-cb"${this._readOnly ? " checked" : ""}>${ICON_LOCK}${T.read_only_short}</label>
           <span class="diff"></span>
           <span class="sp"></span>
           <span class="times" aria-live="polite">
@@ -930,7 +930,6 @@
 
       // toolbar state
       root.querySelector(".ro-cb").checked = this._readOnly;
-      root.querySelector(".ro-badge").hidden = !this._readOnly;
       root.querySelectorAll("[data-fkind]").forEach((b) => {
         b.classList.toggle("on", this._f.kinds.has(b.dataset.fkind));
         b.hidden = this._readOnly && WRITABLE.has(b.dataset.fkind);
@@ -991,17 +990,16 @@
     .head{padding:0 0 8px;border-bottom:1px solid var(--divider-color,#3a3a3a)}
     h2{margin:0 0 4px;font-size:20px;font-weight:500}
     .intro{margin:0 0 12px;color:var(--secondary-text-color,#9b9b9b);font-size:13px}
-    .ro-badge{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 8px;border-radius:6px;vertical-align:middle;
-      font-size:12px;font-weight:500;color:var(--warning-color,#ffa600);background:rgba(255,166,0,.15)}
-    .ro-badge svg{width:13px;height:13px}
-    .ro-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--secondary-text-color,#9b9b9b);cursor:pointer;margin-right:8px}
+    .titlebar{display:flex;align-items:center;gap:12px;margin:0 0 4px}.titlebar h2{margin:0;flex:1}
+    .ro-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--secondary-text-color,#9b9b9b);cursor:pointer}
     .ro-sw svg{width:15px;height:15px}
     .ro-sw input{appearance:none;-webkit-appearance:none;width:30px;height:16px;margin:0;border-radius:8px;flex:none;cursor:pointer;position:relative;
       background:var(--divider-color,#4a4a4a);transition:background .15s}
     .ro-sw input::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
     .ro-sw input:checked{background:var(--primary-color,#03a9f4)}
     .ro-sw input:checked::after{left:16px}
-    .ro-sw:has(input:checked){color:var(--primary-text-color,#e1e1e1)}
+    .ro-sw:has(input:checked){color:var(--warning-color,#ffa600);font-weight:500}
+    .ro-sw:has(input:checked) input{background:var(--warning-color,#ffa600)}
     .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
     .search{flex:1 1 260px;display:flex;align-items:center;gap:6px;padding:0 10px;height:38px;border-radius:8px;
       background:var(--secondary-background-color,#2a2a2a);border:1px solid var(--divider-color,#3a3a3a)}
