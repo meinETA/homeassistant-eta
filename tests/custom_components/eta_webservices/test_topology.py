@@ -129,6 +129,29 @@ def test_heating_circuit_control_roles():
     }
 
 
+def test_temperature_slider_prefers_writable_twin():
+    """The temperature slider is a role; its writable number twin wins."""
+    rows = [
+        (f"eta_{STABLE}_264_10101_0_0_12240", "sensor.hk_slider", None),
+        (f"eta_{STABLE}_264_10101_0_0_12240_writable", "number.hk_slider", None),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].roles == {"shift": "number.hk_slider"}
+
+
+def test_boiler_power_prefers_measured_then_target():
+    """Boiler power: measured value first, then target, then requested power."""
+    rows = [
+        (f"eta_{STABLE}_264_10891_0_0_12077", "sensor.requested", None),
+        (f"eta_{STABLE}_264_10891_0_0_13957", "sensor.target", None),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].roles["power"] == "sensor.target"
+    rows.append((f"eta_{STABLE}_264_10891_0_0_12320", "sensor.measured", None))
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].roles["power"] == "sensor.measured"
+
+
 def test_buffer_with_four_sensors():
     """All numbered buffer sensors get a sensor_<n> role in top-down order."""
     rows = [

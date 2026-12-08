@@ -156,7 +156,8 @@ def ws_panel_get(
     connection.send_result(msg["id"], stored.get("card", {}))
 
 
-# card settings the gear may store: name, language, icons, manual values and order
+# card settings the gear may store: name, language, icons, manual values, order and the
+# values shown on the plant page
 _CARD_KEYS = (
     "title",
     "language",
@@ -166,6 +167,7 @@ _CARD_KEYS = (
     "hidden",
     "extra",
     "order",
+    "top",
 )
 
 
