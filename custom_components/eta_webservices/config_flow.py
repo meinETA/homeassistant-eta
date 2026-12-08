@@ -626,7 +626,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
         if entry.data.get(CONF_NAME):
             return self.async_abort(reason="already_named_scheme")
 
-        if user_input is not None and self._discovery_busy():
+        if user_input is not None and rediscovery_running(self.hass, self.handler):
             # a (re)discovery started meanwhile: saving would reload the entry and cancel it
             return self.async_abort(reason="discovery_running")
         if user_input is not None:
