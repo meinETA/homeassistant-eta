@@ -244,7 +244,7 @@
       fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
       source_1: "Erzeuger 1", source_2: "Erzeuger 2",
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
-      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung",
+      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
       no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
       times: "Heizzeiten", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
@@ -266,7 +266,7 @@
       fwm: "Fresh water", dhw: "Hot water", solar: "Solar", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
       source_1: "Source 1", source_2: "Source 2",
       external_demand: "Ext. demand", external_heat: "External heat",
-      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control",
+      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", ro_mode: "Read-only mode: no controls available.",
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
       no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
       times: "Heating times", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
@@ -288,7 +288,7 @@
       fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
       source_1: "Generatore 1", source_2: "Generatore 2",
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
-      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo",
+      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
       no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
       times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
@@ -569,6 +569,10 @@
   .tabs button.act{color:#1a1a1a;background:linear-gradient(90deg,#ffd31a,#ffc000);border-color:#ffc000}
   .pg{position:absolute;left:0;top:0;right:0;bottom:0}
   .pg.hide{display:none}
+  .pg.ctl.ro .tg,.pg.ctl.ro .md{pointer-events:none;cursor:default}
+  .pg.ctl.ro .tg{opacity:.7}
+  .rohint{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:18px;color:#aaa;margin:-12px 0 2px}
+  .rohint svg{width:20px;height:20px}
   .tiles{position:absolute;left:0;right:0;top:64px;bottom:0;padding:30px 28px;display:flex;flex-wrap:wrap;
     gap:26px;align-content:flex-start;overflow-y:auto}
   .tile{width:490px;box-sizing:border-box;background:#1b1b1b;border:1px solid #3b3b3b;border-radius:14px;padding:18px 20px;
@@ -630,6 +634,7 @@
   const langOf = (l) => ["de", "it"].find((x) => String(l || "").startsWith(x)) || "en";
   // inline text in the card language (Italian falls back to English)
   const tx = (lang, de, en, it) => (lang === "de" ? de : lang === "it" && it !== undefined ? it : en);
+  const ICON_LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   class EtaPlantCard extends HTMLElement {
@@ -830,10 +835,13 @@
       }
       const ctl = this._controlHtml();
       const tab = ctl && this._tab === "ctl" ? "ctl" : "plant";
-      html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}">${ctl || ""}</div>`;
+      // read-only mode: the tab shows the states as they are, nothing can be changed
+      const ro = !!this._topo.read_only;
+      const ctlHtml = ro && ctl ? ctl.replace('<div class="tiles">', `<div class="tiles"><div class="rohint">${ICON_LOCK}${this._t("ro_mode")}</div>`) : ctl;
+      html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}${ro ? " ro" : ""}">${ctlHtml || ""}</div>`;
       html = html.replace('<div class="pg plant">', `<div class="pg plant ${tab === "plant" ? "" : "hide"}">`);
       html += `<div class="hdr"><h1>${esc(this._config.title || this._topo.title || "ETA")}<span class="beta">BETA</span></h1>
-        ${ctl ? `<div class="tabs"><button data-tab="plant" class="${tab === "plant" ? "act" : ""}">${this._t("tab_plant")}</button><button data-tab="ctl" class="${tab === "ctl" ? "act" : ""}">${this._t("tab_ctl")}</button></div>` : ""}
+        ${ctl ? `<div class="tabs"><button data-tab="plant" class="${tab === "plant" ? "act" : ""}">${this._t("tab_plant")}</button><button data-tab="ctl" class="${tab === "ctl" ? "act" : ""}">${this._t(ro ? "tab_ops" : "tab_ctl")}</button></div>` : ""}
         <span class="m" id="outside"></span></div>`;
       cv.innerHTML = html;
       cv.querySelectorAll(".tabs button").forEach((btn) => btn.addEventListener("click", () => {
@@ -844,6 +852,7 @@
       }));
       // on/off switches directly; switching off asks first, so nothing goes off by accident
       cv.querySelectorAll(".tg").forEach((el) => el.addEventListener("click", () => {
+        if (ro) return;
         const sw = el.dataset.sw;
         const want = !this._shownOn(sw);
         if (!want && !window.confirm(`${el.dataset.n} ${this._t("ask_off")}`)) return;
@@ -858,7 +867,7 @@
         if (b) this._openTimes(b);
       }));
       cv.querySelectorAll(".md").forEach((el) => el.addEventListener("click", () => {
-        if (el.classList.contains("act")) return;
+        if (ro || el.classList.contains("act")) return;
         // the other mode keys only update with the next poll: show the chosen one alone until then
         this._pending = this._pending || {};
         this._pending[el.closest(".tile").dataset.tile] = { md: el.dataset.md, until: Date.now() + 180000 };
@@ -939,8 +948,6 @@
 
     // second tab: boiler / heating circuit control via the integration's switches
     _controlHtml() {
-      // read-only mode: switches are binary sensors and nothing can be written
-      if (this._topo.read_only) return null;
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
       const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower);
@@ -1066,7 +1073,7 @@
           ${writable ? `<div class="ap">${t("apply")} <select id="ap">
             <option value="day">${t("only_day")}</option><option value="wd">${t("workdays")}</option>
             <option value="we">${t("weekend")}</option><option value="all">${t("all_days")}</option></select></div>`
-            : `<div class="hint">${t("ro")}</div>`}
+            : `<div class="hint">${t(this._topo.read_only ? "ro_mode" : "ro")}</div>`}
           <div class="msg"></div>
           <div class="bt"><button class="no">${t("cancel")}</button>${writable ? `<button class="ok">${t("save")}</button>` : ""}</div></div>`;
         dlg.querySelectorAll(".dy button").forEach((x) => x.addEventListener("click", () => { day = +x.dataset.d; render(); }));
