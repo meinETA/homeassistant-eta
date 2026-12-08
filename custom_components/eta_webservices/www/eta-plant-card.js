@@ -256,7 +256,7 @@
       in_days: (n) => `leeren in ca. ${n} ${n === 1 ? "Tag" : "Tagen"}`,
       in_weeks: (n) => `leeren in ca. ${n} Wochen`, in_months: (n) => `leeren in ca. ${n} Monaten`,
       not_selected: "nicht ausgewählt",
-      setup: "Anlage wird eingerichtet",
+      setup: "Anlage wird gescannt und eingerichtet",
       lbl_flue_gas: "Abgas", lbl_return: "RL", lbl_room: "Raum", lbl_spread: "Δ",
       lbl_today: "heute", lbl_yesterday: "gestern", lbl_flow: "VL",
       hint_selected: "Dieser Wert ist am Terminal vorhanden, aber in der Integration nicht ausgewählt. Im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Soll er nicht angezeigt werden: Zahnrad → Werte manuell zuordnen → „nicht anzeigen“.",
@@ -278,7 +278,7 @@
       in_days: (n) => `empty in approx. ${n} ${n === 1 ? "day" : "days"}`,
       in_weeks: (n) => `empty in approx. ${n} weeks`, in_months: (n) => `empty in approx. ${n} months`,
       not_selected: "not selected",
-      setup: "Setting up the plant",
+      setup: "Scanning and setting up the plant",
       lbl_flue_gas: "Flue", lbl_return: "Ret", lbl_room: "Room", lbl_spread: "Δ",
       lbl_today: "today", lbl_yesterday: "yesterday", lbl_flow: "Flow",
       hint_selected: "This value exists on the terminal but is not selected in the integration. Select it in the entity editor: the list button in the ETA sidebar panel (admins only). To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
@@ -300,7 +300,7 @@
       in_days: (n) => `svuotare tra circa ${n} ${n === 1 ? "giorno" : "giorni"}`,
       in_weeks: (n) => `svuotare tra circa ${n} settimane`, in_months: (n) => `svuotare tra circa ${n} mesi`,
       not_selected: "non selezionato",
-      setup: "Configurazione dell'impianto",
+      setup: "Scansione e configurazione dell'impianto",
       lbl_flue_gas: "Fumi", lbl_return: "Rit", lbl_room: "Amb", lbl_spread: "Δ",
       lbl_today: "oggi", lbl_yesterday: "ieri", lbl_flow: "Mand",
       hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Selezionalo nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
@@ -690,8 +690,14 @@
       this._build();
       // the first discovery is still running: ask again until it is done
       clearTimeout(this._setupTimer);
-      if (this._setupPending()) {
+      const setup = this._setupPending();
+      if (setup) {
         this._setupTimer = setTimeout(() => { if (this.isConnected) this._load(); }, 5000);
+      }
+      // the sidebar panel hides its settings and editor buttons meanwhile
+      if (setup !== this._setupShown) {
+        this._setupShown = setup;
+        this.dispatchEvent(new CustomEvent("eta-setup", { detail: { pending: setup }, bubbles: true, composed: true }));
       }
     }
 
@@ -2161,6 +2167,7 @@
         .sp{flex:1}
         .gear{background:none;border:0;color:var(--primary-text-color,#ddd);cursor:pointer;padding:8px;line-height:0;border-radius:50%}
         .gear:hover{background:rgba(127,127,127,.2)}
+        .gear[hidden]{display:none}
         .body{padding:0 12px 12px}
         .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
         .dlg>div{background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#ddd);border-radius:16px;
@@ -2201,6 +2208,10 @@
       this._card = document.createElement("eta-plant-card");
       this._card.setConfig(this._cfg);
       this._card.hass = this._hass;
+      // no settings or entity editor while the plant is still being set up
+      this._card.addEventListener("eta-setup", (ev) => {
+        this.shadowRoot.querySelectorAll(".bar .gear").forEach((b) => { b.hidden = ev.detail.pending; });
+      });
       body.appendChild(this._card);
     }
 
