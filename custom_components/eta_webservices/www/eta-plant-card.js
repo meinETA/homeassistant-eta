@@ -259,6 +259,7 @@
       setup: "Anlage wird gescannt und eingerichtet",
       lbl_flue_gas: "Abgas", lbl_return: "RL", lbl_room: "Raum", lbl_spread: "Δ",
       lbl_today: "heute", lbl_yesterday: "gestern", lbl_flow: "VL",
+      shift: "Temperaturschieber", warmer: "wärmer", colder: "kälter",
       hint_selected: "Dieser Wert ist am Terminal vorhanden, aber in der Integration nicht ausgewählt. Im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Soll er nicht angezeigt werden: Zahnrad → Werte manuell zuordnen → „nicht anzeigen“.",
     },
     en: {
@@ -281,6 +282,7 @@
       setup: "Scanning and setting up the plant",
       lbl_flue_gas: "Flue", lbl_return: "Ret", lbl_room: "Room", lbl_spread: "Δ",
       lbl_today: "today", lbl_yesterday: "yesterday", lbl_flow: "Flow",
+      shift: "Temperature slider", warmer: "warmer", colder: "colder",
       hint_selected: "This value exists on the terminal but is not selected in the integration. Select it in the entity editor: the list button in the ETA sidebar panel (admins only). To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
     },
     it: {
@@ -303,6 +305,7 @@
       setup: "Scansione e configurazione dell'impianto",
       lbl_flue_gas: "Fumi", lbl_return: "Rit", lbl_room: "Amb", lbl_spread: "Δ",
       lbl_today: "oggi", lbl_yesterday: "ieri", lbl_flow: "Mand",
+      shift: "Cursore temperatura", warmer: "più caldo", colder: "più freddo",
       hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Selezionalo nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
     },
   };
@@ -318,6 +321,11 @@
     solar: ["collector"],
     external_heat: ["temperature", "return", "spread", "power", "energy"],
   };
+  // temperature slider (ETA "Schieber Position"): -100 ... +100 % = -5 ... +5 °C wanted room
+  // temperature (ETA manual), 10 % per click like on the terminal; like on the terminal only
+  // shown for heating circuits without a room sensor
+  const SHIFT_STEP = 10;
+  const SHIFT_K_PER_PCT = 0.05;
   // value roles shown with a short label (same unit as the main value)
   const LABELLED = ["flue_gas", "return", "room", "spread"];
   const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "pronto", "spento", "unavailable", "unknown"];
@@ -370,7 +378,8 @@
       ["return", "Rücklauf", "Return", "temp"], ["status", "Status", "Status", "text"],
       ["pump", "Pumpe", "Pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"],
       ["heat", "Taste Heizen", "Heat button", "switch"], ["lower", "Taste Absenken", "Setback button", "switch"],
-      ["auto", "Taste Zeitautomatik", "Time program button", "switch"]],
+      ["auto", "Taste Zeitautomatik", "Time program button", "switch"],
+      ["shift", "Temperaturschieber", "Temperature slider", "level"]],
     dhw: [["temperature", "Warmwassertemperatur", "Hot water temperature", "temp"], ["status", "Status", "Status", "text"],
       ["pump", "Pumpe", "Pump", "onoff"]],
     solar: [["collector", "Kollektor", "Collector", "temp"], ["storage_top", "Speicher oben", "Storage top", "temp"],
@@ -406,7 +415,7 @@
     collector: "Collettore", storage_top: "Accumulo alto", storage: "Accumulo",
     primary_flow: "Mandata primario", primary_return: "Ritorno primario",
     spread: "Salto termico", power: "Potenza", energy: "Energia", today: "Energia oggi", yesterday: "Energia ieri",
-    flow_rate: "Portata", source_1: "Generatore 1", source_2: "Generatore 2",
+    flow_rate: "Portata", shift: "Cursore temperatura", source_1: "Generatore 1", source_2: "Generatore 2",
   };
   const roleText = (lang, type, [role, de, en]) => tx(lang, de, en, EDIT_ROLES_IT[`${type}.${role}`] || EDIT_ROLES_IT[role]);
   // numbered buffer sensors top to bottom; by default at most 4, spread from the top to the bottom one,
@@ -596,6 +605,25 @@
   .tile .src{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.tile .src span{font-size:13px;color:#aaa}
   .tile .pill{font-size:22px}
   .busy{opacity:.5;pointer-events:none}
+  .sh{margin-top:18px}
+  .sh .info{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}.sh .info span{flex:1;font-size:14px;color:#aaa}
+  .sh .info b{font-size:26px;font-weight:600;color:#ffc400}.sh .info i{font-style:normal;font-size:16px;color:#aaa}
+  .sh .pnl{display:flex;align-items:flex-end;gap:14px;padding:10px 12px;background:#1d1d1d;border:1px solid #2c2c2c;border-radius:12px;
+    box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+  .sh .sc{flex:1;display:flex;flex-direction:column;gap:9px;padding-bottom:8px}
+  .sh .tk{position:relative;height:16px}
+  .sh .tk i{position:absolute;top:0;left:calc(30px + (100% - 60px) * var(--f));width:2px;height:16px;margin-left:-1px;background:#ddd}
+  .sh .tk i.m{top:4px;height:12px}.sh .tk i.on{background:#f2b62b}
+  .sh .tr{position:relative;height:30px;box-sizing:border-box;border:2px solid #f2b62b;border-radius:7px;cursor:pointer;
+    background:linear-gradient(90deg,#2f55e0,#6a3c98 40%,#8a3a6a 60%,#d63a28);box-shadow:0 0 2px rgba(242,182,43,.6)}
+  .sh .tr{touch-action:pan-y;user-select:none}.sh:has(button) .tr{cursor:grab}.sh:has(button) .tr:active{cursor:grabbing}
+  .sh:has(button) .info span{cursor:pointer}.sh.drag .mk{transition:none}
+  .sh .mk{position:absolute;top:50%;left:calc(30px + (100% - 60px) * var(--f, .5));width:60px;height:44px;box-sizing:border-box;
+    transform:translate(-50%,-50%);border:2px solid #f2b62b;border-radius:5px;box-shadow:0 0 2px rgba(242,182,43,.6);
+    background:linear-gradient(135deg,#3b3b3b,#222 60%,#1c1c1c);transition:left .2s}
+  .sh button{width:47px;height:47px;flex:none;padding:0;line-height:0;cursor:pointer;color:#f2b62b;box-sizing:border-box;
+    border:2px solid #f2b62b;border-radius:7px;background:linear-gradient(#3a3a3a,#000);box-shadow:0 0 2px rgba(242,182,43,.6)}
+  .sh button:disabled{opacity:.35;cursor:default}
   .ts{position:relative;margin-top:18px;height:46px;cursor:pointer}
   .ts .bar{position:absolute;left:0;right:0;top:0;height:22px;border-radius:6px;background:#3a3a3a;overflow:hidden;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
@@ -868,6 +896,59 @@
         this._call(el, sw, want ? "turn_on" : "turn_off");
         this._update();
       }));
+      // temperature slider: arrows move 10 % per click, the knob can be dragged (10 % steps);
+      // written once the clicks stop or the knob is let go
+      cv.querySelectorAll(".sh").forEach((el) => {
+        const e = el.dataset.sh;
+        const info = () => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: e }, bubbles: true, composed: true }));
+        const tr = el.querySelector(".tr");
+        const set = (v, delay) => {
+          this._shPending = this._shPending || {};
+          this._shTimer = this._shTimer || {};
+          this._shPending[e] = { v, until: Date.now() + 180000 };
+          clearTimeout(this._shTimer[e]);
+          this._update();
+          if (delay === null) return;
+          this._shTimer[e] = setTimeout(() => {
+            el.classList.add("busy");
+            this._hass.callService("number", "set_value", { entity_id: e, value: v })
+              .catch(() => { delete this._shPending[e]; })
+              .finally(() => { setTimeout(() => el.classList.remove("busy"), 800); this._update(); });
+          }, delay);
+        };
+        if (!e.startsWith("number.")) { tr.addEventListener("click", info); return; }
+        el.querySelector(".info span").addEventListener("click", info);
+        el.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+          const cur = this._shiftValue(e);
+          if (cur === null) return;
+          set(Math.max(-100, Math.min(100, Math.round(cur / SHIFT_STEP) * SHIFT_STEP + SHIFT_STEP * +btn.dataset.d)), 900);
+        }));
+        // the knob travels between half its length from both ends of the track (see .mk)
+        const at = (x) => {
+          const r = tr.getBoundingClientRect();
+          const f = (x - r.left - 2 - 30) / Math.max(r.width - 4 - 60, 1);
+          const v = Math.round((Math.min(Math.max(f, 0), 1) * 200 - 100) / SHIFT_STEP) * SHIFT_STEP;
+          return Object.is(v, -0) ? 0 : v;
+        };
+        let drag = null;
+        tr.addEventListener("pointerdown", (ev) => {
+          if (this._shiftValue(e) === null) return;
+          drag = { start: this._shiftValue(e) };
+          el.classList.add("drag");
+          tr.setPointerCapture(ev.pointerId);
+          set(at(ev.clientX), null);
+        });
+        tr.addEventListener("pointermove", (ev) => { if (drag) set(at(ev.clientX), null); });
+        const end = (ev, cancel) => {
+          if (!drag) return;
+          const v = cancel ? drag.start : at(ev.clientX);
+          drag = null;
+          el.classList.remove("drag");
+          set(v, v === this._shiftReal(e) ? null : 0);
+        };
+        tr.addEventListener("pointerup", (ev) => end(ev, false));
+        tr.addEventListener("pointercancel", (ev) => end(ev, true));
+      });
       cv.querySelectorAll(".ts").forEach((el) => el.addEventListener("click", () => {
         const b = this._blocks.find((x) => x.id === el.dataset.ts);
         if (b) this._openTimes(b);
@@ -956,7 +1037,7 @@
     _controlHtml() {
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
-      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower);
+      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || (b.roles.shift && !b.roles.room));
       const plant = this._topo.plant || {};
       const side = this._topo.blocks.filter((b) => SIDE_ICONS[b.type]);
       const epHtml = side.map((b) => {
@@ -1016,10 +1097,31 @@
           ${b.roles.hopper ? `<div class="ash hop" data-hop="${b.roles.hopper}">${hopSvg(38)}
                 <div class="col"><div class="tx"><b></b><span></span></div><div class="bar"><i></i></div></div></div>` : ""}
           ${m ? `<div class="modes">${m}</div>` : ""}
+          ${b.roles.shift && !b.roles.room ? `<div class="sh" data-sh="${b.roles.shift}">
+            <div class="info"><span>${this._t("shift")}</span><i></i><b></b></div>
+            <div class="pnl">${b.roles.shift.startsWith("number.") ? `<button data-d="-1" title="${this._t("colder")}"><svg viewBox="0 0 12 24" width="12" height="24"><path d="M0 12L12 0V24Z" fill="currentColor"/></svg></button>` : ""}
+              <div class="sc"><div class="tk">${[-100, -50, 0, 50, 100].map((v) => `<i data-v="${v}"${v % 100 ? ' class="m"' : ""} style="--f:${(v + 100) / 200}"></i>`).join("")}</div>
+                <div class="tr"><i class="mk"></i></div></div>
+              ${b.roles.shift.startsWith("number.") ? `<button data-d="1" title="${this._t("warmer")}"><svg viewBox="0 0 12 24" width="12" height="24"><path d="M12 12L0 0V24Z" fill="currentColor"/></svg></button>` : ""}</div></div>` : ""}
           ${b.roles.slot_0_0 || b.roles.slot_6_2 ? `<div class="ts" data-ts="${b.id}"><div class="bar"></div>
             <div class="ax">${[0, 6, 12, 18, 24].map((h) => `<span style="left:${h / 24 * 100}%">${h}</span>`).join("")}</div></div>` : ""}
         </div>`;
       }).join("")}${epHtml}</div>`;
+    }
+
+    // slider position as Home Assistant has it
+    _shiftReal(entityId) {
+      const st = this._hass.states[entityId];
+      return st && st.state !== "" && !Number.isNaN(Number(st.state)) ? Number(st.state) : null;
+    }
+
+    // slider position in %, a value set on the card shows until the next poll confirms it
+    _shiftValue(entityId) {
+      const p = this._shPending && this._shPending[entityId];
+      const real = this._shiftReal(entityId);
+      if (p && (Date.now() > p.until || real === p.v)) delete this._shPending[entityId];
+      else if (p) return p.v;
+      return real;
     }
 
     // no detection rule for the separator status yet: take the first text value of the
@@ -1625,6 +1727,26 @@
         btns.forEach((el) => {
           const on = el.dataset.md === show;
           if (el._on !== on) { el.classList.toggle("act", on); el._on = on; }
+        });
+      });
+      root.querySelectorAll(".sh").forEach((el) => {
+        const v = this._shiftValue(el.dataset.sh);
+        const pos = String(((v === null ? 0 : v) + 100) / 200);
+        const mk = el.querySelector(".mk");
+        if (mk.style.getPropertyValue("--f") !== pos) mk.style.setProperty("--f", pos);
+        // a tick lights up only while the slider stands exactly on it
+        el.querySelectorAll(".tk i").forEach((t) => t.classList.toggle("on", v !== null && +t.dataset.v === v));
+        const lang = this._lang();
+        const k = v === null ? null : v * SHIFT_K_PER_PCT;
+        const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±");
+        const pct = v === null ? "" : `${sign(v)}${Math.abs(v)} %`;
+        const deg = v === null ? "–" : `${sign(k)}${Math.abs(k).toLocaleString(lang, { maximumFractionDigits: 1 })} °C`;
+        const b = el.querySelector(".info b");
+        if (b.textContent !== deg) b.textContent = deg;
+        const d = el.querySelector(".info i");
+        if (d.textContent !== pct) d.textContent = pct;
+        el.querySelectorAll("button").forEach((btn) => {
+          btn.disabled = v === null || (+btn.dataset.d < 0 ? v <= -100 : v >= 100);
         });
       });
       const now = new Date();
