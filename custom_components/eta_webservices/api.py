@@ -37,6 +37,13 @@ from ._api.types import (  # noqa: F401
 
 _LOGGER = logging.getLogger(__name__)
 
+# timeout of the API version check at the start of a discovery, in seconds
+API_VERSION_CHECK_TIMEOUT = 20
+
+
+class EtaApiVersionCheckError(Exception):
+    """The API version could not be determined, so the discovery cannot start."""
+
 
 class EtaAPI:
     """Unified API for ETA communication.
@@ -111,6 +118,7 @@ class EtaAPI:
         :param unread_endpoints: Optional dict which will be filled with the URIs which could not be read even after the retries (terminal not reachable), with their last error
         :return: True if the new API version was used, false if the legacy discovery mode was used
         :rtype: boolean
+        :raises EtaApiVersionCheckError: If the API version check fails or times out (not with force_legacy_mode)
         """
         # every response text read meanwhile goes to raw_responses
         self._http.raw_responses = raw_responses
@@ -120,30 +128,22 @@ class EtaAPI:
 
             is_new_api = False
             if not force_legacy_mode:
+                # A failed check fails the discovery: guessing the legacy mode
+                # would classify the values of a v1.2 terminal differently.
                 try:
                     # Avoid long "no progress" stalls before discovery starts.
                     is_new_api = await asyncio.wait_for(
-                        self.is_correct_api_version(), timeout=20
+                        self.is_correct_api_version(),
+                        timeout=API_VERSION_CHECK_TIMEOUT,
                     )
-                except TimeoutError:
-                    _LOGGER.warning(
-                        "ETA API version check timed out after 20s, falling back to legacy discovery mode"
-                    )
-                    if progress_callback is not None:
-                        progress_callback(
-                            "API version check timed out, using compatibility discovery",
-                            0.03,
-                        )
-                except Exception:
-                    _LOGGER.warning(
-                        "ETA API version check failed, falling back to legacy discovery mode",
-                        exc_info=True,
-                    )
-                    if progress_callback is not None:
-                        progress_callback(
-                            "API version check failed, using compatibility discovery",
-                            0.03,
-                        )
+                except TimeoutError as err:
+                    raise EtaApiVersionCheckError(
+                        f"ETA API version check timed out after {API_VERSION_CHECK_TIMEOUT} s"
+                    ) from err
+                except Exception as err:
+                    raise EtaApiVersionCheckError(
+                        f"ETA API version check failed: {err!r}"
+                    ) from err
 
             if is_new_api:
                 # New version with varinfo endpoint detected
