@@ -1,7 +1,8 @@
 """Tests for the ETA API module."""
 
 import asyncio
-from unittest.mock import AsyncMock
+import re
+from unittest.mock import AsyncMock, MagicMock
 
 from aiohttp import ClientError, ClientResponseError, ClientSession
 import pytest
@@ -15,6 +16,7 @@ from custom_components.eta_webservices._api.sensor_discovery_v12 import (
 from custom_components.eta_webservices.api import (
     FAILED_RAW_RESPONSE_ATTRIBUTE,
     EtaAPI,
+    EtaApiVersionCheckError,
     failed_raw_response,
     is_failed_raw_response,
 )
@@ -25,68 +27,51 @@ from custom_components.eta_webservices.const import (
 )
 
 
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (TimeoutError(), "timed out after 20 s"),
+        (KeyError("api"), "failed: KeyError('api')"),
+    ],
+)
 @pytest.mark.asyncio
-async def test_get_all_sensors_falls_back_to_v11_on_version_check_timeout(
-    monkeypatch,
+async def test_get_all_sensors_fails_if_version_check_fails(
+    monkeypatch, error, message
 ):
-    """Test timeout during API-version check falls back to compatibility discovery."""
-    mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.25", 8080)
-    api.is_correct_api_version = AsyncMock(side_effect=TimeoutError())
+    """A failed API version check fails the discovery instead of guessing a mode."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    api.is_correct_api_version = AsyncMock(side_effect=error)
+    v11 = MagicMock()
+    v12 = MagicMock()
+    monkeypatch.setattr("custom_components.eta_webservices.api.SensorDiscoveryV11", v11)
+    monkeypatch.setattr("custom_components.eta_webservices.api.SensorDiscoveryV12", v12)
+    raw_responses: dict[str, str] = {}
 
-    route_calls: dict[str, int] = {"v11": 0, "v12": 0}
-    progress_updates: list[tuple[str, float | None]] = []
+    with pytest.raises(EtaApiVersionCheckError, match=re.escape(message)) as exc:
+        await api.get_all_sensors(
+            False, {}, {}, {}, {}, {}, raw_responses=raw_responses
+        )
 
-    class FakeDiscoveryV11:
-        """Fake v1.1 discovery implementation."""
+    assert exc.value.__cause__ is error
+    v11.assert_not_called()
+    v12.assert_not_called()
+    # the recording of raw responses ends nevertheless
+    assert api._http.raw_responses is None
 
-        def __init__(self, http_client, progress_callback=None, stable_id=None) -> None:
-            self._progress_callback = progress_callback
 
-        async def get_all_sensors(
-            self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
-        ):
-            route_calls["v11"] += 1
-            if self._progress_callback is not None:
-                self._progress_callback("fake-v11-discovery", 0.2)
+@pytest.mark.asyncio
+async def test_get_all_sensors_version_check_times_out(monkeypatch):
+    """A version check which hangs is stopped after API_VERSION_CHECK_TIMEOUT."""
+    monkeypatch.setattr(api_module, "API_VERSION_CHECK_TIMEOUT", 0.01)
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
 
-    class FakeDiscoveryV12:
-        """Fake v1.2 discovery implementation."""
+    async def hang():
+        await asyncio.sleep(10)
 
-        def __init__(self, http_client, progress_callback=None, stable_id=None) -> None:
-            self._progress_callback = progress_callback
+    api.is_correct_api_version = hang
 
-        async def get_all_sensors(
-            self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
-        ):
-            route_calls["v12"] += 1
-            if self._progress_callback is not None:
-                self._progress_callback("fake-v12-discovery", 0.2)
-
-    monkeypatch.setattr(
-        "custom_components.eta_webservices.api.SensorDiscoveryV11",
-        FakeDiscoveryV11,
-    )
-    monkeypatch.setattr(
-        "custom_components.eta_webservices.api.SensorDiscoveryV12",
-        FakeDiscoveryV12,
-    )
-
-    result = await api.get_all_sensors(
-        False,
-        {},
-        {},
-        {},
-        {},
-        {},
-        progress_callback=lambda msg, prog: progress_updates.append((msg, prog)),
-    )
-
-    assert result is False
-    assert route_calls["v11"] == 1
-    assert route_calls["v12"] == 0
-    assert any("timed out" in msg for msg, _ in progress_updates)
-    assert any("compatibility discovery mode" in msg for msg, _ in progress_updates)
+    with pytest.raises(EtaApiVersionCheckError, match="timed out"):
+        await api.get_all_sensors(False, {}, {}, {}, {}, {})
 
 
 @pytest.mark.asyncio

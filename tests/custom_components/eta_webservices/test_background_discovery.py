@@ -353,6 +353,26 @@ async def test_discovery_failure_keeps_flag(hass: HomeAssistant):
     assert config[PAUSE_COORDINATORS_START_TIMESTAMP] is None
 
 
+async def test_discovery_fails_if_api_version_check_fails(hass: HomeAssistant):
+    """A failed version check fails the discovery instead of using the legacy mode."""
+    entry = _add_entry(hass)
+    config = _runtime_config(entry)
+
+    with (
+        patch(
+            "custom_components.eta_webservices.discovery.EtaAPI.is_correct_api_version",
+            AsyncMock(side_effect=TimeoutError()),
+        ),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry") as update_entry,
+    ):
+        await async_run_background_discovery(hass, entry, config)
+
+    update_entry.assert_not_called()
+    assert entry.data[BACKGROUND_DISCOVERY] is True
+    assert "failed" in notification.async_create.call_args.args[1]
+
+
 async def test_discovery_cancel_keeps_flag_and_dismisses(hass: HomeAssistant):
     """Cancelling (unload/shutdown) re-raises, keeps the flag and cleans up."""
     entry = _add_entry(hass)
