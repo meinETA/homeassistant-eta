@@ -46,9 +46,9 @@ from custom_components.eta_webservices.const import (
     WRITABLE_DICT,
 )
 from custom_components.eta_webservices.discovery import (
-    _text,
     async_run_background_discovery,
     discovery_notification_id,
+    notification_text,
 )
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -386,11 +386,15 @@ def test_text_uses_translation_and_falls_back():
     """Translated texts are used; missing or broken ones fall back to English."""
     key = f"component.{DOMAIN}.exceptions.discovery_finished.message"
     assert (
-        _text({key: "{name}: {count} neu"}, "discovery_finished", name="A", count=3)
+        notification_text(
+            {key: "{name}: {count} neu"}, "discovery_finished", name="A", count=3
+        )
         == "A: 3 neu"
     )
-    assert "3 entities" in _text({}, "discovery_finished", name="A", count=3)
-    assert "3 entities" in _text(
+    assert "3 entities" in notification_text(
+        {}, "discovery_finished", name="A", count=3
+    )
+    assert "3 entities" in notification_text(
         {key: "{unknown}"}, "discovery_finished", name="A", count=3
     )
 
