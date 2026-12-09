@@ -13,6 +13,13 @@ from packaging import version
 import xmltodict
 
 from ._api.api_client import APIClient, EtaReadOnlyError
+from ._api.retry import (  # noqa: F401
+    FAILED_RAW_RESPONSE_ATTRIBUTE,
+    failed_raw_response,
+    is_failed_raw_response,
+    retry_failed_requests,
+    summarize_errors,
+)
 from ._api.sensor_discovery_v11 import SensorDiscoveryV11
 from ._api.sensor_discovery_v12 import SensorDiscoveryV12
 
@@ -85,6 +92,7 @@ class EtaAPI:
         stable_id: str | None = None,
         menu_tree: list[MenuNode] | None = None,
         raw_responses: dict[str, str] | None = None,
+        unread_endpoints: dict[str, BaseException] | None = None,
     ) -> bool:
         """Enumerate all possible sensors on the ETA API.
 
@@ -100,6 +108,7 @@ class EtaAPI:
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
         :param menu_tree: Optional list which will be filled with the menu tree the discovery was based on
         :param raw_responses: Optional dict which will be filled with the raw text of every response read, by path (for get_all_raw_responses)
+        :param unread_endpoints: Optional dict which will be filled with the URIs which could not be read even after the retries (terminal not reachable), with their last error
         :return: True if the new API version was used, false if the legacy discovery mode was used
         :rtype: boolean
         """
@@ -158,6 +167,8 @@ class EtaAPI:
                 )
             if menu_tree is not None:
                 menu_tree.extend(self._http.menu_tree)
+            if unread_endpoints is not None:
+                unread_endpoints.update(sensor_discovery.unread_endpoints)
             return is_new_api
         finally:
             self._http.raw_responses = None
@@ -236,14 +247,22 @@ class EtaAPI:
         self,
         progress_callback: Callable[[str, float | None], None] | None = None,
         known: Mapping[str, str] | None = None,
+        retry_rounds: int | None = None,
+        retry_delay: float | None = None,
     ) -> dict[str, str]:
         """Request the menu and the varinfo and var endpoints of all its URIs.
 
-        Failed requests are skipped, except for the menu. If this coroutine is
-        cancelled, all queued and running requests are cancelled as well.
+        Requests which failed because the terminal could not be reached are
+        retried one at a time (see _api/retry.py). A var or varinfo endpoint
+        which still fails gets a placeholder response
+        (see failed_raw_response) and a warning is logged; a failed /user/api is
+        left out. A failed menu request raises. If this coroutine is cancelled,
+        all queued and running requests are cancelled as well.
 
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
         :param known: Responses already read, by path (like the raw_responses of a discovery); only the missing ones are requested
+        :param retry_rounds: Number of retry rounds for failed requests (default retry.RETRY_ROUNDS)
+        :param retry_delay: Delay before the first retry round in seconds, multiplied by the round number for the later ones (default retry.RETRY_DELAY)
         :return: Mapping from the requested path (like /user/var//120/1/123) to the raw response text
         :rtype: Dict[str, str]
         """
@@ -251,13 +270,16 @@ class EtaAPI:
         # the menu of the discovery, so the URIs are the ones it read
         menu_xml = known.get("/user/menu") or await self.get_raw_response("/user/menu")
         responses: dict[str, str] = {"/user/menu": menu_xml}
+        failed: dict[str, BaseException] = {}
+        fetched: dict[str, str] = {}
         if "/user/api" in known:
             responses["/user/api"] = known["/user/api"]
         else:
             try:
                 responses["/user/api"] = await self.get_raw_response("/user/api")
             except Exception as err:  # noqa: BLE001
-                _LOGGER.debug("Failed to get raw response for /user/api: %s", err)
+                _LOGGER.debug("Failed to get raw response for /user/api: %r", err)
+                failed["/user/api"] = err
 
         uris = self._http.extract_uris(xmltodict.parse(menu_xml))
         all_suffixes = [
@@ -300,18 +322,46 @@ class EtaAPI:
             await asyncio.gather(*tasks, return_exceptions=True)
             raise
 
-        fetched: dict[str, str] = {}
         for suffix, result in zip(suffixes, results, strict=True):
             if isinstance(result, BaseException):
-                _LOGGER.debug("Failed to get raw response for %s: %s", suffix, result)
+                _LOGGER.debug("Failed to get raw response for %s: %r", suffix, result)
+                failed[suffix] = result
             else:
                 fetched[suffix] = result
+
+        if failed:
+            # retry failed requests
+            await retry_failed_requests(
+                failed,
+                self.get_raw_response,
+                fetched,
+                "Raw data collection",
+                progress_callback,
+                rounds=retry_rounds,
+                delay=retry_delay,
+            )
+            if "/user/api" in fetched:
+                responses["/user/api"] = fetched.pop("/user/api")
+        if failed:
+            # log requests which also failed the retry
+            requested = total if "/user/api" in known else total + 1
+            _LOGGER.warning(
+                "Raw data collection: %d of %d requests still failed after the retries (%s), "
+                "they are stored as failed responses",
+                len(failed),
+                requested,
+                summarize_errors(failed),
+            )
+            _LOGGER.debug("Failed requests: %s", ", ".join(failed))
+
         # in the order of the menu, as without known responses
         for suffix in all_suffixes:
             if suffix in known:
                 responses[suffix] = known[suffix]
             elif suffix in fetched:
                 responses[suffix] = fetched[suffix]
+            else:
+                responses[suffix] = failed_raw_response(suffix, failed[suffix])
         return responses
 
     async def get_errors(self):

@@ -3,7 +3,9 @@
 The data is stored in the Home Assistant store (one file per entry) as
 {"version": 1, "instance_uuid": ..., "collected_at": ..., "responses": {...}}.
 "responses" has the same format as the test fixture
-tests/fixtures/api_endpoint_data.json.
+tests/fixtures/api_endpoint_data.json. Endpoints which could not be read even
+after the retries hold a placeholder error response (see
+_api/retry.failed_raw_response).
 
 Setup starts a collection if nothing is stored yet, or if the stored data are
 older than the last discovery (menu-tree store, entity_editor/menu_tree.py).
@@ -12,7 +14,9 @@ upload notification.
 
 A discovery hands over the responses it has read (in memory, see
 async_keep_discovery_responses), so the collection after it only requests the
-missing endpoints. After a restart in between, it requests all of them.
+endpoints the discovery did not request. Requests the discovery could not read
+are handed over as placeholders and not requested again, so the raw data show
+what the discovery got. After a restart in between, it requests all of them.
 """
 
 from __future__ import annotations
@@ -31,7 +35,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from ..api import EtaAPI  # noqa: TID252
+from ..api import EtaAPI, is_failed_raw_response  # noqa: TID252
 from ..const import DOMAIN, INSTANCE_UUID  # noqa: TID252
 from ..entity_editor.menu_tree import async_load_menu_tree  # noqa: TID252
 from .utils import create_device_name
@@ -265,6 +269,7 @@ async def _async_collect_raw_data(
         return
 
     count = len(responses)
+    failed = sum(is_failed_raw_response(text) for text in responses.values())
     await _store(hass, entry.entry_id).async_save(
         {
             "version": RAW_DATA_VERSION,
@@ -275,7 +280,10 @@ async def _async_collect_raw_data(
         }
     )
     _LOGGER.info(
-        "Raw API data collection for %s finished: %d responses stored", name, count
+        "Raw API data collection for %s finished: %d responses stored, %d of them failed",
+        name,
+        count,
+        failed,
     )
 
     if not notify:

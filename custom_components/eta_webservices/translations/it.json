@@ -207,6 +207,9 @@
         "discovery_legacy_mode": {
             "message": "Il terminale non supporta le API v1.2, pertanto è stata utilizzata la modalità di compatibilità."
         },
+        "discovery_unread_endpoints": {
+            "message": "Non è stato possibile leggere {count} valori dal terminale, nemmeno dopo diversi tentativi, quindi le relative entità mancano. Quando il terminale sarà di nuovo raggiungibile, cercali con il pulsante \"Rileva di nuovo\" nell'editor delle entità di {name}."
+        },
         "discovery_failed": {
             "message": "Rilevamento entità per {name} non riuscito. Verrà ritentato al prossimo riavvio o ricaricamento dell'integrazione. Consulta il log per i dettagli."
         },

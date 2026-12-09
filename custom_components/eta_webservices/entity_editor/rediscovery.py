@@ -5,6 +5,8 @@ shows its progress. The result is merged into the stored endpoint data:
 
 - new values are added, but not chosen,
 - values the terminal no longer offers are removed (also from the selection),
+- values which could not be read (terminal not reachable, even after the
+  retries) are kept unchanged,
 - a value that moved to another category stays chosen in its new category,
 - all stored values get the metadata and value of the discovery.
 
@@ -14,13 +16,13 @@ the entry is loaded with the new data. Events on the dispatcher signal:
 
     {"rediscovery": "running", "progress": 0..100}
     {"rediscovery": "failed"}
-    {"rediscovery": "finished", "added": n, "removed": n, "moved": n}
+    {"rediscovery": "finished", "added": n, "removed": n, "moved": n, "unread": n}
 """
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 import logging
 from typing import Any
 
@@ -124,19 +126,22 @@ def handle_new_sensors(
 
 
 def handle_deleted_sensors(
-    data: dict[str, Any], new: Mapping[str, dict[str, Any]]
+    data: dict[str, Any],
+    new: Mapping[str, dict[str, Any]],
+    unread_uris: Collection[str] = (),
 ) -> tuple[dict[str, dict], dict[str, dict]]:
     """Remove the values the discovery did not find again.
 
-    They also leave the chosen lists. Returns (unavailable, moved): values gone
-    from the terminal, and values found in another category, each with
-    "old_category" (and "new_category" for moved ones).
+    They also leave the chosen lists. Values whose URI the discovery could not
+    read (unread_uris) are kept: they are not known to be gone. Returns
+    (unavailable, moved): values gone from the terminal, and values found in
+    another category, each with "old_category" (and "new_category" for moved ones).
     """
     unavailable: dict[str, dict] = {}
     moved: dict[str, dict] = {}
     for category, chosen_key in CATEGORIES.items():
         for key in list(data[category]):
-            if key in new[category]:
+            if key in new[category] or _url(data[category][key]) in unread_uris:
                 continue
             if key in data[chosen_key]:
                 data[chosen_key].remove(key)
@@ -198,6 +203,24 @@ def update_values_from_discovery(
                 data[category][key] = new[category][key]
 
 
+def _url(endpoint: Any) -> str | None:
+    return endpoint.get("url") if isinstance(endpoint, Mapping) else None
+
+
+def count_unread(
+    data: Mapping[str, Any],
+    new: Mapping[str, dict[str, Any]],
+    unread_uris: Collection[str],
+) -> int:
+    """Return the number of stored values which were kept because they were unread."""
+    return sum(
+        1
+        for category in CATEGORIES
+        for key, endpoint in data[category].items()
+        if key not in new[category] and _url(endpoint) in unread_uris
+    )
+
+
 def _endpoints(config: Mapping[str, Any], key: str) -> dict[str, Any]:
     endpoints = config.get(key)
     # entries migrated from old config versions may hold other types here
@@ -205,12 +228,15 @@ def _endpoints(config: Mapping[str, Any], key: str) -> dict[str, Any]:
 
 
 def merge_discovery(
-    config: Mapping[str, Any], new: dict[str, dict[str, Any]]
+    config: Mapping[str, Any],
+    new: dict[str, dict[str, Any]],
+    unread_uris: Collection[str] = (),
 ) -> tuple[dict[str, Any], dict[str, int]]:
     """Merge a discovery result into the stored data.
 
     Returns the new endpoint dicts and chosen lists, and the numbers of added,
-    removed and moved values. config is not changed; new is.
+    removed and moved values and of values kept because the discovery could
+    not read them (unread_uris). config is not changed; new is.
     """
     data: dict[str, Any] = {}
     for category, chosen_key in CATEGORIES.items():
@@ -220,7 +246,12 @@ def merge_discovery(
 
     verify_pending_sensors(new[PENDING_DICT], new[FLOAT_DICT], data[FLOAT_DICT])
     added = handle_new_sensors(data, new)
-    unavailable, moved = handle_deleted_sensors(data, new)
+    unread = count_unread(data, new, unread_uris)
+    if unread:
+        _LOGGER.warning(
+            "Kept %i stored values which could not be read from the terminal", unread
+        )
+    unavailable, moved = handle_deleted_sensors(data, new, unread_uris)
     for key, info in moved.items():
         # the old flow preselected them through their registry entries
         if key in chosen_before[CATEGORIES[info["old_category"]]]:
@@ -234,7 +265,12 @@ def merge_discovery(
             data, {key: data[key] for key in CHOSEN_KEYS}, is_read_only(config)
         )
     )
-    return data, {"added": len(added), "removed": len(unavailable), "moved": len(moved)}
+    return data, {
+        "added": len(added),
+        "removed": len(unavailable),
+        "moved": len(moved),
+        "unread": unread,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -335,7 +371,7 @@ async def _async_rediscover(
             )
 
         current = {**entry.data, **entry.options}
-        merged, counts = merge_discovery(current, result.dicts)
+        merged, counts = merge_discovery(current, result.dicts, result.unread_uris)
         async_remove_deselected_entities(
             hass, entry.entry_id, merged, {key: merged[key] for key in CHOSEN_KEYS}
         )
@@ -353,11 +389,12 @@ async def _async_rediscover(
         except Exception:
             _LOGGER.exception("Storing the menu tree of %s failed", entry.title)
         _LOGGER.info(
-            "Rediscovery of %s finished: %d added, %d removed, %d moved",
+            "Rediscovery of %s finished: %d added, %d removed, %d moved, %d not read",
             entry.title,
             counts["added"],
             counts["removed"],
             counts["moved"],
+            counts["unread"],
         )
         hass.data.setdefault(_RESULTS, {})[entry.entry_id] = {
             "rediscovery": "finished",

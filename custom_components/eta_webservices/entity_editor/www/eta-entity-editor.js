@@ -20,7 +20,7 @@
  *               {refreshing: false, error: true, updated_at}         // fetching failed, old values stay
  *               {rediscovery: "running", progress: 0..100}           // a rediscovery runs
  *               {rediscovery: "failed"}
- *               {rediscovery: "finished", added, removed, moved}     // sent once the integration is
+ *               {rediscovery: "finished", added, removed, moved, unread} // sent once the integration is
  *                                                                    // loaded again: reload the tree
  *     The editor opens with the stored values and updates them in place; closing it unsubscribes.
  *   {type: "eta_webservices/entity_rediscover", entry_id} -> {}  // starts a rediscovery in the background
@@ -100,7 +100,7 @@
       rediscover_confirm: "Search the ETA terminal for entities again? This takes a few minutes; afterwards the integration reloads.\n\nYou can close the editor meanwhile, the search continues in the background.",
       rediscovering: (p) => `Rediscovering entities … ${p} %`,
       rediscover_failed: "Rediscovery failed",
-      rediscover_done: (a, r, m) => `Rediscovery finished: ${[a && `${a}\u00a0new`, r && `${r}\u00a0removed`, m && `${m}\u00a0moved`].filter(Boolean).join(" · ") || "no changes"}`,
+      rediscover_done: (a, r, m, u) => `Rediscovery finished: ${[a && `${a}\u00a0new`, r && `${r}\u00a0removed`, m && `${m}\u00a0moved`, u && `${u}\u00a0not read (terminal not reachable)`].filter(Boolean).join(" · ") || "no changes"}`,
       unknown: "unknown",
       discard: "Discard unsaved changes?",
       filtered_hint: "Filter active: checkboxes only affect the visible values.",
@@ -167,7 +167,7 @@
       rediscover_confirm: "Das ETA-Terminal erneut nach Entitäten durchsuchen? Das dauert einige Minuten, danach wird die Integration neu geladen.\n\nDer Editor kann währenddessen geschlossen werden, die Suche läuft im Hintergrund weiter.",
       rediscovering: (p) => `Entitäten werden neu gesucht … ${p} %`,
       rediscover_failed: "Neue Suche fehlgeschlagen",
-      rediscover_done: (a, r, m) => `Suche abgeschlossen: ${[a && `${a}\u00a0neu`, r && `${r}\u00a0entfernt`, m && `${m}\u00a0verschoben`].filter(Boolean).join(" · ") || "keine Änderungen"}`,
+      rediscover_done: (a, r, m, u) => `Suche abgeschlossen: ${[a && `${a}\u00a0neu`, r && `${r}\u00a0entfernt`, m && `${m}\u00a0verschoben`, u && `${u}\u00a0nicht gelesen (Gerät nicht erreichbar)`].filter(Boolean).join(" · ") || "keine Änderungen"}`,
       unknown: "unbekannt",
       discard: "Ungespeicherte Änderungen verwerfen?",
       filtered_hint: "Filter aktiv: Häkchen wirken nur auf die sichtbaren Werte.",
@@ -234,7 +234,7 @@
       rediscover_confirm: "Cercare di nuovo le entità sul terminale ETA? L'operazione richiede alcuni minuti; al termine l'integrazione viene ricaricata.\n\nNel frattempo puoi chiudere l'editor, la ricerca prosegue in background.",
       rediscovering: (p) => `Nuovo rilevamento delle entità … ${p} %`,
       rediscover_failed: "Nuovo rilevamento non riuscito",
-      rediscover_done: (a, r, m) => `Rilevamento completato: ${[a && `${a} nuovi`, r && `${r} rimossi`, m && `${m} spostati`].filter(Boolean).join(" · ") || "nessuna modifica"}`,
+      rediscover_done: (a, r, m, u) => `Rilevamento completato: ${[a && `${a} nuovi`, r && `${r} rimossi`, m && `${m} spostati`, u && `${u} non letti (terminale non raggiungibile)`].filter(Boolean).join(" · ") || "nessuna modifica"}`,
       unknown: "sconosciuto",
       discard: "Annullare le modifiche non salvate?",
       filtered_hint: "Filtro attivo: le caselle di spunta agiscono solo sui valori visibili.",
@@ -450,7 +450,7 @@
       // right after a rediscovery the values are as old as it: show its result instead
       vals.textContent = this._refreshing ? T.values_refreshing
         : this._valuesFailed ? T.values_failed
-        : res ? T.rediscover_done(res.added || 0, res.removed || 0, res.moved || 0)
+        : res ? T.rediscover_done(res.added || 0, res.removed || 0, res.moved || 0, res.unread || 0)
         : `${T.values_at} ${this._formatTime(T, this._valuesAt)}`;
     }
 
