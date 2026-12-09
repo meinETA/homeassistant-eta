@@ -560,6 +560,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
     ):
         """Enumerate all sensors using v1.2 methods."""
+        self.unread_endpoints = {}
         self._emit_progress("Loading endpoint list", 0.05)
         self._http.num_duplicates = 0  # Reset counter for this enumeration
         all_endpoints = await self._http.get_sensors_dict()
@@ -606,6 +607,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         ]
 
         raw_varinfo: dict[str, dict] = {}
+        varinfo_failed: dict[str, BaseException] = {}
         total_varinfo_tasks = len(varinfo_tasks)
         varinfo_progress_step = (
             max(1, total_varinfo_tasks // 20) if total_varinfo_tasks else 1
@@ -618,6 +620,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                 uri, result = await task
                 if isinstance(result, Exception):
                     _LOGGER.debug("Failed to get varinfo for %s: %s", uri, str(result))
+                    varinfo_failed[uri] = result
                 else:
                     raw_varinfo[uri] = result
                 if (
@@ -635,6 +638,15 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             await self._cancel_tasks(varinfo_tasks)
             raise
 
+        await self._retry_failed(
+            varinfo_failed,
+            lambda uri: self._fetch_varinfo_raw(
+                deduplicated_uris[uri].split("_")[1], uri
+            ),
+            raw_varinfo,
+            "varinfo",
+        )
+
         async def fetch_data_limited(uri):
             try:
                 return uri, await self._http.get_data_plus_raw(uri)
@@ -647,6 +659,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         ]
 
         var_data: dict[str, tuple[float | str, str, dict]] = {}
+        data_failed: dict[str, BaseException] = {}
         total_data_tasks = len(data_tasks)
         data_progress_step = max(1, total_data_tasks // 20) if total_data_tasks else 1
         self._emit_progress("Reading endpoint values", 0.55)
@@ -658,6 +671,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                 uri, result = await task
                 if isinstance(result, Exception):
                     _LOGGER.debug("Failed to get data for %s: %s", uri, str(result))
+                    data_failed[uri] = result
                 else:
                     var_data[uri] = result
                 if (
@@ -674,6 +688,14 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         except asyncio.CancelledError:
             await self._cancel_tasks(data_tasks)
             raise
+
+        await self._retry_failed(
+            data_failed, self._http.get_data_plus_raw, var_data, "var"
+        )
+        # Without their value they would be classified wrongly (as pending):
+        # leave out the endpoints which could not be read
+        for uri in self.unread_endpoints:
+            raw_varinfo.pop(uri, None)
 
         # For nodes where data fetch failed (e.g. permission error), inject a fallback
         # so they still reach Phase 4 and can be classified as pending.
@@ -819,6 +841,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             total_uris,
             self._http.num_duplicates,
         )
+        self._log_unread_endpoints()
         self._emit_progress(
             f"Done: {valid_endpoints} entities discovered",
             1.0,

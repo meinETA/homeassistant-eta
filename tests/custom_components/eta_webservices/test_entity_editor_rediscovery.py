@@ -183,6 +183,31 @@ def test_update_values_from_discovery():
     assert data[WRITABLE_DICT]["w1"]["value"] == 1.0
 
 
+def test_merge_discovery_keeps_unread_values():
+    """Values the discovery could not read are kept unchanged and stay chosen."""
+    config = _data(
+        **{
+            FLOAT_DICT: {
+                "f1": _ep("/f1", 1.0),
+                "unread": _ep("/unread", 5.0),
+                "gone": _ep("/gone"),
+            },
+            WRITABLE_DICT: {"unread_writable": _ep("/unread", 5.0)},
+            CHOSEN_FLOAT_SENSORS: ["f1", "unread", "gone"],
+            CHOSEN_WRITABLE_SENSORS: ["unread_writable"],
+        }
+    )
+    new = _new(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0)}})
+
+    merged, counts = merge_discovery(config, new, {"/unread"})
+
+    assert counts == {"added": 0, "removed": 1, "moved": 0, "unread": 2}
+    assert merged[FLOAT_DICT] == {"f1": _ep("/f1", 2.0), "unread": _ep("/unread", 5.0)}
+    assert merged[WRITABLE_DICT] == {"unread_writable": _ep("/unread", 5.0)}
+    assert merged[CHOSEN_FLOAT_SENSORS] == ["f1", "unread"]
+    assert merged[CHOSEN_WRITABLE_SENSORS] == ["unread_writable"]
+
+
 def test_merge_discovery():
     """New values unselected, gone ones removed, moved ones keep their selection."""
     config = _data(
@@ -207,7 +232,7 @@ def test_merge_discovery():
 
     merged, counts = merge_discovery(config, new)
 
-    assert counts == {"added": 1, "removed": 1, "moved": 3}
+    assert counts == {"added": 1, "removed": 1, "moved": 3, "unread": 0}
     assert set(merged[FLOAT_DICT]) == {"f1", "new", "p1"}
     assert merged[FLOAT_DICT]["f1"]["value"] == 2.0
     assert set(merged[SWITCHES_DICT]) == {"to_switch", "unchosen_move"}
@@ -360,10 +385,41 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
         "added": 1,
         "removed": 1,
         "moved": 0,
+        "unread": 0,
     }
     # only once
     async_announce_result(hass, entry)
     assert len(events) == 6
+
+
+async def test_rediscovery_keeps_unread_values(hass: HomeAssistant, entry):
+    """A value which could not be read stays chosen; the result counts it."""
+    events = _events(hass, entry)
+
+    async def discover(hass, config, progress_callback):
+        result = _result(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0)}})
+        result.unread_uris = {"/gone"}
+        return result
+
+    with (
+        patch(DISCOVER, side_effect=discover),
+        patch(KEEP_RESPONSES),
+        patch(RAW_CANCEL),
+        patch(RAW_START, AsyncMock()),
+    ):
+        assert async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert set(entry.options[FLOAT_DICT]) == {"f1", "gone"}
+    assert entry.options[CHOSEN_FLOAT_SENSORS] == ["f1", "gone"]
+    async_announce_result(hass, entry)
+    assert events[-1] == {
+        "rediscovery": "finished",
+        "added": 0,
+        "removed": 0,
+        "moved": 0,
+        "unread": 1,
+    }
 
 
 async def test_rediscovery_without_changes_announces_at_once(
@@ -417,6 +473,7 @@ async def test_rediscovery_without_changes_announces_at_once(
         "added": 0,
         "removed": 0,
         "moved": 0,
+        "unread": 0,
     }
     assert running_when_finished == [False]
 
@@ -566,6 +623,7 @@ async def test_ws_rediscover(hass: HomeAssistant, hass_ws_client, entry):
         "added": 0,
         "removed": 1,
         "moved": 0,
+        "unread": 0,
     }
 
     res = await _call(client, type=f"{DOMAIN}/entity_tree", entry_id=entry.entry_id)

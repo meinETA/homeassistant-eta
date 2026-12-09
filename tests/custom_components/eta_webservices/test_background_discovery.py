@@ -128,6 +128,7 @@ async def _fill_dicts(
     stable_id=None,
     menu_tree=None,
     raw_responses=None,
+    unread_endpoints=None,
 ):
     assert stable_id == "boiler"
     progress_callback("halfway", 0.5)
@@ -295,6 +296,43 @@ async def test_discovery_mentions_legacy_mode(hass: HomeAssistant):
         await async_run_background_discovery(hass, entry, _runtime_config(entry))
 
     assert "compatibility mode" in notification.async_create.call_args.args[1]
+
+
+async def test_discovery_warns_about_unread_endpoints(hass: HomeAssistant):
+    """The finished notification warns if endpoints could not be read."""
+    entry = _add_entry(hass)
+
+    async def _unread(*args, unread_endpoints=None, **kwargs):
+        result = await _fill_dicts(*args, **kwargs)
+        unread_endpoints.update({"/5": TimeoutError(), "/6": TimeoutError()})
+        return result
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_unread),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry"),
+    ):
+        await async_run_background_discovery(hass, entry, _runtime_config(entry))
+
+    message = notification.async_create.call_args.args[1]
+    assert "2 values could not be read" in message
+    assert "Rediscover" in message
+
+
+async def test_discovery_without_unread_endpoints_has_no_warning(
+    hass: HomeAssistant,
+):
+    """Without unread endpoints the notification has no warning."""
+    entry = _add_entry(hass)
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_fill_dicts),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry"),
+    ):
+        await async_run_background_discovery(hass, entry, _runtime_config(entry))
+
+    assert "could not be read" not in notification.async_create.call_args.args[1]
 
 
 async def test_discovery_failure_keeps_flag(hass: HomeAssistant):
@@ -682,6 +720,7 @@ async def _fill_role_dicts(
     stable_id=None,
     menu_tree=None,
     raw_responses=None,
+    unread_endpoints=None,
 ):
     float_dict["eta_boiler_role"] = _endpoint(_ROLE_URL)
     writable_dict["eta_boiler_role_writable"] = _endpoint(_ROLE_URL)

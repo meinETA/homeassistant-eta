@@ -82,6 +82,12 @@ _FALLBACK_TEXTS = {
     "discovery_legacy_mode": (
         "The terminal does not support API v1.2, so the compatibility mode was used."
     ),
+    "discovery_unread_endpoints": (
+        "{count} values could not be read from the terminal, even after several "
+        "retries, so their entities are missing. Once the terminal is reachable "
+        'again, search for them with the "Rediscover" button in the entity '
+        "editor of {name}."
+    ),
     "discovery_failed": (
         "Entity discovery for {name} failed. It is retried on the next restart "
         "or reload of the integration. See the log for details."
@@ -99,6 +105,8 @@ class DiscoveryResult:
     finished_at: str = ""
     # raw response text by path, for the raw data collection afterwards
     raw_responses: dict[str, str] = field(default_factory=dict)
+    # URIs which could not be read even after the retries (terminal not reachable)
+    unread_uris: set[str] = field(default_factory=set)
 
 
 async def async_discover_endpoints(
@@ -117,6 +125,7 @@ async def async_discover_endpoints(
     }
     menu_tree: list[MenuNode] = []
     raw_responses: dict[str, str] = {}
+    unread_endpoints: dict[str, BaseException] = {}
     eta_client = EtaAPI(
         async_get_clientsession(hass),
         config[CONF_HOST],
@@ -139,6 +148,7 @@ async def async_discover_endpoints(
             stable_id=config.get(STABLE_ID),
             menu_tree=menu_tree,
             raw_responses=raw_responses,
+            unread_endpoints=unread_endpoints,
         )
     finally:
         config[PAUSE_COORDINATORS_START_TIMESTAMP] = None
@@ -148,6 +158,7 @@ async def async_discover_endpoints(
         is_new_api=bool(is_new_api),
         finished_at=dt_util.utcnow().isoformat(),
         raw_responses=raw_responses,
+        unread_uris=set(unread_endpoints),
     )
 
 
@@ -264,6 +275,13 @@ async def async_run_background_discovery(
     message = _text(texts, "discovery_finished", name=name, count=count)
     if not result.is_new_api:
         message += "\n\n" + _text(texts, "discovery_legacy_mode")
+    if result.unread_uris:
+        message += "\n\n" + _text(
+            texts,
+            "discovery_unread_endpoints",
+            name=name,
+            count=len(result.unread_uris),
+        )
     _notify(message)
 
     # The tree has its own store, so saving it does not reload the entry. It

@@ -6,6 +6,12 @@ from pathlib import Path
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def no_retry_delay(monkeypatch):
+    """Retry failed requests without waiting (see _api/retry.py)."""
+    monkeypatch.setattr("custom_components.eta_webservices._api.retry.RETRY_DELAY", 0.0)
+
+
 @pytest.fixture
 def fixture_data_dir():
     """Return path to fixture data directory."""
