@@ -77,6 +77,12 @@ _ROLE_INDEX: dict[str, dict[str, tuple[str, int]]] = {
     for block_type, pairs in ROLES.items()
 }
 
+
+def _writes(role: str) -> bool:
+    """Return True for roles the card writes to; they need the writable twin."""
+    return role == "shift" or role.startswith("slot_")
+
+
 # Left-to-right order on the card; unknown types go last.
 BLOCK_ORDER = (
     "silo",
@@ -186,9 +192,10 @@ def build_blocks(
     blocks: dict[str, Block] = {}
     plant: dict[str, str] = {}
     best: dict[tuple[str, str], int] = {}
-    # selecting a value as writable adds a "_writable" twin and disables the
-    # plain entity: the twin then provides the role (heating times need it to
-    # be editable); with both present, the twin wins for the same address
+    # selecting a value as writable adds a "_writable" twin; if it is the only
+    # entity of an address, it provides the role. With both present, the twin
+    # wins only for roles the card writes (heating times, temperature slider);
+    # for all others the sensor wins, it has long-term statistics
     entries = sorted(entries, key=lambda row: row[0].endswith("_writable"))
     for unique_id, entity_id, device_name in entries:
         parsed = parse_unique_id(unique_id, stable, writable=True)
@@ -200,7 +207,7 @@ def build_blocks(
         role, prio = _ROLE_INDEX.get(block_type, {}).get(address, (None, 0))
         key = f"{node}/{obj}"
         have = best.get((key, role), prio + 1) if role else 0
-        if role and (have < prio or (have == prio and not twin)):
+        if role and (have < prio or (have == prio and twin != _writes(role))):
             role = None  # a preferred address already provides this role
         if block_type in _HIDDEN:
             if role and (role not in plant or best.get(("plant", role), 99) > prio):
