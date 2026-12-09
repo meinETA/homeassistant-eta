@@ -210,6 +210,15 @@
         "discovery_unread_endpoints": {
             "message": "{count} Werte konnten auch nach mehreren Versuchen nicht vom Gerät gelesen werden, ihre Entitäten fehlen deshalb. Sobald das Gerät wieder erreichbar ist, kannst du sie mit der Schaltfläche „Neu suchen“ im Entitäts-Editor von {name} nachträglich suchen."
         },
+        "rediscovery_finished": {
+            "message": "Neue Entitätssuche für {name} abgeschlossen.\n\n- Neu: {added}\n- In eine andere Kategorie verschoben: {moved}\n- Nicht mehr verfügbar: {removed}\n- Konnten nicht gelesen werden (Gerät nicht erreichbar): {unread}"
+        },
+        "rediscovery_unread_endpoints": {
+            "message": "Die Werte, die nicht gelesen werden konnten, wurden unverändert beibehalten. Starte die Suche erneut, sobald das Gerät wieder erreichbar ist."
+        },
+        "rediscovery_failed": {
+            "message": "Neue Entitätssuche für {name} fehlgeschlagen, die Entitäten wurden nicht verändert. Details stehen im Log."
+        },
         "discovery_failed": {
             "message": "Entitätssuche für {name} fehlgeschlagen. Sie wird beim nächsten Neustart oder Neuladen der Integration wiederholt. Details stehen im Log."
         },

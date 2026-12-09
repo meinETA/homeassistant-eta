@@ -210,6 +210,15 @@
         "discovery_unread_endpoints": {
             "message": "Non è stato possibile leggere {count} valori dal terminale, nemmeno dopo diversi tentativi, quindi le relative entità mancano. Quando il terminale sarà di nuovo raggiungibile, cercali con il pulsante \"Rileva di nuovo\" nell'editor delle entità di {name}."
         },
+        "rediscovery_finished": {
+            "message": "Nuovo rilevamento entità per {name} completato.\n\n- Nuove: {added}\n- Spostate in un'altra categoria: {moved}\n- Non più disponibili: {removed}\n- Non leggibili (terminale non raggiungibile): {unread}"
+        },
+        "rediscovery_unread_endpoints": {
+            "message": "I valori che non è stato possibile leggere sono stati mantenuti invariati. Avvia di nuovo il rilevamento quando il terminale sarà raggiungibile."
+        },
+        "rediscovery_failed": {
+            "message": "Nuovo rilevamento entità per {name} non riuscito, le entità non sono state modificate. Consulta il log per i dettagli."
+        },
         "discovery_failed": {
             "message": "Rilevamento entità per {name} non riuscito. Verrà ritentato al prossimo riavvio o ricaricamento dell'integrazione. Consulta il log per i dettagli."
         },
