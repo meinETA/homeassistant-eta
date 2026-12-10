@@ -4,7 +4,7 @@ import asyncio
 import re
 from unittest.mock import AsyncMock, MagicMock
 
-from aiohttp import ClientError, ClientResponseError, ClientSession
+from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeout
 import pytest
 
 from custom_components.eta_webservices import api as api_module
@@ -2203,8 +2203,25 @@ async def test_api_client_get_request_calls_correct_url():
     client = APIClient(mock_session, "192.168.0.1", 8080)
     result = await client.get_request("/user/menu")
 
-    mock_session.get.assert_called_once_with("http://192.168.0.1:8080/user/menu")
+    mock_session.get.assert_called_once_with(
+        "http://192.168.0.1:8080/user/menu",
+        timeout=ClientTimeout(total=60, sock_connect=10),
+    )
     assert result is mock_response
+
+
+@pytest.mark.asyncio
+async def test_api_client_get_request_times_out_after_30_seconds():
+    """Every request but the menu times out after 30 s, connecting after 10 s."""
+    mock_session = AsyncMock(spec=ClientSession)
+    mock_session.get = AsyncMock(return_value=AsyncMock())
+
+    client = APIClient(mock_session, "192.168.0.1", 8080)
+    await client.get_request("/user/var//120/10101/0/0/12080")
+
+    assert mock_session.get.call_args.kwargs == {
+        "timeout": ClientTimeout(total=30, sock_connect=10)
+    }
 
 
 @pytest.mark.asyncio
@@ -2224,7 +2241,9 @@ async def test_api_client_post_request_calls_correct_url_and_data():
     result = await client.post_request("/user/var//120/10101/0/0/12080", payload)
 
     mock_session.post.assert_called_once_with(
-        "http://192.168.0.1:8080/user/var//120/10101/0/0/12080", data=payload
+        "http://192.168.0.1:8080/user/var//120/10101/0/0/12080",
+        data=payload,
+        timeout=ClientTimeout(total=30, sock_connect=10),
     )
     assert result is mock_response
 
@@ -2995,7 +3014,7 @@ async def test_get_all_raw_responses_cancel_cancels_all_requests(load_fixture):
     cancelled: list[str] = []
     blocker = asyncio.Event()
 
-    async def mock_session_get(url):
+    async def mock_session_get(url, **_kwargs):
         suffix = url.removeprefix("http://192.168.0.25:8080")
         if suffix in ("/user/menu", "/user/api"):
             return _raw_response(api_endpoint_data.get(suffix, "<eta/>"))
