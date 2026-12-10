@@ -17,14 +17,17 @@ from xml.sax.saxutils import quoteattr
 
 from aiohttp import ClientError
 
+from ..const import HTTP_REQUEST_TIMEOUT  # noqa: TID252
+
 _LOGGER = logging.getLogger(__name__)
 
 # The module values are read on every call, so tests can change them.
 RETRY_ROUNDS = 3
 # delay before a retry round in seconds, multiplied by the round number
 RETRY_DELAY = 30.0
-# timeout of every retried request, in seconds
-RETRY_TIMEOUT = 60.0
+# timeout of every retried request, in seconds; the request itself times out
+# after the same time, this also covers the wait for the request semaphore
+RETRY_TIMEOUT = float(HTTP_REQUEST_TIMEOUT)
 # a retry round is given up after this many failures in a row (terminal still unreachable)
 RETRY_MAX_CONSECUTIVE_FAILURES = 10
 

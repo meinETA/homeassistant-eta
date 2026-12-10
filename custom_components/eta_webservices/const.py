@@ -97,7 +97,15 @@ PAUSE_COORDINATORS_START_TIMESTAMP = "pause_coordinators_start_timestamp"
 PAUSE_COORDINATORS_MAX_DURATION = 10 * 60  # seconds
 
 # Defaults
+# timeout of a whole coordinator update (all its requests), in seconds
 REQUEST_TIMEOUT = 60
+# Timeouts of a single HTTP request to the terminal, in seconds. They start
+# once the request semaphore is acquired, so waiting for it does not count.
+# The terminal normally answers within a few seconds even while it is polled.
+HTTP_REQUEST_TIMEOUT = 30
+HTTP_CONNECT_TIMEOUT = 10
+# the menu response is large and every discovery depends on it
+HTTP_MENU_REQUEST_TIMEOUT = 60
 DEFAULT_MAX_PARALLEL_REQUESTS = 5
 DEFAULT_UPDATE_INTERVAL = 60  # seconds
 DEFAULT_FAST_UPDATE_INTERVAL = 10  # seconds, values shown on the plant card
