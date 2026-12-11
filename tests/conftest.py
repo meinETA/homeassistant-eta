@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -10,6 +11,32 @@ import pytest
 def no_retry_delay(monkeypatch):
     """Retry failed requests without waiting (see _api/retry.py)."""
     monkeypatch.setattr("custom_components.eta_webservices._api.retry.RETRY_DELAY", 0.0)
+
+
+@pytest.fixture
+def fake_read_values():
+    """Return a factory of EtaAPI.read_values mocks answering from a value table.
+
+    fake_read_values(values, asked=None) reads every request from values, by
+    uri; the table is read at call time, so tests can change it between
+    rounds. URIs not in the table are left out, like failed reads; the uris
+    read are appended to asked.
+    """
+    from custom_components.eta_webservices.api import ValueBatch
+
+    def factory(values, asked=None):
+        async def read_values(requests, deadline=None, order=None):
+            batch = ValueBatch(requested=len(requests))
+            for key, request in requests.items():
+                if asked is not None:
+                    asked.append(request.uri)
+                if request.uri in values:
+                    batch.values[key] = values[request.uri]
+            return batch
+
+        return AsyncMock(side_effect=read_values)
+
+    return factory
 
 
 @pytest.fixture

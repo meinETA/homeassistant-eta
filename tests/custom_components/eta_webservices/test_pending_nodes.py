@@ -231,7 +231,9 @@ def mock_client_session():
 
 
 @pytest.mark.asyncio
-async def test_coordinator_promotes_valid_pending_node(mock_hass, mock_client_session):
+async def test_coordinator_promotes_valid_pending_node(
+    mock_hass, mock_client_session, fake_read_values
+):
     """_async_update_data must promote a pending node when get_all_data returns numeric."""
     pending_key = "eta_192_168_0_25__eingänge_restsauerstoff"
     pending_endpoint = {
@@ -268,7 +270,7 @@ async def test_coordinator_promotes_valid_pending_node(mock_hass, mock_client_se
 
     # Mock the ETA client created inside the coordinator.
     mock_eta_client = MagicMock()
-    mock_eta_client.get_all_data = AsyncMock(return_value={PENDING_URI: 20.64})
+    mock_eta_client.read_values = fake_read_values({PENDING_URI: 20.64})
     mock_eta_client.get_data = AsyncMock(return_value=(20.64, "%"))
     coordinator._create_eta_client = MagicMock(return_value=mock_eta_client)
 
@@ -300,7 +302,7 @@ async def test_coordinator_promotes_valid_pending_node(mock_hass, mock_client_se
 
 @pytest.mark.asyncio
 async def test_coordinator_promotes_preselected_pending_node_to_chosen_float(
-    mock_hass, mock_client_session
+    mock_hass, mock_client_session, fake_read_values
 ):
     """A pre-selected pending node must also be added to CHOSEN_FLOAT_SENSORS on promotion."""
     pending_key = "eta_192_168_0_25__eingänge_restsauerstoff"
@@ -337,7 +339,7 @@ async def test_coordinator_promotes_preselected_pending_node_to_chosen_float(
     coordinator = ETAPendingNodeCoordinator(mock_hass, config, entry)
 
     mock_eta_client = MagicMock()
-    mock_eta_client.get_all_data = AsyncMock(return_value={PENDING_URI: 20.64})
+    mock_eta_client.read_values = fake_read_values({PENDING_URI: 20.64})
     mock_eta_client.get_data = AsyncMock(return_value=(20.64, "%"))
     coordinator._create_eta_client = MagicMock(return_value=mock_eta_client)
 
@@ -358,7 +360,7 @@ async def test_coordinator_promotes_preselected_pending_node_to_chosen_float(
 
 @pytest.mark.asyncio
 async def test_coordinator_no_promotion_when_still_invalid(
-    mock_hass, mock_client_session
+    mock_hass, mock_client_session, fake_read_values
 ):
     """_async_update_data must return False if no pending node has become valid."""
     pending_key = "eta_192_168_0_25__eingänge_restsauerstoff"
@@ -387,7 +389,7 @@ async def test_coordinator_no_promotion_when_still_invalid(
 
     mock_eta_client = MagicMock()
     # Still "---" — not a numeric value
-    mock_eta_client.get_all_data = AsyncMock(return_value={PENDING_URI: "---"})
+    mock_eta_client.read_values = fake_read_values({PENDING_URI: "---"})
     coordinator._create_eta_client = MagicMock(return_value=mock_eta_client)
 
     result = await coordinator._async_update_data()
@@ -477,7 +479,7 @@ async def test_pending_node_with_invalid_permission_error():
 
 @pytest.mark.asyncio
 async def test_coordinator_promotion_keeps_identity_out_of_options(
-    mock_hass, mock_client_session
+    mock_hass, mock_client_session, fake_read_values
 ):
     """A promotion stores only the selection; identity stays in entry.data."""
     pending_key = "eta_192_168_0_25_40_10021_0_0_12161"
@@ -515,7 +517,7 @@ async def test_coordinator_promotion_keeps_identity_out_of_options(
 
     coordinator = ETAPendingNodeCoordinator(mock_hass, config, entry)
     mock_eta_client = MagicMock()
-    mock_eta_client.get_all_data = AsyncMock(return_value={PENDING_URI: 20.64})
+    mock_eta_client.read_values = fake_read_values({PENDING_URI: 20.64})
     mock_eta_client.get_data = AsyncMock(return_value=(20.64, "%"))
     coordinator._create_eta_client = MagicMock(return_value=mock_eta_client)
 
