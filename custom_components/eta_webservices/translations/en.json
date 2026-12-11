@@ -53,12 +53,13 @@
         "abort": {
             "integration_busy": "The integration is still starting up or reloading. Please wait a moment and try configuring it again.",
             "already_named_scheme": "This installation already uses the name-based scheme (v2) – no migration needed.",
-            "discovery_running": "An entity discovery is still running. Please try again once it has finished."
+            "discovery_running": "An entity discovery is still running. Please try again once it has finished.",
+            "backup_not_found": "There is no legacy-mode backup (any more)."
         },
         "step": {
             "init": {
                 "title": "Options",
-                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.",
+                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.\n\n**Restore / delete legacy-mode backup**: only shown after the legacy API mode was switched off by the repair; puts back or deletes the configuration from before.",
                 "data": {
                     "options_update_action": "Action"
                 }
@@ -100,6 +101,14 @@
             "plant_data": {
                 "title": "Plant data upload status",
                 "description": "Plant data is only sent when you press **Upload Plant Data** on the ETA device. It is encrypted before it leaves Home Assistant.\n\n**Instance UUID:** `{uuid}`\n\n**Deletion code:** `{code}`\n\n**Last upload:** {last}\n\n**Last raw data collection:** {collected}\n\nTo have uploaded data deleted, open an issue in the repository of the integration with the instance UUID and the deletion code."
+            },
+            "restore_legacy_backup": {
+                "title": "Restore legacy-mode backup",
+                "description": "Puts back the configuration backed up on {created}, before the legacy API mode was switched off. Changes made since then (e.g. by the rediscovery) are lost, and the integration reloads.\n\nThe legacy API mode is switched on again, so the repair notice comes back. The backup is deleted afterwards.\n\nIf entities were missing after the rediscovery, please [open a GitHub issue]({issues_url})."
+            },
+            "delete_legacy_backup": {
+                "title": "Delete legacy-mode backup",
+                "description": "Deletes the configuration backed up on {created}, before the legacy API mode was switched off. Do this once all entities you need are found again; the backup cannot be restored afterwards."
             }
         },
         "error": {
@@ -114,6 +123,21 @@
         "rename_reselect": {
             "title": "ETA Heating: select missing sensors again",
             "description": "The rename to the name-based scheme in version 2.0.0 removed sensors that were added after the initial setup from the selection. They now show as unavailable. Duplicate `_2` entities have been removed automatically.\n\nSelect the missing sensors again in the entity editor: the list button in the ETA sidebar panel (admins only). Their entity ids and history are kept. This notice disappears once the selection is saved."
+        },
+        "legacy_mode_deprecated": {
+            "title": "ETA Heating ({title}): the legacy API mode is deprecated",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Switch off the legacy API mode",
+                        "description": "The setting **force legacy API mode** is switched on for **{title}**. It is deprecated and will be removed completely in a future version.\n\n1. Submit this repair. The current configuration is backed up first, then the legacy API mode is switched off and the integration reloads.\n2. Open the **entity editor** (list button in the ETA sidebar panel, admins only) and run a **rediscovery**.\n3. Check that all entities you need are still found.\n\nIf something went wrong: restore the backup under **Settings → Devices & Services → ETA Heating → Configure → Restore legacy-mode backup**, then [open a GitHub issue]({issues_url})."
+                    }
+                },
+                "abort": {
+                    "entry_not_found": "The ETA installation of this repair no longer exists.",
+                    "discovery_running": "An entity discovery is still running. Please try again once it has finished."
+                }
+            }
         }
     },
     "entity": {
@@ -183,7 +207,9 @@
                 "decimal_places": "Decimal places of writable values",
                 "rename_entities_to_named_scheme": "Migrate to the name-based scheme (v2)",
                 "sidebar_panel": "ETA in the sidebar",
-                "plant_data_upload": "Plant data upload status"
+                "plant_data_upload": "Plant data upload status",
+                "restore_legacy_mode_backup": "Restore legacy-mode backup",
+                "delete_legacy_mode_backup": "Delete legacy-mode backup"
             }
         },
         "preset": {

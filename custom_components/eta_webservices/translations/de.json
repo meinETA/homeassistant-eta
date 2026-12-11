@@ -53,12 +53,13 @@
         "abort": {
             "integration_busy": "Die Integration wird gerade noch gestartet oder neu geladen. Bitte warte einen Moment und versuche das Konfigurieren dann erneut.",
             "already_named_scheme": "Diese Anlage nutzt bereits das namensbasierte Schema (v2) – eine Migration ist nicht mehr nötig.",
-            "discovery_running": "Eine Suche nach Entitäten läuft noch. Bitte versuche es erneut, sobald sie abgeschlossen ist."
+            "discovery_running": "Eine Suche nach Entitäten läuft noch. Bitte versuche es erneut, sobald sie abgeschlossen ist.",
+            "backup_not_found": "Es gibt keine Legacy-Modus-Sicherung (mehr)."
         },
         "step": {
             "init": {
                 "title": "Optionen",
-                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche in der Anlagenkarte der Seitenleiste oder ein eigener Seitenleisten-Eintrag (nur Admins; beides unter **ETA in der Seitenleiste**).\n\n**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Dezimalstellen schreibbarer Werte**: Dezimalstellen für schreibbare Entitäten ändern, wird nur angezeigt wenn schreibbare Entitäten ausgewählt sind.\n\n**ETA in der Seitenleiste**: Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.",
+                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche in der Anlagenkarte der Seitenleiste oder ein eigener Seitenleisten-Eintrag (nur Admins; beides unter **ETA in der Seitenleiste**).\n\n**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Dezimalstellen schreibbarer Werte**: Dezimalstellen für schreibbare Entitäten ändern, wird nur angezeigt wenn schreibbare Entitäten ausgewählt sind.\n\n**ETA in der Seitenleiste**: Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.\n\n**Legacy-Modus-Sicherung wiederherstellen / löschen**: wird nur angezeigt, nachdem der Legacy-API-Modus durch die Reparatur ausgeschaltet wurde; stellt die vorherige Konfiguration wieder her oder löscht sie.",
                 "data": {
                     "options_update_action": "Aktion"
                 }
@@ -100,6 +101,14 @@
             "plant_data": {
                 "title": "Status der hochgeladenen Anlagendaten",
                 "description": "Anlagendaten werden nur gesendet, wenn du am ETA-Gerät auf **Anlagendaten hochladen** drückst. Sie werden verschlüsselt, bevor sie Home Assistant verlassen.\n\n**Instanz-UUID:** `{uuid}`\n\n**Löschcode:** `{code}`\n\n**Letzter Upload:** {last}\n\n**Letzte Erfassung der Rohdaten:** {collected}\n\nWenn hochgeladene Daten gelöscht werden sollen, eröffne im Repository der Integration ein Issue mit Instanz-UUID und Löschcode."
+            },
+            "restore_legacy_backup": {
+                "title": "Legacy-Modus-Sicherung wiederherstellen",
+                "description": "Stellt die am {created} gesicherte Konfiguration wieder her, von bevor der Legacy-API-Modus ausgeschaltet wurde. Änderungen seitdem (z. B. durch die erneute Suche) gehen verloren, und die Integration wird neu geladen.\n\nDer Legacy-API-Modus wird wieder eingeschaltet, daher erscheint der Reparaturhinweis erneut. Die Sicherung wird danach gelöscht.\n\nFalls du Probleme bei der erneuten Suche hattest, [eröffne bitte ein GitHub-Issue]({issues_url})."
+            },
+            "delete_legacy_backup": {
+                "title": "Legacy-Modus-Sicherung löschen",
+                "description": "Löscht die am {created} gesicherte Konfiguration von bevor der Legacy-API-Modus ausgeschaltet wurde. Tu das, sobald alle Entitäten, die du brauchst, wieder gefunden werden; danach kann die Sicherung nicht mehr wiederhergestellt werden."
             }
         },
         "error": {
@@ -114,6 +123,21 @@
         "rename_reselect": {
             "title": "ETA Heating: fehlende Sensoren erneut auswählen",
             "description": "Die Umbenennung auf das namensbasierte Schema in Version 2.0.0 hat Sensoren, die nach der Ersteinrichtung hinzugefügt wurden, aus der Auswahl entfernt. Sie werden jetzt als nicht verfügbar angezeigt. Doppelte `_2`-Entitäten wurden automatisch entfernt.\n\nWähle die fehlenden Sensoren im Entitäten-Editor erneut aus: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Entity-IDs und Verlauf bleiben erhalten. Dieser Hinweis verschwindet, sobald die Auswahl gespeichert ist."
+        },
+        "legacy_mode_deprecated": {
+            "title": "ETA Heating ({title}): der Legacy-API-Modus ist veraltet",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Legacy-API-Modus ausschalten",
+                        "description": "Für **{title}** ist die Einstellung **Legacy-API-Modus erzwingen** eingeschaltet. Sie ist veraltet und wird in einer zukünftigen Version vollständig entfernt.\n\n1. Führe diese Reparatur aus. Die aktuelle Konfiguration wird zuerst gesichert, danach wird der Legacy-API-Modus ausgeschaltet und die Integration neu geladen.\n2. Öffne den **Entitäten-Editor** (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) und starte eine **erneute Suche**.\n3. Prüfe, ob alle Entitäten, die du brauchst, noch gefunden werden.\n\nFalls etwas schiefgegangen ist: stelle die Sicherung unter **Einstellungen → Geräte & Dienste → ETA Heating → Konfigurieren → Legacy-Modus-Sicherung wiederherstellen** wieder her und [eröffne danach ein GitHub-Issue]({issues_url})."
+                    }
+                },
+                "abort": {
+                    "entry_not_found": "Die ETA-Installation dieser Reparatur existiert nicht mehr.",
+                    "discovery_running": "Eine Suche nach Entitäten läuft noch. Bitte versuche es erneut, sobald sie abgeschlossen ist."
+                }
+            }
         }
     },
     "entity": {
@@ -183,7 +207,9 @@
                 "decimal_places": "Dezimalstellen schreibbarer Werte",
                 "rename_entities_to_named_scheme": "Auf das namensbasierte Schema migrieren (v2)",
                 "sidebar_panel": "ETA in der Seitenleiste",
-                "plant_data_upload": "Status der hochgeladenen Anlagendaten"
+                "plant_data_upload": "Status der hochgeladenen Anlagendaten",
+                "restore_legacy_mode_backup": "Legacy-Modus-Sicherung wiederherstellen",
+                "delete_legacy_mode_backup": "Legacy-Modus-Sicherung löschen"
             }
         },
         "preset": {

@@ -53,12 +53,13 @@
         "abort": {
             "integration_busy": "L'integrazione è ancora in fase di avvio o ricaricamento. Attendi un momento e riprova a configurarla.",
             "already_named_scheme": "Questa installazione utilizza già lo schema basato sul nome (v2) – nessuna migrazione necessaria.",
-            "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato."
+            "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato.",
+            "backup_not_found": "Non esiste (più) alcun backup della modalità legacy."
         },
         "step": {
             "init": {
                 "title": "Opzioni",
-                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**ETA nella barra laterale**: scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.",
+                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**ETA nella barra laterale**: scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.\n\n**Ripristina / elimina backup modalità legacy**: mostrato solo dopo che la riparazione ha disattivato la modalità API legacy; ripristina o elimina la configurazione precedente.",
                 "data": {
                     "options_update_action": "Azione"
                 }
@@ -100,6 +101,14 @@
             "plant_data": {
                 "title": "Stato caricamento dati impianto",
                 "description": "I dati dell'impianto vengono inviati solo quando premi **Carica dati impianto** sul dispositivo ETA. Vengono crittografati prima di lasciare Home Assistant.\n\n**UUID istanza:** `{uuid}`\n\n**Codice di eliminazione:** `{code}`\n\n**Ultimo caricamento:** {last}\n\n**Ultima raccolta dei dati grezzi:** {collected}\n\nPer far eliminare i dati caricati, apri una segnalazione nel repository dell'integrazione indicando l'UUID dell'istanza e il codice di eliminazione."
+            },
+            "restore_legacy_backup": {
+                "title": "Ripristina backup modalità legacy",
+                "description": "Ripristina la configurazione salvata il {created}, prima che la modalità API legacy venisse disattivata. Le modifiche successive (ad es. dal nuovo rilevamento) vanno perse e l'integrazione si ricarica.\n\nLa modalità API legacy viene riattivata, quindi l'avviso di riparazione ricompare. Il backup viene poi eliminato.\n\nSe hai riscontrato problemi durante il nuovo rilevamento, [apri una issue su GitHub]({issues_url})."
+            },
+            "delete_legacy_backup": {
+                "title": "Elimina backup modalità legacy",
+                "description": "Elimina la configurazione salvata il {created}, prima che la modalità API legacy venisse disattivata. Fallo quando tutte le entità di cui hai bisogno vengono di nuovo trovate; dopo il backup non può più essere ripristinato."
             }
         },
         "error": {
@@ -114,6 +123,21 @@
         "rename_reselect": {
             "title": "ETA Heating: seleziona nuovamente i sensori mancanti",
             "description": "La rinomina allo schema basato sul nome nella versione 2.0.0 ha rimosso dalla selezione i sensori aggiunti dopo la configurazione iniziale, che ora risultano non disponibili. Le entità duplicate `_2` sono state rimosse automaticamente.\n\nSeleziona nuovamente i sensori mancanti nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). I relativi ID entità e la cronologia vengono mantenuti. Questo avviso scompare una volta salvata la selezione."
+        },
+        "legacy_mode_deprecated": {
+            "title": "ETA Heating ({title}): la modalità API legacy è deprecata",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Disattiva la modalità API legacy",
+                        "description": "Per **{title}** è attiva l'impostazione **forza modalità API legacy**. È deprecata e verrà rimossa completamente in una versione futura.\n\n1. Esegui questa riparazione. La configurazione attuale viene prima salvata, poi la modalità API legacy viene disattivata e l'integrazione si ricarica.\n2. Apri l'**editor delle entità** (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) ed esegui un **nuovo rilevamento**.\n3. Controlla che tutte le entità di cui hai bisogno vengano ancora trovate.\n\nSe qualcosa è andato storto: ripristina il backup in **Impostazioni → Dispositivi e servizi → ETA Heating → Configura → Ripristina backup modalità legacy**, poi [apri una issue su GitHub]({issues_url})."
+                    }
+                },
+                "abort": {
+                    "entry_not_found": "L'installazione ETA di questa riparazione non esiste più.",
+                    "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato."
+                }
+            }
         }
     },
     "entity": {
@@ -183,7 +207,9 @@
                 "decimal_places": "Cifre decimali dei valori scrivibili",
                 "rename_entities_to_named_scheme": "Migra allo schema basato sul nome (v2)",
                 "sidebar_panel": "ETA nella barra laterale",
-                "plant_data_upload": "Stato caricamento dati impianto"
+                "plant_data_upload": "Stato caricamento dati impianto",
+                "restore_legacy_mode_backup": "Ripristina backup modalità legacy",
+                "delete_legacy_mode_backup": "Elimina backup modalità legacy"
             }
         },
         "preset": {
