@@ -37,9 +37,11 @@ from .const import (
     INVISIBLE_UNITS,
     MAX_PARALLEL_REQUESTS,
     OPTIONS_ACTION_DECIMAL_PLACES,
+    OPTIONS_ACTION_DELETE_LEGACY_BACKUP,
     OPTIONS_ACTION_PARALLEL_ONLY,
     OPTIONS_ACTION_PLANT_DATA,
     OPTIONS_ACTION_RENAME_ENTITIES,
+    OPTIONS_ACTION_RESTORE_LEGACY_BACKUP,
     OPTIONS_ACTION_SIDEBAR,
     OPTIONS_UPDATE_ACTION,
     PENDING_DICT,
@@ -64,6 +66,12 @@ from .migration_restore import (
 )
 from .panel import async_set_sidebar, editor_sidebar_enabled, sidebar_enabled
 from .upload import async_get_upload_info
+from .utils.legacy_mode import (
+    ISSUES_URL as LEGACY_MODE_ISSUES_URL,
+    async_load_backup as async_load_legacy_mode_backup,
+    async_remove_backup as async_remove_legacy_mode_backup,
+    async_restore_backup as async_restore_legacy_mode_backup,
+)
 from .utils.raw_data import async_get_raw_data_collected_at
 from .utils.read_only import is_read_only
 
@@ -470,6 +478,10 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 return await self.async_step_plant_data()
             if selected_action == OPTIONS_ACTION_DECIMAL_PLACES:
                 return await self.async_step_decimal_places()
+            if selected_action == OPTIONS_ACTION_RESTORE_LEGACY_BACKUP:
+                return await self.async_step_restore_legacy_backup()
+            if selected_action == OPTIONS_ACTION_DELETE_LEGACY_BACKUP:
+                return await self.async_step_delete_legacy_backup()
             return await self.async_step_parallel_requests()
 
         action_options = [OPTIONS_ACTION_PARALLEL_ONLY]
@@ -479,6 +491,12 @@ class EtaOptionsFlowHandler(OptionsFlow):
         # Offer the one-time v2 migration only while still on the IP-based scheme.
         if not current_data.get(CONF_NAME):
             action_options.append(OPTIONS_ACTION_RENAME_ENTITIES)
+        # Left by the legacy-mode repair, until restored or deleted.
+        if await async_load_legacy_mode_backup(self.hass, self.handler):
+            action_options += [
+                OPTIONS_ACTION_RESTORE_LEGACY_BACKUP,
+                OPTIONS_ACTION_DELETE_LEGACY_BACKUP,
+            ]
 
         return self.async_show_form(
             step_id="init",
@@ -606,6 +624,51 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 if last
                 else "–",
                 "collected": _local_time(collected_at) or "–",
+            },
+        )
+
+    async def async_step_restore_legacy_backup(self, user_input=None):
+        """Put back the config backed up by the legacy-mode repair.
+
+        This sets the deprecated legacy API mode again (and so its repair
+        issue); the backup is deleted.
+        """
+        entry = self.config_entry
+        backup = await async_load_legacy_mode_backup(self.hass, self.handler)
+        if entry is None or backup is None:
+            return self.async_abort(reason="backup_not_found")
+        if user_input is not None and self._discovery_busy():
+            # a (re)discovery started meanwhile: restoring would reload the entry and cancel it
+            return self.async_abort(reason="discovery_running")
+        if user_input is not None:
+            options = await async_restore_legacy_mode_backup(self.hass, entry)
+            if options is None:
+                return self.async_abort(reason="backup_not_found")
+            # the flow result becomes the options: keep the restored ones
+            return self.async_create_entry(title="", data=options)
+        return self.async_show_form(
+            step_id="restore_legacy_backup",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "created": _local_time(backup.get("created_at")) or "–",
+                "issues_url": LEGACY_MODE_ISSUES_URL,
+            },
+        )
+
+    async def async_step_delete_legacy_backup(self, user_input=None):
+        """Delete the config backed up by the legacy-mode repair (no reload)."""
+        entry = self.config_entry
+        backup = await async_load_legacy_mode_backup(self.hass, self.handler)
+        if entry is None or backup is None:
+            return self.async_abort(reason="backup_not_found")
+        if user_input is not None:
+            await async_remove_legacy_mode_backup(self.hass, entry.entry_id)
+            return self.async_create_entry(title="", data=dict(entry.options))
+        return self.async_show_form(
+            step_id="delete_legacy_backup",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "created": _local_time(backup.get("created_at")) or "–"
             },
         )
 
