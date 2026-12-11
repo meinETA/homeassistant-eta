@@ -51,6 +51,19 @@ from homeassistant.util import dt as dt_util
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture(autouse=True)
+def no_legacy_mode_backup():
+    """No backup of the legacy-mode repair, unless a test sets one.
+
+    The flows here run on a mocked hass, which cannot load a store.
+    """
+    with patch(
+        "custom_components.eta_webservices.config_flow.async_load_legacy_mode_backup",
+        AsyncMock(return_value=None),
+    ) as load:
+        yield load
+
+
 def _make_runtime_config(overrides=None):
     """Return a minimal but complete runtime-config dict."""
     base = {

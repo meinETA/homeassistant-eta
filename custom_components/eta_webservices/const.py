@@ -39,6 +39,9 @@ OPTIONS_ACTION_DECIMAL_PLACES = "decimal_places"
 OPTIONS_ACTION_RENAME_ENTITIES = "rename_entities_to_named_scheme"
 OPTIONS_ACTION_SIDEBAR = "sidebar_panel"
 OPTIONS_ACTION_PLANT_DATA = "plant_data_upload"
+# only offered while a backup from the legacy-mode repair exists
+OPTIONS_ACTION_RESTORE_LEGACY_BACKUP = "restore_legacy_mode_backup"
+OPTIONS_ACTION_DELETE_LEGACY_BACKUP = "delete_legacy_mode_backup"
 # sidebar panel on/off (on unless switched off in the options)
 SIDEBAR_PANEL = "sidebar_panel"
 # own sidebar entry for the entity editor (admins only)

@@ -76,6 +76,11 @@ from .services import async_setup_services
 from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
 from .utils.instance_uuid import create_new_instance_uuid
+from .utils.legacy_mode import (
+    async_remove_backup as async_remove_legacy_mode_backup,
+    async_sync_legacy_mode_issue,
+    legacy_mode_issue_id,
+)
 from .utils.raw_data import async_remove_raw_data, async_start_raw_data_collection
 from .utils.read_only import apply_read_only, async_remove_mode_leftovers
 
@@ -283,6 +288,9 @@ async def async_setup_entry(
             config[key] = entry.data[key]
         else:
             config.pop(key, None)
+    # The forced legacy API mode is deprecated; the flag may also have been
+    # copied into the options, so the merged config is checked.
+    async_sync_legacy_mode_issue(hass, entry, config)
 
     # An entry created with background discovery has no endpoint data yet;
     # start with empty selections until the discovery has stored its results.
@@ -611,12 +619,15 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: core.HomeAssistant, entry: config_entries.ConfigEntry
 ) -> None:
-    """Forget the sidebar settings, the raw API data, the menu tree and the upload token of a deleted entry."""
+    """Forget the sidebar settings, the raw API data, the menu tree, the upload token and the legacy-mode backup of a deleted entry."""
     async_remove_panel(hass, entry)
     async_forget_entry(hass, entry.entry_id)
     await async_remove_raw_data(hass, entry.entry_id)
     await async_remove_menu_tree(hass, entry.entry_id)
     await async_remove_upload_info(hass, entry.entry_id)
+    await async_remove_legacy_mode_backup(hass, entry.entry_id)
+    # issues are not removed together with their config entry
+    ir.async_delete_issue(hass, DOMAIN, legacy_mode_issue_id(entry.entry_id))
     persistent_notification.async_dismiss(
         hass, discovery_notification_id(entry.entry_id)
     )
