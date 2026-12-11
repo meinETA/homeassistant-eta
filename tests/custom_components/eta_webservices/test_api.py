@@ -1,16 +1,25 @@
 """Tests for the ETA API module."""
 
 import asyncio
-from unittest.mock import AsyncMock
+import re
+from unittest.mock import AsyncMock, MagicMock
 
-from aiohttp import ClientError, ClientResponseError, ClientSession
+from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeout
 import pytest
 
+from custom_components.eta_webservices import api as api_module
+from custom_components.eta_webservices._api import retry as retry_module
 from custom_components.eta_webservices._api.api_client import APIClient
 from custom_components.eta_webservices._api.sensor_discovery_v12 import (
     SensorDiscoveryV12,
 )
-from custom_components.eta_webservices.api import EtaAPI
+from custom_components.eta_webservices.api import (
+    FAILED_RAW_RESPONSE_ATTRIBUTE,
+    EtaAPI,
+    EtaApiVersionCheckError,
+    failed_raw_response,
+    is_failed_raw_response,
+)
 from custom_components.eta_webservices.const import (
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
     CUSTOM_UNIT_TIMESLOT,
@@ -18,68 +27,51 @@ from custom_components.eta_webservices.const import (
 )
 
 
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (TimeoutError(), "timed out after 20 s"),
+        (KeyError("api"), "failed: KeyError('api')"),
+    ],
+)
 @pytest.mark.asyncio
-async def test_get_all_sensors_falls_back_to_v11_on_version_check_timeout(
-    monkeypatch,
+async def test_get_all_sensors_fails_if_version_check_fails(
+    monkeypatch, error, message
 ):
-    """Test timeout during API-version check falls back to compatibility discovery."""
-    mock_session = AsyncMock(spec=ClientSession)
-    api = EtaAPI(mock_session, "192.168.0.25", 8080)
-    api.is_correct_api_version = AsyncMock(side_effect=TimeoutError())
+    """A failed API version check fails the discovery instead of guessing a mode."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    api.is_correct_api_version = AsyncMock(side_effect=error)
+    v11 = MagicMock()
+    v12 = MagicMock()
+    monkeypatch.setattr("custom_components.eta_webservices.api.SensorDiscoveryV11", v11)
+    monkeypatch.setattr("custom_components.eta_webservices.api.SensorDiscoveryV12", v12)
+    raw_responses: dict[str, str] = {}
 
-    route_calls: dict[str, int] = {"v11": 0, "v12": 0}
-    progress_updates: list[tuple[str, float | None]] = []
+    with pytest.raises(EtaApiVersionCheckError, match=re.escape(message)) as exc:
+        await api.get_all_sensors(
+            False, {}, {}, {}, {}, {}, raw_responses=raw_responses
+        )
 
-    class FakeDiscoveryV11:
-        """Fake v1.1 discovery implementation."""
+    assert exc.value.__cause__ is error
+    v11.assert_not_called()
+    v12.assert_not_called()
+    # the recording of raw responses ends nevertheless
+    assert api._http.raw_responses is None
 
-        def __init__(self, http_client, progress_callback=None, stable_id=None) -> None:
-            self._progress_callback = progress_callback
 
-        async def get_all_sensors(
-            self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
-        ):
-            route_calls["v11"] += 1
-            if self._progress_callback is not None:
-                self._progress_callback("fake-v11-discovery", 0.2)
+@pytest.mark.asyncio
+async def test_get_all_sensors_version_check_times_out(monkeypatch):
+    """A version check which hangs is stopped after API_VERSION_CHECK_TIMEOUT."""
+    monkeypatch.setattr(api_module, "API_VERSION_CHECK_TIMEOUT", 0.01)
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
 
-    class FakeDiscoveryV12:
-        """Fake v1.2 discovery implementation."""
+    async def hang():
+        await asyncio.sleep(10)
 
-        def __init__(self, http_client, progress_callback=None, stable_id=None) -> None:
-            self._progress_callback = progress_callback
+    api.is_correct_api_version = hang
 
-        async def get_all_sensors(
-            self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
-        ):
-            route_calls["v12"] += 1
-            if self._progress_callback is not None:
-                self._progress_callback("fake-v12-discovery", 0.2)
-
-    monkeypatch.setattr(
-        "custom_components.eta_webservices.api.SensorDiscoveryV11",
-        FakeDiscoveryV11,
-    )
-    monkeypatch.setattr(
-        "custom_components.eta_webservices.api.SensorDiscoveryV12",
-        FakeDiscoveryV12,
-    )
-
-    result = await api.get_all_sensors(
-        False,
-        {},
-        {},
-        {},
-        {},
-        {},
-        progress_callback=lambda msg, prog: progress_updates.append((msg, prog)),
-    )
-
-    assert result is False
-    assert route_calls["v11"] == 1
-    assert route_calls["v12"] == 0
-    assert any("timed out" in msg for msg, _ in progress_updates)
-    assert any("compatibility discovery mode" in msg for msg, _ in progress_updates)
+    with pytest.raises(EtaApiVersionCheckError, match="timed out"):
+        await api.get_all_sensors(False, {}, {}, {}, {}, {})
 
 
 @pytest.mark.asyncio
@@ -2211,8 +2203,25 @@ async def test_api_client_get_request_calls_correct_url():
     client = APIClient(mock_session, "192.168.0.1", 8080)
     result = await client.get_request("/user/menu")
 
-    mock_session.get.assert_called_once_with("http://192.168.0.1:8080/user/menu")
+    mock_session.get.assert_called_once_with(
+        "http://192.168.0.1:8080/user/menu",
+        timeout=ClientTimeout(total=60, sock_connect=10),
+    )
     assert result is mock_response
+
+
+@pytest.mark.asyncio
+async def test_api_client_get_request_times_out_after_30_seconds():
+    """Every request but the menu times out after 30 s, connecting after 10 s."""
+    mock_session = AsyncMock(spec=ClientSession)
+    mock_session.get = AsyncMock(return_value=AsyncMock())
+
+    client = APIClient(mock_session, "192.168.0.1", 8080)
+    await client.get_request("/user/var//120/10101/0/0/12080")
+
+    assert mock_session.get.call_args.kwargs == {
+        "timeout": ClientTimeout(total=30, sock_connect=10)
+    }
 
 
 @pytest.mark.asyncio
@@ -2232,7 +2241,9 @@ async def test_api_client_post_request_calls_correct_url_and_data():
     result = await client.post_request("/user/var//120/10101/0/0/12080", payload)
 
     mock_session.post.assert_called_once_with(
-        "http://192.168.0.1:8080/user/var//120/10101/0/0/12080", data=payload
+        "http://192.168.0.1:8080/user/var//120/10101/0/0/12080",
+        data=payload,
+        timeout=ClientTimeout(total=30, sock_connect=10),
     )
     assert result is mock_response
 
@@ -2808,24 +2819,175 @@ async def test_get_all_raw_responses_matches_fixture(load_fixture):
 
 
 @pytest.mark.asyncio
-async def test_get_all_raw_responses_skips_failed_requests(load_fixture):
-    """Failed endpoint requests are skipped; the rest is still returned."""
+async def test_get_all_raw_responses_stores_placeholder_for_failed_requests(
+    load_fixture, caplog
+):
+    """Requests which still fail after the retries get a placeholder; a warning is logged."""
     api_endpoint_data = load_fixture("api_endpoint_data.json")
     failing = next(key for key in api_endpoint_data if key.startswith("/user/var/"))
     api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    attempts: list[str] = []
 
     async def mock_get_request(suffix):
         if suffix in (failing, "/user/api"):
-            raise ClientError("boom")
+            attempts.append(suffix)
+            raise TimeoutError
         return _raw_response(api_endpoint_data[suffix])
 
     api._http.get_request = mock_get_request
 
-    result = await api.get_all_raw_responses()
+    result = await api.get_all_raw_responses(retry_rounds=2, retry_delay=0)
 
-    assert failing not in result
+    # first try and two retry rounds
+    assert attempts.count(failing) == 3
+    assert attempts.count("/user/api") == 3
+    # /user/api is no menu endpoint and is left out
     assert "/user/api" not in result
-    assert len(result) == len(api_endpoint_data) - 1
+    assert result[failing] == failed_raw_response(failing, TimeoutError())
+    assert is_failed_raw_response(result[failing])
+    assert f'{FAILED_RAW_RESPONSE_ATTRIBUTE}="TimeoutError"' in result[failing]
+    assert result.keys() == api_endpoint_data.keys()
+    assert not any(
+        is_failed_raw_response(text)
+        for suffix, text in result.items()
+        if suffix != failing
+    )
+    warnings = [
+        r
+        for r in caplog.records
+        if r.name == api_module.__name__ and r.levelname == "WARNING"
+    ]
+    assert len(warnings) == 1
+    assert "2 of" in warnings[0].getMessage()
+    assert "TimeoutError: 2" in warnings[0].getMessage()
+
+
+@pytest.mark.asyncio
+async def test_get_all_raw_responses_retries_failed_requests(load_fixture, caplog):
+    """Requests which fail only temporarily are read in a retry round."""
+    api_endpoint_data = load_fixture("api_endpoint_data.json")
+    failing = {
+        key
+        for index, key in enumerate(api_endpoint_data)
+        if key != "/user/menu" and index % 3 == 0
+    } | {"/user/api"}
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    attempts: list[str] = []
+
+    async def mock_get_request(suffix):
+        attempts.append(suffix)
+        if suffix in failing and attempts.count(suffix) == 1:
+            raise ClientError("terminal unreachable")
+        if suffix == "/user/api":
+            return _raw_response(API_XML.format("1.2"))
+        return _raw_response(api_endpoint_data[suffix])
+
+    api._http.get_request = mock_get_request
+
+    result = await api.get_all_raw_responses(retry_delay=0)
+
+    assert result.pop("/user/api") == API_XML.format("1.2")
+    assert result == api_endpoint_data
+    # every failed request was retried exactly once
+    assert sorted(attempts) == sorted([*api_endpoint_data, "/user/api", *failing])
+    assert not [
+        r
+        for r in caplog.records
+        if r.name == api_module.__name__ and r.levelname == "WARNING"
+    ]
+
+
+@pytest.mark.asyncio
+async def test_get_all_raw_responses_retry_times_out(load_fixture, monkeypatch):
+    """A retried request which hangs is stopped by the retry timeout."""
+    monkeypatch.setattr(retry_module, "RETRY_TIMEOUT", 0.01)
+    api_endpoint_data = load_fixture("api_endpoint_data.json")
+    failing = next(key for key in api_endpoint_data if key.startswith("/user/varinfo/"))
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    attempts: list[str] = []
+
+    async def mock_get_request(suffix):
+        if suffix == failing:
+            attempts.append(suffix)
+            if len(attempts) == 1:
+                raise ClientError("boom")
+            await asyncio.sleep(10)
+        if suffix == "/user/api":
+            return _raw_response(API_XML.format("1.2"))
+        return _raw_response(api_endpoint_data[suffix])
+
+    api._http.get_request = mock_get_request
+
+    result = await api.get_all_raw_responses(retry_rounds=1, retry_delay=0)
+
+    assert len(attempts) == 2
+    # the last error is stored
+    assert f'{FAILED_RAW_RESPONSE_ATTRIBUTE}="TimeoutError"' in result[failing]
+
+
+@pytest.mark.asyncio
+async def test_get_all_raw_responses_retry_round_gives_up(load_fixture, monkeypatch):
+    """A retry round stops after too many failures in a row."""
+    monkeypatch.setattr(retry_module, "RETRY_MAX_CONSECUTIVE_FAILURES", 3)
+    api_endpoint_data = load_fixture("api_endpoint_data.json")
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.25", 8080)
+    requests: list[str] = []
+
+    async def mock_get_request(suffix):
+        if suffix == "/user/menu":
+            return _raw_response(api_endpoint_data[suffix])
+        requests.append(suffix)
+        raise ClientError("terminal unreachable")
+
+    api._http.get_request = mock_get_request
+
+    result = await api.get_all_raw_responses(retry_rounds=2, retry_delay=0)
+    retries = len(requests) - len(set(requests))
+
+    # two rounds of three retries each instead of all failed requests
+    assert retries == 6
+    assert len(result) == len(api_endpoint_data)
+    assert all(
+        is_failed_raw_response(text)
+        for suffix, text in result.items()
+        if suffix != "/user/menu"
+    )
+
+
+@pytest.mark.parametrize("api_version", ["1.2", "1.1"])
+@pytest.mark.asyncio
+async def test_failed_raw_responses_work_as_fixture(load_fixture, api_version):
+    """A fixture with placeholders discovers the same as one with error answers.
+
+    The placeholders must behave like any other error answer of the terminal
+    when collected raw data are used as a test fixture.
+    """
+    api_endpoint_data = load_fixture("api_endpoint_data.json")
+    replaced = [
+        key
+        for index, key in enumerate(api_endpoint_data)
+        if key != "/user/menu" and index % 7 == 0
+    ]
+    assert any(key.startswith("/user/var/") for key in replaced)
+    assert any(key.startswith("/user/varinfo/") for key in replaced)
+    error_xml = '<?xml version="1.0" encoding="utf-8"?><eta version="1.0"><error>Not found</error></eta>'
+    with_placeholders = {
+        **api_endpoint_data,
+        **{key: failed_raw_response(key, TimeoutError()) for key in replaced},
+    }
+    with_errors = {**api_endpoint_data, **dict.fromkeys(replaced, error_xml)}
+
+    async def discover(fixture: dict) -> tuple[bool, list[dict]]:
+        dicts: list[dict] = [{}, {}, {}, {}, {}]
+        api = _fixture_api(fixture, api_version, [])
+        is_new_api = await api.get_all_sensors(False, *dicts)
+        return is_new_api, dicts
+
+    is_new_api, dicts = await discover(with_placeholders)
+
+    assert is_new_api is (api_version == "1.2")
+    assert sum(len(d) for d in dicts) > 0
+    assert (is_new_api, dicts) == await discover(with_errors)
 
 
 @pytest.mark.asyncio
@@ -2852,7 +3014,7 @@ async def test_get_all_raw_responses_cancel_cancels_all_requests(load_fixture):
     cancelled: list[str] = []
     blocker = asyncio.Event()
 
-    async def mock_session_get(url):
+    async def mock_session_get(url, **_kwargs):
         suffix = url.removeprefix("http://192.168.0.25:8080")
         if suffix in ("/user/menu", "/user/api"):
             return _raw_response(api_endpoint_data.get(suffix, "<eta/>"))

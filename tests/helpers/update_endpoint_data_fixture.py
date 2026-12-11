@@ -22,7 +22,7 @@ import xmltodict
 # Add parent's parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from custom_components.eta_webservices.api import EtaAPI
+from custom_components.eta_webservices.api import EtaAPI, is_failed_raw_response
 
 
 class FixtureUpdater:
@@ -333,12 +333,18 @@ class FixtureUpdater:
             return new
 
         if self.mode == "add-only":
-            # Only add new entries
+            # Only add new entries; placeholders of requests which failed during
+            # the discovery or the raw data collection count as missing
             result = existing.copy()
             for key, value in new.items():
                 if key not in existing:
                     result[key] = value
                     self.stats["added"] += 1
+                elif is_failed_raw_response(existing[key]) and not (
+                    is_failed_raw_response(value)
+                ):
+                    result[key] = value
+                    self.stats["updated"] += 1
                 else:
                     self.stats["unchanged"] += 1
             return result
@@ -593,7 +599,7 @@ Examples:
             "Update mode: "
             "update=update existing + add new (default), "
             "refresh=replace all data, "
-            "add-only=only add new entries"
+            "add-only=only add new entries (and replace placeholders of failed requests)"
         ),
     )
     parser.add_argument(

@@ -4,15 +4,29 @@ import asyncio
 from datetime import datetime
 import logging
 
-from aiohttp import ClientSession
+from aiohttp import ClientSession, ClientTimeout
 import xmltodict
 
 from homeassistant.exceptions import HomeAssistantError
 
-from ..const import DOMAIN  # noqa: TID252
+from ..const import (  # noqa: TID252
+    DOMAIN,
+    HTTP_CONNECT_TIMEOUT,
+    HTTP_MENU_REQUEST_TIMEOUT,
+    HTTP_REQUEST_TIMEOUT,
+)
+from .batch import note_request_started
 from .types import FLOAT_SENSOR_UNITS, ETAError, MenuNode
 
 _LOGGER = logging.getLogger(__name__)
+
+MENU_PATH = "/user/menu"
+REQUEST_TIMEOUT = ClientTimeout(
+    total=HTTP_REQUEST_TIMEOUT, sock_connect=HTTP_CONNECT_TIMEOUT
+)
+MENU_REQUEST_TIMEOUT = ClientTimeout(
+    total=HTTP_MENU_REQUEST_TIMEOUT, sock_connect=HTTP_CONNECT_TIMEOUT
+)
 
 
 class EtaReadOnlyError(HomeAssistantError):
@@ -70,9 +84,15 @@ class APIClient:
         return f"http://{self._host}:{self._port}{suffix}"
 
     async def get_request(self, suffix: str):
-        """Execute GET request."""
+        """Execute GET request.
+
+        Times out after HTTP_REQUEST_TIMEOUT seconds (the menu after
+        HTTP_MENU_REQUEST_TIMEOUT), reading the response included.
+        """
+        timeout = MENU_REQUEST_TIMEOUT if suffix == MENU_PATH else REQUEST_TIMEOUT
         async with self._request_semaphore:
-            return await self._session.get(self._build_uri(suffix))
+            note_request_started()
+            return await self._session.get(self._build_uri(suffix), timeout=timeout)
 
     async def get_text(self, suffix: str) -> str:
         """Execute a GET request and return the response text.
@@ -91,7 +111,9 @@ class APIClient:
         if self.read_only:
             raise EtaReadOnlyError
         async with self._request_semaphore:
-            return await self._session.post(self._build_uri(suffix), data=data)
+            return await self._session.post(
+                self._build_uri(suffix), data=data, timeout=REQUEST_TIMEOUT
+            )
 
     def _evaluate_xml_dict(self, xml_dict, uri_dict: dict, prefix: str = ""):
         """Recursively evaluate XML dictionary and extract URIs."""
@@ -121,7 +143,7 @@ class APIClient:
 
     async def get_menu(self):
         """Request the menu from the ETA API."""
-        return xmltodict.parse(await self.get_text("/user/menu"))
+        return xmltodict.parse(await self.get_text(MENU_PATH))
 
     def extract_uris(self, menu: dict) -> list[str]:
         """Return all unique URIs of a parsed menu, in the order of the menu.

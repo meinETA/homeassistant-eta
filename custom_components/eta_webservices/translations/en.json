@@ -207,6 +207,18 @@
         "discovery_legacy_mode": {
             "message": "The terminal does not support API v1.2, so the compatibility mode was used."
         },
+        "discovery_unread_endpoints": {
+            "message": "{count} values could not be read from the terminal, even after several retries, so their entities are missing. Once the terminal is reachable again, search for them with the \"Rediscover\" button in the entity editor of {name}."
+        },
+        "rediscovery_finished": {
+            "message": "Entity rediscovery for {name} finished.\n\n- New: {added}\n- Moved to another category: {moved}\n- No longer available: {removed}\n- Could not be read (terminal not reachable): {unread}"
+        },
+        "rediscovery_unread_endpoints": {
+            "message": "The values which could not be read were kept unchanged. Start the rediscovery again once the terminal is reachable."
+        },
+        "rediscovery_failed": {
+            "message": "Entity rediscovery for {name} failed, the entities were not changed. See the log for details."
+        },
         "discovery_failed": {
             "message": "Entity discovery for {name} failed. It is retried on the next restart or reload of the integration. See the log for details."
         },

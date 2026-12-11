@@ -82,6 +82,27 @@ _FALLBACK_TEXTS = {
     "discovery_legacy_mode": (
         "The terminal does not support API v1.2, so the compatibility mode was used."
     ),
+    "discovery_unread_endpoints": (
+        "{count} values could not be read from the terminal, even after several "
+        "retries, so their entities are missing. Once the terminal is reachable "
+        'again, search for them with the "Rediscover" button in the entity '
+        "editor of {name}."
+    ),
+    "rediscovery_finished": (
+        "Entity rediscovery for {name} finished.\n\n"
+        "- New: {added}\n"
+        "- Moved to another category: {moved}\n"
+        "- No longer available: {removed}\n"
+        "- Could not be read (terminal not reachable): {unread}"
+    ),
+    "rediscovery_unread_endpoints": (
+        "The values which could not be read were kept unchanged. Start the "
+        "rediscovery again once the terminal is reachable."
+    ),
+    "rediscovery_failed": (
+        "Entity rediscovery for {name} failed, the entities were not changed. "
+        "See the log for details."
+    ),
     "discovery_failed": (
         "Entity discovery for {name} failed. It is retried on the next restart "
         "or reload of the integration. See the log for details."
@@ -99,6 +120,8 @@ class DiscoveryResult:
     finished_at: str = ""
     # raw response text by path, for the raw data collection afterwards
     raw_responses: dict[str, str] = field(default_factory=dict)
+    # URIs which could not be read even after the retries (terminal not reachable)
+    unread_uris: set[str] = field(default_factory=set)
 
 
 async def async_discover_endpoints(
@@ -117,6 +140,7 @@ async def async_discover_endpoints(
     }
     menu_tree: list[MenuNode] = []
     raw_responses: dict[str, str] = {}
+    unread_endpoints: dict[str, BaseException] = {}
     eta_client = EtaAPI(
         async_get_clientsession(hass),
         config[CONF_HOST],
@@ -139,6 +163,7 @@ async def async_discover_endpoints(
             stable_id=config.get(STABLE_ID),
             menu_tree=menu_tree,
             raw_responses=raw_responses,
+            unread_endpoints=unread_endpoints,
         )
     finally:
         config[PAUSE_COORDINATORS_START_TIMESTAMP] = None
@@ -148,6 +173,7 @@ async def async_discover_endpoints(
         is_new_api=bool(is_new_api),
         finished_at=dt_util.utcnow().isoformat(),
         raw_responses=raw_responses,
+        unread_uris=set(unread_endpoints),
     )
 
 
@@ -156,7 +182,14 @@ def discovery_notification_id(entry_id: str) -> str:
     return f"{DOMAIN}_discovery_{entry_id}"
 
 
-def _text(texts: dict[str, str], key: str, **placeholders: Any) -> str:
+async def async_notification_texts(hass: HomeAssistant) -> dict[str, str]:
+    """Load the translated notification texts (the "exceptions" category)."""
+    return await translation.async_get_translations(
+        hass, hass.config.language, "exceptions", {DOMAIN}
+    )
+
+
+def notification_text(texts: dict[str, str], key: str, **placeholders: Any) -> str:
     """Return a translated notification text with filled placeholders."""
     template = texts.get(
         f"component.{DOMAIN}.exceptions.{key}.message", _FALLBACK_TEXTS[key]
@@ -178,10 +211,8 @@ async def async_run_background_discovery(
     next setup.
     """
     notification_id = discovery_notification_id(entry.entry_id)
-    texts = await translation.async_get_translations(
-        hass, hass.config.language, "exceptions", {DOMAIN}
-    )
-    title = _text(texts, "discovery_title")
+    texts = await async_notification_texts(hass)
+    title = notification_text(texts, "discovery_title")
     name = entry.title
 
     @callback
@@ -192,7 +223,9 @@ async def async_run_background_discovery(
 
     @callback
     def _report(percent: int) -> None:
-        _notify(_text(texts, "discovery_progress", name=name, percent=percent))
+        _notify(
+            notification_text(texts, "discovery_progress", name=name, percent=percent)
+        )
 
     @callback
     def _on_progress(message: str, progress: float | None) -> None:
@@ -223,7 +256,7 @@ async def async_run_background_discovery(
         raise
     except Exception:
         _LOGGER.exception("Background endpoint discovery for %s failed", name)
-        _notify(_text(texts, "discovery_failed", name=name))
+        _notify(notification_text(texts, "discovery_failed", name=name))
         return
     finally:
         throttle.close()
@@ -261,9 +294,16 @@ async def async_run_background_discovery(
     _LOGGER.info(
         "Background endpoint discovery for %s finished: %d entities found", name, count
     )
-    message = _text(texts, "discovery_finished", name=name, count=count)
+    message = notification_text(texts, "discovery_finished", name=name, count=count)
     if not result.is_new_api:
-        message += "\n\n" + _text(texts, "discovery_legacy_mode")
+        message += "\n\n" + notification_text(texts, "discovery_legacy_mode")
+    if result.unread_uris:
+        message += "\n\n" + notification_text(
+            texts,
+            "discovery_unread_endpoints",
+            name=name,
+            count=len(result.unread_uris),
+        )
     _notify(message)
 
     # The tree has its own store, so saving it does not reload the entry. It

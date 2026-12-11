@@ -47,12 +47,12 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 
-def _make_api_mock(float_dict, text_dict, writable_dict, switch_dict):
+def _make_api_mock(float_dict, text_dict, writable_dict, switch_dict, fake_read_values):
     """Return a mock EtaAPI instance whose methods respond with fixture-derived data.
 
-    get_all_data uses side_effect so it only returns data for the URIs actually
-    queried — this correctly returns an empty dict when the query dict is empty
-    (e.g. when chosen_writable_sensors is []).
+    read_values only returns data for the URIs actually queried — this
+    correctly returns an empty batch when nothing is queried (e.g. when
+    chosen_writable_sensors is []).
     """
     uri_to_value = {}
     for info in float_dict.values():
@@ -74,13 +74,13 @@ def _make_api_mock(float_dict, text_dict, writable_dict, switch_dict):
     }
 
     mock_api = AsyncMock()
-    mock_api.get_all_data = AsyncMock(
-        side_effect=lambda q: {
-            uri: uri_to_value[uri] for uri in q if uri in uri_to_value
+    # a switch uri is read as its raw state, any other uri as its value
+    mock_api.read_values = fake_read_values(
+        {
+            **uri_to_value,
+            **{info["url"]: 1802 for info in switch_dict.values()},
+            **uri_to_switch,
         }
-    )
-    mock_api.get_all_switch_states = AsyncMock(
-        side_effect=lambda uris: {uri: uri_to_switch.get(uri, 1802) for uri in uris}
     )
     mock_api.get_errors = AsyncMock(return_value=[])
     return mock_api
@@ -127,9 +127,12 @@ async def _run_test(
     chosen_writable_sensors,
     chosen_switches,
     entry_id,
+    fake_read_values,
 ):
     """Shared test body: create real coordinators, refresh them, init platforms, assert."""
-    mock_api = _make_api_mock(float_dict, text_dict, writable_dict, switch_dict)
+    mock_api = _make_api_mock(
+        float_dict, text_dict, writable_dict, switch_dict, fake_read_values
+    )
 
     config = {
         CONF_HOST: "192.168.0.25",
@@ -187,7 +190,9 @@ async def _run_test(
 
 
 @pytest.mark.asyncio
-async def test_coordinator_assignment_all_sensors(hass: HomeAssistant, load_fixture):
+async def test_coordinator_assignment_all_sensors(
+    hass: HomeAssistant, load_fixture, fake_read_values
+):
     """All four chosen lists fully populated: every entity uses the correct coordinator.
 
     The sensor_coordinator serves float, text, timeslot, and switch entities (unless the
@@ -217,6 +222,7 @@ async def test_coordinator_assignment_all_sensors(hass: HomeAssistant, load_fixt
         chosen_writable_sensors=list(writable_dict),
         chosen_switches=list(switch_dict),
         entry_id="test_all_sensors",
+        fake_read_values=fake_read_values,
     )
 
     # Sanity-check entity count (mirrors test_all_writable_and_non_writable_sensors_handled)
@@ -232,7 +238,7 @@ async def test_coordinator_assignment_all_sensors(hass: HomeAssistant, load_fixt
 
 @pytest.mark.asyncio
 async def test_coordinator_assignment_no_writable_sensors(
-    hass: HomeAssistant, load_fixture
+    hass: HomeAssistant, load_fixture, fake_read_values
 ):
     """chosen_writable_sensors is empty: all regular entities use sensor_coordinator only.
 
@@ -261,6 +267,7 @@ async def test_coordinator_assignment_no_writable_sensors(
         chosen_writable_sensors=[],
         chosen_switches=list(switch_dict),
         entry_id="test_no_writable",
+        fake_read_values=fake_read_values,
     )
 
     assert len(all_entities) == len(float_dict) + len(text_dict) + len(switch_dict) + 4
@@ -272,7 +279,7 @@ async def test_coordinator_assignment_no_writable_sensors(
 
 @pytest.mark.asyncio
 async def test_coordinator_assignment_only_writable_sensors(
-    hass: HomeAssistant, load_fixture
+    hass: HomeAssistant, load_fixture, fake_read_values
 ):
     """Only chosen_writable_sensors is populated; all other chosen lists are empty.
 
@@ -301,6 +308,7 @@ async def test_coordinator_assignment_only_writable_sensors(
         chosen_writable_sensors=list(writable_dict),
         chosen_switches=[],
         entry_id="test_only_writable",
+        fake_read_values=fake_read_values,
     )
 
     assert len(all_entities) == len(writable_dict) + 4

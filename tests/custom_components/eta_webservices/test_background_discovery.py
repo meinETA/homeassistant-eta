@@ -46,9 +46,9 @@ from custom_components.eta_webservices.const import (
     WRITABLE_DICT,
 )
 from custom_components.eta_webservices.discovery import (
-    _text,
     async_run_background_discovery,
     discovery_notification_id,
+    notification_text,
 )
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -128,6 +128,7 @@ async def _fill_dicts(
     stable_id=None,
     menu_tree=None,
     raw_responses=None,
+    unread_endpoints=None,
 ):
     assert stable_id == "boiler"
     progress_callback("halfway", 0.5)
@@ -297,6 +298,43 @@ async def test_discovery_mentions_legacy_mode(hass: HomeAssistant):
     assert "compatibility mode" in notification.async_create.call_args.args[1]
 
 
+async def test_discovery_warns_about_unread_endpoints(hass: HomeAssistant):
+    """The finished notification warns if endpoints could not be read."""
+    entry = _add_entry(hass)
+
+    async def _unread(*args, unread_endpoints=None, **kwargs):
+        result = await _fill_dicts(*args, **kwargs)
+        unread_endpoints.update({"/5": TimeoutError(), "/6": TimeoutError()})
+        return result
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_unread),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry"),
+    ):
+        await async_run_background_discovery(hass, entry, _runtime_config(entry))
+
+    message = notification.async_create.call_args.args[1]
+    assert "2 values could not be read" in message
+    assert "Rediscover" in message
+
+
+async def test_discovery_without_unread_endpoints_has_no_warning(
+    hass: HomeAssistant,
+):
+    """Without unread endpoints the notification has no warning."""
+    entry = _add_entry(hass)
+
+    with (
+        patch(GET_ALL_SENSORS, side_effect=_fill_dicts),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry"),
+    ):
+        await async_run_background_discovery(hass, entry, _runtime_config(entry))
+
+    assert "could not be read" not in notification.async_create.call_args.args[1]
+
+
 async def test_discovery_failure_keeps_flag(hass: HomeAssistant):
     """A failed discovery stores nothing and shows a failure notification."""
     entry = _add_entry(hass)
@@ -313,6 +351,26 @@ async def test_discovery_failure_keeps_flag(hass: HomeAssistant):
     assert entry.data[BACKGROUND_DISCOVERY] is True
     assert "failed" in notification.async_create.call_args.args[1]
     assert config[PAUSE_COORDINATORS_START_TIMESTAMP] is None
+
+
+async def test_discovery_fails_if_api_version_check_fails(hass: HomeAssistant):
+    """A failed version check fails the discovery instead of using the legacy mode."""
+    entry = _add_entry(hass)
+    config = _runtime_config(entry)
+
+    with (
+        patch(
+            "custom_components.eta_webservices.discovery.EtaAPI.is_correct_api_version",
+            AsyncMock(side_effect=TimeoutError()),
+        ),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry") as update_entry,
+    ):
+        await async_run_background_discovery(hass, entry, config)
+
+    update_entry.assert_not_called()
+    assert entry.data[BACKGROUND_DISCOVERY] is True
+    assert "failed" in notification.async_create.call_args.args[1]
 
 
 async def test_discovery_cancel_keeps_flag_and_dismisses(hass: HomeAssistant):
@@ -348,11 +406,15 @@ def test_text_uses_translation_and_falls_back():
     """Translated texts are used; missing or broken ones fall back to English."""
     key = f"component.{DOMAIN}.exceptions.discovery_finished.message"
     assert (
-        _text({key: "{name}: {count} neu"}, "discovery_finished", name="A", count=3)
+        notification_text(
+            {key: "{name}: {count} neu"}, "discovery_finished", name="A", count=3
+        )
         == "A: 3 neu"
     )
-    assert "3 entities" in _text({}, "discovery_finished", name="A", count=3)
-    assert "3 entities" in _text(
+    assert "3 entities" in notification_text(
+        {}, "discovery_finished", name="A", count=3
+    )
+    assert "3 entities" in notification_text(
         {key: "{unknown}"}, "discovery_finished", name="A", count=3
     )
 
@@ -682,6 +744,7 @@ async def _fill_role_dicts(
     stable_id=None,
     menu_tree=None,
     raw_responses=None,
+    unread_endpoints=None,
 ):
     float_dict["eta_boiler_role"] = _endpoint(_ROLE_URL)
     writable_dict["eta_boiler_role_writable"] = _endpoint(_ROLE_URL)

@@ -7,12 +7,21 @@ version detection and routing to the appropriate sensor discovery implementation
 import asyncio
 from collections.abc import Callable, Mapping
 import logging
+from typing import Any
 
 from aiohttp import ClientSession
 from packaging import version
 import xmltodict
 
 from ._api.api_client import APIClient, EtaReadOnlyError
+from ._api.batch import UNFINISHED, BatchOrder, K, ValueBatch, ValueRequest, read_batch  # noqa: F401
+from ._api.retry import (  # noqa: F401
+    FAILED_RAW_RESPONSE_ATTRIBUTE,
+    failed_raw_response,
+    is_failed_raw_response,
+    retry_failed_requests,
+    summarize_errors,
+)
 from ._api.sensor_discovery_v11 import SensorDiscoveryV11
 from ._api.sensor_discovery_v12 import SensorDiscoveryV12
 
@@ -29,6 +38,13 @@ from ._api.types import (  # noqa: F401
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# timeout of the API version check at the start of a discovery, in seconds
+API_VERSION_CHECK_TIMEOUT = 20
+
+
+class EtaApiVersionCheckError(Exception):
+    """The API version could not be determined, so the discovery cannot start."""
 
 
 class EtaAPI:
@@ -85,6 +101,7 @@ class EtaAPI:
         stable_id: str | None = None,
         menu_tree: list[MenuNode] | None = None,
         raw_responses: dict[str, str] | None = None,
+        unread_endpoints: dict[str, BaseException] | None = None,
     ) -> bool:
         """Enumerate all possible sensors on the ETA API.
 
@@ -100,8 +117,10 @@ class EtaAPI:
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
         :param menu_tree: Optional list which will be filled with the menu tree the discovery was based on
         :param raw_responses: Optional dict which will be filled with the raw text of every response read, by path (for get_all_raw_responses)
+        :param unread_endpoints: Optional dict which will be filled with the URIs which could not be read even after the retries (terminal not reachable), with their last error
         :return: True if the new API version was used, false if the legacy discovery mode was used
         :rtype: boolean
+        :raises EtaApiVersionCheckError: If the API version check fails or times out (not with force_legacy_mode)
         """
         # every response text read meanwhile goes to raw_responses
         self._http.raw_responses = raw_responses
@@ -111,30 +130,22 @@ class EtaAPI:
 
             is_new_api = False
             if not force_legacy_mode:
+                # A failed check fails the discovery: guessing the legacy mode
+                # would classify the values of a v1.2 terminal differently.
                 try:
                     # Avoid long "no progress" stalls before discovery starts.
                     is_new_api = await asyncio.wait_for(
-                        self.is_correct_api_version(), timeout=20
+                        self.is_correct_api_version(),
+                        timeout=API_VERSION_CHECK_TIMEOUT,
                     )
-                except TimeoutError:
-                    _LOGGER.warning(
-                        "ETA API version check timed out after 20s, falling back to legacy discovery mode"
-                    )
-                    if progress_callback is not None:
-                        progress_callback(
-                            "API version check timed out, using compatibility discovery",
-                            0.03,
-                        )
-                except Exception:
-                    _LOGGER.warning(
-                        "ETA API version check failed, falling back to legacy discovery mode",
-                        exc_info=True,
-                    )
-                    if progress_callback is not None:
-                        progress_callback(
-                            "API version check failed, using compatibility discovery",
-                            0.03,
-                        )
+                except TimeoutError as err:
+                    raise EtaApiVersionCheckError(
+                        f"ETA API version check timed out after {API_VERSION_CHECK_TIMEOUT} s"
+                    ) from err
+                except Exception as err:
+                    raise EtaApiVersionCheckError(
+                        f"ETA API version check failed: {err!r}"
+                    ) from err
 
             if is_new_api:
                 # New version with varinfo endpoint detected
@@ -158,6 +169,8 @@ class EtaAPI:
                 )
             if menu_tree is not None:
                 menu_tree.extend(self._http.menu_tree)
+            if unread_endpoints is not None:
+                unread_endpoints.update(sensor_discovery.unread_endpoints)
             return is_new_api
         finally:
             self._http.raw_responses = None
@@ -215,6 +228,38 @@ class EtaAPI:
         """
         return await self._http.get_all_data(sensor_list)
 
+    async def read_value(self, request: ValueRequest) -> Any:
+        """Read one value, or the raw state of a switch."""
+        if request.switch:
+            return await self.get_switch_state(request.uri)
+        value, _ = await self._http.get_data(
+            request.uri,
+            force_number_handling=request.force_number_handling,
+            force_string_handling=request.force_string_handling,
+        )
+        return value
+
+    async def read_values(
+        self,
+        requests: Mapping[K, ValueRequest],
+        deadline: float | None = None,
+        order: BatchOrder[K] | None = None,
+    ) -> ValueBatch[K]:
+        """Read values and switch states concurrently until a deadline.
+
+        Values not read by the deadline are cancelled and left out, as are
+        the failed ones (logged at debug level).
+
+        :param requests: Values to read, by any key
+        :param deadline: Event loop time (loop.time()) to give up at, None to wait for all
+        :param order: Order of repeated batches (see BatchOrder); updated with the outcome
+        :return: The values read, by key, and the ones not finished
+        """
+        batch = await read_batch(requests, self.read_value, deadline, order)
+        for key, err in batch.failed.items():
+            _LOGGER.debug("Failed to read %s: %r", requests[key].uri, err)
+        return batch
+
     async def get_menu(self):
         """Request the menu from the ETA API, which includes links to all possible sensors."""
         return await self._http.get_menu()
@@ -236,14 +281,22 @@ class EtaAPI:
         self,
         progress_callback: Callable[[str, float | None], None] | None = None,
         known: Mapping[str, str] | None = None,
+        retry_rounds: int | None = None,
+        retry_delay: float | None = None,
     ) -> dict[str, str]:
         """Request the menu and the varinfo and var endpoints of all its URIs.
 
-        Failed requests are skipped, except for the menu. If this coroutine is
-        cancelled, all queued and running requests are cancelled as well.
+        Requests which failed because the terminal could not be reached are
+        retried one at a time (see _api/retry.py). A var or varinfo endpoint
+        which still fails gets a placeholder response
+        (see failed_raw_response) and a warning is logged; a failed /user/api is
+        left out. A failed menu request raises. If this coroutine is cancelled,
+        all queued and running requests are cancelled as well.
 
         :param progress_callback: Optional callback to report progress, takes a message and a progress value between 0 and 1
         :param known: Responses already read, by path (like the raw_responses of a discovery); only the missing ones are requested
+        :param retry_rounds: Number of retry rounds for failed requests (default retry.RETRY_ROUNDS)
+        :param retry_delay: Delay before the first retry round in seconds, multiplied by the round number for the later ones (default retry.RETRY_DELAY)
         :return: Mapping from the requested path (like /user/var//120/1/123) to the raw response text
         :rtype: Dict[str, str]
         """
@@ -251,13 +304,16 @@ class EtaAPI:
         # the menu of the discovery, so the URIs are the ones it read
         menu_xml = known.get("/user/menu") or await self.get_raw_response("/user/menu")
         responses: dict[str, str] = {"/user/menu": menu_xml}
+        failed: dict[str, BaseException] = {}
+        fetched: dict[str, str] = {}
         if "/user/api" in known:
             responses["/user/api"] = known["/user/api"]
         else:
             try:
                 responses["/user/api"] = await self.get_raw_response("/user/api")
             except Exception as err:  # noqa: BLE001
-                _LOGGER.debug("Failed to get raw response for /user/api: %s", err)
+                _LOGGER.debug("Failed to get raw response for /user/api: %r", err)
+                failed["/user/api"] = err
 
         uris = self._http.extract_uris(xmltodict.parse(menu_xml))
         all_suffixes = [
@@ -300,18 +356,46 @@ class EtaAPI:
             await asyncio.gather(*tasks, return_exceptions=True)
             raise
 
-        fetched: dict[str, str] = {}
         for suffix, result in zip(suffixes, results, strict=True):
             if isinstance(result, BaseException):
-                _LOGGER.debug("Failed to get raw response for %s: %s", suffix, result)
+                _LOGGER.debug("Failed to get raw response for %s: %r", suffix, result)
+                failed[suffix] = result
             else:
                 fetched[suffix] = result
+
+        if failed:
+            # retry failed requests
+            await retry_failed_requests(
+                failed,
+                self.get_raw_response,
+                fetched,
+                "Raw data collection",
+                progress_callback,
+                rounds=retry_rounds,
+                delay=retry_delay,
+            )
+            if "/user/api" in fetched:
+                responses["/user/api"] = fetched.pop("/user/api")
+        if failed:
+            # log requests which also failed the retry
+            requested = total if "/user/api" in known else total + 1
+            _LOGGER.warning(
+                "Raw data collection: %d of %d requests still failed after the retries (%s), "
+                "they are stored as failed responses",
+                len(failed),
+                requested,
+                summarize_errors(failed),
+            )
+            _LOGGER.debug("Failed requests: %s", ", ".join(failed))
+
         # in the order of the menu, as without known responses
         for suffix in all_suffixes:
             if suffix in known:
                 responses[suffix] = known[suffix]
             elif suffix in fetched:
                 responses[suffix] = fetched[suffix]
+            else:
+                responses[suffix] = failed_raw_response(suffix, failed[suffix])
         return responses
 
     async def get_errors(self):

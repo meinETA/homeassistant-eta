@@ -1,10 +1,13 @@
 """Rediscovery of all endpoints, started from the entity editor.
 
-Runs in the background (several minutes) and sends no notification; the editor
-shows its progress. The result is merged into the stored endpoint data:
+Runs in the background (several minutes); the editor shows its progress, and
+a notification sums up the result (or tells that it failed). The result is merged into the stored
+endpoint data:
 
 - new values are added, but not chosen,
 - values the terminal no longer offers are removed (also from the selection),
+- values which could not be read (terminal not reachable, even after the
+  retries) are kept unchanged,
 - a value that moved to another category stays chosen in its new category,
 - all stored values get the metadata and value of the discovery.
 
@@ -14,16 +17,17 @@ the entry is loaded with the new data. Events on the dispatcher signal:
 
     {"rediscovery": "running", "progress": 0..100}
     {"rediscovery": "failed"}
-    {"rediscovery": "finished", "added": n, "removed": n, "moved": n}
+    {"rediscovery": "finished", "added": n, "removed": n, "moved": n, "unread": n}
 """
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 import logging
 from typing import Any
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -41,7 +45,12 @@ from ..const import (  # noqa: TID252
     TEXT_DICT,
     WRITABLE_DICT,
 )
-from ..discovery import async_discover_endpoints  # noqa: TID252
+from ..discovery import (  # noqa: TID252
+    async_discover_endpoints,
+    async_notification_texts,
+    discovery_notification_id,
+    notification_text,
+)
 from ..utils.progress import ProgressThrottle  # noqa: TID252
 from ..utils.raw_data import (  # noqa: TID252
     async_cancel_raw_data_collection,
@@ -124,19 +133,22 @@ def handle_new_sensors(
 
 
 def handle_deleted_sensors(
-    data: dict[str, Any], new: Mapping[str, dict[str, Any]]
+    data: dict[str, Any],
+    new: Mapping[str, dict[str, Any]],
+    unread_uris: Collection[str] = (),
 ) -> tuple[dict[str, dict], dict[str, dict]]:
     """Remove the values the discovery did not find again.
 
-    They also leave the chosen lists. Returns (unavailable, moved): values gone
-    from the terminal, and values found in another category, each with
-    "old_category" (and "new_category" for moved ones).
+    They also leave the chosen lists. Values whose URI the discovery could not
+    read (unread_uris) are kept: they are not known to be gone. Returns
+    (unavailable, moved): values gone from the terminal, and values found in
+    another category, each with "old_category" (and "new_category" for moved ones).
     """
     unavailable: dict[str, dict] = {}
     moved: dict[str, dict] = {}
     for category, chosen_key in CATEGORIES.items():
         for key in list(data[category]):
-            if key in new[category]:
+            if key in new[category] or _url(data[category][key]) in unread_uris:
                 continue
             if key in data[chosen_key]:
                 data[chosen_key].remove(key)
@@ -198,6 +210,24 @@ def update_values_from_discovery(
                 data[category][key] = new[category][key]
 
 
+def _url(endpoint: Any) -> str | None:
+    return endpoint.get("url") if isinstance(endpoint, Mapping) else None
+
+
+def count_unread(
+    data: Mapping[str, Any],
+    new: Mapping[str, dict[str, Any]],
+    unread_uris: Collection[str],
+) -> int:
+    """Return the number of stored values which were kept because they were unread."""
+    return sum(
+        1
+        for category in CATEGORIES
+        for key, endpoint in data[category].items()
+        if key not in new[category] and _url(endpoint) in unread_uris
+    )
+
+
 def _endpoints(config: Mapping[str, Any], key: str) -> dict[str, Any]:
     endpoints = config.get(key)
     # entries migrated from old config versions may hold other types here
@@ -205,12 +235,15 @@ def _endpoints(config: Mapping[str, Any], key: str) -> dict[str, Any]:
 
 
 def merge_discovery(
-    config: Mapping[str, Any], new: dict[str, dict[str, Any]]
+    config: Mapping[str, Any],
+    new: dict[str, dict[str, Any]],
+    unread_uris: Collection[str] = (),
 ) -> tuple[dict[str, Any], dict[str, int]]:
     """Merge a discovery result into the stored data.
 
     Returns the new endpoint dicts and chosen lists, and the numbers of added,
-    removed and moved values. config is not changed; new is.
+    removed and moved values and of the endpoints the discovery could not read
+    (unread_uris; their stored values are kept). config is not changed; new is.
     """
     data: dict[str, Any] = {}
     for category, chosen_key in CATEGORIES.items():
@@ -220,7 +253,12 @@ def merge_discovery(
 
     verify_pending_sensors(new[PENDING_DICT], new[FLOAT_DICT], data[FLOAT_DICT])
     added = handle_new_sensors(data, new)
-    unavailable, moved = handle_deleted_sensors(data, new)
+    kept = count_unread(data, new, unread_uris)
+    if kept:
+        _LOGGER.warning(
+            "Kept %i stored values which could not be read from the terminal", kept
+        )
+    unavailable, moved = handle_deleted_sensors(data, new, unread_uris)
     for key, info in moved.items():
         # the old flow preselected them through their registry entries
         if key in chosen_before[CATEGORIES[info["old_category"]]]:
@@ -234,7 +272,12 @@ def merge_discovery(
             data, {key: data[key] for key in CHOSEN_KEYS}, is_read_only(config)
         )
     )
-    return data, {"added": len(added), "removed": len(unavailable), "moved": len(moved)}
+    return data, {
+        "added": len(added),
+        "removed": len(unavailable),
+        "moved": len(moved),
+        "unread": len(unread_uris),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -291,6 +334,41 @@ def async_announce_result(hass: HomeAssistant, entry: ConfigEntry) -> None:
         async_dispatcher_send(hass, rediscovery_signal(entry.entry_id), result)
 
 
+@callback
+def _notify_finished(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    texts: dict[str, str],
+    counts: Mapping[str, int],
+) -> None:
+    """Show a notification with the result of a rediscovery."""
+    message = notification_text(
+        texts,
+        "rediscovery_finished",
+        name=entry.title,
+        added=counts["added"],
+        moved=counts["moved"],
+        removed=counts["removed"],
+        unread=counts["unread"],
+    )
+    if counts["unread"]:
+        message += "\n\n" + notification_text(texts, "rediscovery_unread_endpoints")
+    _notify(hass, entry, texts, message)
+
+
+@callback
+def _notify(
+    hass: HomeAssistant, entry: ConfigEntry, texts: dict[str, str], message: str
+) -> None:
+    """Show (or replace) the discovery notification of an entry."""
+    persistent_notification.async_create(
+        hass,
+        message,
+        title=notification_text(texts, "discovery_title"),
+        notification_id=discovery_notification_id(entry.entry_id),
+    )
+
+
 async def _async_rediscover(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -317,6 +395,7 @@ async def _async_rediscover(
 
     try:
         _LOGGER.info("Starting the rediscovery of %s", entry.title)
+        texts = await async_notification_texts(hass)
         try:
             result = await async_discover_endpoints(hass, config, on_progress)
         except asyncio.CancelledError:
@@ -324,6 +403,12 @@ async def _async_rediscover(
         except Exception:
             _LOGGER.exception("Rediscovery of %s failed", entry.title)
             async_dispatcher_send(hass, signal, {"rediscovery": "failed"})
+            _notify(
+                hass,
+                entry,
+                texts,
+                notification_text(texts, "rediscovery_failed", name=entry.title),
+            )
             return
         finally:
             throttle.close()
@@ -335,7 +420,7 @@ async def _async_rediscover(
             )
 
         current = {**entry.data, **entry.options}
-        merged, counts = merge_discovery(current, result.dicts)
+        merged, counts = merge_discovery(current, result.dicts, result.unread_uris)
         async_remove_deselected_entities(
             hass, entry.entry_id, merged, {key: merged[key] for key in CHOSEN_KEYS}
         )
@@ -353,16 +438,19 @@ async def _async_rediscover(
         except Exception:
             _LOGGER.exception("Storing the menu tree of %s failed", entry.title)
         _LOGGER.info(
-            "Rediscovery of %s finished: %d added, %d removed, %d moved",
+            "Rediscovery of %s finished: %d added, %d removed, %d moved, %d not read",
             entry.title,
             counts["added"],
             counts["removed"],
             counts["moved"],
+            counts["unread"],
         )
         hass.data.setdefault(_RESULTS, {})[entry.entry_id] = {
             "rediscovery": "finished",
             **counts,
         }
+        # before the entry update below, which cancels this task
+        _notify_finished(hass, entry, texts, counts)
         # the raw data collection afterwards only reads what is missing
         async_keep_discovery_responses(hass, entry.entry_id, result.raw_responses)
         # Must be the last statement: the update listener reloads the entry,
