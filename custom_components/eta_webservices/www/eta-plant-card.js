@@ -2070,7 +2070,9 @@
       const name = String(st.attributes.friendly_name || e).split(">").slice(-2).map((x) => x.trim()).join(" › ");
       const unit = st.attributes.unit_of_measurement || "";
       const v = String(st.state).length > 24 ? `${String(st.state).slice(0, 24)}…` : st.state;
-      return `${name} – ${v}${unit ? ` ${unit}` : ""}`;
+      // a "_writable" twin has the same name as its sensor: mark it
+      const rw = e.endsWith("_writable") ? ` (${tx(this._lg(), "beschreibbar", "writable", "scrivibile")})` : "";
+      return `${name} – ${v}${unit ? ` ${unit}` : ""}${rw}`;
     }
 
     // current order of the plant parts (detected and added, hidden ones included)
