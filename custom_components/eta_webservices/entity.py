@@ -127,6 +127,21 @@ class EtaCoordinatedSensorEntity(
             self.handle_data_updates(cast(_EntityT, data) if data is not None else None)
         super()._handle_coordinator_update()
 
+    @property
+    def available(self) -> bool:
+        """Return whether the last updates read a value (see ValueRounds)."""
+        return super().available and has_value(self, self.coordinator)
+
+
+def has_value(entity: EtaEntity, coordinator: DataUpdateCoordinator) -> bool:
+    """Return whether the coordinator has a value for the entity.
+
+    The coordinator keeps the last value of a value it could not read for a
+    few updates and then leaves it out (see coordinator.ValueRounds): the
+    entity is unavailable from then on, until the value is read again.
+    """
+    return entity.uri in (coordinator.data or {})
+
 
 class EtaErrorEntity(CoordinatorEntity[ETAErrorUpdateCoordinator]):
     """Entity definition for all ETA error sensors."""

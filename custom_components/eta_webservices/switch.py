@@ -14,7 +14,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .api import ETAEndpoint
 from .const import CHOSEN_SWITCHES, DOMAIN, SENSOR_UPDATE_COORDINATOR, SWITCHES_DICT
 from .coordinator import ETASensorUpdateCoordinator
-from .entity import EtaEntity
+from .entity import EtaEntity, has_value
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -93,6 +93,11 @@ class EtaSwitch(EtaEntity, SwitchEntity, CoordinatorEntity[ETASensorUpdateCoordi
                     polled = wanted  # read before the terminal applied the write
             self._attr_is_on = polled
         super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        """Return whether the last updates read a value (see ValueRounds)."""
+        return super().available and has_value(self, self.coordinator)
 
     async def _async_write(self, on: bool) -> None:
         eta_client = self._create_eta_client()

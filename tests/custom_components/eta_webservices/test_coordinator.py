@@ -7,6 +7,7 @@ from xml.parsers.expat import ExpatError
 from aiohttp import ClientError, ClientSession
 import pytest
 
+from custom_components.eta_webservices.api import ValueBatch
 from custom_components.eta_webservices.const import (
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
@@ -66,6 +67,13 @@ def mock_frame_report():
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def _client():
+    """Return a mocked ETA client which reads no values."""
+    client = MagicMock()
+    client.read_values = AsyncMock(return_value=ValueBatch())
+    return client
 
 
 def _interval_config(update_interval=DEFAULT_UPDATE_INTERVAL):
@@ -255,7 +263,7 @@ def _make_writable_coordinator(mock_hass, update_interval=_INTERVAL):
     config = _interval_config(update_interval)
     coordinator = ETAWritableUpdateCoordinator(mock_hass, config)
     mock_client = MagicMock()
-    mock_client.get_all_data = AsyncMock(return_value={})
+    mock_client.read_values = AsyncMock(return_value=ValueBatch())
     coordinator._create_eta_client = MagicMock(return_value=mock_client)
     return coordinator
 
@@ -372,7 +380,7 @@ async def test_sensor_coordinator_resumes_when_pause_expires(
     """Proceeds normally once PAUSE_COORDINATORS_MAX_DURATION has elapsed."""
     config = _interval_config()
     coordinator = ETASensorUpdateCoordinator(mock_hass, config)
-    coordinator._create_eta_client = MagicMock(return_value=MagicMock())
+    coordinator._create_eta_client = MagicMock(return_value=_client())
 
     start_ts = 1000.0
     config[PAUSE_COORDINATORS_START_TIMESTAMP] = start_ts
@@ -391,7 +399,7 @@ async def test_sensor_coordinator_proceeds_when_no_pause_set(
     """Proceeds normally when PAUSE_COORDINATORS_START_TIMESTAMP is absent from config."""
     config = _interval_config()  # no pause key
     coordinator = ETASensorUpdateCoordinator(mock_hass, config)
-    coordinator._create_eta_client = MagicMock(return_value=MagicMock())
+    coordinator._create_eta_client = MagicMock(return_value=_client())
 
     with patch(_TIME_MODULE) as mock_time:
         mock_time.monotonic.side_effect = [0.0, 1.0]
@@ -461,7 +469,7 @@ def _make_pending_coordinator_with_sensors(mock_hass):
     entry.pref_disable_polling = False
     coordinator = ETAPendingNodeCoordinator(mock_hass, config, entry)
     mock_client = MagicMock()
-    mock_client.get_all_data = AsyncMock(return_value={})
+    mock_client.read_values = AsyncMock(return_value=ValueBatch())
     coordinator._create_eta_client = MagicMock(return_value=mock_client)
     return coordinator
 

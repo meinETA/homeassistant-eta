@@ -7,12 +7,14 @@ version detection and routing to the appropriate sensor discovery implementation
 import asyncio
 from collections.abc import Callable, Mapping
 import logging
+from typing import Any
 
 from aiohttp import ClientSession
 from packaging import version
 import xmltodict
 
 from ._api.api_client import APIClient, EtaReadOnlyError
+from ._api.batch import UNFINISHED, BatchOrder, K, ValueBatch, ValueRequest, read_batch  # noqa: F401
 from ._api.retry import (  # noqa: F401
     FAILED_RAW_RESPONSE_ATTRIBUTE,
     failed_raw_response,
@@ -225,6 +227,38 @@ class EtaAPI:
         :rtype: Dict[str, Any]
         """
         return await self._http.get_all_data(sensor_list)
+
+    async def read_value(self, request: ValueRequest) -> Any:
+        """Read one value, or the raw state of a switch."""
+        if request.switch:
+            return await self.get_switch_state(request.uri)
+        value, _ = await self._http.get_data(
+            request.uri,
+            force_number_handling=request.force_number_handling,
+            force_string_handling=request.force_string_handling,
+        )
+        return value
+
+    async def read_values(
+        self,
+        requests: Mapping[K, ValueRequest],
+        deadline: float | None = None,
+        order: BatchOrder[K] | None = None,
+    ) -> ValueBatch[K]:
+        """Read values and switch states concurrently until a deadline.
+
+        Values not read by the deadline are cancelled and left out, as are
+        the failed ones (logged at debug level).
+
+        :param requests: Values to read, by any key
+        :param deadline: Event loop time (loop.time()) to give up at, None to wait for all
+        :param order: Order of repeated batches (see BatchOrder); updated with the outcome
+        :return: The values read, by key, and the ones not finished
+        """
+        batch = await read_batch(requests, self.read_value, deadline, order)
+        for key, err in batch.failed.items():
+            _LOGGER.debug("Failed to read %s: %r", requests[key].uri, err)
+        return batch
 
     async def get_menu(self):
         """Request the menu from the ETA API, which includes links to all possible sensors."""

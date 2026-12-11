@@ -15,6 +15,7 @@ from ..const import (  # noqa: TID252
     HTTP_MENU_REQUEST_TIMEOUT,
     HTTP_REQUEST_TIMEOUT,
 )
+from .batch import note_request_started
 from .types import FLOAT_SENSOR_UNITS, ETAError, MenuNode
 
 _LOGGER = logging.getLogger(__name__)
@@ -90,6 +91,7 @@ class APIClient:
         """
         timeout = MENU_REQUEST_TIMEOUT if suffix == MENU_PATH else REQUEST_TIMEOUT
         async with self._request_semaphore:
+            note_request_started()
             return await self._session.get(self._build_uri(suffix), timeout=timeout)
 
     async def get_text(self, suffix: str) -> str:
