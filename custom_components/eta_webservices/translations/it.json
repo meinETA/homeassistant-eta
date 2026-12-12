@@ -87,14 +87,16 @@
             },
             "sidebar": {
                 "title": "ETA nella barra laterale",
-                "description": "Pagine dedicate nella barra laterale, senza plancia.",
+                "description": "Pagine proprie nella barra laterale.",
                 "data": {
                     "sidebar_panel": "Scheda impianto",
-                    "sidebar_editor": "Editor delle entità"
+                    "sidebar_editor": "Editor delle entità",
+                    "card_statistics": "Analisi nella scheda impianto"
                 },
                 "data_description": {
-                    "sidebar_panel": "L'impianto a pagina intera. Nome, lingua e icone tramite l'ingranaggio.",
-                    "sidebar_editor": "Selezione delle entità, solo amministratori: nella scheda impianto tramite il pulsante elenco, senza scheda impianto come voce dedicata."
+                    "sidebar_panel": "L'impianto come pagina intera.",
+                    "sidebar_editor": "Selezione delle entità, solo amministratori.",
+                    "card_statistics": "Scheda con firma energetica, costi, consegne e consumo. I sensori del dispositivo Analisi funzionano sempre."
                 }
             },
             "plant_data": {
@@ -114,6 +116,25 @@
         "rename_reselect": {
             "title": "ETA Heating: seleziona nuovamente i sensori mancanti",
             "description": "La rinomina allo schema basato sul nome nella versione 2.0.0 ha rimosso dalla selezione i sensori aggiunti dopo la configurazione iniziale, che ora risultano non disponibili. Le entità duplicate `_2` sono state rimosse automaticamente.\n\nSeleziona nuovamente i sensori mancanti nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). I relativi ID entità e la cronologia vengono mantenuti. Questo avviso scompare una volta salvata la selezione."
+        },
+        "delivery_price": {
+            "title": "Consegna pellet del {day}: inserisci il prezzo",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Consegna pellet del {day}",
+                        "description": "Il livello del deposito è salito di circa {kg} kg il {day}. Inserisci il prezzo totale pagato perché i costi del pellet siano corretti. Se non è stata una consegna, togli la spunta.",
+                        "data": {
+                            "price": "Prezzo totale della consegna",
+                            "kg": "Quantità (kg)",
+                            "is_delivery": "È stata una consegna"
+                        }
+                    }
+                },
+                "abort": {
+                    "delivery_gone": "Questa consegna non esiste più."
+                }
+            }
         }
     },
     "entity": {
@@ -167,12 +188,59 @@
             "analytics_method": {
                 "name": "Metodo di previsione",
                 "state": {
+                    "signature": "Firma energetica",
                     "seasonal": "Anno scorso (stagionale)",
                     "average": "Media 14 giorni"
                 }
             },
             "instance_uuid": {
                 "name": "UUID istanza"
+            },
+            "analytics_signature_balance": {
+                "name": "Limite di riscaldamento"
+            },
+            "analytics_signature_slope": {
+                "name": "Consumo extra per grado in meno"
+            },
+            "analytics_signature_base": {
+                "name": "Carico di base (senza riscaldamento)"
+            },
+            "analytics_signature_r2": {
+                "name": "Affidabilità della firma energetica"
+            },
+            "analytics_cost_month": {
+                "name": "Costi di riscaldamento questo mese"
+            },
+            "analytics_cost_year": {
+                "name": "Costi di riscaldamento quest'anno"
+            },
+            "analytics_stock_value": {
+                "name": "Valore del deposito"
+            },
+            "analytics_price_avg": {
+                "name": "Prezzo medio del combustibile"
+            },
+            "analytics_last_delivery": {
+                "name": "Ultima consegna"
+            },
+            "analytics_used_month": {
+                "name": "Consumo questo mese"
+            },
+            "analytics_signature_deviation": {
+                "name": "Scostamento dalla firma energetica (mese scorso)"
+            },
+            "analytics_wood_season": {
+                "name": "Consumo di legna questa stagione"
+            }
+        },
+        "select": {
+            "analytics_wood_type": {
+                "name": "Tipo di legna",
+                "state": {
+                    "hardwood": "Legno duro (faggio, quercia)",
+                    "softwood": "Legno tenero (abete, pino)",
+                    "mixed": "Misto"
+                }
             }
         }
     },

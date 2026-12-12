@@ -87,14 +87,16 @@
             },
             "sidebar": {
                 "title": "ETA in the sidebar",
-                "description": "Own pages in the sidebar, no dashboard needed.",
+                "description": "Own pages in the sidebar.",
                 "data": {
                     "sidebar_panel": "Plant card",
-                    "sidebar_editor": "Entity editor"
+                    "sidebar_editor": "Entity editor",
+                    "card_statistics": "Analytics on the plant card"
                 },
                 "data_description": {
-                    "sidebar_panel": "The plant as a full page. Name, language and icons via the gear.",
-                    "sidebar_editor": "Selection of the entities, admins only: in the plant card via the list button, without the plant card as its own entry."
+                    "sidebar_panel": "The plant as a full page.",
+                    "sidebar_editor": "Selection of the entities, admins only.",
+                    "card_statistics": "Tab with energy signature, costs, deliveries and consumption. The sensors on the Analytics device always run."
                 }
             },
             "plant_data": {
@@ -114,6 +116,25 @@
         "rename_reselect": {
             "title": "ETA Heating: select missing sensors again",
             "description": "The rename to the name-based scheme in version 2.0.0 removed sensors that were added after the initial setup from the selection. They now show as unavailable. Duplicate `_2` entities have been removed automatically.\n\nSelect the missing sensors again in the entity editor: the list button in the ETA sidebar panel (admins only). Their entity ids and history are kept. This notice disappears once the selection is saved."
+        },
+        "delivery_price": {
+            "title": "Pellet delivery on {day}: enter the price",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Pellet delivery on {day}",
+                        "description": "The store level rose by about {kg} kg on {day}. Enter the total price paid so the pellet costs are right. If it was no delivery, untick the box.",
+                        "data": {
+                            "price": "Total price of the delivery",
+                            "kg": "Amount (kg)",
+                            "is_delivery": "This was a delivery"
+                        }
+                    }
+                },
+                "abort": {
+                    "delivery_gone": "This delivery no longer exists."
+                }
+            }
         }
     },
     "entity": {
@@ -167,12 +188,59 @@
             "analytics_method": {
                 "name": "Forecast method",
                 "state": {
+                    "signature": "Energy signature",
                     "seasonal": "Last year (seasonal)",
                     "average": "14-day average"
                 }
             },
             "instance_uuid": {
                 "name": "Instance UUID"
+            },
+            "analytics_signature_balance": {
+                "name": "Heating limit"
+            },
+            "analytics_signature_slope": {
+                "name": "Extra consumption per degree colder"
+            },
+            "analytics_signature_base": {
+                "name": "Base load (no heating)"
+            },
+            "analytics_signature_r2": {
+                "name": "Energy signature fit"
+            },
+            "analytics_cost_month": {
+                "name": "Heating costs this month"
+            },
+            "analytics_cost_year": {
+                "name": "Heating costs this year"
+            },
+            "analytics_stock_value": {
+                "name": "Value of the store"
+            },
+            "analytics_price_avg": {
+                "name": "Average fuel price"
+            },
+            "analytics_last_delivery": {
+                "name": "Last delivery"
+            },
+            "analytics_used_month": {
+                "name": "Consumption this month"
+            },
+            "analytics_signature_deviation": {
+                "name": "Deviation from the energy signature (last month)"
+            },
+            "analytics_wood_season": {
+                "name": "Wood consumption this heating season"
+            }
+        },
+        "select": {
+            "analytics_wood_type": {
+                "name": "Wood type",
+                "state": {
+                    "hardwood": "Hardwood (beech, oak)",
+                    "softwood": "Softwood (spruce, pine)",
+                    "mixed": "Mixed"
+                }
             }
         }
     },

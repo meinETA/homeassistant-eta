@@ -244,7 +244,7 @@
       fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
       source_1: "Erzeuger 1", source_2: "Erzeuger 2",
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
-      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
+      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", tab_stats: "Auswertung", st_none: "Noch zu wenig Verlauf für die Energiesignatur. Sie erscheint nach etwa drei Wochen Heizbetrieb, wenn Verbrauch (oder Wärmemenge) und Außentemperatur ausgewählt sind.", st_loading: "Lade Auswertung …", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
       no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
       times: "Heizzeiten", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
@@ -267,7 +267,7 @@
       fwm: "Fresh water", dhw: "Hot water", solar: "Solar", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
       source_1: "Source 1", source_2: "Source 2",
       external_demand: "Ext. demand", external_heat: "External heat",
-      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", ro_mode: "Read-only mode: no controls available.",
+      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", tab_stats: "Analytics", st_none: "Not enough history for the energy signature yet. It appears after about three weeks of heating when consumption (or heat) and outside temperature are selected.", st_loading: "Loading analytics …", ro_mode: "Read-only mode: no controls available.",
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
       no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
       times: "Heating times", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
@@ -290,7 +290,7 @@
       fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
       source_1: "Generatore 1", source_2: "Generatore 2",
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
-      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
+      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", tab_stats: "Analisi", st_none: "Cronologia ancora insufficiente per la firma energetica. Compare dopo circa tre settimane di riscaldamento, se sono selezionati consumo (o calore) e temperatura esterna.", st_loading: "Caricamento analisi …", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
       no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
       times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
@@ -585,6 +585,8 @@
     border-radius:9px;padding:7px 20px;cursor:pointer}
   .tabs button.act{color:#1a1a1a;background:linear-gradient(90deg,#ffd31a,#ffc000);border-color:#ffc000}
   .pg{position:absolute;left:0;top:0;right:0;bottom:0}
+  .stw{position:absolute;left:0;right:0;top:64px;bottom:0;padding:22px 28px;display:flex;gap:26px}
+  .stmsg{margin:60px auto;max-width:900px;font-size:24px;line-height:1.5;color:#bbb;text-align:center}
   .pg.hide{display:none}
   .pg.ctl.ro .tg,.pg.ctl.ro .md{pointer-events:none;cursor:default}
   .pg.ctl.ro .tg{opacity:.7}
@@ -671,6 +673,8 @@
   // inline text in the card language (Italian falls back to English)
   const tx = (lang, de, en, it) => (lang === "de" ? de : lang === "it" && it !== undefined ? it : en);
   const ICON_LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>';
+  // analytics tab (eta-analytics.js): loaded once, then shared by all cards
+  let analytics = null;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   class EtaPlantCard extends HTMLElement {
@@ -754,6 +758,41 @@
     _valid(entityId) {
       const st = entityId && this._hass && this._hass.states[entityId];
       return !!st && !["unknown", "unavailable", "", "---", "xxx"].includes(String(st.state));
+    }
+
+    // energy signature learned and the statistics tab switched on (sidebar options)
+    _hasStats() {
+      // always with the tab switched on: without data it says what is missing
+      return !!this._topo && this._topo.statistics !== false;
+    }
+
+    // data of the analytics tab: fetched when the tab opens, kept for 10 minutes
+    async _loadStats(force) {
+      const box = this.shadowRoot && this.shadowRoot.querySelector(".pg.stats .stw");
+      if (!box) return;
+      const entry = this._topo.entry_id;
+      const fresh = !force && this._stats && this._stats.entry === entry && Date.now() - this._stats.at < 600000;
+      if (!fresh) {
+        if (!box.innerHTML) box.innerHTML = `<div class="stmsg">${this._t("st_loading")}</div>`;
+        try {
+          const data = await this._hass.callWS({ type: "eta_webservices/analytics", entry_id: entry });
+          this._stats = { entry, at: Date.now(), data };
+        } catch (err) {
+          this._stats = { entry, at: Date.now(), data: null };
+        }
+      }
+      // the tab itself lives in eta-analytics.js, loaded the first time it opens
+      const js = this._stats.data && this._stats.data.js;
+      if (!this._renderStats && js) {
+        try {
+          analytics = analytics || import(js).then((m) => m.install(EtaPlantCard, { esc, H, labels: LABELS }));
+          await analytics;
+        } catch (err) {
+          analytics = null;
+        }
+      }
+      if (this._renderStats) this._renderStats(box);
+      else box.innerHTML = `<div class="stmsg">${this._t("st_none")}</div>`;
     }
 
     _t(key) {
@@ -878,22 +917,26 @@
         </div>`;
       }
       const ctl = this._controlHtml();
-      const tab = ctl && this._tab === "ctl" ? "ctl" : "plant";
+      // statistics tab (energy signature): switched in the sidebar options, only with a learned curve
+      const tabs = ["plant", ...(ctl ? ["ctl"] : []), ...(this._hasStats() ? ["stats"] : [])];
+      const tab = tabs.includes(this._tab) ? this._tab : "plant";
       // read-only mode: the tab shows the states as they are, nothing can be changed
       const ro = !!this._topo.read_only;
       const ctlHtml = ro && ctl ? ctl.replace('<div class="tiles">', `<div class="tiles"><div class="rohint">${ICON_LOCK}${this._t("ro_mode")}</div>`) : ctl;
       html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}${ro ? " ro" : ""}">${ctlHtml || ""}</div>`;
+      html += `<div class="pg stats ${tab === "stats" ? "" : "hide"}"><div class="stw"></div></div>`;
       html = html.replace('<div class="pg plant">', `<div class="pg plant ${tab === "plant" ? "" : "hide"}">`);
       html += `<div class="hdr"><h1>${esc(this._config.title || this._topo.title || "ETA")}<span class="beta">BETA</span></h1>
-        ${ctl ? `<div class="tabs"><button data-tab="plant" class="${tab === "plant" ? "act" : ""}">${this._t("tab_plant")}</button><button data-tab="ctl" class="${tab === "ctl" ? "act" : ""}">${this._t(ro ? "tab_ops" : "tab_ctl")}</button></div>` : ""}
+        ${tabs.length > 1 ? `<div class="tabs">${tabs.map((x) => `<button data-tab="${x}" class="${tab === x ? "act" : ""}">${this._t(x === "ctl" ? (ro ? "tab_ops" : "tab_ctl") : `tab_${x}`)}</button>`).join("")}</div>` : ""}
         <span class="m" id="outside"></span></div>`;
       cv.innerHTML = html;
       cv.querySelectorAll(".tabs button").forEach((btn) => btn.addEventListener("click", () => {
         this._tab = btn.dataset.tab;
         cv.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("act", x === btn));
-        cv.querySelector(".pg.plant").classList.toggle("hide", this._tab !== "plant");
-        cv.querySelector(".pg.ctl").classList.toggle("hide", this._tab !== "ctl");
+        for (const x of ["plant", "ctl", "stats"]) cv.querySelector(`.pg.${x}`).classList.toggle("hide", this._tab !== x);
+        if (this._tab === "stats") this._loadStats();
       }));
+      if (tab === "stats") this._loadStats();
       // on/off switches directly; switching off asks first, so nothing goes off by accident
       cv.querySelectorAll(".tg").forEach((el) => el.addEventListener("click", () => {
         if (ro) return;
@@ -1583,10 +1626,19 @@
       // never taller than the visible area below the card top (panel / full screen view)
       const top = Math.max(0, box.getBoundingClientRect().top + window.scrollY);
       const avail = window.innerHeight - Math.min(top, window.innerHeight / 2) - 12;
-      const s = avail > 200 ? Math.min(sw, avail / H) : sw;
+      // sidebar panel: the canvas takes the shape of the window (taller screens get
+      // more room); the plant stays centred, the other tabs grow downwards
+      const h = this._fill && avail > 200 ? Math.round(Math.min(1150, Math.max(H, avail / sw))) : H;
+      const grew = h !== (this._ch || H);
+      this._ch = h;
+      cv.style.height = `${h}px`;
+      const plant = cv.querySelector(".pg.plant");
+      if (plant) plant.style.transform = h > H ? `translateY(${(h - H) / 2}px)` : "";
+      const s = avail > 200 ? Math.min(sw, avail / h) : sw;
       cv.style.transform = `scale(${s})`;
       cv.style.left = `${(box.clientWidth - W * s) / 2}px`;
-      box.style.height = `${H * s}px`;
+      box.style.height = `${h * s}px`;
+      if (grew && this._tab === "stats" && this._stats && this._renderStats) this._renderStats(cv.querySelector(".pg.stats .stw"));
     }
 
     _fmt(entityId) {
@@ -2070,7 +2122,9 @@
       const name = String(st.attributes.friendly_name || e).split(">").slice(-2).map((x) => x.trim()).join(" › ");
       const unit = st.attributes.unit_of_measurement || "";
       const v = String(st.state).length > 24 ? `${String(st.state).slice(0, 24)}…` : st.state;
-      return `${name} – ${v}${unit ? ` ${unit}` : ""}`;
+      // a "_writable" twin has the same name as its sensor: mark it
+      const rw = e.endsWith("_writable") ? ` (${tx(this._lg(), "beschreibbar", "writable", "scrivibile")})` : "";
+      return `${name} – ${v}${unit ? ` ${unit}` : ""}${rw}`;
     }
 
     // current order of the plant parts (detected and added, hidden ones included)
@@ -2366,6 +2420,8 @@
       const body = this.shadowRoot.querySelector(".body");
       if (this._card) this._card.remove();
       this._card = document.createElement("eta-plant-card");
+      // full page: the card fills the window height too
+      this._card._fill = true;
       this._card.setConfig(this._cfg);
       this._card.hass = this._hass;
       // no settings or entity editor while the plant is still being set up

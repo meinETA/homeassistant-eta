@@ -1,0 +1,372 @@
+"""Recomputes the analytics of one plant every few minutes.
+
+Expensive work runs at most once a day (statistics of two years, the energy
+signature, the search for deliveries); every run only adds the current values.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta
+import logging
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
+
+from . import views
+from .const import (
+    AVG_DAYS,
+    CONSUMPTION_ROLES,
+    DEVICE_NAMES,
+    HISTORY_DAYS,
+    HORIZON_DAYS,
+    KG_ROLES,
+    SIGNATURE_DAYS,
+    UPDATE_MINUTES,
+    WOOD_DEFAULT,
+    WOOD_EFFICIENCY,
+    WOOD_KWH_PER_RM,
+    WOOD_TYPE_DATA,
+)
+from .deliveries import Costs, detect_jumps, fifo_costs, new_deliveries
+from .delivery_store import DeliveryStore
+from .forecast import compute, daily_consumption
+from .history import History
+from .signature import Signature, expected_temperatures, fit
+
+_LOGGER = logging.getLogger(__name__)
+# first search for deliveries: the whole history; afterwards only the last days
+SCAN_ALL_DAYS = 3650
+SCAN_RECENT_DAYS = 3
+# a day below this outside temperature counts as a heating day (for "collecting")
+HEATING_BELOW = 15.0
+
+
+class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Computed values of one plant; also holds what the card's tab shows."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config: dict,
+        sources: dict[str, str],
+        outside: list[str] | None = None,
+        entry_id: str = "",
+        wood: bool = False,
+    ) -> None:
+        """Set up for one plant; sources maps role -> unique_id."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            name="ETA analytics",
+            update_interval=timedelta(minutes=UPDATE_MINUTES),
+        )
+        self.sources = sources
+        self.config = config
+        self.history = History(hass)
+        self.device_name = DEVICE_NAMES["en"]
+        self.currency = hass.config.currency
+        # the fuel counter in kg: pellets in total, else since the ash box was emptied
+        self.kg_role = next((r for r in KG_ROLES if r in sources), None)
+        # what the signature learns from (best first, see CONSUMPTION_ROLES)
+        self.signature_source = next(
+            (r for r in CONSUMPTION_ROLES if r in sources), None
+        )
+        # full-load hours are turned into heat with the nominal power (estimated)
+        self.signature_unit = {
+            "consumption_total": "kg",
+            "ash_used": "kg",
+            "energy_total": "kWh",
+            "fullload": "kWh" if "power_max" in sources else "h",
+        }.get(self.signature_source or "", "kWh")
+        # log wood boiler without fuel counter: wood in stacked cubic metres (rm),
+        # from the heat and the wood type; deliveries and costs then count rm
+        self.entry_id = entry_id
+        self.wood = wood and self.kg_role is None and self.signature_unit == "kWh"
+        self.fuel_unit = "kg" if self.kg_role else "rm" if self.wood else None
+        # outside temperatures to choose from (most history wins)
+        self.outside = outside or ([sources["outside"]] if "outside" in sources else [])
+        # pellet deliveries (detected from the store level, prices entered by the user)
+        self.deliveries = DeliveryStore(hass, entry_id) if entry_id else None
+        self.missing: dict[str, Any] = {"missing": [], "no_source": False}
+        # refreshed hourly / daily
+        self._midnight: tuple[
+            datetime, tuple[float | None, float | None, float | None]
+        ] = (
+            datetime.min.replace(tzinfo=dt_util.UTC),
+            (None, None, None),
+        )
+        self._daily_day: date | None = None
+        self._daily: dict[date, float] = {}
+        self._signature_day: date | None = None
+        self._signature: Signature | None = None
+        self._temps_ahead: list[float | None] | None = None
+        self._temps: dict[date, float] = {}
+        self._points: list[list[Any]] = []
+        self._series: dict[date, float] = {}
+        self._collect: dict[str, Any] = {}
+        self._scanned: date | None = None
+        self._start_stock = 0.0
+        # results of the last run (sensors and card)
+        self.costs: Costs | None = None
+        self.signature_view: dict[str, Any] | None = None
+        self.month_rows: list[dict[str, Any]] = []
+
+    # --- every run -------------------------------------------------------
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        values = {
+            role: value
+            for role, unique_id in self.sources.items()
+            if (value := self.history.value(unique_id)) is not None
+        }
+        today = dt_util.now().date()
+        at_mid, at_prev, avg = await self._midnight_values()
+        daily = await self._daily_values(today)
+        await self._signature_values(today, daily)
+        if avg is None and daily:  # no pellet counter (wood chips): last 14 days
+            recent = [daily[d] for d in sorted(daily)[-AVG_DAYS:]]
+            avg = sum(recent) / len(recent)
+        # fuel per day in its unit: kg, or rm of log wood
+        fuel = daily if self.kg_role else self._wood_daily() if self.wood else {}
+        self.costs = await self._cost_values(today, fuel, values)
+        active = self.deliveries.active if self.deliveries else []
+        in_kg = self.signature_unit == "kg"
+        self.signature_view = views.signature_view(
+            self._signature, self._points, self.signature_unit,
+            values.get("stock"), self._temps_ahead, today,
+        )  # fmt: skip
+        if self.signature_view is not None:
+            self.signature_view["estimated"] = self.signature_source == "fullload"
+        # per month: the fuel in kg, else the heat in kWh (heat meter, full-load hours)
+        self.month_rows = views.months(
+            daily if in_kg else self._series,
+            self._signature,
+            self._temps,
+            self.costs.daily if self.costs else {},
+        )
+        out = views.cost_values(self.costs, active, today) | compute(
+            values, at_mid, at_prev, avg, today, daily,
+            self._signature, self._temps_ahead, in_kg,
+        )  # fmt: skip
+        out |= views.extra_values(
+            today,
+            fuel,
+            out.get("pellets_today"),
+            active,
+            self.month_rows,
+            (self.signature_view or {}).get("forecast"),
+            self.fuel_unit is not None,
+        )
+        if self.wood:
+            # heating season from July: the wood of this winter
+            season = date(today.year if today.month >= 7 else today.year - 1, 7, 1)
+            out["wood_season"] = round(
+                sum(v for d, v in fuel.items() if d >= season), 1
+            )
+        return out
+
+    def wood_kwh_per_rm(self) -> float:
+        """Heat the boiler makes from one rm of the chosen wood type."""
+        wood_type = self.hass.data.get(WOOD_TYPE_DATA, {}).get(
+            self.entry_id, WOOD_DEFAULT
+        )
+        return (
+            WOOD_KWH_PER_RM.get(wood_type, WOOD_KWH_PER_RM[WOOD_DEFAULT])
+            * WOOD_EFFICIENCY
+        )
+
+    def _wood_daily(self) -> dict[date, float]:
+        """Log wood per day (rm) from the heat per day."""
+        per_rm = self.wood_kwh_per_rm()
+        return {day: heat / per_rm for day, heat in self._series.items()}
+
+    async def _midnight_values(self) -> tuple[float | None, float | None, float | None]:
+        """Counter at midnight and before, average per day; at most hourly."""
+        cached_at, values = self._midnight
+        midnight = dt_util.start_of_local_day()
+        if (
+            cached_at > max(dt_util.utcnow() - timedelta(hours=1), midnight)
+            and values[0] is not None
+        ):
+            return values
+        values = await self.history.midnight_values(
+            self.sources.get("consumption_total"), AVG_DAYS
+        )
+        self._midnight = (dt_util.utcnow(), values)
+        return values
+
+    # --- once a day --------------------------------------------------------
+
+    async def _daily_values(self, today: date) -> dict[date, float]:
+        """Pellets per day of the last two years (the second for comparisons)."""
+        if self._daily_day != today:
+            counter = await self.history.daily(
+                self.sources.get(self.kg_role) if self.kg_role else None,
+                HISTORY_DAYS,
+                "max",
+            )
+            self._daily = daily_consumption(sorted(counter.items()))
+            self._daily_day = today
+        return self._daily
+
+    async def _signature_values(self, today: date, daily: dict[date, float]) -> None:
+        """Learn the energy signature of the last year; expected temperatures ahead."""
+        if self._signature_day == today:
+            return
+        self._signature_day = today
+        if not self.outside or not any(r in self.sources for r in CONSUMPTION_ROLES):
+            return
+        temps: dict[date, float] = {}
+        for (
+            unique_id
+        ) in self.outside:  # the outside temperature with the longest history
+            found = await self.history.daily(unique_id, SIGNATURE_DAYS + 16, "mean")
+            if len(found) > len(temps):
+                temps = found
+        if self.signature_source == "energy_total":
+            meter = await self.history.daily(
+                self.sources.get("energy_total"), HISTORY_DAYS, "state"
+            )
+            daily = daily_consumption(sorted(meter.items()))
+        elif self.signature_source == "fullload":
+            fullload = await self._daily_fullload()
+            if fullload is None:
+                self._signature_day = None  # the states are not loaded yet: next run
+                return
+            daily = fullload
+        # two years of heat for the monthly view (kg sources use the daily fuel)
+        self._series = daily
+        start = today - timedelta(days=SIGNATURE_DAYS)
+        days = {
+            day: (temps[day], used)
+            for day, used in daily.items()
+            if day in temps and day >= start
+        }
+        self._signature = fit(days, today)
+        self._temps = temps
+        self._points = views.signature_points(days) if self._signature else []
+        self._temps_ahead = (
+            expected_temperatures(temps, today, HORIZON_DAYS)
+            if self._signature and temps
+            else None
+        )
+        recent = [t for day, t in temps.items() if day >= today - timedelta(days=14)]
+        self._collect = {
+            "days": len(days),
+            "heating_days": sum(1 for t, _ in days.values() if t < HEATING_BELOW),
+            # heating season: the last two weeks were mostly cold
+            "season": bool(recent) and sum(recent) / len(recent) < HEATING_BELOW,
+        }
+
+    async def _daily_fullload(self) -> dict[date, float] | None:
+        """Heat per day from the full-load hours times the nominal power (estimated).
+
+        Without the nominal power the full-load hours themselves (h per day).
+        None while unit or nominal power are not loaded yet (right after startup).
+        """
+        unique_id = self.sources.get("fullload")
+        unit = self.history.unit(unique_id)
+        power = self.history.value(self.sources.get("power_max"))
+        if unit is None or (self.signature_unit == "kWh" and not power):
+            return None
+        counter = await self.history.daily(unique_id, HISTORY_DAYS, "max")
+        factor = _HOURS.get(unit, 1.0) * (
+            power if self.signature_unit == "kWh" else 1.0
+        )
+        return {
+            day: used * factor
+            for day, used in daily_consumption(sorted(counter.items())).items()
+        }
+
+    async def _cost_values(
+        self, today: date, daily: dict[date, float], values: dict[str, float]
+    ) -> Costs | None:
+        """Search for new deliveries (once a day) and cost the pellets burnt."""
+        if self.deliveries is None or self.fuel_unit is None:
+            return None
+        await self.deliveries.async_load()
+        if self._scanned != today and "stock" in self.sources:
+            first = self._scanned is None
+            levels = await self.history.hourly(
+                self.sources["stock"], SCAN_ALL_DAYS if first else SCAN_RECENT_DAYS
+            )
+            found = new_deliveries(
+                detect_jumps(levels, values.get("stock_max")), self.deliveries.items
+            )
+            await self.deliveries.async_add_detected(found, today)
+            if first:
+                self._start_stock = _level_before(levels, min(daily, default=today))
+            self._scanned = today
+        return fifo_costs(self.deliveries.active, daily, self._start_stock)
+
+    # --- on request ----------------------------------------------------------
+
+    async def async_rescan(self) -> int:
+        """Search the whole history again; deleted detected deliveries come back.
+
+        Returns how many deliveries were added or restored.
+        """
+        if self.deliveries is None or "stock" not in self.sources:
+            return 0
+        await self.deliveries.async_load()
+        levels = await self.history.hourly(self.sources["stock"], SCAN_ALL_DAYS)
+        jumps = detect_jumps(levels, self.history.value(self.sources.get("stock_max")))
+        restored = 0
+        for day, _kg in jumps:
+            for d in self.deliveries.items:
+                if d.source == "ignored" and abs((d.date - day).days) <= 1:
+                    d.source = "detected"
+                    restored += 1
+        found = new_deliveries(jumps, self.deliveries.items)
+        await self.deliveries.async_add_detected(found, dt_util.now().date())
+        await self.deliveries.async_save()
+        await self.async_refresh()
+        return restored + len(found)
+
+    def status(self) -> dict[str, Any]:
+        """Why there is no signature yet, and when there will be one."""
+        return views.status(
+            self.missing,
+            self._collect,
+            self.signature_view is not None,
+            dt_util.now().date(),
+        )
+
+    def view(self) -> dict[str, Any]:
+        """Everything the analytics tab of the card shows."""
+        return {
+            "status": self.status(),
+            "unit": self.signature_unit,
+            # learned from the full-load hours: the heat is estimated, not measured
+            "estimated": self.signature_source == "fullload",
+            "currency": self.currency,
+            "signature": self.signature_view,
+            "months": self.month_rows,
+            # costs and deliveries need a fuel counter in kg (not log wood)
+            "deliveries": [
+                d.as_dict() | {"price_per_kg": d.price_per_kg}
+                for d in self.deliveries.items
+            ]
+            if self.deliveries and self.fuel_unit
+            else None,
+            # unit of deliveries and costs: kg (pellets, wood chips) or rm (log wood)
+            "fuel_unit": self.fuel_unit,
+            # wood chips are bought in srm: the card offers that unit
+            "fuel_source": self.kg_role,
+            "kwh_per_rm": round(self.wood_kwh_per_rm(), 1) if self.wood else None,
+            "costs_estimated": bool(self.costs and self.costs.estimated),
+        }
+
+
+# unit of the full-load counter -> hours
+_HOURS = {"s": 1 / 3600, "min": 1 / 60, "h": 1.0, "d": 24.0}
+
+
+def _level_before(levels: list[tuple[datetime, float]], day: date) -> float:
+    """Store level at the start of a day (pellets of unknown price)."""
+    before = [v for when, v in levels if when.date() < day]
+    if before:
+        return before[-1]
+    return levels[0][1] if levels else 0.0

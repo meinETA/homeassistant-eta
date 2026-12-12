@@ -87,14 +87,16 @@
             },
             "sidebar": {
                 "title": "ETA in der Seitenleiste",
-                "description": "Eigene Seiten in der Seitenleiste, ohne Dashboard.",
+                "description": "Eigene Seiten in der Seitenleiste.",
                 "data": {
                     "sidebar_panel": "Anlagenkarte",
-                    "sidebar_editor": "Entitäten-Editor"
+                    "sidebar_editor": "Entitäten-Editor",
+                    "card_statistics": "Auswertung in der Anlagenkarte"
                 },
                 "data_description": {
-                    "sidebar_panel": "Die Anlage als ganze Seite. Name, Sprache und Icons über das Zahnrad.",
-                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins: in der Anlagenkarte über die Listen-Schaltfläche, ohne Anlagenkarte als eigener Eintrag."
+                    "sidebar_panel": "Die Anlage als ganze Seite.",
+                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins.",
+                    "card_statistics": "Reiter mit Energiesignatur, Kosten, Lieferungen und Verbrauch. Die Sensoren im Gerät Auswertung laufen immer."
                 }
             },
             "plant_data": {
@@ -114,6 +116,25 @@
         "rename_reselect": {
             "title": "ETA Heating: fehlende Sensoren erneut auswählen",
             "description": "Die Umbenennung auf das namensbasierte Schema in Version 2.0.0 hat Sensoren, die nach der Ersteinrichtung hinzugefügt wurden, aus der Auswahl entfernt. Sie werden jetzt als nicht verfügbar angezeigt. Doppelte `_2`-Entitäten wurden automatisch entfernt.\n\nWähle die fehlenden Sensoren im Entitäten-Editor erneut aus: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Entity-IDs und Verlauf bleiben erhalten. Dieser Hinweis verschwindet, sobald die Auswahl gespeichert ist."
+        },
+        "delivery_price": {
+            "title": "Pelletlieferung am {day}: Preis eintragen",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Pelletlieferung am {day}",
+                        "description": "Der Vorrat im Lager ist am {day} um etwa {kg} kg gestiegen. Trage den bezahlten Gesamtpreis ein, damit die Pelletkosten stimmen. Wenn es keine Lieferung war, entferne den Haken.",
+                        "data": {
+                            "price": "Gesamtpreis der Lieferung",
+                            "kg": "Menge (kg)",
+                            "is_delivery": "Das war eine Lieferung"
+                        }
+                    }
+                },
+                "abort": {
+                    "delivery_gone": "Diese Lieferung gibt es nicht mehr."
+                }
+            }
         }
     },
     "entity": {
@@ -167,12 +188,59 @@
             "analytics_method": {
                 "name": "Prognose-Methode",
                 "state": {
+                    "signature": "Energiesignatur",
                     "seasonal": "Vorjahr (saisonal)",
                     "average": "Ø 14 Tage"
                 }
             },
             "instance_uuid": {
                 "name": "UUID der Instanz"
+            },
+            "analytics_signature_balance": {
+                "name": "Heizgrenze"
+            },
+            "analytics_signature_slope": {
+                "name": "Mehrverbrauch pro Grad kälter"
+            },
+            "analytics_signature_base": {
+                "name": "Grundlast (ohne Heizen)"
+            },
+            "analytics_signature_r2": {
+                "name": "Bestimmtheit der Energiesignatur"
+            },
+            "analytics_cost_month": {
+                "name": "Heizkosten diesen Monat"
+            },
+            "analytics_cost_year": {
+                "name": "Heizkosten dieses Jahr"
+            },
+            "analytics_stock_value": {
+                "name": "Wert des Lagers"
+            },
+            "analytics_price_avg": {
+                "name": "Durchschnittlicher Brennstoffpreis"
+            },
+            "analytics_last_delivery": {
+                "name": "Letzte Lieferung"
+            },
+            "analytics_used_month": {
+                "name": "Verbrauch diesen Monat"
+            },
+            "analytics_signature_deviation": {
+                "name": "Abweichung zur Energiesignatur (letzter Monat)"
+            },
+            "analytics_wood_season": {
+                "name": "Holzverbrauch diese Heizsaison"
+            }
+        },
+        "select": {
+            "analytics_wood_type": {
+                "name": "Holzart",
+                "state": {
+                    "hardwood": "Hartholz (Buche, Eiche)",
+                    "softwood": "Weichholz (Fichte, Kiefer)",
+                    "mixed": "Gemischt"
+                }
             }
         }
     },
