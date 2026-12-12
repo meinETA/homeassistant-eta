@@ -130,7 +130,7 @@
                 "step": {
                     "confirm": {
                         "title": "Switch off the legacy API mode",
-                        "description": "The setting **force legacy API mode** is switched on for **{title}**. It is deprecated and will be removed completely in a future version.\n\n1. Submit this repair. The current configuration is backed up first, then the legacy API mode is switched off and the integration reloads.\n2. Open the **entity editor** (list button in the ETA sidebar panel, admins only) and run a **rediscovery**.\n3. Check that all entities you need are still found.\n\nIf something went wrong: restore the backup under **Settings → Devices & Services → ETA Heating → Configure → Restore legacy-mode backup**, then [open a GitHub issue]({issues_url})."
+                        "description": "The setting **force legacy API mode** is switched on for **{title}**. It is deprecated and will be removed completely in a future version.\n\n1. Submit this repair. The current configuration is backed up first, then the legacy API mode is switched off and the integration reloads.\n2. Open the **entity editor** (list button in the ETA sidebar panel, admins only) and run a **rediscovery**.\n3. Check that all entities you need are still found.\n\nIf something went wrong: restore the backup under **Settings → Devices & Services → ETA Heating → Configure → Restore legacy-mode backup**, then [open a GitHub issue]({issues_url}).\n\nℹ️ The setting only affects the discovery of entities: entities that were already added keep working, whether or not you run a rediscovery."
                     }
                 },
                 "abort": {
