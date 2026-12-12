@@ -200,13 +200,13 @@
                 "name": "Limite di riscaldamento"
             },
             "analytics_signature_slope": {
-                "name": "Consumo extra per grado in meno"
+                "name": "Pendenza della firma energetica"
             },
             "analytics_signature_base": {
-                "name": "Carico di base (senza riscaldamento)"
+                "name": "Consumo di base"
             },
             "analytics_signature_r2": {
-                "name": "Affidabilità della firma energetica"
+                "name": "Coefficiente di determinazione della firma energetica"
             },
             "analytics_cost_month": {
                 "name": "Costi di riscaldamento questo mese"
@@ -227,7 +227,7 @@
                 "name": "Consumo questo mese"
             },
             "analytics_signature_deviation": {
-                "name": "Scostamento dalla firma energetica (mese scorso)"
+                "name": "Scostamento dalla firma energetica (mese precedente)"
             },
             "analytics_wood_season": {
                 "name": "Consumo di legna questa stagione"

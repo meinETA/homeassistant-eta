@@ -4,23 +4,12 @@
 
 const LABELS = {
   de: {
-    st_estimated: "Wärme berechnet aus Volllaststunden × Nennleistung (kein Wärmemengenzähler ausgewählt). Absolutwerte können abweichen, Heizgrenze und Verlauf sind belastbar.", st_what: "Jeder Punkt ist ein Tag: Tagesmittel der Außentemperatur gegen den Verbrauch. Die Kennlinie zeigt, wie viel die Anlage bei welcher Temperatur braucht. Ausreißer darüber oder darunter haben andere Ursachen, etwa Sonne, Wind, Warmwasser oder die Pufferladung.",
-    st_x: "Außentemperatur (Tagesmittel)",
-    st_y: "pro Tag",
     st_balance: "Heizgrenze",
-    st_slope: "Pro Grad kälter",
-    st_slope_txt: "Mehrverbrauch je Tag",
-    st_base: "Grundlast",
-    st_base_txt: "Warmwasser und Verluste, ohne Heizen",
-    st_fit: "Genauigkeit",
-    st_fit_txt: "des Verbrauchs erklärt die Außentemperatur",
     st_store: "Lager reicht bis",
-    st_between: "wahrscheinlich zwischen",
-    st_and: "und",
     st_recent: "letzte 30 Tage",
     st_older: "ältere Tage",
     st_curve: "Kennlinie",
-    st_days: "Tage Verlauf",
+    st_days: "Tage Historie",
     sv_sig: "Energiesignatur",
     sv_cost: "Kosten",
     sv_deliv: "Lieferungen",
@@ -28,17 +17,14 @@ const LABELS = {
     c_avg_txt: "aus {n} Lieferungen",
     c_total: "Alle Lieferungen",
     c_last: "Letzte Lieferung",
-    c_add_txt: "Auch ältere Lieferungen nachtragen, vor allem die letzte vor Beginn des Verlaufs: Dann stimmen die Kosten von Anfang an.",
     c_nodeliv: "Noch keine Lieferung.",
-    c_rescan: "Im Verlauf suchen",
-    c_rescan_done: "Suche im Verlauf fertig: {n} Lieferungen gefunden oder wiederhergestellt.",
+    c_rescan: "In der Historie suchen",
+    c_rescan_done: "Suche in der Historie fertig: {n} Lieferungen gefunden oder wiederhergestellt.",
     sv_use: "Verbrauch",
-    c_value: "Wert des Lagers",
-    c_est: "Teilweise geschätzt: Für einen Teil des Brennstoffs ist kein Preis bekannt, etwa für den Vorrat, der schon vor Beginn des Verlaufs im Lager war, oder für Lieferungen ohne Preis. Dafür gilt der zeitlich nächste bekannte Preis. Trag die fehlenden Preise oder die Lieferung davor nach, dann wird es genau.",
+    c_est: "Teilweise geschätzt.",
     c_none: "Noch keine Kosten: trage bei einer Lieferung den Preis ein.",
     c_deliv: "Lieferungen",
     c_add: "Lieferung hinzufügen",
-    c_kg: "Menge kg",
     c_eur: "Gesamtpreis", c_amount: "Menge", c_per_srm: "kg je srm",
     c_save: "Speichern",
     c_missing: "Preis fehlt",
@@ -50,41 +36,54 @@ const LABELS = {
     u_none: "Noch kein Monat mit Verbrauch.",
     u_partial: "unvollständiger Monat",
     u_prev: "Vorjahr",
-    u_fit_q: "Passt der Verbrauch zur Energiesignatur?",
-    u_fit_txt: "Die Energiesignatur zeigt, wie viel deine Anlage bei einer bestimmten Außentemperatur braucht. Liegt ein Monat darüber, wurde mehr verbraucht, als die Temperatur erklärt.",
     u_normal: "wie erwartet",
     u_more: "{p} % über der Energiesignatur",
     u_less: "{p} % unter der Energiesignatur",
     u_usual: "Kennlinie Energiesignatur",
     u_usual_tip: "laut Energiesignatur",
-    u_how: "Berechnet aus der Energiesignatur der letzten 12 Monate mit der Außentemperatur jedes Tages.",
-    s_missing: "An deiner Anlage gibt es passende Werte für die Auswertung, sie sind aber nicht ausgewählt:",
-    s_pick: "Wähle sie im Entitäten-Editor aus (Listen-Schaltfläche, nur für Admins). Ab dann zeichnet Home Assistant den Verlauf auf.",
-    s_collect: "Die Energiesignatur sammelt noch Daten: {days} Tage Verlauf, davon {heat} Heiztage.",
-    s_ready: "Voraussichtlich ab {date} verfügbar.",
-    s_summer: "Sie erscheint, sobald wieder geheizt wird.",
-    s_lowfit: "Es gibt genug Verlauf, aber der Verbrauch folgt der Außentemperatur nicht deutlich genug, etwa wegen Solar, Holzofen oder viel Warmwasser. Die Prognose rechnet deshalb mit dem Vorjahr oder dem Durchschnitt.",
-    s_nosource: "Deine Anlage liefert keinen Brennstoffverbrauch und keine Wärmemenge. Ohne einen dieser Zähler ist keine Auswertung möglich.",
+    s_pick: "Wähle sie im Entitäten-Editor aus.",
     s_stock: "Für Lieferungen und Kosten fehlt der Lagervorrat: {name}. Wähle ihn im Entitäten-Editor aus.",
     r_consumption_total: "Pelletverbrauch gesamt", r_ash_used: "Verbrauch seit Aschebox leeren",
     r_energy_total: "Wärmemenge",
     r_outside: "Außentemperatur",
     r_stock: "Lagervorrat (für Lieferungen und Kosten)",
+    h_label: "Erklärung",
+    r_fullload: "Volllaststunden",
+    st_x: "Außentemperatur (Tagesmittel)",
+    st_y: "pro Tag",
+    st_slope: "Steigung",
+    st_slope_txt: "Mehrverbrauch pro Tag je °C unter der Heizgrenze",
+    st_base: "Grundverbrauch",
+    st_base_txt: "temperaturunabhängig: Warmwasser und Bereitschaftsverluste",
+    st_fit: "Bestimmtheitsmaß R²",
+    st_fit_txt: "der Streuung erklärt die Kennlinie",
+    st_between: "mit ca. 90 % zwischen",
+    st_and: "und",
+    c_value: "Lagerwert",
+    u_fit_q: "Abweichung von der Energiesignatur",
+    s_none: "Keine Energiesignatur verfügbar.",
+    s_missing: "Folgende Werte sind an der Anlage vorhanden, aber nicht ausgewählt:",
+    s_collect: "Für die Energiesignatur liegen erst {days} Tage Historie vor, davon {heat} Heiztage.",
+    s_ready: "Voraussichtlich verfügbar ab {date}.",
+    s_summer: "Die Energiesignatur wird berechnet, sobald genügend Heiztage vorliegen.",
+    s_lowfit: "Das Bestimmtheitsmaß der Energiesignatur liegt unter 50 %. Die Prognose verwendet deshalb den Vorjahresverbrauch bzw. den Mittelwert der letzten 14 Tage.",
+    s_nosource: "Für die Auswertung steht kein Verbrauchswert zur Verfügung.",
+    r_power_max: "Nennleistung",
+    st_what: "Jeder Punkt ist ein Tag: x-Achse Tagesmittel der Außentemperatur, y-Achse Tagesverbrauch.<br><br>Die Kennlinie ist ein Knickpunktmodell:<br><b>Verbrauch = Grundverbrauch + Steigung × max(0; Heizgrenze − Außentemperatur)</b>.<br><br>Sie wird täglich per gewichteter Regression aus den letzten 12 Monaten berechnet; das Gewicht eines Tages halbiert sich alle 90 Tage, Ausreißer werden entfernt. Abweichungen einzelner Tage entstehen durch solare und innere Gewinne, Wind, Warmwasser und Pufferladungen.",
+    st_tiles: "<b>Heizgrenze:</b> Tagesmittel, ab dem kein temperaturabhängiger Verbrauch mehr auftritt.<br><b>Steigung:</b> Mehrverbrauch pro Tag je °C unter der Heizgrenze, proportional zum Wärmeverlust des Gebäudes.<br><b>Grundverbrauch:</b> Warmwasser sowie Speicher-, Leitungs- und Bereitschaftsverluste.<br><b>Bestimmtheitsmaß R²:</b> Anteil der Streuung, den die Kennlinie erklärt; ab 80 % sehr gut, unter 50 % nicht verwendet.<br><b>Lager reicht bis:</b> berechnet mit den Außentemperaturen des Vorjahreszeitraums; die Bandbreite enthält Streuung und Modellfehler.",
+    st_estimated: "Wärme berechnet aus Volllaststunden × Nennleistung, da kein Wärmemengenzähler ausgewählt ist. Wirkungsgrad und tatsächliche Wärmeabgabe gehen nicht ein, Absolutwerte können um mehrere zehn Prozent abweichen.<br><br>Heizgrenze, Verlauf und Monatsvergleiche bleiben aussagekräftig.",
+    u_fit_txt: "Für jeden Monat wird der Sollverbrauch aus der Kennlinie und dem Tagesmittel der Außentemperatur jedes einzelnen Tages berechnet und mit dem gemessenen Verbrauch verglichen.<br><br>Eine positive Abweichung bedeutet Mehrverbrauch gegenüber dem witterungsbedingt zu erwartenden Wert, etwa durch höhere Raumtemperaturen, mehr Warmwasser, eine geänderte Heizkurve oder einen Defekt. Eine negative Abweichung bedeutet Minderverbrauch, etwa durch solare Gewinne, Abwesenheit oder einen zweiten Wärmeerzeuger.<br><br>Abweichungen bis ±5 % liegen im Rahmen der Modellgenauigkeit.",
+    c_how: "Die Kosten ergeben sich aus dem täglichen Verbrauch und den Preisen der Lieferungen.<br><br>Gerechnet wird nach dem FIFO-Prinzip (first in, first out): Was zuerst geliefert wurde, wird auch zuerst verheizt. Liegen nach einer neuen Lieferung noch ältere, günstigere Pellets im Lager, zählen zuerst diese.<br><br>Der Lagerwert ist die Restmenge jeder Lieferung mal ihr Preis.",
+    c_est_help: "Für einen Teil des verbrauchten Brennstoffs liegt kein Einkaufspreis vor: für den Anfangsbestand, der zu Beginn der Historie bereits im Lager war, oder für Lieferungen ohne Preis. Diese Mengen werden mit dem zeitlich nächstgelegenen bekannten Preis bewertet.<br><br>Mit den fehlenden Preisen bzw. der letzten Lieferung vor Beginn der Historie ist die Bewertung exakt.",
+    c_add_txt: "Lieferungen vor Beginn der Historie können nachgetragen werden, insbesondere die letzte davor: Damit wird auch der Anfangsbestand mit seinem Einkaufspreis bewertet.<br><br>Lieferungen innerhalb der Historie werden am Anstieg des Lagerstands automatisch erkannt und müssen nur noch um den Preis ergänzt werden.",
+    h_collect: "Die Energiesignatur wird per Regression aus den Tageswerten von Verbrauch und Außentemperatur berechnet.<br><br>Voraussetzungen: mindestens 21 Tage Historie, davon mindestens 14 Heiztage (Tagesmittel der Außentemperatur unter der Heizgrenze), und ein Bestimmtheitsmaß R² von mindestens 50 %.<br><br>Die Steigung lässt sich nur aus Heiztagen bestimmen; je größer die Temperaturspanne dieser Tage, desto genauer ist sie. Nach einer vollständigen Heizperiode ist die Kennlinie stabil.<br><br>Benötigt werden ein Verbrauchswert (Pelletverbrauch, Wärmemenge, Aschebox-Zähler oder Volllaststunden mit Nennleistung) und die Außentemperatur.",
+    h_missing: "Die Auswertung nutzt die Langzeitstatistik von Home Assistant. Diese wird nur für Entitäten geführt, die im Entitäten-Editor ausgewählt sind.<br><br>Die aufgeführten Werte sind an der Anlage vorhanden, aber nicht ausgewählt. Nach der Auswahl (Listen-Schaltfläche in der Karte, nur für Administratoren) beginnt die Aufzeichnung; die Energiesignatur steht nach etwa drei Wochen Heizbetrieb zur Verfügung.",
+    h_nosource: "Die Auswertung benötigt einen fortlaufenden Zählerwert, aus dem sich der Tagesverbrauch ergibt. Verwendet wird der erste verfügbare in dieser Reihenfolge: Pelletverbrauch gesamt (kg), Wärmemenge eines Wärmemengenzählers (kWh), Aschebox-Zähler bei Hackgut (kg) oder Volllaststunden × Nennleistung (kWh, berechnet).<br><br>Volllaststunden und Nennleistung stellt jeder ETA-Kessel bereit; beide im Entitäten-Editor auswählen.",
+    h_lowfit: "Das Bestimmtheitsmaß R² gibt an, welcher Anteil der Streuung der Tagesverbräuche durch die Kennlinie erklärt wird. Unter 50 % wird die Energiesignatur nicht für die Prognose verwendet.<br><br>Typische Ursachen: solare Heizungsunterstützung, ein zweiter Wärmeerzeuger (Kaminofen, Wärmepumpe), stark schwankender Warmwasserbedarf, ein ungünstig platzierter Außenfühler (Sonneneinstrahlung, Wärmeabgabe der Hauswand) oder bauliche bzw. regelungstechnische Änderungen innerhalb der letzten 12 Monate.<br><br>Die Kennlinie wird täglich neu berechnet und wieder verwendet, sobald R² 50 % erreicht.",
   },
   en: {
-    st_estimated: "Heat computed from full-load hours × nominal power (no heat meter selected). Absolute values may differ, heating limit and course are reliable.", st_what: "Every dot is a day: daily mean outside temperature against consumption. The curve shows how much the plant needs at which temperature. Dots above or below it have other causes, such as sun, wind, hot water or charging the buffer.",
-    st_x: "Outside temperature (daily mean)",
-    st_y: "per day",
     st_balance: "Heating limit",
-    st_slope: "Per degree colder",
-    st_slope_txt: "extra consumption per day",
-    st_base: "Base load",
-    st_base_txt: "Hot water and losses, no heating",
-    st_fit: "Accuracy",
-    st_fit_txt: "of the consumption is explained by the outside temperature",
     st_store: "Store lasts until",
-    st_between: "likely between",
-    st_and: "and",
     st_recent: "last 30 days",
     st_older: "earlier days",
     st_curve: "curve",
@@ -96,17 +95,14 @@ const LABELS = {
     c_avg_txt: "from {n} deliveries",
     c_total: "All deliveries",
     c_last: "Last delivery",
-    c_add_txt: "Older deliveries can be added too, above all the last one before the history starts: then the costs are right from the beginning.",
     c_nodeliv: "No delivery yet.",
     c_rescan: "Search history",
     c_rescan_done: "History searched: {n} deliveries found or restored.",
     sv_use: "Consumption",
-    c_value: "Value of the store",
-    c_est: "Partly estimated: some of the fuel has no known price, e.g. the stock that was in the store before the history starts, or deliveries without price. They use the nearest known price. Add the missing prices or the delivery before, then it is exact.",
+    c_est: "Partly estimated.",
     c_none: "No costs yet: enter the price of a delivery.",
     c_deliv: "Deliveries",
     c_add: "Add delivery",
-    c_kg: "Amount kg",
     c_eur: "Total price", c_amount: "Amount", c_per_srm: "kg per srm",
     c_save: "Save",
     c_missing: "price missing",
@@ -118,41 +114,54 @@ const LABELS = {
     u_none: "No month with consumption yet.",
     u_partial: "incomplete month",
     u_prev: "last year",
-    u_fit_q: "Does the consumption fit the energy signature?",
-    u_fit_txt: "The energy signature shows how much your plant needs at a given outside temperature. A month above it used more than the temperature explains.",
     u_normal: "as expected",
     u_more: "{p} % above the energy signature",
     u_less: "{p} % below the energy signature",
     u_usual: "energy signature curve",
     u_usual_tip: "by the energy signature",
-    u_how: "Computed from the energy signature of the last 12 months with the outside temperature of every day.",
-    s_missing: "Your plant has suitable values for the analytics, but they are not selected:",
-    s_pick: "Select them in the entity editor (list button, admins only). From then on Home Assistant records the history.",
-    s_collect: "The energy signature is still collecting data: {days} days of history, {heat} of them heating days.",
-    s_ready: "Expected from {date}.",
-    s_summer: "It appears as soon as heating starts again.",
-    s_lowfit: "There is enough history, but the consumption does not follow the outside temperature clearly enough, e.g. because of solar, a wood stove or much hot water. The forecast therefore uses last year or the average.",
-    s_nosource: "Your plant provides no fuel consumption and no heat amount. Without one of these counters no analytics are possible.",
+    s_pick: "Select them in the entity editor.",
     s_stock: "Deliveries and costs need the store level: {name}. Select it in the entity editor.",
     r_consumption_total: "Total pellet consumption", r_ash_used: "Consumption since emptying the ash box",
     r_energy_total: "Heat amount",
     r_outside: "Outside temperature",
     r_stock: "Store level (for deliveries and costs)",
+    h_label: "Explanation",
+    r_fullload: "Full-load hours",
+    st_x: "Outside temperature (daily mean)",
+    st_y: "per day",
+    st_slope: "Slope",
+    st_slope_txt: "extra consumption per day per °C below the heating limit",
+    st_base: "Base consumption",
+    st_base_txt: "independent of temperature: hot water and standby losses",
+    st_fit: "Coefficient of determination R²",
+    st_fit_txt: "of the variance explained by the curve",
+    st_between: "with approx. 90 % between",
+    st_and: "and",
+    c_value: "Stock value",
+    u_fit_q: "Deviation from the energy signature",
+    s_none: "No energy signature available.",
+    s_missing: "The following values exist at the plant but are not selected:",
+    s_collect: "Only {days} days of history are available for the energy signature, {heat} of them heating days.",
+    s_ready: "Expected to be available from {date}.",
+    s_summer: "The energy signature is computed as soon as there are enough heating days.",
+    s_lowfit: "The coefficient of determination of the energy signature is below 50 %. The forecast therefore uses last year's consumption or the mean of the last 14 days.",
+    s_nosource: "No consumption value is available for the analytics.",
+    r_power_max: "Nominal power",
+    st_what: "Each dot is a day: x-axis daily mean outside temperature, y-axis daily consumption.<br><br>The curve is a change-point model:<br><b>consumption = base consumption + slope × max(0; heating limit − outside temperature)</b>.<br><br>It is computed daily by weighted regression from the last 12 months; the weight of a day halves every 90 days, outliers are removed. Deviations of single days result from solar and internal gains, wind, hot water and buffer charging.",
+    st_tiles: "<b>Heating limit:</b> daily mean above which no temperature-dependent consumption occurs.<br><b>Slope:</b> extra consumption per day per °C below the heating limit, proportional to the heat loss of the building.<br><b>Base consumption:</b> hot water plus storage, distribution and standby losses.<br><b>Coefficient of determination R²:</b> share of the variance explained by the curve; from 80 % very good, below 50 % not used.<br><b>Store lasts until:</b> computed with the outside temperatures of the same period last year; the range includes scatter and model error.",
+    st_estimated: "Heat computed from full-load hours × nominal power, because no heat meter is selected. Efficiency and actual heat output are not included, absolute values may deviate by several tens of percent.<br><br>Heating limit, course and monthly comparisons remain meaningful.",
+    u_fit_txt: "For each month the expected consumption is computed from the curve and the daily mean outside temperature of every single day and compared with the measured consumption.<br><br>A positive deviation means higher consumption than expected from the weather, e.g. due to higher room temperatures, more hot water, a changed heating curve or a defect. A negative deviation means lower consumption, e.g. due to solar gains, absence or a second heat source.<br><br>Deviations up to ±5 % are within the accuracy of the model.",
+    c_how: "The costs come from the daily consumption and the prices of the deliveries.<br><br>They follow the FIFO principle (first in, first out): what was delivered first is burnt first. If older, cheaper pellets are still in the store after a new delivery, they count first.<br><br>The stock value is the rest of each delivery times its price.",
+    c_est_help: "No purchase price is known for part of the fuel consumed: for the initial stock that was already in the store when the history starts, or for deliveries without a price. These quantities are valued at the nearest known price in time.<br><br>With the missing prices or the last delivery before the history starts, the valuation is exact.",
+    c_add_txt: "Deliveries before the history starts can be added, above all the last one before it: then the initial stock is valued at its purchase price as well.<br><br>Deliveries within the history are detected automatically from the rise of the stock level and only need their price.",
+    h_collect: "The energy signature is computed by regression from the daily values of consumption and outside temperature.<br><br>Requirements: at least 21 days of history, at least 14 of them heating days (daily mean outside temperature below the heating limit), and a coefficient of determination R² of at least 50 %.<br><br>The slope can only be determined from heating days; the wider the temperature range of these days, the more accurate it is. After a full heating season the curve is stable.<br><br>It needs a consumption value (pellet consumption, heat amount, ash box counter or full-load hours with nominal power) and the outside temperature.",
+    h_missing: "The analytics use Home Assistant's long-term statistics. These are only kept for entities selected in the entity editor.<br><br>The values listed exist at the plant but are not selected. After selecting them (list button in the card, administrators only) recording starts; the energy signature is available after about three weeks of heating.",
+    h_nosource: "The analytics need a continuous counter from which the daily consumption results. The first available one in this order is used: total pellet consumption (kg), heat amount of a heat meter (kWh), ash box counter for wood chips (kg) or full-load hours × nominal power (kWh, computed).<br><br>Every ETA boiler provides full-load hours and nominal power; select both in the entity editor.",
+    h_lowfit: "The coefficient of determination R² states which share of the variance of daily consumption is explained by the curve. Below 50 % the energy signature is not used for the forecast.<br><br>Typical causes: solar heating support, a second heat source (wood stove, heat pump), strongly varying hot water demand, a poorly placed outside sensor (sunlight, heat from the house wall) or structural or control changes within the last 12 months.<br><br>The curve is computed daily and used again as soon as R² reaches 50 %.",
   },
   it: {
-    st_estimated: "Calore calcolato da ore a pieno carico × potenza nominale (nessun contatore di calore selezionato). I valori assoluti possono differire, limite di riscaldamento e andamento sono affidabili.", st_what: "Ogni punto è un giorno: temperatura esterna media giornaliera rispetto al consumo. La curva mostra quanto consuma l'impianto a quale temperatura. I punti sopra o sotto hanno altre cause, come sole, vento, acqua calda o la carica del puffer.",
-    st_x: "Temperatura esterna (media giornaliera)",
-    st_y: "al giorno",
     st_balance: "Limite di riscaldamento",
-    st_slope: "Per grado in meno",
-    st_slope_txt: "consumo extra al giorno",
-    st_base: "Carico di base",
-    st_base_txt: "Acqua calda e perdite, senza riscaldamento",
-    st_fit: "Precisione",
-    st_fit_txt: "del consumo è spiegato dalla temperatura esterna",
     st_store: "Deposito basta fino al",
-    st_between: "probabilmente tra",
-    st_and: "e",
     st_recent: "ultimi 30 giorni",
     st_older: "giorni precedenti",
     st_curve: "curva",
@@ -164,17 +173,14 @@ const LABELS = {
     c_avg_txt: "da {n} consegne",
     c_total: "Tutte le consegne",
     c_last: "Ultima consegna",
-    c_add_txt: "Si possono aggiungere anche consegne precedenti, soprattutto l\'ultima prima dell\'inizio della cronologia: così i costi sono giusti dall\'inizio.",
     c_nodeliv: "Ancora nessuna consegna.",
     c_rescan: "Cerca nella cronologia",
     c_rescan_done: "Ricerca completata: {n} consegne trovate o ripristinate.",
     sv_use: "Consumo",
-    c_value: "Valore del deposito",
-    c_est: "In parte stimato: per una parte del combustibile il prezzo non è noto, ad es. per la scorta presente nel deposito prima dell'inizio della cronologia o per consegne senza prezzo. Si usa il prezzo noto più vicino. Inserisci i prezzi mancanti o la consegna precedente per un risultato esatto.",
+    c_est: "In parte stimato.",
     c_none: "Nessun costo ancora: inserisci il prezzo di una consegna.",
     c_deliv: "Consegne",
     c_add: "Aggiungi consegna",
-    c_kg: "Quantità kg",
     c_eur: "Prezzo totale", c_amount: "Quantità", c_per_srm: "kg per msr",
     c_save: "Salva",
     c_missing: "prezzo mancante",
@@ -186,26 +192,50 @@ const LABELS = {
     u_none: "Ancora nessun mese con consumo.",
     u_partial: "mese incompleto",
     u_prev: "anno precedente",
-    u_fit_q: "Il consumo corrisponde alla firma energetica?",
-    u_fit_txt: "La firma energetica mostra quanto consuma il tuo impianto a una certa temperatura esterna. Un mese sopra di essa ha consumato più di quanto spiega la temperatura.",
     u_normal: "come previsto",
     u_more: "{p} % sopra la firma energetica",
     u_less: "{p} % sotto la firma energetica",
     u_usual: "curva firma energetica",
     u_usual_tip: "secondo la firma energetica",
-    u_how: "Calcolato dalla firma energetica degli ultimi 12 mesi con la temperatura esterna di ogni giorno.",
-    s_missing: "Il tuo impianto ha valori adatti per l'analisi, ma non sono selezionati:",
-    s_pick: "Selezionali nell'editor delle entità (pulsante elenco, solo amministratori). Da allora Home Assistant registra la cronologia.",
-    s_collect: "La firma energetica sta ancora raccogliendo dati: {days} giorni di cronologia, di cui {heat} giorni di riscaldamento.",
-    s_ready: "Prevista dal {date}.",
-    s_summer: "Compare appena si riprende a riscaldare.",
-    s_lowfit: "La cronologia è sufficiente, ma il consumo non segue abbastanza la temperatura esterna, ad es. per solare, stufa a legna o molta acqua calda. La previsione usa quindi l'anno scorso o la media.",
-    s_nosource: "Il tuo impianto non fornisce né un consumo di combustibile né una quantità di calore. Senza uno di questi contatori l'analisi non è possibile.",
+    s_pick: "Selezionali nell'editor delle entità.",
     s_stock: "Per consegne e costi manca il livello del deposito: {name}. Selezionalo nell'editor delle entità.",
     r_consumption_total: "Consumo pellet totale", r_ash_used: "Consumo dallo svuotamento del cassetto cenere",
     r_energy_total: "Quantità di calore",
     r_outside: "Temperatura esterna",
     r_stock: "Livello deposito (per consegne e costi)",
+    h_label: "Spiegazione",
+    r_fullload: "Ore a pieno carico",
+    st_x: "Temperatura esterna (media giornaliera)",
+    st_y: "al giorno",
+    st_slope: "Pendenza",
+    st_slope_txt: "consumo aggiuntivo al giorno per °C sotto il limite di riscaldamento",
+    st_base: "Consumo di base",
+    st_base_txt: "indipendente dalla temperatura: acqua calda e perdite di stand-by",
+    st_fit: "Coefficiente di determinazione R²",
+    st_fit_txt: "della varianza spiegata dalla curva",
+    st_between: "con ca. 90 % tra",
+    st_and: "e",
+    c_value: "Valore del deposito",
+    u_fit_q: "Scostamento dalla firma energetica",
+    s_none: "Nessuna firma energetica disponibile.",
+    s_missing: "I seguenti valori sono presenti nell'impianto ma non selezionati:",
+    s_collect: "Per la firma energetica sono disponibili solo {days} giorni di cronologia, di cui {heat} giorni di riscaldamento.",
+    s_ready: "Disponibile presumibilmente dal {date}.",
+    s_summer: "La firma energetica viene calcolata appena ci sono abbastanza giorni di riscaldamento.",
+    s_lowfit: "Il coefficiente di determinazione della firma energetica è inferiore al 50 %. La previsione usa quindi il consumo dell'anno precedente o la media degli ultimi 14 giorni.",
+    s_nosource: "Per l'analisi non è disponibile alcun valore di consumo.",
+    r_power_max: "Potenza nominale",
+    st_what: "Ogni punto è un giorno: asse x media giornaliera della temperatura esterna, asse y consumo giornaliero.<br><br>La curva è un modello a punto di cambio:<br><b>consumo = consumo di base + pendenza × max(0; limite di riscaldamento − temperatura esterna)</b>.<br><br>Viene calcolata ogni giorno con una regressione ponderata sugli ultimi 12 mesi; il peso di un giorno si dimezza ogni 90 giorni, i valori anomali vengono rimossi. Gli scostamenti dei singoli giorni derivano da apporti solari e interni, vento, acqua calda e cariche del puffer.",
+    st_tiles: "<b>Limite di riscaldamento:</b> media giornaliera oltre la quale non c'è consumo dipendente dalla temperatura.<br><b>Pendenza:</b> consumo aggiuntivo al giorno per °C sotto il limite di riscaldamento, proporzionale alla dispersione termica dell'edificio.<br><b>Consumo di base:</b> acqua calda e perdite di accumulo, distribuzione e stand-by.<br><b>Coefficiente di determinazione R²:</b> quota della varianza spiegata dalla curva; da 80 % molto buona, sotto 50 % non usata.<br><b>Il deposito basta fino a:</b> calcolato con le temperature esterne dello stesso periodo dell'anno precedente; l'intervallo include dispersione ed errore del modello.",
+    st_estimated: "Calore calcolato da ore a pieno carico × potenza nominale, perché non è selezionato un contatore di calore. Rendimento e calore effettivamente ceduto non sono considerati, i valori assoluti possono scostarsi di diverse decine di percento.<br><br>Limite di riscaldamento, andamento e confronti mensili restano significativi.",
+    u_fit_txt: "Per ogni mese il consumo atteso viene calcolato dalla curva e dalla media giornaliera della temperatura esterna di ogni singolo giorno e confrontato con il consumo misurato.<br><br>Uno scostamento positivo indica un consumo superiore a quello atteso in base al clima, ad es. per temperature ambiente più alte, più acqua calda, una curva di riscaldamento modificata o un guasto. Uno scostamento negativo indica un consumo inferiore, ad es. per apporti solari, assenza o un secondo generatore di calore.<br><br>Scostamenti fino a ±5 % rientrano nella precisione del modello.",
+    c_how: "I costi derivano dal consumo giornaliero e dai prezzi delle consegne.<br><br>Si segue il principio FIFO (first in, first out): ciò che è stato consegnato per primo viene bruciato per primo. Se dopo una nuova consegna ci sono ancora pellet più vecchi e più economici nel deposito, contano prima questi.<br><br>Il valore del deposito è il resto di ogni consegna per il suo prezzo.",
+    c_est_help: "Per una parte del combustibile consumato non è noto il prezzo d'acquisto: per la scorta iniziale già presente nel deposito all'inizio della cronologia o per consegne senza prezzo. Queste quantità sono valutate al prezzo noto più vicino nel tempo.<br><br>Con i prezzi mancanti o l'ultima consegna prima dell'inizio della cronologia la valutazione è esatta.",
+    c_add_txt: "Le consegne precedenti all'inizio della cronologia possono essere aggiunte, soprattutto l'ultima: così anche la scorta iniziale viene valutata al suo prezzo d'acquisto.<br><br>Le consegne all'interno della cronologia vengono rilevate automaticamente dall'aumento del livello del deposito e vanno solo completate con il prezzo.",
+    h_collect: "La firma energetica viene calcolata con una regressione dai valori giornalieri di consumo e temperatura esterna.<br><br>Requisiti: almeno 21 giorni di cronologia, di cui almeno 14 giorni di riscaldamento (media giornaliera della temperatura esterna sotto il limite di riscaldamento), e un coefficiente di determinazione R² di almeno il 50 %.<br><br>La pendenza si può determinare solo dai giorni di riscaldamento; più ampio è l'intervallo di temperatura di questi giorni, più è precisa. Dopo un'intera stagione di riscaldamento la curva è stabile.<br><br>Servono un valore di consumo (consumo di pellet, quantità di calore, contatore del cassetto cenere o ore a pieno carico con potenza nominale) e la temperatura esterna.",
+    h_missing: "L'analisi usa le statistiche a lungo termine di Home Assistant. Queste vengono registrate solo per le entità selezionate nell'editor delle entità.<br><br>I valori elencati sono presenti nell'impianto ma non selezionati. Dopo la selezione (pulsante elenco nella scheda, solo amministratori) inizia la registrazione; la firma energetica è disponibile dopo circa tre settimane di riscaldamento.",
+    h_nosource: "L'analisi richiede un contatore continuo da cui risulta il consumo giornaliero. Si usa il primo disponibile in questo ordine: consumo totale di pellet (kg), quantità di calore di un contatore di calore (kWh), contatore del cassetto cenere per il cippato (kg) oppure ore a pieno carico × potenza nominale (kWh, calcolato).<br><br>Ogni caldaia ETA fornisce ore a pieno carico e potenza nominale; selezionarle entrambe nell'editor delle entità.",
+    h_lowfit: "Il coefficiente di determinazione R² indica quale quota della varianza dei consumi giornalieri è spiegata dalla curva. Sotto il 50 % la firma energetica non viene usata per la previsione.<br><br>Cause tipiche: integrazione solare al riscaldamento, un secondo generatore di calore (stufa, pompa di calore), fabbisogno di acqua calda molto variabile, un sensore esterno mal posizionato (irraggiamento solare, calore della parete) o modifiche edilizie o di regolazione negli ultimi 12 mesi.<br><br>La curva viene ricalcolata ogni giorno e riutilizzata appena R² raggiunge il 50 %.",
   },
 };
 
@@ -224,15 +254,36 @@ const CSS = `
   .stlg .n{margin-left:auto;color:#888}
   .stlg i{display:inline-block;width:14px;height:14px;border-radius:50%}.stlg .lr{background:#ffc400}.stlg .lo{background:#8a8a8a}
   .stlg .lc{width:26px;height:5px;border-radius:3px;background:#ff7a1a}
-  .sts{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .sts{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
   .stt{background:#1b1b1b;border:1px solid #3b3b3b;border-radius:14px;padding:14px 20px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.5)}
   .stt .h{font-size:18px;color:#aaa}.stt .v{font-size:34px;font-weight:600;color:#ffc400;margin:4px 0}
   .stt .x{font-size:17px;color:#bbb;line-height:1.35}
   .stt.fc{border-color:#ffc400}
+  .hrow{display:flex;align-items:center;gap:10px}.hrow .hq{margin-left:auto}
+  .hlink{margin-top:4px;font-size:17px;color:#aaa}.hlink .hq{margin-left:0}
+  .hq{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #666;background:#222;color:#ffc400;
+    font:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+  .hq:hover{border-color:#ffc400}
+  .stmsg .hlink{justify-content:center;margin-top:18px}.stmsg.left .hlink{justify-content:flex-start}
+  .stmsg .hb{text-align:left;max-width:900px;margin:10px auto 0}
+  .hov{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .hpanel{position:relative;width:min(920px,88%);max-height:86%;overflow-y:auto;box-sizing:border-box;
+    background:#1b1b1b;border:1px solid #555;border-radius:16px;padding:30px 38px;box-shadow:0 12px 48px rgba(0,0,0,.65)}
+  .hh{font-size:22px;font-weight:600;color:#ffc400;margin-bottom:14px}
+  .hpanel:has(.hgrid){width:min(1280px,94%)}
+  .hgrid{display:grid;grid-template-columns:minmax(0,470px) 1fr;gap:34px;align-items:start}
+  .hfig svg{width:100%;height:auto;display:block;background:#141414;border:1px solid #333;border-radius:12px}
+  .htxt{font-size:18px;line-height:1.5;color:#ddd}.htxt b{color:#fff;font-weight:600}
+  .hx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid #666;
+    background:#2a2a2a;color:#ddd;font-size:18px;cursor:pointer;padding:0}.hx:hover{border-color:#ffc400;color:#ffc400}
+  .hb{font-size:16px;line-height:1.45;color:#bbb;margin:8px 0 4px}.hb[hidden]{display:none}
   .stw{flex-wrap:wrap;align-content:flex-start}
   .stnav{flex:0 0 100%;display:flex;gap:8px;margin-bottom:-8px}
   .stnav button{font:inherit;font-size:20px;font-weight:600;color:#ddd;background:#1b1b1b;border:1px solid #444;border-radius:9px;padding:7px 20px;cursor:pointer}
+  .stnav .hnav{margin-left:auto;width:46px;height:46px;border-radius:50%;padding:0;font-size:26px;font-weight:700;color:#ffc400;border-color:#777}
+  .stnav .hnav:hover{border-color:#ffc400}
   .stnav button.act{color:#ffc400;border-color:#ffc400;background:#2b2610}
   .stbody{flex:0 0 100%;display:flex;gap:26px;min-height:0}
   .stmsg.sm{margin:40px auto;font-size:20px}
@@ -288,31 +339,42 @@ const METHODS = {
       if (d && d.months && d.months.length) views.push("use");
       if (d && d.deliveries) views.push("deliv");
       const view = views.includes(this._statsView) ? this._statsView : views[0];
-      const nav = views.length > 1 ? `<div class="stnav">${views.map((v) => `<button data-v="${v}" class="${v === view ? "act" : ""}">${this._t(`sv_${v}`)}</button>`).join("")}</div>` : "";
       const body = view === "sig" ? (d && d.signature ? this._statsHtml(d.signature) : this._statusHtml(d && d.status)) : view === "cost" ? this._costHtml(d) : view === "deliv" ? this._delivHtml(d) : this._useHtml(d);
+      // one "?" per view, at the right end of the view buttons
+      const help = body.includes('data-hb="') ? `<button class="hq hnav" data-help="view" title="${this._t("h_label")}">?</button>` : "";
+      const tabs = views.length > 1 ? views.map((v) => `<button data-v="${v}" class="${v === view ? "act" : ""}">${this._t(`sv_${v}`)}</button>`).join("") : "";
+      const nav = tabs || help ? `<div class="stnav">${tabs}${help}</div>` : "";
       box.innerHTML = `${nav}<div class="stbody">${body}</div>`;
-      box.querySelectorAll(".stnav button").forEach((b) => b.addEventListener("click", () => {
+      box.querySelectorAll(".stnav button[data-v]").forEach((b) => b.addEventListener("click", () => {
         this._statsView = b.dataset.v;
+        this._helpModal = null;
         this._renderStats(box);
       }));
       if (view === "deliv") this._bindCost(box);
+      box.querySelectorAll(".hq").forEach((b) => b.addEventListener("click", () => {
+        this._helpModal = b.dataset.help;
+        this._showHelp(box);
+      }));
+      // an open explanation stays open when the values refresh
+      this._showHelp(box);
       this._bindTips(box);
     },
 
     // why there is no energy signature yet, and what to do
     _statusHtml(st) {
       const fill = (txt, map) => txt.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
-      if (!st) return `<div class="stmsg">${this._t("st_none")}</div>`;
+      const msg = (cls, html, help) => `<div class="stmsg${cls}">${html}${this._help("st", this._t(help))}</div>`;
+      if (!st) return msg("", this._t("s_none"), "h_collect");
       if (st.state === "missing") {
         const list = st.missing
           .map((m) => `<li><b>${esc(this._t(`r_${m.role}`))}</b>${m.name ? `: ${esc(m.name)}` : ""}</li>`).join("");
-        return `<div class="stmsg left">${this._t("s_missing")}<ul>${list}</ul>${this._t("s_pick")}</div>`;
+        return msg(" left", `${this._t("s_missing")}<ul>${list}</ul>${this._t("s_pick")}`, "h_missing");
       }
-      if (st.state === "no_source") return `<div class="stmsg">${this._t("s_nosource")}</div>`;
-      if (st.state === "low_fit") return `<div class="stmsg">${this._t("s_lowfit")}</div>`;
+      if (st.state === "no_source") return msg("", this._t("s_nosource"), "h_nosource");
+      if (st.state === "low_fit") return msg("", this._t("s_lowfit"), "h_lowfit");
       const days = fill(this._t("s_collect"), { days: st.days || 0, heat: st.heating_days || 0 });
       const when = st.ready ? fill(this._t("s_ready"), { date: this._date(st.ready) }) : this._t("s_summer");
-      return `<div class="stmsg">${days}<br>${when}</div>`;
+      return msg("", `${days}<br>${when}`, "h_collect");
     },
 
     // tooltips in the charts: drawn into the SVG at once (the browser's own title
@@ -406,6 +468,68 @@ const METHODS = {
       return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}">${g}</svg>`;
     },
 
+    // explanations behind a "?": hidden until clicked, open ones stay open on re-render
+    _helpBody(key, html) {
+      return `<div class="hb" data-hb="${key}" hidden>${html}</div>`;
+    },
+
+    // schematic energy signature for the explanation: heating limit, slope, base consumption
+    _sigFigure() {
+      const X0 = 60, Y0 = 270, XB = 330, YB = 215, X1 = 440;
+      const lineY = (x) => (x >= XB ? YB : YB - (XB - x) * 0.62);
+      // fixed pseudo-random scatter around the curve
+      const dots = [];
+      for (let i = 0; i < 34; i++) {
+        const x = 75 + ((i * 53) % 355);
+        const y = lineY(x) + (((i * 37) % 23) - 11) * (x < XB ? 1.25 : 0.55);
+        dots.push(`<circle cx="${x}" cy="${y.toFixed(1)}" r="3.6" fill="${i % 3 ? "#8a8a8a" : "#ffc400"}" opacity=".85"/>`);
+      }
+      const ax = 205, ay = lineY(ax), bx = ax + 50, by = lineY(bx);
+      const t = (k) => esc(this._t(k));
+      return `<svg viewBox="0 0 470 320" xmlns="http://www.w3.org/2000/svg" font-family="inherit">
+        <defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker></defs>
+        <line x1="${X0}" y1="${Y0}" x2="${X1 + 15}" y2="${Y0}" stroke="#999" stroke-width="1.5" marker-end="url(#ha)"/>
+        <line x1="${X0}" y1="${Y0}" x2="${X0}" y2="22" stroke="#999" stroke-width="1.5" marker-end="url(#ha)"/>
+        <text x="${X1 + 10}" y="${Y0 + 26}" fill="#bbb" font-size="14" text-anchor="end">${t("st_x")}</text>
+        <text x="${X0 - 12}" y="${(Y0 + 22) / 2}" fill="#bbb" font-size="14" text-anchor="middle" transform="rotate(-90 ${X0 - 12} ${(Y0 + 22) / 2})">${t("u_used")} ${t("st_y")}</text>
+        ${dots.join("")}
+        <line x1="${XB}" y1="${Y0}" x2="${XB}" y2="40" stroke="#ddd" stroke-width="1.5" stroke-dasharray="6 5" opacity=".7"/>
+        <text x="${XB}" y="34" fill="#eee" font-size="15" font-weight="600" text-anchor="middle">${t("st_balance")}</text>
+        <polyline points="70,${lineY(70).toFixed(1)} ${XB},${YB} ${X1},${YB}" fill="none" stroke="#ff7a1a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M${ax},${ay.toFixed(1)} L${bx},${ay.toFixed(1)} L${bx},${by.toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.6"/>
+        <text x="${(ax + bx) / 2}" y="${(ay - 7).toFixed(1)}" fill="#fff" font-size="13" text-anchor="middle">1 °C</text>
+        <text x="${bx + 8}" y="${((ay + by) / 2 + 5).toFixed(1)}" fill="#fff" font-size="14" font-weight="600">${t("st_slope")}</text>
+        <line x1="${X1 - 22}" y1="${Y0 - 2}" x2="${X1 - 22}" y2="${YB + 4}" stroke="#fff" stroke-width="1.6" marker-end="url(#hb)" marker-start="url(#hb)"/>
+        <text x="${X1 - 30}" y="${(Y0 + YB) / 2 + 5}" fill="#fff" font-size="14" font-weight="600" text-anchor="end">${t("st_base")}</text>
+      </svg>`;
+    },
+
+    // the explanation over the whole tab, the rest blurred behind it
+    _showHelp(box) {
+      box.querySelectorAll(".hov").forEach((o) => o.remove());
+      if (this._helpKey) document.removeEventListener("keydown", this._helpKey);
+      const parts = this._helpModal ? [...box.querySelectorAll("[data-hb]")].map((b) => b.innerHTML) : [];
+      if (!parts.length) return;
+      box.style.position = "relative";
+      const ov = document.createElement("div");
+      ov.className = "hov";
+      ov.innerHTML = `<div class="hpanel"><button class="hx" title="✕">✕</button><div class="hh">${this._t("h_label")}</div><div class="htxt">${parts.join("<br><br>")}</div></div>`;
+      const close = () => {
+        this._helpModal = null;
+        this._showHelp(box);
+      };
+      ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+      ov.querySelector(".hx").addEventListener("click", close);
+      this._helpKey = (e) => { if (e.key === "Escape") close(); };
+      document.addEventListener("keydown", this._helpKey);
+      box.appendChild(ov);
+    },
+
+    // "?" with a label and the text below it (right column of a view)
+    _help(key, html) {
+      return this._helpBody(key, html);
+    },
+
     // unit of deliveries and costs: kg (prices per t) or rm of log wood (prices per rm)
     _fuel(d) {
       const rm = d.fuel_unit === "rm";
@@ -451,8 +575,9 @@ const METHODS = {
         : `<div class="stmsg sm">${this._t("c_none")}</div>`;
       const noStock = ((d.status && d.status.missing) || []).find((m) => m.role === "stock");
       const stockHint = noStock ? `<div class="stnote">${this._t("s_stock").replace("{name}", esc(noStock.name || ""))}</div>` : "";
-      return `<div class="stc">${chart}${d.costs_estimated ? `<div class="stnote">${this._t("c_est")}</div>` : ""}${stockHint}</div>
-        <div class="sts"><div class="ctiles">${tiles}</div></div>`;
+      const est = d.costs_estimated ? `<div class="stnote">${this._t("c_est")}</div>` : "";
+      return `<div class="stc">${chart}${est}${stockHint}</div>
+        <div class="sts"><div class="ctiles">${tiles}</div>${this._help("cost", `${this._t("c_how")}${d.costs_estimated ? `<br><br>${this._t("c_est_help")}` : ""}`)}</div>`;
     },
 
     // deliveries: list, change amount and price, add older ones (admins only)
@@ -475,7 +600,7 @@ const METHODS = {
         ? `<select class="na-unit"><option value="kg">kg</option><option value="srm" selected>srm</option></select><label class="na-f">${this._t("c_per_srm")}<input class="na-per" type="number" min="1" step="1" value="${perSrm}"></label>`
         : `<span>${f.unit}</span>`;
       const add = admin
-        ? `<div class="stt dadd"><div class="h">${this._t("c_add")}</div><div class="x">${this._t("c_add_txt")}</div><div class="drow"><input class="na-day" type="date" value="${new Date().toISOString().slice(0, 10)}"><label>${this._t("c_amount")}<input class="na-kg" type="number" min="0.1" step="${chips ? "0.1" : step}"></label>${unitPick}<label>${this._t("c_eur")}<input class="na-eur" type="number" min="0" step="0.01"></label><button class="na-save">${this._t("c_save")}</button></div></div>`
+        ? `<div class="stt dadd"><div class="h hrow">${this._t("c_add")}</div>${this._helpBody("add", this._t("c_add_txt"))}<div class="drow"><input class="na-day" type="date" value="${new Date().toISOString().slice(0, 10)}"><label>${this._t("c_amount")}<input class="na-kg" type="number" min="0.1" step="${chips ? "0.1" : step}"></label>${unitPick}<label>${this._t("c_eur")}<input class="na-eur" type="number" min="0" step="0.01"></label><button class="na-save">${this._t("c_save")}</button></div></div>`
         : `<div class="stnote">${this._t("c_admin")}</div>`;
       const scan = admin && d.fuel_unit === "kg" && !chips ? `<button class="rescan">${this._t("c_rescan")}</button>` : "";
       return `<div class="dlist">${add}<div class="stt dl"><div class="h dlh">${this._t("c_deliv")}${scan}</div>${this._scanMsg ? `<div class="x">${this._scanMsg}</div>` : ""}${rows || `<div class="x">${this._t("c_nodeliv")}</div>`}</div></div>`;
@@ -566,7 +691,7 @@ const METHODS = {
         const verdict = Math.abs(pct) <= 5 ? this._t("u_normal") : this._t(pct > 0 ? "u_more" : "u_less").replace("{p}", Math.abs(pct));
         return `<div class="urow"><span>${this._date(`${m.month}-15`, { month: "long" })}${m.temp != null ? ` <i>Ø ${this._num(m.temp, 1)} °C</i>` : ""}</span><b class="${pct > 5 ? "up" : pct < -5 ? "dn" : ""}">${verdict}</b></div>`;
       }).join("");
-      const fit = rows ? `<div class="stt"><div class="h big">${this._t("u_fit_q")}</div><div class="x">${this._t("u_fit_txt")}</div>${rows}<div class="x how">${this._t("u_how")}</div></div>` : "";
+      const fit = rows ? `<div class="stt"><div class="h big hrow">${this._t("u_fit_q")}</div>${this._helpBody("use", this._t("u_fit_txt"))}${rows}</div>` : "";
       return `<div class="stc">${chart}${legend}</div><div class="sts">${fit}</div>`;
     },
 
@@ -622,7 +747,7 @@ const METHODS = {
         ${tile(this._t("st_base"), `${num(d.base, 1)} ${u}/d`, this._t("st_base_txt"))}
         ${tile(this._t("st_fit"), `${num(d.r2 * 100, 0)} %`, this._t("st_fit_txt"))}
         </div>
-        <div class="stnote">${this._t("st_what")}${d.estimated ? `<br><br>${this._t("st_estimated")}` : ""}</div>
+        ${this._help("sig", `<div class="hgrid"><div class="hfig">${this._sigFigure()}</div><div>${this._t("st_what")}<br><br>${this._t("st_tiles")}${d.estimated ? `<br><br>${this._t("st_estimated")}` : ""}</div></div>`)}
       </div>`;
     },
 };

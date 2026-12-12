@@ -200,13 +200,13 @@
                 "name": "Heating limit"
             },
             "analytics_signature_slope": {
-                "name": "Extra consumption per degree colder"
+                "name": "Energy signature slope"
             },
             "analytics_signature_base": {
-                "name": "Base load (no heating)"
+                "name": "Base consumption"
             },
             "analytics_signature_r2": {
-                "name": "Energy signature fit"
+                "name": "Energy signature coefficient of determination"
             },
             "analytics_cost_month": {
                 "name": "Heating costs this month"
@@ -215,7 +215,7 @@
                 "name": "Heating costs this year"
             },
             "analytics_stock_value": {
-                "name": "Value of the store"
+                "name": "Stock value"
             },
             "analytics_price_avg": {
                 "name": "Average fuel price"
@@ -227,7 +227,7 @@
                 "name": "Consumption this month"
             },
             "analytics_signature_deviation": {
-                "name": "Deviation from the energy signature (last month)"
+                "name": "Deviation from energy signature (last month)"
             },
             "analytics_wood_season": {
                 "name": "Wood consumption this heating season"

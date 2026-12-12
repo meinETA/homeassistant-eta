@@ -244,7 +244,7 @@
       fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
       source_1: "Erzeuger 1", source_2: "Erzeuger 2",
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
-      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", tab_stats: "Auswertung", st_none: "Noch zu wenig Verlauf für die Energiesignatur. Sie erscheint nach etwa drei Wochen Heizbetrieb, wenn Verbrauch (oder Wärmemenge) und Außentemperatur ausgewählt sind.", st_loading: "Lade Auswertung …", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
+      no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", tab_stats: "Auswertung", st_none: "Keine Energiesignatur verfügbar.", st_loading: "Lade Auswertung …", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
       no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
       times: "Heizzeiten", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
@@ -267,7 +267,7 @@
       fwm: "Fresh water", dhw: "Hot water", solar: "Solar", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
       source_1: "Source 1", source_2: "Source 2",
       external_demand: "Ext. demand", external_heat: "External heat",
-      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", tab_stats: "Analytics", st_none: "Not enough history for the energy signature yet. It appears after about three weeks of heating when consumption (or heat) and outside temperature are selected.", st_loading: "Loading analytics …", ro_mode: "Read-only mode: no controls available.",
+      no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", tab_stats: "Analytics", st_none: "No energy signature available.", st_loading: "Loading analytics …", ro_mode: "Read-only mode: no controls available.",
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
       no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
       times: "Heating times", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
@@ -290,7 +290,7 @@
       fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
       source_1: "Generatore 1", source_2: "Generatore 2",
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
-      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", tab_stats: "Analisi", st_none: "Cronologia ancora insufficiente per la firma energetica. Compare dopo circa tre settimane di riscaldamento, se sono selezionati consumo (o calore) e temperatura esterna.", st_loading: "Caricamento analisi …", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
+      no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", tab_stats: "Analisi", st_none: "Nessuna firma energetica disponibile.", st_loading: "Caricamento analisi …", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
       no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
       times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
@@ -932,6 +932,7 @@
       cv.innerHTML = html;
       cv.querySelectorAll(".tabs button").forEach((btn) => btn.addEventListener("click", () => {
         this._tab = btn.dataset.tab;
+        this._helpModal = null;
         cv.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("act", x === btn));
         for (const x of ["plant", "ctl", "stats"]) cv.querySelector(`.pg.${x}`).classList.toggle("hide", this._tab !== x);
         if (this._tab === "stats") this._loadStats();

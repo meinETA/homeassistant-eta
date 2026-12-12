@@ -200,13 +200,13 @@
                 "name": "Heizgrenze"
             },
             "analytics_signature_slope": {
-                "name": "Mehrverbrauch pro Grad kälter"
+                "name": "Steigung der Energiesignatur"
             },
             "analytics_signature_base": {
-                "name": "Grundlast (ohne Heizen)"
+                "name": "Grundverbrauch"
             },
             "analytics_signature_r2": {
-                "name": "Bestimmtheit der Energiesignatur"
+                "name": "Bestimmtheitsmaß der Energiesignatur"
             },
             "analytics_cost_month": {
                 "name": "Heizkosten diesen Monat"
@@ -215,7 +215,7 @@
                 "name": "Heizkosten dieses Jahr"
             },
             "analytics_stock_value": {
-                "name": "Wert des Lagers"
+                "name": "Lagerwert"
             },
             "analytics_price_avg": {
                 "name": "Durchschnittlicher Brennstoffpreis"
@@ -227,7 +227,7 @@
                 "name": "Verbrauch diesen Monat"
             },
             "analytics_signature_deviation": {
-                "name": "Abweichung zur Energiesignatur (letzter Monat)"
+                "name": "Abweichung von der Energiesignatur (Vormonat)"
             },
             "analytics_wood_season": {
                 "name": "Holzverbrauch diese Heizsaison"
