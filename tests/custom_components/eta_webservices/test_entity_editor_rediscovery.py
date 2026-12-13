@@ -60,6 +60,7 @@ CHOSEN = (
 PROGRESS_INTERVAL = "custom_components.eta_webservices.utils.progress.PROGRESS_INTERVAL"
 KEEP_RESPONSES = "custom_components.eta_webservices.entity_editor.rediscovery.async_keep_discovery_responses"
 DISCOVER = "custom_components.eta_webservices.entity_editor.rediscovery.async_discover_endpoints"
+NOTIFICATION = "custom_components.eta_webservices.entity_editor.rediscovery.persistent_notification"
 RAW_START = (
     "custom_components.eta_webservices.entity_editor.rediscovery."
     "async_start_raw_data_collection"
@@ -183,6 +184,32 @@ def test_update_values_from_discovery():
     assert data[WRITABLE_DICT]["w1"]["value"] == 1.0
 
 
+def test_merge_discovery_keeps_unread_values():
+    """Values the discovery could not read are kept unchanged and stay chosen."""
+    config = _data(
+        **{
+            FLOAT_DICT: {
+                "f1": _ep("/f1", 1.0),
+                "unread": _ep("/unread", 5.0),
+                "gone": _ep("/gone"),
+            },
+            WRITABLE_DICT: {"unread_writable": _ep("/unread", 5.0)},
+            CHOSEN_FLOAT_SENSORS: ["f1", "unread", "gone"],
+            CHOSEN_WRITABLE_SENSORS: ["unread_writable"],
+        }
+    )
+    new = _new(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0)}})
+
+    merged, counts = merge_discovery(config, new, {"/unread"})
+
+    # endpoints, not stored values: "/unread" holds two of them
+    assert counts == {"added": 0, "removed": 1, "moved": 0, "unread": 1}
+    assert merged[FLOAT_DICT] == {"f1": _ep("/f1", 2.0), "unread": _ep("/unread", 5.0)}
+    assert merged[WRITABLE_DICT] == {"unread_writable": _ep("/unread", 5.0)}
+    assert merged[CHOSEN_FLOAT_SENSORS] == ["f1", "unread"]
+    assert merged[CHOSEN_WRITABLE_SENSORS] == ["unread_writable"]
+
+
 def test_merge_discovery():
     """New values unselected, gone ones removed, moved ones keep their selection."""
     config = _data(
@@ -207,7 +234,7 @@ def test_merge_discovery():
 
     merged, counts = merge_discovery(config, new)
 
-    assert counts == {"added": 1, "removed": 1, "moved": 3}
+    assert counts == {"added": 1, "removed": 1, "moved": 3, "unread": 0}
     assert set(merged[FLOAT_DICT]) == {"f1", "new", "p1"}
     assert merged[FLOAT_DICT]["f1"]["value"] == 2.0
     assert set(merged[SWITCHES_DICT]) == {"to_switch", "unchosen_move"}
@@ -328,6 +355,7 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
         patch(KEEP_RESPONSES, side_effect=keep),
         patch(RAW_CANCEL) as raw_cancel,
         patch(RAW_START, AsyncMock()) as raw_start,
+        patch(NOTIFICATION) as notification,
         # every progress step at once (the interval itself: test_progress.py)
         patch(PROGRESS_INTERVAL, 0),
     ):
@@ -339,6 +367,17 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
     raw_cancel.assert_called_once_with(hass, entry.entry_id)
     raw_start.assert_not_called()
     assert len(kept) == 1
+    notification.async_create.assert_called_once()
+    message = notification.async_create.call_args.args[1]
+    assert "New: 1" in message
+    assert "Moved to another category: 0" in message
+    assert "No longer available: 1" in message
+    assert "Could not be read (terminal not reachable): 0" in message
+    assert "kept unchanged" not in message
+    assert notification.async_create.call_args.kwargs == {
+        "title": "ETA: entity discovery",
+        "notification_id": f"{DOMAIN}_discovery_{entry.entry_id}",
+    }
     assert events == [
         {"rediscovery": "running", "progress": 0},
         {"rediscovery": "running", "progress": 5},
@@ -360,10 +399,46 @@ async def test_rediscovery_merges_and_announces_after_setup(hass: HomeAssistant,
         "added": 1,
         "removed": 1,
         "moved": 0,
+        "unread": 0,
     }
     # only once
     async_announce_result(hass, entry)
     assert len(events) == 6
+
+
+async def test_rediscovery_keeps_unread_values(hass: HomeAssistant, entry):
+    """A value which could not be read stays chosen; the result counts it."""
+    events = _events(hass, entry)
+
+    async def discover(hass, config, progress_callback):
+        result = _result(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0)}})
+        result.unread_uris = {"/gone"}
+        return result
+
+    with (
+        patch(DISCOVER, side_effect=discover),
+        patch(KEEP_RESPONSES),
+        patch(RAW_CANCEL),
+        patch(RAW_START, AsyncMock()),
+        patch(NOTIFICATION) as notification,
+    ):
+        assert async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    message = notification.async_create.call_args.args[1]
+    assert "No longer available: 0" in message
+    assert "Could not be read (terminal not reachable): 1" in message
+    assert "kept unchanged" in message
+    assert set(entry.options[FLOAT_DICT]) == {"f1", "gone"}
+    assert entry.options[CHOSEN_FLOAT_SENSORS] == ["f1", "gone"]
+    async_announce_result(hass, entry)
+    assert events[-1] == {
+        "rediscovery": "finished",
+        "added": 0,
+        "removed": 0,
+        "moved": 0,
+        "unread": 1,
+    }
 
 
 async def test_rediscovery_without_changes_announces_at_once(
@@ -417,6 +492,7 @@ async def test_rediscovery_without_changes_announces_at_once(
         "added": 0,
         "removed": 0,
         "moved": 0,
+        "unread": 0,
     }
     assert running_when_finished == [False]
 
@@ -426,10 +502,21 @@ async def test_rediscovery_failed(hass: HomeAssistant, entry):
     events = _events(hass, entry)
     options = dict(entry.options)
 
-    with patch(DISCOVER, AsyncMock(side_effect=OSError("offline"))):
+    with (
+        patch(DISCOVER, AsyncMock(side_effect=OSError("offline"))),
+        patch(NOTIFICATION) as notification,
+    ):
         async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
         await hass.async_block_till_done(wait_background_tasks=True)
 
+    notification.async_create.assert_called_once()
+    message = notification.async_create.call_args.args[1]
+    assert "failed" in message
+    assert "finished" not in message
+    assert notification.async_create.call_args.kwargs == {
+        "title": "ETA: entity discovery",
+        "notification_id": f"{DOMAIN}_discovery_{entry.entry_id}",
+    }
     assert events[-1] == {"rediscovery": "failed"}
     assert dict(entry.options) == options
     assert not rediscovery_running(hass, entry.entry_id)
@@ -566,6 +653,7 @@ async def test_ws_rediscover(hass: HomeAssistant, hass_ws_client, entry):
         "added": 0,
         "removed": 1,
         "moved": 0,
+        "unread": 0,
     }
 
     res = await _call(client, type=f"{DOMAIN}/entity_tree", entry_id=entry.entry_id)

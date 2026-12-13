@@ -389,3 +389,56 @@ def test_eta_binary_sensor_preserves_is_on_when_data_empty(hass: HomeAssistant):
     with patch.object(entity, "async_write_ha_state"):
         entity._handle_coordinator_update()
     assert entity._attr_is_on == previous
+
+
+# ---------------------------------------------------------------------------
+# availability: an entity is unavailable while its coordinator has no value
+# for it (the coordinator keeps the last value for a few updates first)
+# ---------------------------------------------------------------------------
+
+
+def _entities(hass: HomeAssistant, coordinator):
+    with patch("custom_components.eta_webservices.entity.async_get_clientsession"):
+        return [
+            EtaFloatSensor(
+                _make_config(), hass, _UNIQUE_ID, _make_float_endpoint(), coordinator
+            ),
+            EtaTextSensor(
+                _make_config(), hass, _UNIQUE_ID, _make_float_endpoint(), coordinator
+            ),
+            EtaWritableNumberSensor(
+                _make_config(), hass, _UNIQUE_ID, _make_writable_endpoint(), coordinator
+            ),
+            EtaSwitch(
+                _make_config(), hass, _UNIQUE_ID, _make_switch_endpoint(), coordinator
+            ),
+            EtaBinarySensor(
+                _make_config(), hass, _UNIQUE_ID, _make_switch_endpoint(), coordinator
+            ),
+        ]
+
+
+def test_entities_are_available_with_a_value(hass: HomeAssistant):
+    """An entity whose value the coordinator has is available."""
+    coordinator = _make_sensor_coordinator(True)
+    coordinator.last_update_success = True
+    for entity in _entities(hass, coordinator):
+        assert entity.available, type(entity).__name__
+
+
+def test_entities_are_unavailable_without_a_value(hass: HomeAssistant):
+    """An entity whose value the coordinator left out is unavailable."""
+    coordinator = _make_sensor_coordinator(True)
+    coordinator.last_update_success = True
+    entities = _entities(hass, coordinator)
+    coordinator.data = {_OTHER_URL: 1.0}
+    for entity in entities:
+        assert not entity.available, type(entity).__name__
+
+
+def test_entities_are_unavailable_after_a_failed_update(hass: HomeAssistant):
+    """A failed coordinator update still makes the entities unavailable."""
+    coordinator = _make_sensor_coordinator(True)
+    coordinator.last_update_success = False
+    for entity in _entities(hass, coordinator):
+        assert not entity.available, type(entity).__name__

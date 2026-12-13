@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">
+    <varInfo uri="/user/varinfo//120/10251/12235/0/1106">
+        <variable uri="120/10251/12235/0/1106" name="Zeitfenster 1" fullName="Warmwasserspeicher &gt; Ladezeiten &gt; Sonntag &gt; Zeitfenster 1" unit="°C" decPlaces="0" scaleFactor="10" advTextOffset="0" isWritable="1">
+            <type>TIMESLOT</type>
+            <validValues>
+                <min strValue="00:00 - 00:00 0" unit="°C">
+                    <begin>0</begin>
+                    <end>0</end>
+                    <value>0</value>
+                </min>
+                <def strValue="00:00 - 24:00 55" unit="°C">
+                    <begin>0</begin>
+                    <end>96</end>
+                    <value>550</value>
+                </def>
+                <max strValue="24:00 - 24:00 90" unit="°C">
+                    <begin>96</begin>
+                    <end>96</end>
+                    <value>900</value>
+                </max>
+            </validValues>
+        </variable>
+    </varInfo>
+</eta>

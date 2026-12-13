@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from asyncio import Lock, timeout
+from asyncio import Lock, get_running_loop, timeout_at
+from collections.abc import Iterable, Mapping
 from datetime import timedelta
 import logging
 import time
@@ -17,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import EtaAPI, ETAEndpoint, ETAError
+from .api import BatchOrder, EtaAPI, ETAEndpoint, ETAError, ValueBatch, ValueRequest
 from .const import (
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
@@ -36,13 +37,14 @@ from .const import (
     FAST_UPDATE_MAX,
     FLOAT_DICT,
     LAST_COORDINATOR_WARNING_TIMESTAMP,
+    LAST_UNREAD_VALUES_WARNING_TIMESTAMP,
+    MAX_MISSED_UPDATES,
     MAX_PARALLEL_REQUESTS,
     PAUSE_COORDINATORS_MAX_DURATION,
     PAUSE_COORDINATORS_START_TIMESTAMP,
     PENDING_DICT,
     READ_LOCK,
     REQUEST_SEMAPHORE,
-    REQUEST_TIMEOUT,
     SWITCHES_DICT,
     TEXT_DICT,
     UPDATE_INTERVAL,
@@ -59,7 +61,7 @@ def _read_lock(config: dict) -> Lock:
 
 
 def _switch_states(
-    states: dict[str, object], switch_queries: dict[str, tuple[str, int, int]]
+    states: Mapping[str, object], switch_queries: dict[str, tuple[str, int, int]]
 ) -> dict[str, bool]:
     """Turn raw switch values into on/off by the switch's on value."""
     data: dict[str, bool] = {}
@@ -69,6 +71,129 @@ def _switch_states(
             continue
         data[uri] = int(result) == on_value
     return data
+
+
+# kinds of values read in one batch, see _requests()
+_VALUE = "value"
+_SWITCH = "switch"
+_WRITABLE = "writable"
+
+
+def _requests(
+    sensors: Mapping[str, Mapping[str, bool]],
+    switch_uris: Iterable[str] = (),
+    writables: Iterable[str] = (),
+) -> dict[tuple[str, str], ValueRequest]:
+    """Build the requests of one batch, keyed by (kind, uri)."""
+    requests: dict[tuple[str, str], ValueRequest] = {
+        (_VALUE, uri): ValueRequest(
+            uri, force_string_handling=flags.get("force_string_handling", False)
+        )
+        for uri, flags in sensors.items()
+    }
+    requests.update(
+        {(_SWITCH, uri): ValueRequest(uri, switch=True) for uri in switch_uris}
+    )
+    requests.update({(_WRITABLE, uri): ValueRequest(uri) for uri in writables})
+    return requests
+
+
+def _values_of(batch: ValueBatch[tuple[str, str]], kind: str) -> dict[str, object]:
+    """Return the values of one kind of a batch, by uri."""
+    return {uri: value for (k, uri), value in batch.values.items() if k == kind}
+
+
+def _paused(config: dict) -> bool:
+    """Return whether the coordinators are paused for an endpoint (re)discovery."""
+    pause_start_timestamp = config.get(PAUSE_COORDINATORS_START_TIMESTAMP)
+    return (
+        pause_start_timestamp is not None
+        and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
+    )
+
+
+def _deadline(coordinator: DataUpdateCoordinator) -> float | None:
+    """Return the deadline of a round: one update interval from now."""
+    if coordinator.update_interval is None:
+        return None
+    return get_running_loop().time() + coordinator.update_interval.total_seconds()
+
+
+def _warn_unread(
+    config: dict, name: str, batch: ValueBatch, coordinator: DataUpdateCoordinator
+) -> None:
+    """Warn (at most every COORDINATOR_WARNING_INTERVAL) about values not read in time."""
+    if not batch.unfinished or coordinator.update_interval is None:
+        return
+    seconds = coordinator.update_interval.total_seconds()
+    if (
+        time.time() - config.get(LAST_UNREAD_VALUES_WARNING_TIMESTAMP, 0)
+        <= COORDINATOR_WARNING_INTERVAL
+    ):
+        _LOGGER.debug(
+            "%s: %d of %d values could not be read within %.0f s",
+            name,
+            batch.unfinished,
+            batch.requested,
+            seconds,
+        )
+        return
+    _LOGGER.warning(
+        "%s: %d of %d values could not be read within %.0f s (the update "
+        "interval); they keep their last value for now. "
+        "Consider increasing the update interval to reduce load on the ETA terminal",
+        name,
+        batch.unfinished,
+        batch.requested,
+        seconds,
+    )
+    config[LAST_UNREAD_VALUES_WARNING_TIMESTAMP] = time.time()
+
+
+class ValueRounds:
+    """What a coordinator remembers between its rounds of reading values.
+
+    A value that was not read in a round keeps its last value, until
+    MAX_MISSED_UPDATES rounds in a row went by without one: then it is left
+    out of the data, which makes its entities unavailable.
+    """
+
+    def __init__(self) -> None:  # noqa: D107
+        # order of the requests, see BatchOrder
+        self.order: BatchOrder = BatchOrder()
+        # rounds in a row without a value, by uri
+        self.missed: dict[str, int] = {}
+
+    def note_read(self, uris: Iterable[str]) -> None:
+        """Record values read outside a round (the fast poll)."""
+        for uri in uris:
+            self.missed.pop(uri, None)
+
+    def keep_last(
+        self,
+        previous: Mapping[str, Any] | None,
+        read: Mapping[str, Any],
+        uris: Iterable[str],
+    ) -> dict[str, Any]:
+        """Return the data of a round: the values read, else the last ones."""
+        previous = previous or {}
+        data: dict[str, Any] = {}
+        for uri in uris:
+            if uri in read:
+                data[uri] = read[uri]
+                self.missed.pop(uri, None)
+                continue
+            missed = self.missed[uri] = self.missed.get(uri, 0) + 1
+            if uri in previous and missed < MAX_MISSED_UPDATES:
+                data[uri] = previous[uri]
+            elif uri in previous:
+                _LOGGER.info(
+                    "No value for %s in %d updates in a row; its entities are "
+                    "unavailable until it can be read again",
+                    uri,
+                    missed,
+                )
+        return data
 
 
 class ETAErrorUpdateCoordinator(DataUpdateCoordinator[list[ETAError]]):
@@ -120,23 +245,16 @@ class ETAErrorUpdateCoordinator(DataUpdateCoordinator[list[ETAError]]):
 
     async def _async_update_data(self) -> list[ETAError]:
         """Update data via library."""
-        if (
-            (
-                pause_start_timestamp := self.config.get(
-                    PAUSE_COORDINATORS_START_TIMESTAMP
-                )
-            )
-            is not None
-            and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
-        ):
-            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
+        if _paused(self.config):
+            # Skip updates while the coordinators are paused for an endpoint
+            # (re)discovery; the entities keep their values.
             _LOGGER.debug("Skipping error update because coordinators are paused")
-            return []
+            return self.data or []
 
         eta_client = self._create_eta_client()
 
         try:
-            async with timeout(REQUEST_TIMEOUT):
+            async with timeout_at(_deadline(self)):
                 errors = await eta_client.get_errors()
         except (ClientError, ExpatError, KeyError, TimeoutError) as err:
             # unreachable or an empty/invalid answer (e.g. 503 while the
@@ -172,6 +290,7 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
         self.switch_queries: dict[str, tuple[str, int, int]] = {}
         self._build_queries()
         self._lock = _read_lock(config)
+        self.rounds = ValueRounds()
 
         super().__init__(
             hass,
@@ -245,22 +364,14 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
 
     async def _async_update_data(self) -> dict[str, float | str | bool]:
         """Update data via library."""
-        if (
-            (
-                pause_start_timestamp := self.config.get(
-                    PAUSE_COORDINATORS_START_TIMESTAMP
-                )
-            )
-            is not None
-            and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
-        ):
-            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
+        if _paused(self.config):
+            # Skip updates while the coordinators are paused for an endpoint
+            # (re)discovery; the entities keep their values.
             _LOGGER.debug("Skipping sensor update because coordinators are paused")
-            return {}
+            return self.data or {}
 
         start_time = time.monotonic()
         eta_client = self._create_eta_client()
-        data: dict[str, float | str | bool] = {}
 
         uri_sensor_queries: dict[str, dict[str, bool]] = {}
         # Multiple entities can point to the same URI; query each endpoint only once.
@@ -269,24 +380,28 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
                 uri_sensor_queries[uri] = {}
             if force_string_handling:
                 uri_sensor_queries[uri]["force_string_handling"] = True
+        # Query shared switch URIs only once
+        switch_uris = list(dict.fromkeys(q[0] for q in self.switch_queries.values()))
+        # sensors and switches share one batch, so the same values are not
+        # always the last ones
+        requests = _requests(uri_sensor_queries, switch_uris)
 
-        async with self._lock, timeout(REQUEST_TIMEOUT):
-            if uri_sensor_queries:
-                data = await eta_client.get_all_data(uri_sensor_queries)
-
-            if self.switch_queries:
-                unique_switch_uris = list(
-                    # Query shared switch URIs only once
-                    dict.fromkeys([uri for uri, _, _ in self.switch_queries.values()])
-                )
-                all_switch_states = await eta_client.get_all_switch_states(
-                    unique_switch_uris
-                )
-                data.update(_switch_states(all_switch_states, self.switch_queries))
+        async with self._lock:
+            batch = await eta_client.read_values(
+                requests, _deadline(self), self.rounds.order
+            )
+        read: dict[str, Any] = _values_of(batch, _VALUE)
+        read.update(_switch_states(_values_of(batch, _SWITCH), self.switch_queries))
+        data = self.rounds.keep_last(
+            self.data, read, dict.fromkeys(uri for _, uri in requests)
+        )
+        _warn_unread(self.config, "Sensor update", batch, self)
 
         elapsed = time.monotonic() - start_time
         if (
-            self.update_interval
+            # a round cut off at its deadline was warned about above
+            not batch.unfinished
+            and self.update_interval
             and elapsed > self.update_interval.total_seconds()
             and time.time() - self.config.get(LAST_COORDINATOR_WARNING_TIMESTAMP, 0)
             > COORDINATOR_WARNING_INTERVAL
@@ -314,6 +429,7 @@ class ETAWritableUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str]]
         self.chosen_writable_sensors: list[str] = config[CHOSEN_WRITABLE_SENSORS]
         self.all_writable_sensors: dict[str, ETAEndpoint] = config[WRITABLE_DICT]
         self._lock = _read_lock(config)
+        self.rounds = ValueRounds()
 
         super().__init__(
             hass,
@@ -338,32 +454,35 @@ class ETAWritableUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str]]
 
     async def _async_update_data(self) -> dict[str, float | str]:
         """Update data via library."""
-        if (
-            (
-                pause_start_timestamp := self.config.get(
-                    PAUSE_COORDINATORS_START_TIMESTAMP
-                )
-            )
-            is not None
-            and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
-        ):
-            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
+        if _paused(self.config):
+            # Skip updates while the coordinators are paused for an endpoint
+            # (re)discovery; the entities keep their values.
             _LOGGER.debug("Skipping writable update because coordinators are paused")
-            return {}
+            return self.data or {}
 
         start_time = time.monotonic()
 
         eta_client = self._create_eta_client()
-        sensor_list = {
-            self.all_writable_sensors[sensor]["url"]: {}
-            for sensor in self.chosen_writable_sensors
-        }
+        uris = list(
+            dict.fromkeys(
+                self.all_writable_sensors[sensor]["url"]
+                for sensor in self.chosen_writable_sensors
+            )
+        )
+        requests = _requests({}, writables=uris)
 
         async with self._lock:
-            data = await eta_client.get_all_data(sensor_list)
+            batch = await eta_client.read_values(
+                requests, _deadline(self), self.rounds.order
+            )
+        data = self.rounds.keep_last(self.data, _values_of(batch, _WRITABLE), uris)
+        _warn_unread(self.config, "Writable update", batch, self)
+
         elapsed = time.monotonic() - start_time
         if (
-            self.update_interval
+            # a round cut off at its deadline was warned about above
+            not batch.unfinished
+            and self.update_interval
             and elapsed > self.update_interval.total_seconds()
             and time.time() - self.config.get(LAST_COORDINATOR_WARNING_TIMESTAMP, 0)
             > COORDINATOR_WARNING_INTERVAL
@@ -393,6 +512,7 @@ class ETAPendingNodeCoordinator(DataUpdateCoordinator[bool]):
         self.request_semaphore = config.get(REQUEST_SEMAPHORE)
         # Keep a live reference so changes of the runtime config reach us automatically.
         self.pending_dict: dict[str, ETAEndpoint] = config.get(PENDING_DICT, {})
+        self.rounds = ValueRounds()
 
         super().__init__(
             hass,
@@ -421,27 +541,30 @@ class ETAPendingNodeCoordinator(DataUpdateCoordinator[bool]):
         if not self.pending_dict:
             return False
 
-        if (
-            (
-                pause_start_timestamp := self.config.get(
-                    PAUSE_COORDINATORS_START_TIMESTAMP
-                )
-            )
-            is not None
-            and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
-        ):
-            # Skip updates while the coordinators are paused for an endpoint (re)discovery.
+        if _paused(self.config):
+            # Skip updates while the coordinators are paused for an endpoint
+            # (re)discovery; the entities keep their values.
             _LOGGER.debug(
                 "Skipping pending sensor update because coordinators are paused"
             )
             return False
 
         eta_client = self._create_eta_client()
-        pending_uris = {info["url"]: {} for info in self.pending_dict.values()}
+        uris = list(dict.fromkeys(info["url"] for info in self.pending_dict.values()))
+        deadline = _deadline(self)
 
-        # Concurrent var-endpoint fetch — a numeric value means the node is now valid.
-        async with timeout(REQUEST_TIMEOUT):
-            all_values = await eta_client.get_all_data(pending_uris)
+        # Concurrent var-endpoint fetch — a numeric value means the node is now
+        # valid. Nodes not read by the deadline are checked next time.
+        batch = await eta_client.read_values(
+            _requests({}, writables=uris), deadline, self.rounds.order
+        )
+        all_values = _values_of(batch, _WRITABLE)
+        if batch.unfinished:
+            _LOGGER.debug(
+                "%d of %d pending nodes could not be checked within the update interval",
+                batch.unfinished,
+                batch.requested,
+            )
 
         promoted: dict[str, ETAEndpoint] = {}
         for unique_key, endpoint_info in list(self.pending_dict.items()):
@@ -451,8 +574,15 @@ class ETAPendingNodeCoordinator(DataUpdateCoordinator[bool]):
                 continue
 
             # Fetch (value, unit) so we can fully populate the ETAEndpoint.
-            async with timeout(REQUEST_TIMEOUT):
-                live_value, live_unit = await eta_client.get_data(uri)
+            try:
+                async with timeout_at(deadline):
+                    live_value, live_unit = await eta_client.get_data(uri)
+            except TimeoutError:
+                _LOGGER.debug("Promotion of the pending nodes continues next time")
+                break
+            except (ClientError, ExpatError, KeyError, ValueError) as err:
+                _LOGGER.debug("Pending node %s could not be read: %r", uri, err)
+                continue
             updated: ETAEndpoint = {
                 **endpoint_info,
                 "value": live_value,
@@ -528,6 +658,7 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
         self._sensor = sensor_coordinator
         self._writable = writable_coordinator
         self._lock = _read_lock(config)
+        self.rounds = ValueRounds()
 
         super().__init__(
             hass,
@@ -590,10 +721,14 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
         return sensors, switches, writables
 
     @staticmethod
-    def _merge(coordinator: DataUpdateCoordinator, values: dict[str, Any]) -> int:
+    def _merge(
+        coordinator: ETASensorUpdateCoordinator | ETAWritableUpdateCoordinator,
+        values: dict[str, Any],
+    ) -> int:
         """Write changed values into a coordinator and notify its entities."""
         if coordinator.data is None:
             return 0
+        coordinator.rounds.note_read(values)
         changed = {
             uri: value
             for uri, value in values.items()
@@ -606,15 +741,7 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
 
     async def _async_update_data(self) -> int:
         """Read the card values; return how many changed."""
-        if (
-            (
-                pause_start_timestamp := self.config.get(
-                    PAUSE_COORDINATORS_START_TIMESTAMP
-                )
-            )
-            is not None
-            and time.time() - pause_start_timestamp < PAUSE_COORDINATORS_MAX_DURATION
-        ):
+        if _paused(self.config):
             return 0
         # the regular poll is running or failed: skip this round
         if (
@@ -627,18 +754,20 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
         if not (sensors or switches or writables):
             return 0
         eta_client = self._create_eta_client()
-        sensor_values: dict[str, Any] = {}
-        writable_values: dict[str, Any] = {}
-        async with self._lock, timeout(REQUEST_TIMEOUT):
-            if sensors:
-                sensor_values = await eta_client.get_all_data(sensors)
-            if switches:
-                states = await eta_client.get_all_switch_states(
-                    list(dict.fromkeys(query[0] for query in switches.values()))
-                )
-                sensor_values.update(_switch_states(states, switches))
-            if writables:
-                writable_values = await eta_client.get_all_data(writables)
+        requests = _requests(
+            sensors,
+            dict.fromkeys(query[0] for query in switches.values()),
+            writables,
+        )
+        # values not read in time are simply not updated by this round
+        async with self._lock:
+            batch = await eta_client.read_values(
+                requests, _deadline(self), self.rounds.order
+            )
+        _warn_unread(self.config, "Fast update", batch, self)
+        sensor_values: dict[str, Any] = _values_of(batch, _VALUE)
+        sensor_values.update(_switch_states(_values_of(batch, _SWITCH), switches))
+        writable_values = _values_of(batch, _WRITABLE)
         return self._merge(self._sensor, sensor_values) + self._merge(
             self._writable, writable_values
         )

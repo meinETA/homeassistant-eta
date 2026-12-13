@@ -2,11 +2,23 @@
 
 from abc import ABC, abstractmethod
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+import logging
+from typing import TypeVar
 
 from ..const import CUSTOM_UNITS  # noqa: TID252
 from .api_client import APIClient
+from .retry import (
+    failed_raw_response,
+    is_transient_error,
+    retry_failed_requests,
+    summarize_errors,
+)
 from .types import FLOAT_SENSOR_UNITS, ETAEndpoint
+
+_LOGGER = logging.getLogger(__name__)
+
+_T = TypeVar("_T")
 
 
 class SensorDiscoveryBase(ABC):
@@ -26,6 +38,9 @@ class SensorDiscoveryBase(ABC):
         self._http = http_client
         self._progress_callback = progress_callback
         self._stable_id = stable_id
+        # URIs which could not be read even after the retries (terminal not
+        # reachable), with the last error; filled by get_all_sensors
+        self.unread_endpoints: dict[str, BaseException] = {}
 
     def _emit_progress(self, message: str, progress: float | None = None) -> None:
         """Emit discovery progress update if a callback is registered."""
@@ -43,6 +58,55 @@ class SensorDiscoveryBase(ABC):
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+
+    async def _retry_failed(
+        self,
+        failed: dict[str, BaseException],
+        request: Callable[[str], Awaitable[_T]],
+        results: dict[str, _T],
+        endpoint: str,
+    ) -> None:
+        """Retry the requests which failed with a transient error.
+
+        The successful ones move from failed to results. The URIs which still
+        failed with a transient error are added to self.unread_endpoints, and
+        their requests get a placeholder in the recorded raw responses: the raw
+        data collection afterwards keeps it instead of requesting them again,
+        so the raw data show what the discovery got.
+
+        :param endpoint: Endpoint of the requests, "varinfo" or "var"
+        """
+        if not any(is_transient_error(err) for err in failed.values()):
+            return
+        await retry_failed_requests(
+            failed,
+            request,
+            results,
+            f"Discovery ({endpoint})",
+            self._progress_callback,
+        )
+        for uri, err in failed.items():
+            if not is_transient_error(err):
+                continue
+            self.unread_endpoints[uri] = err
+            if self._http.raw_responses is not None:
+                suffix = f"/user/{endpoint}/{uri}"
+                self._http.raw_responses[suffix] = failed_raw_response(
+                    suffix, err, "discovery"
+                )
+
+    def _log_unread_endpoints(self) -> None:
+        """Log a warning if endpoints could not be read."""
+        if not self.unread_endpoints:
+            return
+        _LOGGER.warning(
+            "Discovery: %d endpoints could not be read even after the retries (%s), "
+            "their entities are missing. Start a rediscovery once the terminal is "
+            "reachable again",
+            len(self.unread_endpoints),
+            summarize_errors(self.unread_endpoints),
+        )
+        _LOGGER.debug("Unread endpoints: %s", ", ".join(self.unread_endpoints))
 
     # Concrete methods (shared by all versions)
 

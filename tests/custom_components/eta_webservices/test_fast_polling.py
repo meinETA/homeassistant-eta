@@ -1,7 +1,7 @@
 """Tests for the faster poll of the values shown on the plant card."""
 
 from asyncio import Lock
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -74,26 +74,18 @@ def _config() -> dict:
 class FakeApi:
     """Answers reads from a value table and records what was asked."""
 
-    def __init__(self, values: dict) -> None:  # noqa: D107
+    def __init__(self, values: dict, fake_read_values) -> None:  # noqa: D107
         self.values = values
         self.asked: list[str] = []
-        self.get_all_data = AsyncMock(side_effect=self._data)
-        self.get_all_switch_states = AsyncMock(side_effect=self._switches)
-
-    async def _data(self, queries):
-        self.asked += list(queries)
-        return {uri: self.values[uri] for uri in queries if uri in self.values}
-
-    async def _switches(self, uris):
-        self.asked += list(uris)
-        return {uri: self.values[uri] for uri in uris if uri in self.values}
+        self.read_values = fake_read_values(values, self.asked)
 
 
 @pytest.fixture
-def api():
+def api(fake_read_values):
     """Patch the coordinators' API with a value table."""
     fake = FakeApi(
-        {BOILER: 45.3, STATE: "Heizen", SWITCH: 1803, TOTAL: 12345.0, SETPOINT: 21.0}
+        {BOILER: 45.3, STATE: "Heizen", SWITCH: 1803, TOTAL: 12345.0, SETPOINT: 21.0},
+        fake_read_values,
     )
     with (
         patch(f"{_MODULE}.async_get_clientsession"),

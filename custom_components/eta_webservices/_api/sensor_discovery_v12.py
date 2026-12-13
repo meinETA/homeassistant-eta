@@ -15,6 +15,7 @@ from ..const import (  # noqa: TID252
     CUSTOM_UNIT_UNITLESS,
     CUSTOM_UNITS,
 )
+from .retry import is_transient_error, summarize_errors
 from .sensor_discovery_base import SensorDiscoveryBase
 from .types import (
     VALID_SWITCH_OFFSET_VALUES,
@@ -25,6 +26,17 @@ from .types import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class EtaVarinfoUnavailableError(Exception):
+    """No varinfo request of a v1.2 discovery could be read.
+
+    Raised only if the terminal answered: most requests failed with an error
+    which is not transient (see retry.is_transient_error). Then the
+    compatibility discovery, which does not use the varinfo endpoint, can be
+    used instead. If most failed because the terminal could not be reached,
+    the compatibility discovery would fail as well.
+    """
 
 
 class SensorDiscoveryV12(SensorDiscoveryBase):
@@ -560,6 +572,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
     ):
         """Enumerate all sensors using v1.2 methods."""
+        self.unread_endpoints = {}
         self._emit_progress("Loading endpoint list", 0.05)
         self._http.num_duplicates = 0  # Reset counter for this enumeration
         all_endpoints = await self._http.get_sensors_dict()
@@ -606,6 +619,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         ]
 
         raw_varinfo: dict[str, dict] = {}
+        varinfo_failed: dict[str, BaseException] = {}
         total_varinfo_tasks = len(varinfo_tasks)
         varinfo_progress_step = (
             max(1, total_varinfo_tasks // 20) if total_varinfo_tasks else 1
@@ -618,6 +632,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                 uri, result = await task
                 if isinstance(result, Exception):
                     _LOGGER.debug("Failed to get varinfo for %s: %s", uri, str(result))
+                    varinfo_failed[uri] = result
                 else:
                     raw_varinfo[uri] = result
                 if (
@@ -635,6 +650,29 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             await self._cancel_tasks(varinfo_tasks)
             raise
 
+        await self._retry_failed(
+            varinfo_failed,
+            lambda uri: self._fetch_varinfo_raw(
+                deduplicated_uris[uri].split("_")[1], uri
+            ),
+            raw_varinfo,
+            "varinfo",
+        )
+        transient_failures = sum(
+            is_transient_error(err) for err in varinfo_failed.values()
+        )
+        if (
+            varinfo_failed
+            and not raw_varinfo
+            and len(varinfo_failed) - transient_failures > transient_failures
+        ):
+            # Nothing has been added to the dicts yet, so the caller can run
+            # the compatibility discovery with them.
+            raise EtaVarinfoUnavailableError(
+                f"all {len(varinfo_failed)} varinfo requests failed "
+                f"({summarize_errors(varinfo_failed)})"
+            )
+
         async def fetch_data_limited(uri):
             try:
                 return uri, await self._http.get_data_plus_raw(uri)
@@ -647,6 +685,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         ]
 
         var_data: dict[str, tuple[float | str, str, dict]] = {}
+        data_failed: dict[str, BaseException] = {}
         total_data_tasks = len(data_tasks)
         data_progress_step = max(1, total_data_tasks // 20) if total_data_tasks else 1
         self._emit_progress("Reading endpoint values", 0.55)
@@ -658,6 +697,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
                 uri, result = await task
                 if isinstance(result, Exception):
                     _LOGGER.debug("Failed to get data for %s: %s", uri, str(result))
+                    data_failed[uri] = result
                 else:
                     var_data[uri] = result
                 if (
@@ -674,6 +714,14 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         except asyncio.CancelledError:
             await self._cancel_tasks(data_tasks)
             raise
+
+        await self._retry_failed(
+            data_failed, self._http.get_data_plus_raw, var_data, "var"
+        )
+        # Without their value they would be classified wrongly (as pending):
+        # leave out the endpoints which could not be read
+        for uri in self.unread_endpoints:
+            raw_varinfo.pop(uri, None)
 
         # For nodes where data fetch failed (e.g. permission error), inject a fallback
         # so they still reach Phase 4 and can be classified as pending.
@@ -819,6 +867,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             total_uris,
             self._http.num_duplicates,
         )
+        self._log_unread_endpoints()
         self._emit_progress(
             f"Done: {valid_endpoints} entities discovered",
             1.0,
