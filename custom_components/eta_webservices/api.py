@@ -15,6 +15,7 @@ import xmltodict
 
 from ._api.api_client import APIClient, EtaReadOnlyError
 from ._api.batch import UNFINISHED, BatchOrder, K, ValueBatch, ValueRequest, read_batch  # noqa: F401
+from ._api.raw_http import STATUS_IGNORED_MARKER, is_status_ignored_response  # noqa: F401
 from ._api.retry import (  # noqa: F401
     FAILED_RAW_RESPONSE_ATTRIBUTE,
     failed_raw_response,
@@ -23,7 +24,7 @@ from ._api.retry import (  # noqa: F401
     summarize_errors,
 )
 from ._api.sensor_discovery_v11 import SensorDiscoveryV11
-from ._api.sensor_discovery_v12 import SensorDiscoveryV12
+from ._api.sensor_discovery_v12 import EtaVarinfoUnavailableError, SensorDiscoveryV12
 
 # Re-export types for backward compatibility
 from ._api.types import (  # noqa: F401
@@ -83,6 +84,9 @@ class EtaAPI:
             request_semaphore=request_semaphore,
             read_only=read_only,
         )
+        # set by get_all_sensors if the terminal reports API v1.2 but no
+        # varinfo request could be read, so the compatibility discovery was used
+        self.varinfo_fallback = False
 
     def _raise_if_read_only(self) -> None:
         """Refuse a write in read-only mode."""
@@ -119,11 +123,14 @@ class EtaAPI:
         :param raw_responses: Optional dict which will be filled with the raw text of every response read, by path (for get_all_raw_responses)
         :param unread_endpoints: Optional dict which will be filled with the URIs which could not be read even after the retries (terminal not reachable), with their last error
         :return: True if the new API version was used, false if the legacy discovery mode was used
+            (also for a v1.2 terminal whose varinfo endpoint could not be read, then
+            self.varinfo_fallback is set)
         :rtype: boolean
         :raises EtaApiVersionCheckError: If the API version check fails or times out (not with force_legacy_mode)
         """
         # every response text read meanwhile goes to raw_responses
         self._http.raw_responses = raw_responses
+        self.varinfo_fallback = False
         try:
             if progress_callback is not None:
                 progress_callback("Checking ETA API version", 0.01)
@@ -154,13 +161,33 @@ class EtaAPI:
                 sensor_discovery = SensorDiscoveryV12(
                     self._http, progress_callback=progress_callback, stable_id=stable_id
                 )
-                await sensor_discovery.get_all_sensors(
-                    float_dict, switches_dict, text_dict, writable_dict, pending_dict
-                )
-            else:
+                try:
+                    await sensor_discovery.get_all_sensors(
+                        float_dict,
+                        switches_dict,
+                        text_dict,
+                        writable_dict,
+                        pending_dict,
+                    )
+                except EtaVarinfoUnavailableError as err:
+                    # the dicts are still empty, see EtaVarinfoUnavailableError
+                    _LOGGER.warning(
+                        "The terminal reports API v1.2, but %s; using the "
+                        "compatibility discovery instead",
+                        err,
+                    )
+                    is_new_api = False
+                    self.varinfo_fallback = True
+
+            if not is_new_api:
                 # varinfo not available -> fall back to compatibility mode
                 if progress_callback is not None:
-                    progress_callback("Using ETA compatibility discovery mode", 0.05)
+                    progress_callback(
+                        "varinfo endpoint not readable, using ETA compatibility discovery mode"
+                        if self.varinfo_fallback
+                        else "Using ETA compatibility discovery mode",
+                        0.05,
+                    )
                 sensor_discovery = SensorDiscoveryV11(
                     self._http, progress_callback=progress_callback, stable_id=stable_id
                 )
@@ -271,11 +298,14 @@ class EtaAPI:
     async def get_raw_response(self, suffix: str) -> str:
         """Request an API endpoint and return the raw response text.
 
+        A response read ignoring an invalid status line ends with a marker
+        comment (see is_status_ignored_response).
+
         :param suffix: Full path of the endpoint, like /user/var/120/1/123
         :return: Raw (XML) response text
         :rtype: str
         """
-        return await self._http.get_text(suffix)
+        return await self._http.get_raw_text(suffix)
 
     async def get_all_raw_responses(
         self,

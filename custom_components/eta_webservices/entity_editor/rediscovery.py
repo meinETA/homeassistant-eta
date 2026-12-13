@@ -412,7 +412,13 @@ async def _async_rediscover(
             return
         finally:
             throttle.close()
-        if not result.is_new_api:
+        if result.varinfo_fallback:
+            _LOGGER.warning(
+                "The terminal of %s reports API v1.2, but its varinfo endpoint could "
+                "not be read, the rediscovery used the compatibility mode",
+                entry.title,
+            )
+        elif not result.is_new_api:
             _LOGGER.warning(
                 "The terminal of %s does not support API v1.2, the rediscovery "
                 "used the compatibility mode",

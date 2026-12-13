@@ -298,6 +298,27 @@ async def test_discovery_mentions_legacy_mode(hass: HomeAssistant):
     assert "compatibility mode" in notification.async_create.call_args.args[1]
 
 
+async def test_discovery_mentions_varinfo_fallback(hass: HomeAssistant):
+    """A v1.2 terminal without readable varinfo gets its own compatibility text."""
+    entry = _add_entry(hass)
+
+    async def _varinfo_fallback(self, *args, **kwargs):
+        await _fill_dicts(*args, **kwargs)
+        self.varinfo_fallback = True
+        return False
+
+    with (
+        patch(GET_ALL_SENSORS, new=_varinfo_fallback),
+        patch(NOTIFICATION) as notification,
+        patch.object(hass.config_entries, "async_update_entry"),
+    ):
+        await async_run_background_discovery(hass, entry, _runtime_config(entry))
+
+    message = notification.async_create.call_args.args[1]
+    assert "reports API v1.2, but its metadata (varinfo) could not be read" in message
+    assert "does not support API v1.2" not in message
+
+
 async def test_discovery_warns_about_unread_endpoints(hass: HomeAssistant):
     """The finished notification warns if endpoints could not be read."""
     entry = _add_entry(hass)

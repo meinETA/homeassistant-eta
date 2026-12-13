@@ -22,11 +22,28 @@ the integration (30 s per request, 20 s for the API version check). The selectio
 The "first request only" state is kept in memory: restart the server to test
 again.
 
+Varinfo fallback tests (--varinfo-fault): every /user/varinfo/ request is
+answered with a fault, to test the fallbacks of the v1.2 discovery:
+  bad-status          the fixture body behind the invalid status line
+                      "HTTP/1.1 0 Unknown" (as sent by some terminals). The
+                      integration reads it again ignoring the status line and
+                      stays in v1.2 mode, with the same entities as without
+                      the fault.
+  bad-status-garbage  the invalid status line and a body which is not XML. No
+                      varinfo can be read, so the integration falls back to
+                      the compatibility (v1.1) discovery.
+  error               a valid status with the error answer of the terminal
+                      ("Illegal resource identifier"). The integration falls
+                      back to the compatibility (v1.1) discovery as well.
+Paths missing from the fixture are still answered with 404, and the timeout
+tests apply before the fault.
+
 Usage:
   python fixture_server.py
   python fixture_server.py --listen-port 8081 --fixture ../fixtures/api_endpoint_data.json
   python fixture_server.py --timeout-tests --timeout-count 20 --seed 42
   python fixture_server.py --timeout-tests --timeout-api once
+  python fixture_server.py --varinfo-fault bad-status
 """
 
 import argparse
@@ -56,6 +73,16 @@ API_RESPONSE = """<?xml version=\"1.0\" encoding=\"utf-8\"?>
 <api version=\"1.2\" uri=\"/user/api\"/>
 </eta>"""
 
+VARINFO_PREFIX = "/user/varinfo/"
+VARINFO_FAULTS = ("none", "bad-status", "bad-status-garbage", "error")
+# invalid status line of the terminal: "HTTP/1.1 0 Unknown"
+BAD_STATUS = 0
+BAD_STATUS_REASON = "Unknown"
+GARBAGE_RESPONSE = "this is not XML <<<"
+VARINFO_ERROR_RESPONSE = """<?xml version="1.0" encoding="utf-8"?>
+<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">
+ <error uri="{path}">Illegal resource identifier</error>
+</eta>"""
 
 # held longer than the request timeout of the integration (HTTP_REQUEST_TIMEOUT, 30 s)
 DEFAULT_TIMEOUT_DELAY = 40.0
@@ -142,8 +169,35 @@ class TimeoutSimulator:
         return "\n".join(lines)
 
 
+def varinfo_fault_response(path: str, body: str, fault: str) -> web.Response:
+    """Return the faulty answer of a varinfo request (see --varinfo-fault)."""
+    logging.debug(f"serving varinfo fault {fault} for {path}")
+    if fault == "bad-status":
+        return web.Response(
+            status=BAD_STATUS,
+            reason=BAD_STATUS_REASON,
+            text=body,
+            content_type="application/xml",
+            charset="utf-8",
+        )
+    if fault == "bad-status-garbage":
+        return web.Response(
+            status=BAD_STATUS,
+            reason=BAD_STATUS_REASON,
+            text=GARBAGE_RESPONSE,
+            content_type="text/plain",
+        )
+    return web.Response(
+        text=VARINFO_ERROR_RESPONSE.format(path=path),
+        content_type="application/xml",
+        charset="utf-8",
+    )
+
+
 def make_app(
-    fixture: dict[str, str], timeouts: TimeoutSimulator | None = None
+    fixture: dict[str, str],
+    timeouts: TimeoutSimulator | None = None,
+    varinfo_fault: str = "none",
 ) -> web.Application:
     async def handle(request: web.Request) -> web.Response:
         path = request.path
@@ -170,6 +224,9 @@ def make_app(
         if body is None:
             logging.warning(f"path not in fixture: {path}")
             return web.Response(status=404, text=f"Not in fixture: {path}")
+
+        if varinfo_fault != "none" and path.startswith(VARINFO_PREFIX):
+            return varinfo_fault_response(path, body, varinfo_fault)
 
         logging.debug(f"serving fixture for {path}")
         return web.Response(
@@ -200,8 +257,9 @@ async def run(
     listen_port: int,
     fixture: dict[str, str],
     timeouts: TimeoutSimulator | None = None,
+    varinfo_fault: str = "none",
 ):
-    runner = web.AppRunner(make_app(fixture, timeouts))
+    runner = web.AppRunner(make_app(fixture, timeouts, varinfo_fault))
     await runner.setup()
     site = web.TCPSite(runner, "0.0.0.0", listen_port)
     await site.start()
@@ -212,6 +270,10 @@ async def run(
     )
     if timeouts is not None:
         print(timeouts.describe())
+    if varinfo_fault != "none":
+        print(
+            f"Varinfo fallback tests: every varinfo request is answered with {varinfo_fault}"
+        )
     print("Press Ctrl-C to quit")
 
     stop = asyncio.Event()
@@ -284,6 +346,18 @@ def parse_args():
         default=None,
         help="Seed of the random selection (default: random, printed at startup)",
     )
+    varinfo_group = parser.add_argument_group("varinfo fallback tests")
+    varinfo_group.add_argument(
+        "--varinfo-fault",
+        choices=VARINFO_FAULTS,
+        default="none",
+        help=(
+            "Answer every varinfo request with a fault: bad-status (the fixture "
+            "body behind the status line 'HTTP/1.1 0 Unknown'), bad-status-garbage "
+            "(the same status line and a body which is not XML) or error (the "
+            "error answer of the terminal) (default: none)"
+        ),
+    )
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="Enable debug logging"
     )
@@ -323,7 +397,7 @@ def main():
             timeouts.once.add(API_PATH)
         elif args.timeout_api == "always":
             timeouts.always.add(API_PATH)
-    asyncio.run(run(args.listen_port, fixture, timeouts))
+    asyncio.run(run(args.listen_port, fixture, timeouts, args.varinfo_fault))
 
 
 if __name__ == "__main__":

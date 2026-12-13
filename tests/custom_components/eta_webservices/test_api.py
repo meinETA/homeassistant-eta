@@ -480,6 +480,126 @@ async def test_get_all_sensors_v12_handles_exceptions():
     # The method should complete without raising an exception
 
 
+FALLBACK_MENU_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>'
+    '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1"><menu>'
+    '<fub uri="/120/10101" name="HK">'
+    '<object uri="/120/10101/0/0/12197" name="Temperature"/>'
+    '<object uri="/120/10101/0/0/12080" name="Switch"/>'
+    '<object uri="/120/10101/0/0/12132" name="Setpoint"/>'
+    "</fub></menu></eta>"
+)
+FALLBACK_VAR_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>'
+    '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+    '<value uri="/user/var/{uri}" strValue="20" unit="°C" decPlaces="0" '
+    'scaleFactor="10" advTextOffset="0">200</value></eta>'
+)
+FALLBACK_ERROR_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>'
+    '<eta version="1.0" xmlns="http://www.eta.co.at/rest/v1">'
+    "<error>Illegal resource identifier</error></eta>"
+)
+
+
+def _varinfo_failing_api(varinfo_error):
+    """Return a v1.2 EtaAPI whose varinfo requests all fail, and the var ones work.
+
+    :param varinfo_error: Callable(suffix) returning the exception to raise for a
+        varinfo request, or None to answer it with an error answer of the terminal
+    """
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.1", 8080)
+    api.is_correct_api_version = AsyncMock(return_value=True)
+
+    async def mock_get_request(suffix):
+        response = AsyncMock()
+        if suffix == "/user/menu":
+            response.text = AsyncMock(return_value=FALLBACK_MENU_XML)
+        elif suffix.startswith("/user/varinfo/"):
+            if (err := varinfo_error(suffix)) is not None:
+                raise err
+            response.text = AsyncMock(return_value=FALLBACK_ERROR_XML)
+        elif suffix.startswith("/user/var/") and suffix.count("/") > 5:
+            uri = suffix.removeprefix("/user/var/")
+            response.text = AsyncMock(return_value=FALLBACK_VAR_XML.format(uri=uri))
+        else:
+            response.text = AsyncMock(return_value=FALLBACK_ERROR_XML)
+        return response
+
+    api._http.get_request = mock_get_request
+    return api
+
+
+@pytest.mark.parametrize(
+    "varinfo_error",
+    [
+        pytest.param(lambda suffix: None, id="error-answers"),
+        pytest.param(lambda suffix: ValueError("bad body"), id="unreadable"),
+        pytest.param(
+            lambda suffix: TimeoutError() if suffix.endswith("12197") else None,
+            id="mostly-answered",
+        ),
+    ],
+)
+async def test_get_all_sensors_v12_falls_back_to_v11_without_varinfo(
+    varinfo_error, caplog
+):
+    """If no varinfo request of a v1.2 terminal can be read, v1.1 is used."""
+    api = _varinfo_failing_api(varinfo_error)
+    dicts = [{}, {}, {}, {}, {}]
+    progress = []
+
+    result = await api.get_all_sensors(
+        False, *dicts, progress_callback=lambda msg, value: progress.append(msg)
+    )
+
+    assert result is False
+    assert api.varinfo_fallback is True
+    float_dict = dicts[0]
+    assert {endpoint["url"] for endpoint in float_dict.values()} == {
+        "/120/10101/0/0/12197",
+        "/120/10101/0/0/12080",
+        "/120/10101/0/0/12132",
+    }, "the v1.1 discovery classifies the endpoints by their var answers"
+    assert "using the compatibility discovery instead" in caplog.text
+    assert any("varinfo endpoint not readable" in msg for msg in progress)
+
+
+async def test_get_all_sensors_v12_no_fallback_if_terminal_unreachable():
+    """If most varinfo requests fail transiently, the terminal is unreachable.
+
+    The discovery stays in v1.2 mode and reports the endpoints as unread,
+    since the v1.1 discovery would fail the same way.
+    """
+    api = _varinfo_failing_api(
+        lambda suffix: None if suffix == "/user/varinfo//120/10101" else TimeoutError()
+    )
+    dicts = [{}, {}, {}, {}, {}]
+    unread = {}
+
+    result = await api.get_all_sensors(False, *dicts, unread_endpoints=unread)
+
+    assert result is True
+    assert api.varinfo_fallback is False
+    assert not any(dicts)
+    assert set(unread) == {
+        "/120/10101/0/0/12197",
+        "/120/10101/0/0/12080",
+        "/120/10101/0/0/12132",
+    }
+
+
+async def test_get_all_sensors_resets_varinfo_fallback():
+    """A later discovery which can read the varinfo requests clears the flag."""
+    api = _varinfo_failing_api(lambda suffix: None)
+    await api.get_all_sensors(False, {}, {}, {}, {}, {})
+    assert api.varinfo_fallback is True
+
+    api.is_correct_api_version = AsyncMock(return_value=False)
+    await api.get_all_sensors(False, {}, {}, {}, {}, {})
+    assert api.varinfo_fallback is False
+
+
 @pytest.mark.parametrize("is_v12", [True, False], ids=["v12", "v11"])
 @pytest.mark.asyncio
 async def test_get_all_sensors_skips_duplicates(is_v12):

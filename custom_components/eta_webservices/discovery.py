@@ -82,6 +82,10 @@ _FALLBACK_TEXTS = {
     "discovery_legacy_mode": (
         "The terminal does not support API v1.2, so the compatibility mode was used."
     ),
+    "discovery_varinfo_fallback": (
+        "The terminal reports API v1.2, but its metadata (varinfo) could not be "
+        "read, so the compatibility mode was used."
+    ),
     "discovery_unread_endpoints": (
         "{count} values could not be read from the terminal, even after several "
         "retries, so their entities are missing. Once the terminal is reachable "
@@ -122,6 +126,9 @@ class DiscoveryResult:
     raw_responses: dict[str, str] = field(default_factory=dict)
     # URIs which could not be read even after the retries (terminal not reachable)
     unread_uris: set[str] = field(default_factory=set)
+    # the terminal reports API v1.2, but the compatibility mode was used
+    # because no varinfo request could be read
+    varinfo_fallback: bool = False
 
 
 async def async_discover_endpoints(
@@ -174,6 +181,7 @@ async def async_discover_endpoints(
         finished_at=dt_util.utcnow().isoformat(),
         raw_responses=raw_responses,
         unread_uris=set(unread_endpoints),
+        varinfo_fallback=eta_client.varinfo_fallback,
     )
 
 
@@ -295,7 +303,9 @@ async def async_run_background_discovery(
         "Background endpoint discovery for %s finished: %d entities found", name, count
     )
     message = notification_text(texts, "discovery_finished", name=name, count=count)
-    if not result.is_new_api:
+    if result.varinfo_fallback:
+        message += "\n\n" + notification_text(texts, "discovery_varinfo_fallback")
+    elif not result.is_new_api:
         message += "\n\n" + notification_text(texts, "discovery_legacy_mode")
     if result.unread_uris:
         message += "\n\n" + notification_text(

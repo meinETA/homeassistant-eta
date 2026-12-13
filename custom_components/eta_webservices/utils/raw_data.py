@@ -5,7 +5,9 @@ The data is stored in the Home Assistant store (one file per entry) as
 "responses" has the same format as the test fixture
 tests/fixtures/api_endpoint_data.json. Endpoints which could not be read even
 after the retries hold a placeholder error response (see
-_api/retry.failed_raw_response).
+_api/retry.failed_raw_response). Responses which were read ignoring an
+invalid HTTP status line end with a marker comment naming that status line
+(see _api/raw_http.mark_status_ignored).
 
 Setup starts a collection if nothing is stored yet, or if the stored data are
 older than the last discovery (menu-tree store, entity_editor/menu_tree.py).

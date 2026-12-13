@@ -15,6 +15,7 @@ from ..const import (  # noqa: TID252
     CUSTOM_UNIT_UNITLESS,
     CUSTOM_UNITS,
 )
+from .retry import is_transient_error, summarize_errors
 from .sensor_discovery_base import SensorDiscoveryBase
 from .types import (
     VALID_SWITCH_OFFSET_VALUES,
@@ -25,6 +26,17 @@ from .types import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class EtaVarinfoUnavailableError(Exception):
+    """No varinfo request of a v1.2 discovery could be read.
+
+    Raised only if the terminal answered: most requests failed with an error
+    which is not transient (see retry.is_transient_error). Then the
+    compatibility discovery, which does not use the varinfo endpoint, can be
+    used instead. If most failed because the terminal could not be reached,
+    the compatibility discovery would fail as well.
+    """
 
 
 class SensorDiscoveryV12(SensorDiscoveryBase):
@@ -646,6 +658,20 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             raw_varinfo,
             "varinfo",
         )
+        transient_failures = sum(
+            is_transient_error(err) for err in varinfo_failed.values()
+        )
+        if (
+            varinfo_failed
+            and not raw_varinfo
+            and len(varinfo_failed) - transient_failures > transient_failures
+        ):
+            # Nothing has been added to the dicts yet, so the caller can run
+            # the compatibility discovery with them.
+            raise EtaVarinfoUnavailableError(
+                f"all {len(varinfo_failed)} varinfo requests failed "
+                f"({summarize_errors(varinfo_failed)})"
+            )
 
         async def fetch_data_limited(uri):
             try:
