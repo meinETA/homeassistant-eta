@@ -52,6 +52,9 @@ SOURCES = {
 # boiler insights: hourly statistics of a bit more than a year (comparison)
 BOILER_DAYS = 400
 
+# fuel energy of wood pellets (net calorific value, EN ISO 17225-2: >= 4.6)
+PELLET_KWH_PER_KG = 4.8
+
 # log wood: heat content per stacked cubic metre (air-dry, ~20 % water) and the
 # share of it the boiler turns into heat; the full-load hours count that heat
 WOOD_KWH_PER_RM = {"hardwood": 1900.0, "softwood": 1400.0, "mixed": 1650.0}

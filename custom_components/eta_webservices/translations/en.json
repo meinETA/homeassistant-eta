@@ -137,12 +137,12 @@
             }
         },
         "recommended_values": {
-            "title": "Recommended values not selected ({name})",
+            "title": "Select recommended values ({name})",
             "fix_flow": {
                 "step": {
                     "init": {
-                        "title": "Select recommended values",
-                        "description": "The plant has {count} recommended values for the plant card and the analytics that are not selected:\n\n{list}\n\n**With the tick:** the values are selected. The integration reloads; from then on Home Assistant records their history.\n\n**Without the tick:** these values are no longer suggested. They can be selected in the entity editor at any time.",
+                        "title": "New values for the plant",
+                        "description": "{count} recommended values for the plant card and the analytics are not selected yet:\n\n{list}\n\n**With the tick:** the values are selected. The integration reloads and Home Assistant records their history from now on.\n\n**Without the tick:** the values are no longer suggested. They can be selected in the entity editor at any time.",
                         "data": {
                             "select": "Select values"
                         }
@@ -270,6 +270,9 @@
             },
             "analytics_o2_operating": {
                 "name": "Residual oxygen while firing (30-day average)"
+            },
+            "analytics_pellet_energy": {
+                "name": "Pellet energy total"
             }
         },
         "select": {

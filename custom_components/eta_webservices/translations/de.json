@@ -137,12 +137,12 @@
             }
         },
         "recommended_values": {
-            "title": "Empfohlene Werte nicht ausgewählt ({name})",
+            "title": "Empfohlene Werte auswählen ({name})",
             "fix_flow": {
                 "step": {
                     "init": {
-                        "title": "Empfohlene Werte auswählen",
-                        "description": "An der Anlage gibt es {count} empfohlene Werte für die Anlagenkarte und die Auswertung, die nicht ausgewählt sind:\n\n{list}\n\n**Mit Haken:** Die Werte werden ausgewählt. Die Integration lädt neu, ab dann zeichnet Home Assistant ihre Historie auf.\n\n**Ohne Haken:** Diese Werte werden nicht mehr vorgeschlagen. Auswählen lassen sie sich jederzeit im Entitäten-Editor.",
+                        "title": "Neue Werte für die Anlage",
+                        "description": "{count} empfohlene Werte für Anlagenkarte und Auswertung sind noch nicht ausgewählt:\n\n{list}\n\n**Mit Haken:** Die Werte werden ausgewählt. Die Integration lädt neu und Home Assistant zeichnet ab sofort ihre Historie auf.\n\n**Ohne Haken:** Die Werte werden nicht mehr vorgeschlagen. Im Entitäten-Editor lassen sie sich jederzeit auswählen.",
                         "data": {
                             "select": "Werte auswählen"
                         }
@@ -270,6 +270,9 @@
             },
             "analytics_o2_operating": {
                 "name": "Restsauerstoff im Betrieb (Ø 30 Tage)"
+            },
+            "analytics_pellet_energy": {
+                "name": "Pelletsenergie gesamt"
             }
         },
         "select": {

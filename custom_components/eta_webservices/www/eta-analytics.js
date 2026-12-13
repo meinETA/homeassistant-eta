@@ -33,7 +33,7 @@ const LABELS = {
     c_del_ask: "Lieferung löschen?",
     c_admin: "Lieferungen kann nur ein Administrator ändern.",
     u_used: "Verbrauch",
-    u_none: "Noch kein Monat mit Verbrauch.",
+    u_none: "Der Verbrauch erscheint nach dem ersten vollständigen Tag.",
     u_partial: "unvollständiger Monat",
     u_prev: "Vorjahr",
     u_normal: "wie erwartet",
@@ -41,8 +41,8 @@ const LABELS = {
     u_less: "{p} % unter der Energiesignatur",
     u_usual: "Kennlinie Energiesignatur",
     u_usual_tip: "laut Energiesignatur",
-    s_pick: "Wähle sie im Entitäten-Editor aus.",
-    s_stock: "Für Lieferungen und Kosten fehlt der Lagervorrat: {name}. Wähle ihn im Entitäten-Editor aus.",
+    s_pick: "Unter Einstellungen → Reparaturen „Empfohlene Werte nicht ausgewählt“ bestätigen oder im Entitäten-Editor auswählen. Ab dann sammelt die Auswertung Daten.",
+    s_stock: "Für Lieferungen und Kosten fehlt der Lagervorrat: {name}. Unter Einstellungen → Reparaturen bestätigen oder im Entitäten-Editor auswählen.",
     r_consumption_total: "Pelletsverbrauch gesamt", r_ash_used: "Verbrauch seit Aschebox leeren",
     r_energy_total: "Wärmemenge",
     r_outside: "Außentemperatur",
@@ -61,11 +61,11 @@ const LABELS = {
     st_and: "und",
     c_value: "Lagerwert",
     u_fit_q: "Abweichung von der Energiesignatur",
-    s_none: "Keine Energiesignatur verfügbar.",
+    s_none: "Die ersten Werte erscheinen nach dem ersten vollständigen Tag.",
     s_missing: "Folgende Werte sind an der Anlage vorhanden, aber nicht ausgewählt:",
-    s_collect: "Für die Energiesignatur liegen erst {days} Tage Historie vor, davon {heat} Heiztage.",
+    s_collect: "Für die Energiesignatur liegen {days} Tage Historie vor, davon {heat} Heiztage.",
     s_ready: "Voraussichtlich verfügbar ab {date}.",
-    s_summer: "Die Energiesignatur wird berechnet, sobald genügend Heiztage vorliegen.",
+    s_summer: "Die Energiesignatur wird berechnet, sobald genügend Heiztage vorliegen, also mit Beginn der Heizsaison.",
     s_lowfit: "Das Bestimmtheitsmaß der Energiesignatur liegt unter 50 %. Die Prognose verwendet deshalb den Vorjahresverbrauch bzw. den Mittelwert der letzten 14 Tage.",
     s_nosource: "Für die Auswertung steht kein Verbrauchswert zur Verfügung.",
     r_power_max: "Nennleistung",
@@ -121,6 +121,9 @@ const LABELS = {
     k_total: "Volllaststunden gesamt",
     k_days: "Tage",
     u_ref7: "Sollwert Energiesignatur, Ø 7 Tage",
+    s_head: "Die Auswertung sammelt Daten.",
+    s_head_missing: "Die Auswertung ist aktiv, es fehlen aber Werte.",
+    k_none: "Die Kesselwerte erscheinen nach dem ersten vollständigen Tag.",
   },
   en: {
     st_balance: "Heating limit",
@@ -152,7 +155,7 @@ const LABELS = {
     c_del_ask: "Delete delivery?",
     c_admin: "Only an administrator can change deliveries.",
     u_used: "Consumption",
-    u_none: "No month with consumption yet.",
+    u_none: "The consumption appears after the first complete day.",
     u_partial: "incomplete month",
     u_prev: "last year",
     u_normal: "as expected",
@@ -160,8 +163,8 @@ const LABELS = {
     u_less: "{p} % below the energy signature",
     u_usual: "energy signature curve",
     u_usual_tip: "by the energy signature",
-    s_pick: "Select them in the entity editor.",
-    s_stock: "Deliveries and costs need the store level: {name}. Select it in the entity editor.",
+    s_pick: "Confirm “Recommended values not selected” under Settings → Repairs or select them in the entity editor. From then on the analytics collect data.",
+    s_stock: "Deliveries and costs need the store level: {name}. Confirm it under Settings → Repairs or select it in the entity editor.",
     r_consumption_total: "Total pellet consumption", r_ash_used: "Consumption since emptying the ash box",
     r_energy_total: "Heat amount",
     r_outside: "Outside temperature",
@@ -180,11 +183,11 @@ const LABELS = {
     st_and: "and",
     c_value: "Stock value",
     u_fit_q: "Deviation from the energy signature",
-    s_none: "No energy signature available.",
+    s_none: "The first values appear after the first complete day.",
     s_missing: "The following values exist at the plant but are not selected:",
-    s_collect: "Only {days} days of history are available for the energy signature, {heat} of them heating days.",
+    s_collect: "{days} days of history are available for the energy signature, {heat} of them heating days.",
     s_ready: "Expected to be available from {date}.",
-    s_summer: "The energy signature is computed as soon as there are enough heating days.",
+    s_summer: "The energy signature is computed as soon as there are enough heating days, i.e. when the heating season starts.",
     s_lowfit: "The coefficient of determination of the energy signature is below 50 %. The forecast therefore uses last year's consumption or the mean of the last 14 days.",
     s_nosource: "No consumption value is available for the analytics.",
     r_power_max: "Nominal power",
@@ -240,6 +243,9 @@ const LABELS = {
     k_total: "Full-load hours in total",
     k_days: "days",
     u_ref7: "expected by energy signature, 7-day average",
+    s_head: "The analytics are collecting data.",
+    s_head_missing: "The analytics are active, but values are missing.",
+    k_none: "The boiler values appear after the first complete day.",
   },
   it: {
     st_balance: "Limite di riscaldamento",
@@ -271,7 +277,7 @@ const LABELS = {
     c_del_ask: "Eliminare la consegna?",
     c_admin: "Solo un amministratore può modificare le consegne.",
     u_used: "Consumo",
-    u_none: "Ancora nessun mese con consumo.",
+    u_none: "Il consumo compare dopo il primo giorno completo.",
     u_partial: "mese incompleto",
     u_prev: "anno precedente",
     u_normal: "come previsto",
@@ -279,8 +285,8 @@ const LABELS = {
     u_less: "{p} % sotto la firma energetica",
     u_usual: "curva firma energetica",
     u_usual_tip: "secondo la firma energetica",
-    s_pick: "Selezionali nell'editor delle entità.",
-    s_stock: "Per consegne e costi manca il livello del deposito: {name}. Selezionalo nell'editor delle entità.",
+    s_pick: "Conferma «Valori consigliati non selezionati» in Impostazioni → Riparazioni oppure selezionali nell'editor delle entità. Da allora l'analisi raccoglie dati.",
+    s_stock: "Per consegne e costi manca il livello del deposito: {name}. Confermalo in Impostazioni → Riparazioni oppure selezionalo nell'editor delle entità.",
     r_consumption_total: "Consumo pellet totale", r_ash_used: "Consumo dallo svuotamento del cassetto cenere",
     r_energy_total: "Quantità di calore",
     r_outside: "Temperatura esterna",
@@ -299,11 +305,11 @@ const LABELS = {
     st_and: "e",
     c_value: "Valore del deposito",
     u_fit_q: "Scostamento dalla firma energetica",
-    s_none: "Nessuna firma energetica disponibile.",
+    s_none: "I primi valori compaiono dopo il primo giorno completo.",
     s_missing: "I seguenti valori sono presenti nell'impianto ma non selezionati:",
-    s_collect: "Per la firma energetica sono disponibili solo {days} giorni di cronologia, di cui {heat} giorni di riscaldamento.",
+    s_collect: "Per la firma energetica sono disponibili {days} giorni di cronologia, di cui {heat} giorni di riscaldamento.",
     s_ready: "Disponibile presumibilmente dal {date}.",
-    s_summer: "La firma energetica viene calcolata appena ci sono abbastanza giorni di riscaldamento.",
+    s_summer: "La firma energetica viene calcolata appena ci sono abbastanza giorni di riscaldamento, cioè all'inizio della stagione di riscaldamento.",
     s_lowfit: "Il coefficiente di determinazione della firma energetica è inferiore al 50 %. La previsione usa quindi il consumo dell'anno precedente o la media degli ultimi 14 giorni.",
     s_nosource: "Per l'analisi non è disponibile alcun valore di consumo.",
     r_power_max: "Potenza nominale",
@@ -359,6 +365,9 @@ const LABELS = {
     k_total: "Ore a pieno carico totali",
     k_days: "giorni",
     u_ref7: "valore atteso firma energetica, media 7 giorni",
+    s_head: "L'analisi sta raccogliendo dati.",
+    s_head_missing: "L'analisi è attiva, ma mancano dei valori.",
+    k_none: "I valori della caldaia compaiono dopo il primo giorno completo.",
   },
 };
 
@@ -410,6 +419,7 @@ const CSS = `
   .stnav .hnav:hover{border-color:#ffc400}
   .stnav button.act{color:#ffc400;border-color:#ffc400;background:#2b2610}
   .stbody{flex:0 0 100%;display:flex;gap:26px;min-height:0}
+  .stmsg .sth{display:inline-block;margin-bottom:10px;color:#eee}
   .stmsg.sm{margin:40px auto;font-size:20px}
   .stmsg.left{text-align:left}.stmsg ul{margin:14px 0;padding-left:28px}.stmsg li{margin:6px 0}.stmsg b{color:#ffc400;font-weight:600}
   .stnote{font-size:16px;color:#aaa;max-width:980px}
@@ -497,8 +507,9 @@ const METHODS = {
       const d = this._stats && this._stats.data;
       const views = ["sig"];
       if (d && d.deliveries) views.push("cost");
-      if (d && d.months && d.months.length) views.push("use");
-      if (d && d.boiler && d.boiler.months && d.boiler.months.length) views.push("boiler");
+      // consumption and boiler show up as soon as their values are selected
+      if (d && ((d.months && d.months.length) || d.has_use)) views.push("use");
+      if (d && ((d.boiler && d.boiler.months && d.boiler.months.length) || d.has_boiler)) views.push("boiler");
       if (d && d.deliveries) views.push("deliv");
       const view = views.includes(this._statsView) ? this._statsView : views[0];
       const body = view === "sig" ? (d && d.signature ? this._statsHtml(d.signature) : this._statusHtml(d && d.status)) : view === "cost" ? this._costHtml(d) : view === "deliv" ? this._delivHtml(d) : view === "boiler" ? this._boilerHtml(d.boiler) : this._useHtml(d);
@@ -544,17 +555,20 @@ const METHODS = {
     _statusHtml(st) {
       const fill = (txt, map) => txt.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
       const msg = (cls, html, help) => `<div class="stmsg${cls}">${html}${this._help("st", this._t(help))}</div>`;
-      if (!st) return msg("", this._t("s_none"), "h_collect");
+      // first line in bold: it works, it only needs time (or values)
+      const head = (key) => `<b class="sth">${this._t(key)}</b><br>`;
+      if (!st) return msg("", head("s_head") + this._t("s_none"), "h_collect");
       if (st.state === "missing") {
         const list = st.missing
           .map((m) => `<li><b>${esc(this._t(`r_${m.role}`))}</b>${m.name ? `: ${esc(m.name)}` : ""}</li>`).join("");
-        return msg(" left", `${this._t("s_missing")}<ul>${list}</ul>${this._t("s_pick")}`, "h_missing");
+        return msg(" left", `${head("s_head_missing")}${this._t("s_missing")}<ul>${list}</ul>${this._t("s_pick")}`, "h_missing");
       }
       if (st.state === "no_source") return msg("", this._t("s_nosource"), "h_nosource");
       if (st.state === "low_fit") return msg("", this._t("s_lowfit"), "h_lowfit");
-      const days = fill(this._t("s_collect"), { days: st.days || 0, heat: st.heating_days || 0 });
+      if (!st.days) return msg("", head("s_head") + this._t("s_none"), "h_collect");
+      const days = fill(this._t("s_collect"), { days: st.days, heat: st.heating_days || 0 });
       const when = st.ready ? fill(this._t("s_ready"), { date: this._date(st.ready) }) : this._t("s_summer");
-      return msg("", `${days}<br>${when}`, "h_collect");
+      return msg("", `${head("s_head")}${days}<br>${when}`, "h_collect");
     },
 
     // tooltips in the charts: drawn into the SVG at once (the browser's own title
@@ -703,7 +717,8 @@ const METHODS = {
       if (this._helpKey) document.removeEventListener("keydown", this._helpKey);
       const parts = this._helpModal ? [...box.querySelectorAll("[data-hb]")].map((b) => b.innerHTML) : [];
       if (!parts.length) return;
-      box.style.position = "relative";
+      // the overlay needs a positioned box; the card's box already fills the tab
+      if (getComputedStyle(box).position === "static") box.style.position = "relative";
       const ov = document.createElement("div");
       ov.className = "hov";
       ov.innerHTML = `<div class="hpanel"><button class="hx" title="✕">✕</button><div class="hh">${this._t("h_label")}</div><div class="htxt">${parts.join("<br><br>")}</div></div>`;
@@ -868,7 +883,7 @@ const METHODS = {
     _useHtml(d) {
       const u = d.unit;
       const months = d.months || [];
-      if (!months.length) return `<div class="stmsg">${this._t("u_none")}</div>`;
+      if (!months.length) return `<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("u_none")}</div>`;
       const days = d.days || [];
       // months or the days of one month, switched above the chart
       const mode = this._useMode === "day" && days.length ? "day" : "month";
@@ -996,11 +1011,13 @@ const METHODS = {
 
     // boiler insights: one value per month, the current figures as tiles
     _boilerHtml(b) {
+      const collecting = `<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("k_none")}</div>`;
+      if (!b || !b.months || !b.months.length) return collecting;
       const metrics = [
         ["load", "%", true, 1], ["flue", "°C", false, 0], ["o2", "%", false, 1],
         ["ignitions", "", true, 1], ["electric", "kWh", true, 1],
       ].filter(([k]) => b.months.some((m) => m[k] != null));
-      if (!metrics.length) return `<div class="stmsg">${this._t("u_none")}</div>`;
+      if (!metrics.length) return collecting;
       const cur = metrics.find(([k]) => k === this._boilerMetric) || metrics[0];
       const [key, unit, zero, dec] = cur;
       const seg = metrics.length > 1 ? `<div class="seg">${metrics.map(([k]) => `<button data-bm="${k}" class="${k === key ? "act" : ""}">${this._t(`k_${k}`)}</button>`).join("")}</div>` : "";

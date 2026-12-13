@@ -21,6 +21,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from ..const import FLOAT_DICT, STABLE_ID, SWITCHES_DICT, TEXT_DICT  # noqa: TID252
 from ..utils import create_device_info  # noqa: TID252
@@ -51,6 +52,8 @@ class Spec:
     # also for a log wood boiler (fuel in rm from the heat) / only for it
     wood: bool = False
     only_wood: bool = False
+    # sum that starts again each "day" or "month" (state class total, last_reset)
+    resets: str | None = None
 
 
 SPECS = (
@@ -74,12 +77,14 @@ SPECS = (
     Spec("price_avg", (), "{currency}/{fuel}", None, SensorStateClass.MEASUREMENT, 3, any_of=KG_ROLES, wood=True),
     Spec("stock_value", (), "{currency}", SensorDeviceClass.MONETARY, None, 0, any_of=KG_ROLES, wood=True),
     Spec("last_delivery", (), None, SensorDeviceClass.DATE, any_of=KG_ROLES, wood=True),
-    Spec("used_month", (), "{fuel}", SensorDeviceClass.WEIGHT, SensorStateClass.TOTAL_INCREASING, 1, any_of=KG_ROLES, wood=True),
+    Spec("used_month", (), "{fuel}", SensorDeviceClass.WEIGHT, SensorStateClass.TOTAL, 1, any_of=KG_ROLES, wood=True, resets="month"),
     Spec("wood_season", (), "rm", None, SensorStateClass.TOTAL_INCREASING, 1, only_wood=True),
     Spec("signature_deviation", ("outside",), PERCENTAGE, None, SensorStateClass.MEASUREMENT, 0, any_of=CONSUMPTION_ROLES),
     Spec("signature_r2", ("outside",), None, None, SensorStateClass.MEASUREMENT, 2, any_of=CONSUMPTION_ROLES),
     # burner ignitions: few per day with long burns are efficient
-    Spec("ignitions_today", ("ignitions",), None, None, SensorStateClass.TOTAL_INCREASING, 0),
+    Spec("ignitions_today", ("ignitions",), None, None, SensorStateClass.TOTAL, 0, resets="day"),
+    # pellets as fuel energy, e.g. as a gas source of the energy dashboard
+    Spec("pellet_energy", ("consumption_total",), "kWh", SensorDeviceClass.ENERGY, SensorStateClass.TOTAL_INCREASING, 0),
     Spec("ignitions_yesterday", ("ignitions",), None, None, SensorStateClass.MEASUREMENT, 0),
     Spec("ignitions_avg", ("ignitions",), None, None, SensorStateClass.MEASUREMENT, 1),
     Spec("fullload_per_ignition", ("ignitions", "fullload"), "h", SensorDeviceClass.DURATION, SensorStateClass.MEASUREMENT, 2),
@@ -102,6 +107,7 @@ class EtaAnalyticsSensor(CoordinatorEntity[EtaAnalyticsCoordinator], SensorEntit
         host = config.get(CONF_HOST, "")
         stable = config.get(STABLE_ID) or host.replace(".", "_")
         self._key = spec.key
+        self._resets = spec.resets
         self._attr_unique_id = f"eta_{stable}_{ANALYTICS}_{spec.key}"
         self._attr_translation_key = f"analytics_{spec.key}"
         unit = (
@@ -138,6 +144,14 @@ class EtaAnalyticsSensor(CoordinatorEntity[EtaAnalyticsCoordinator], SensorEntit
             await self.coordinator.async_request_refresh()
 
         self.async_on_remove(async_call_later(self.hass, 60, _later))
+
+    @property
+    def last_reset(self) -> datetime | None:
+        """Start of the current day or month for sums that start again."""
+        if self._resets is None:
+            return None
+        start = dt_util.start_of_local_day()
+        return start.replace(day=1) if self._resets == "month" else start
 
     @property
     def native_value(self) -> Any:

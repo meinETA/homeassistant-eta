@@ -122,8 +122,8 @@
     "FUBs/PufferFlex/Puffer.webp": [0.156,0.071,0.836,0.929],
     "FUBs/PufferFlex/Puffer_Wendel.webp": [0.157,0.073,0.838,0.93],
     "FUBs/PufferFlex/Kombi.webp": [0.103,0.033,0.923,0.933],
-    "FUBs/Heizkreise/Radiator_ein.webp": [0.014,0.133,0.967,0.89],
-    "FUBs/Heizkreise/Radiator_aus.webp": [0.014,0.133,0.967,0.89],
+    "FUBs/Heizkreise/Radiator_ein.webp": [0.212,0.133,0.967,0.89],
+    "FUBs/Heizkreise/Radiator_aus.webp": [0.212,0.133,0.967,0.89],
     "FUBs/Heizkreise/FBH_ein.webp": [0.0,0.18,0.956,0.95],
     "FUBs/Heizkreise/FBH_aus.webp": [0.0,0.18,0.956,0.95],
     "FUBs/FWM/FWM.webp": [0.234,0.131,0.469,0.803],
@@ -143,8 +143,8 @@
   // pipe connections inside the icon: [x, y, dir] as image fractions; dir "h" leaves sideways,
   // "v" downwards, "u" straight up (behind the image) to the return line
   const ANCHORS = {
-    "FUBs/Heizkreise/Radiator_ein.webp": { in: [0.014, 0.239, "h"], out: [0.014, 0.783, "h"] },
-    "FUBs/Heizkreise/Radiator_aus.webp": { in: [0.014, 0.239, "h"], out: [0.014, 0.783, "h"] },
+    "FUBs/Heizkreise/Radiator_ein.webp": { in: [0.212, 0.239, "h"], out: [0.212, 0.783, "h"] },
+    "FUBs/Heizkreise/Radiator_aus.webp": { in: [0.212, 0.239, "h"], out: [0.212, 0.783, "h"] },
     "FUBs/Heizkreise/FBH_ein.webp": { in: [0.0, 0.72, "h"], out: [0.805, 0.44, "u"] },
     "FUBs/Heizkreise/FBH_aus.webp": { in: [0.0, 0.72, "h"], out: [0.805, 0.44, "u"] },
     "FUBs/Externe_Waermeanforderung/Externe_Waermeanforderung.webp": { in: [0.03, 0.184, "h"], out: [0.013, 0.827, "h"] },

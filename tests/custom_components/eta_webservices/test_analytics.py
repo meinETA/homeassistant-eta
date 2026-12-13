@@ -352,3 +352,16 @@ async def test_heat_series_without_outside_temperature(hass) -> None:
     await coordinator._signature_values(today, {})
     assert coordinator._series == dict.fromkeys(days[1:], 50.0)
     assert coordinator._signature is None
+
+
+def test_month_sum_resets_and_pellet_energy() -> None:
+    """Sums that start again are totals with a reset; pellets give fuel energy."""
+    from custom_components.eta_webservices.analytics.entity import SPECS, _specs_for
+
+    by_key = {spec.key: spec for spec in SPECS}
+    assert by_key["used_month"].resets == "month"
+    assert by_key["ignitions_today"].resets == "day"
+    keys = {
+        s.key for s in _specs_for(find_sources([_uid("/264/10891/0/0/12016")], STABLE))
+    }
+    assert "pellet_energy" in keys

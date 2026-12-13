@@ -23,6 +23,7 @@ from .const import (
     HISTORY_DAYS,
     HORIZON_DAYS,
     KG_ROLES,
+    PELLET_KWH_PER_KG,
     SIGNATURE_DAYS,
     UPDATE_MINUTES,
     WOOD_DEFAULT,
@@ -162,6 +163,8 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             values, at_mid, at_prev, avg, today, daily,
             self._signature, self._temps_ahead, in_kg,
         )  # fmt: skip
+        if (total := values.get("consumption_total")) is not None:
+            out["pellet_energy"] = round(total * PELLET_KWH_PER_KG, 1)
         out |= await self._ignition_values(today, values)
         out |= await self._boiler_values(today, values)
         # daily values of the consumption view: use, expected, temperature, ignitions
@@ -181,6 +184,10 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             (self.signature_view or {}).get("forecast"),
             self.fuel_unit is not None,
         )
+        if "consumption_total" in self.sources and out.get("pellets_today") is None:
+            # right after a start today's use is not known yet: no month sum
+            # without it (it would drop and rise again)
+            out.pop("used_month", None)
         if self.wood:
             # heating season from July: the wood of this winter
             season = date(today.year if today.month >= 7 else today.year - 1, 7, 1)
@@ -505,6 +512,9 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "months": self.month_rows,
             # [day, use, expected, mean temperature, ignitions] per day, oldest first
             "days": self.day_rows,
+            # views shown before there is data ("collecting data")
+            "has_use": self.signature_source is not None,
+            "has_boiler": "fullload" in self.sources,
             "boiler": self.boiler_view
             | {
                 "ignitions": (self.data or {}).get("ignitions_avg"),
