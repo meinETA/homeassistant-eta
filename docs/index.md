@@ -4,7 +4,7 @@ Home Assistant integration for **ETA heating systems** (pellet, wood chip, log w
 
 ![Plant card: pellet boiler with storage, buffer, heating circuit and fresh water module](images/plant-card-pellets.png)
 
-## What it does
+## Features
 
 - **Automatic discovery** of every value of your unit in the background, with presets and an [entity editor](getting-started/entity-editor.md) to pick the ones you want.
 - **Sensors, states, switches and writable parameters** for everything the unit offers; schedules as `time` entities (API 1.2+).
@@ -20,7 +20,7 @@ Home Assistant integration for **ETA heating systems** (pellet, wood chip, log w
 | **Consumption** | **Boiler** |
 | ![Consumption](images/analytics-consumption.png) | ![Boiler](images/analytics-boiler.png) |
 
-## Start here
+## Get started
 
 1. [Install the integration and add your unit](getting-started/installation.md).
 2. Pick the values you want in the [entity editor](getting-started/entity-editor.md), or keep the *Recommended* preset.

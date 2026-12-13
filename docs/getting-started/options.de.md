@@ -18,6 +18,6 @@
 
 ## Schnellere Aktualisierung
 
-Werte der [Anlagenkarte](../plant-card.md) werden alle 10 Sekunden gelesen, außer Werten, die sich selten ändern (Lagervorrat, Pelletsbehälter, Aschebox-Zähler, Druck, Außen- und Raumtemperatur, Wärmezähler-Stände, Ein/Aus-Tasten, Heizkurven-Schieber); diese bleiben beim normalen Abfrageintervall.
+Werte der [Anlagenkarte](../plant-card.md) werden alle 10 Sekunden gelesen, ausgenommen Werte, die sich selten ändern (Lagervorrat, Pelletsbehälter, Aschebox-Zähler, Druck, Außen- und Raumtemperatur, Wärmezähler-Stände, Ein/Aus-Tasten, Heizkurven-Schieber); sie werden im normalen Abfrageintervall gelesen.
 
 Soll eine weitere Entität so oft gelesen werden (z. B. der Durchfluss des Frischwassermoduls), in den Entitäts-Einstellungen das Label **ETA Fast Update** vergeben. Die Integration legt dieses Label automatisch an. Jede markierte Entität erzeugt zusätzliche Anfragen an das Gerät, daher nur für wenige Werte verwenden. Höchstens 50 Werte werden so schnell gelesen (Werte der Anlagenkarte zuerst); weitere markierte Entitäten behalten das normale Intervall, und eine Warnung wird protokolliert. Die Integration markiert die Entitäten der Anlagenkarte mit dem Label **ETA Fast Update Card**; ein Filter der Entitätenliste nach beiden Labels zeigt alle Werte, die so schnell gelesen werden.

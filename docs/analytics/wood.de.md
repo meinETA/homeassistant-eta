@@ -2,7 +2,7 @@
 
 ## Hackgut
 
-Hackgutkessel haben keinen Gesamtzähler für den Brennstoff. Die Auswertung nutzt den **Verbrauch seit Aschebox leeren** (kg): Wird die Aschebox geleert, beginnt der Zähler wieder bei null, und der Tag zählt, was seither gezählt wurde. Daraus ergeben sich Tagesverbrauch, eine Energiesignatur in kg, die Aschebox-Prognose, Lieferungen und Kosten (Hackgut lässt sich in srm eingeben).
+Hackgutkessel haben keinen Gesamtzähler für den Brennstoff. Die Auswertung nutzt den **Verbrauch seit Aschebox leeren** (kg): Wird die Aschebox geleert, beginnt der Zähler wieder bei null; für diesen Tag zählt dann der Stand seit dem Leeren. Daraus ergeben sich Tagesverbrauch, eine Energiesignatur in kg, die Aschebox-Prognose, Lieferungen und Kosten (Hackgut lässt sich in srm eingeben).
 
 ## Stückholz
 

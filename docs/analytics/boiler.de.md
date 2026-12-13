@@ -1,6 +1,6 @@
 # Kessel
 
-Die Ansicht **Kessel** zeigt, wie der Kessel arbeitet: je Monat über die letzten zwölf Monate, mit dem Vorjahr gestrichelt, und die aktuellen Werte als Kacheln.
+Die Ansicht **Kessel** zeigt, wie der Kessel arbeitet: links den Verlauf über die letzten zwölf Monate (Vorjahr gestrichelt), rechts die aktuellen Werte als Kacheln.
 
 ![Auswertung: Ansicht Kessel](../images/analytics-boiler.png)
 
@@ -17,7 +17,7 @@ Mittelwerte nur über Stunden mit Brennerbetrieb, **gewichtet mit dem Volllastan
 
 ## Zündungen
 
-Aus dem Zündungszähler des Kessels (`0/0/12018`): Zündungen pro Tag und **Volllaststunden je Zündung**, die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.
+Grundlage ist der Zündungszähler des Kessels (`0/0/12018`): Zündungen pro Tag und **Volllaststunden je Zündung**, die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.
 
 - Jede Zündung bringt Anfahrverluste und erhöhte Emissionen in der Startphase.
 - Wenige Zündungen mit langen Brennphasen sprechen für eine passend eingestellte Leistung und ausreichend Puffervolumen.

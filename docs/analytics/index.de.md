@@ -40,7 +40,7 @@ Die Auswertung nutzt die beste Quelle, die die Anlage bietet:
 | Außentemperatur | Systemblock | °C | Energiesignatur (die mit der längsten Historie gewinnt) |
 | Lagervorrat | `0/0/12015` (Lager) | kg | Lieferungen, Kosten, Lagerprognose |
 
-Jeder ETA-Kessel zählt Volllaststunden, daher bekommt jede Anlage zumindest eine Energiesignatur der geschätzten Wärme.
+Jeder ETA-Kessel zählt Volllaststunden, daher bekommt jede Anlage zumindest eine Energiesignatur auf Basis der geschätzten Wärme.
 
 ## Sensoren
 

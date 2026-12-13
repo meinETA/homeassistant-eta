@@ -6,7 +6,7 @@ Der Entitäten-Editor zeigt den Menübaum des ETA-Terminals mit einer Suche, sod
 
 - **Empfohlen** wählt jeden Wert aus, den Anlagenkarte und Auswertung nutzen. Sind Werte daraus nicht ausgewählt, bietet die Reparatur **Empfohlene Werte auswählen** an, sie mit einem Klick hinzuzufügen (Einstellungen → Reparaturen). Abgelehnte Werte werden nicht erneut vorgeschlagen, neue nach einem Update schon.
 - Ältere Werte im Baum werden beim Öffnen des Editors im Hintergrund aktualisiert.
-- Ab der Auswahl zeichnet Home Assistant die Historie eines Werts auf; die [Auswertung](../analytics/index.md) braucht einen Teil davon.
+- Erst ab der Auswahl zeichnet Home Assistant die Historie eines Werts auf; die [Auswertung](../analytics/index.md) baut darauf auf.
 
 ## Werte neu suchen
 

@@ -20,7 +20,7 @@ Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch
 
 ## Heizzeiten
 
-Auf den Zeitbalken eines Heizkreises klicken, um seine drei Zeitfenster pro Tag zu bearbeiten, für einen Tag, Mo–Fr, Sa–So oder alle Tage. Braucht ETA-API 1.2 oder neuer und die Zeitfenster als schreibbare Werte ausgewählt; sonst sind sie nur lesbar.
+Auf den Zeitbalken eines Heizkreises klicken, um seine drei Zeitfenster pro Tag zu bearbeiten, für einen Tag, Mo–Fr, Sa–So oder alle Tage. Voraussetzung sind ETA-API 1.2 oder neuer und die als schreibbare Werte ausgewählten Zeitfenster; sonst sind sie nur lesbar.
 
 | Heizzeiten | Karteneinstellungen |
 | --- | --- |
@@ -28,4 +28,4 @@ Auf den Zeitbalken eines Heizkreises klicken, um seine drei Zeitfenster pro Tag 
 
 ## Problem melden
 
-Wird die Anlage nicht richtig dargestellt, am ETA-Gerät **Anlagendaten hochladen** drücken (siehe [Anlagendaten hochladen](plant-data-upload.md)) und dann in den Karteneinstellungen **GitHub-Issue öffnen** verwenden. Das öffnet das Formular mit eingetragener Instanz-UUID; einen Screenshot dazugeben. Die Anlagendaten bleiben verschlüsselt bei den Entwicklern, nichts davon landet im öffentlichen Issue.
+Wird die Anlage nicht richtig dargestellt, am ETA-Gerät **Anlagendaten hochladen** drücken (siehe [Anlagendaten hochladen](plant-data-upload.md)) und dann in den Karteneinstellungen **GitHub-Issue öffnen** verwenden. Das öffnet das Formular mit eingetragener Instanz-UUID; einen Screenshot anhängen. Die Anlagendaten bleiben verschlüsselt bei den Entwicklern, nichts davon landet im öffentlichen Issue.

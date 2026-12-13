@@ -2,7 +2,7 @@
 
 ## Lieferungen
 
-Lieferungen werden **am Lagervorrat erkannt**: In seinem stündlichen Höchstwert wird nach Anstiegen gesucht. Anstiege innerhalb von 24 Stunden werden zusammengefasst (eine Lieferung in mehreren Schritten); als Lieferung zählt ein Anstieg ab **150 kg** bzw. **5 % der Lagergröße**, je nachdem, was größer ist. Beim ersten Lauf wird die ganze Historie durchsucht, danach einmal am Tag die letzten Tage.
+Lieferungen werden **am Lagervorrat erkannt**: Dazu wird sein stündlicher Höchstwert nach Anstiegen durchsucht. Anstiege innerhalb von 24 Stunden werden zusammengefasst (eine Lieferung in mehreren Schritten); als Lieferung zählt ein Anstieg ab **150 kg** bzw. **5 % der Lagergröße**, je nachdem, was größer ist. Beim ersten Lauf wird die ganze Historie durchsucht, danach einmal am Tag die letzten Tage.
 
 Jede neue Lieferung erzeugt eine Reparatur **Pelletslieferung am …: Preis eintragen** (Einstellungen → Reparaturen): Gesamtpreis eintragen, bei Bedarf die Menge korrigieren oder den Haken *Das war eine Lieferung* entfernen.
 
@@ -22,6 +22,6 @@ Die Kosten werden nach dem **FIFO-Prinzip** (first in, first out) bewertet: Der 
 
 - **Lagerwert:** die Restmenge jeder Lieferung mal ihr Preis.
 - **Durchschnittspreis:** mengengewichtetes Mittel aller Lieferungen mit Preis.
-- **Teilweise geschätzt:** Brennstoff ohne bekannten Preis (der Anfangsbestand vor Beginn der Historie oder Lieferungen ohne Preis) wird mit dem zeitlich nächsten bekannten Preis bewertet. Mit den fehlenden Preisen ist die Bewertung exakt.
+- **Teilweise geschätzt:** Brennstoff ohne bekannten Preis (der Anfangsbestand vor Beginn der Historie oder Lieferungen ohne Preis) wird mit dem zeitlich nächsten bekannten Preis bewertet. Sind die fehlenden Preise eingetragen, ist die Bewertung exakt.
 
-Die Ansicht **Kosten** zeigt die Kosten je Monat mit Vorjahr, Durchschnittspreis, alle Lieferungen, letzte Lieferung und Lagerwert.
+Die Ansicht **Kosten** zeigt die Kosten je Monat mit Vorjahresvergleich sowie Durchschnittspreis, Summe aller Lieferungen, letzte Lieferung und Lagerwert.
