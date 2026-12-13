@@ -118,12 +118,12 @@
             "description": "Die Umbenennung auf das namensbasierte Schema in Version 2.0.0 hat Sensoren, die nach der Ersteinrichtung hinzugefügt wurden, aus der Auswahl entfernt. Sie werden jetzt als nicht verfügbar angezeigt. Doppelte `_2`-Entitäten wurden automatisch entfernt.\n\nWähle die fehlenden Sensoren im Entitäten-Editor erneut aus: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Entity-IDs und Verlauf bleiben erhalten. Dieser Hinweis verschwindet, sobald die Auswahl gespeichert ist."
         },
         "delivery_price": {
-            "title": "Pelletlieferung am {day}: Preis eintragen",
+            "title": "Pelletslieferung am {day}: Preis eintragen",
             "fix_flow": {
                 "step": {
                     "init": {
-                        "title": "Pelletlieferung am {day}",
-                        "description": "Der Vorrat im Lager ist am {day} um etwa {kg} kg gestiegen. Trage den bezahlten Gesamtpreis ein, damit die Pelletkosten stimmen. Wenn es keine Lieferung war, entferne den Haken.",
+                        "title": "Pelletslieferung am {day}",
+                        "description": "Der Vorrat im Lager ist am {day} um etwa {kg} kg gestiegen. Trage den bezahlten Gesamtpreis ein, damit die Pelletskosten stimmen. Wenn es keine Lieferung war, entferne den Haken.",
                         "data": {
                             "price": "Gesamtpreis der Lieferung",
                             "kg": "Menge (kg)",
