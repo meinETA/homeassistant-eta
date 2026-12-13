@@ -112,7 +112,8 @@ async def ws_analytics(
         # not "id": that is the id of the websocket message
         vol.Optional("delivery_id"): vol.Any(str, None),
         vol.Required("day"): cv.date,
-        vol.Required("kg"): vol.All(vol.Coerce(float), vol.Range(min=1)),
+        # kg, or rm of log wood (can be below one)
+        vol.Required("kg"): vol.All(vol.Coerce(float), vol.Range(min=0.1)),
         # as entered (e.g. 40 srm of wood chips); kg holds the amount in the fuel unit
         vol.Optional("unit"): vol.Any(None, vol.In(["kg", "t", "srm", "rm"])),
         vol.Optional("amount"): vol.Any(

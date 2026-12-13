@@ -34,11 +34,16 @@ class DeliveryPriceFlow(RepairsFlow):
             if not user_input["is_delivery"]:
                 await store.async_dismiss(delivery.id)
             else:
+                kg = float(user_input["kg"])
+                same = kg == delivery.kg  # keep e.g. the srm entered in the card
                 await store.async_set(
                     delivery.id,
                     delivery.day,
-                    float(user_input["kg"]),
+                    kg,
                     user_input.get("price"),
+                    delivery.source,
+                    delivery.unit if same else None,
+                    delivery.amount if same else None,
                 )
             await coordinator.async_request_refresh()
             return self.async_create_entry(data={})
@@ -48,7 +53,7 @@ class DeliveryPriceFlow(RepairsFlow):
                 {
                     vol.Optional("price"): vol.All(vol.Coerce(float), vol.Range(min=0)),
                     vol.Required("kg", default=delivery.kg): vol.All(
-                        vol.Coerce(float), vol.Range(min=1)
+                        vol.Coerce(float), vol.Range(min=0.1)
                     ),
                     vol.Required("is_delivery", default=True): bool,
                 }

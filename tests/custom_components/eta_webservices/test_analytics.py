@@ -65,11 +65,14 @@ def test_compute_without_history() -> None:
     assert out == {"ash_fill": 6.7}
 
 
-def test_daily_consumption_skips_resets() -> None:
-    """Per-day consumption from end-of-day counter values; resets are skipped."""
+def test_daily_consumption_counts_from_a_reset() -> None:
+    """Per-day consumption; after a reset to zero the day counts what came since."""
     d = date(2026, 1, 1)
     rows = [(d, 100.0), (d + timedelta(days=1), 120.0), (d + timedelta(days=2), 5.0)]
-    assert daily_consumption(rows) == {d + timedelta(days=1): 20.0}
+    assert daily_consumption(rows) == {
+        d + timedelta(days=1): 20.0,
+        d + timedelta(days=2): 5.0,
+    }
 
 
 def _year(today: date, value, winter: float = 10.0) -> dict:
@@ -329,3 +332,23 @@ async def test_ignition_values_today_average_and_per_ignition(hass) -> None:
     assert out["ignitions_yesterday"] == 5.0
     assert out["ignitions_avg"] == 5.0
     assert out["fullload_per_ignition"] == 2.0
+
+
+async def test_heat_series_without_outside_temperature(hass) -> None:
+    """Without an outside temperature the heat per day still fills the series."""
+    from custom_components.eta_webservices.analytics.coordinator import (
+        EtaAnalyticsCoordinator,
+    )
+
+    today = date(2026, 12, 13)
+    days = [today - timedelta(days=k) for k in range(5, 0, -1)]
+
+    class FakeHistory:
+        async def daily(self, unique_id, count, kind):
+            return {d: 1000.0 + 50 * i for i, d in enumerate(days)}
+
+    coordinator = EtaAnalyticsCoordinator(hass, {}, {"energy_total": "heat"})
+    coordinator.history = FakeHistory()
+    await coordinator._signature_values(today, {})
+    assert coordinator._series == dict.fromkeys(days[1:], 50.0)
+    assert coordinator._signature is None

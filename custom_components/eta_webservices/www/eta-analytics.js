@@ -476,6 +476,9 @@ const smooth = (pts) => {
   return s;
 };
 
+// YYYY-MM-DD of a date in local time (toISOString would give the UTC day)
+const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 // helpers of the card, set by install()
 let esc;
 let H;
@@ -790,7 +793,7 @@ const METHODS = {
         ? `<select class="na-unit"><option value="kg">kg</option><option value="srm" selected>srm</option></select><label class="na-f">${this._t("c_per_srm")}<input class="na-per" type="number" min="1" step="1" value="${perSrm}"></label>`
         : `<span>${f.unit}</span>`;
       const add = admin
-        ? `<div class="stt dadd"><div class="h hrow">${this._t("c_add")}</div>${this._helpBody("add", this._t("c_add_txt"))}<div class="drow"><input class="na-day" type="date" value="${new Date().toISOString().slice(0, 10)}"><label>${this._t("c_amount")}<input class="na-kg" type="number" min="0.1" step="${chips ? "0.1" : step}"></label>${unitPick}<label>${this._t("c_eur")}<input class="na-eur" type="number" min="0" step="0.01"></label><button class="na-save">${this._t("c_save")}</button></div></div>`
+        ? `<div class="stt dadd"><div class="h hrow">${this._t("c_add")}</div>${this._helpBody("add", this._t("c_add_txt"))}<div class="drow"><input class="na-day" type="date" value="${localDay(new Date())}"><label>${this._t("c_amount")}<input class="na-kg" type="number" min="0.1" step="${chips ? "0.1" : step}"></label>${unitPick}<label>${this._t("c_eur")}<input class="na-eur" type="number" min="0" step="0.01"></label><button class="na-save">${this._t("c_save")}</button></div></div>`
         : `<div class="stnote">${this._t("c_admin")}</div>`;
       const scan = admin && d.fuel_unit === "kg" && !chips ? `<button class="rescan">${this._t("c_rescan")}</button>` : "";
       return `<div class="dlist">${add}<div class="stt dl"><div class="h dlh">${this._t("c_deliv")}${scan}</div>${this._scanMsg ? `<div class="x">${this._scanMsg}</div>` : ""}${rows || `<div class="x">${this._t("c_nodeliv")}</div>`}</div></div>`;
@@ -917,7 +920,7 @@ const METHODS = {
         const end = new Date(`${iso}T12:00:00`);
         const vals = [];
         for (let j = 0; j < 7; j++) {
-          const day = new Date(end.getTime() - j * 86400000).toISOString().slice(0, 10);
+          const day = localDay(new Date(end.getFullYear(), end.getMonth(), end.getDate() - j));
           if (by[day] != null) vals.push(by[day]);
         }
         return vals.length >= 4 ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
@@ -1051,7 +1054,8 @@ const METHODS = {
       const X = (t) => L + ((t - xmin) / (xmax - xmin)) * (CW - L - R);
       const Y = (y) => T + (1 - y / ymax) * (CH - T - B);
       const last = d.points[d.points.length - 1][0];
-      const cut = new Date(new Date(`${last}T12:00:00`).getTime() - 30 * 86400000).toISOString().slice(0, 10);
+      const lastDay = new Date(`${last}T12:00:00`);
+      const cut = localDay(new Date(lastDay.getFullYear(), lastDay.getMonth(), lastDay.getDate() - 30));
       let g = "";
       for (let y = 0; y <= ymax; y += step) {
         g += `<line x1="${L}" x2="${CW - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${num(y, 0)}</text>`;

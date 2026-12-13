@@ -10,13 +10,20 @@ from .signature import Signature, days_until_empty
 
 
 def daily_consumption(rows: list[tuple[date, float]]) -> dict[date, float]:
-    """Consumption per day from the counter value at the end of each day."""
+    """Consumption per day from the counter value at the end of each day.
+
+    A counter set back to zero (e.g. ash box emptied) counts from zero that day.
+    """
     by_day = dict(rows)
     out: dict[date, float] = {}
     for day, value in by_day.items():
         prev = by_day.get(day - timedelta(days=1))
-        if prev is not None and value >= prev:  # skip counter resets
+        if prev is None:
+            continue
+        if value >= prev:
             out[day] = value - prev
+        elif value < prev * 0.5:  # reset: what was counted since
+            out[day] = value
     return out
 
 

@@ -258,8 +258,9 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             electric = daily_consumption(sorted(meter.items()))
             since = {}
             for role in ("maint_hours", "clean_hours"):
+                # the daily minimum drops on the very day of the reset
                 counter = await self.history.daily(
-                    self.sources.get(role), HISTORY_DAYS, "max"
+                    self.sources.get(role), HISTORY_DAYS, "min"
                 )
                 since[role] = boiler.last_reset(counter)
             recent = [at for at in load if (today - at.date()).days <= 30]
@@ -372,15 +373,8 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self._signature_day == today:
             return
         self._signature_day = today
-        if not self.outside or not any(r in self.sources for r in CONSUMPTION_ROLES):
+        if not any(r in self.sources for r in CONSUMPTION_ROLES):
             return
-        temps: dict[date, float] = {}
-        for (
-            unique_id
-        ) in self.outside:  # the outside temperature with the longest history
-            found = await self.history.daily(unique_id, SIGNATURE_DAYS + 16, "mean")
-            if len(found) > len(temps):
-                temps = found
         if self.signature_source == "energy_total":
             meter = await self.history.daily(
                 self.sources.get("energy_total"), HISTORY_DAYS, "state"
@@ -392,8 +386,17 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._signature_day = None  # the states are not loaded yet: next run
                 return
             daily = fullload
-        # two years of heat for the monthly view (kg sources use the daily fuel)
+        # two years of heat for the monthly view (kg sources use the daily fuel);
+        # also without outside temperature (log wood in rm, consumption view)
         self._series = daily
+        if not self.outside:
+            return
+        temps: dict[date, float] = {}
+        for unique_id in self.outside:  # the one with the longest history
+            # two years: the consumption view pages back a year
+            found = await self.history.daily(unique_id, HISTORY_DAYS, "mean")
+            if len(found) > len(temps):
+                temps = found
         start = today - timedelta(days=SIGNATURE_DAYS)
         days = {
             day: (temps[day], used)

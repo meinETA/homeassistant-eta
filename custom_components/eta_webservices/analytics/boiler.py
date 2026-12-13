@@ -91,11 +91,14 @@ def months(
     return out
 
 
-def last_reset(daily_max: dict[date, float]) -> date | None:
-    """Day a counter was set back (service, cleaning), the latest one."""
-    days = sorted(daily_max)
+def last_reset(daily_min: dict[date, float]) -> date | None:
+    """Day a counter was set back (service, cleaning), the latest one.
+
+    Uses the daily minimum: it drops on the very day of the reset.
+    """
+    days = sorted(daily_min)
     found = None
     for prev, day in pairwise(days):
-        if daily_max[day] < daily_max[prev] * 0.5:
+        if daily_min[day] < daily_min[prev] * 0.5:
             found = day
     return found
