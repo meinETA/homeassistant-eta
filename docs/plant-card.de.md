@@ -1,0 +1,31 @@
+# Anlagenkarte
+
+Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch-Display zeigt: Lager, Kessel, Puffer, Heizkreise und Frischwassermodul mit Live-Werten und animierten Leitungen. Eine zusätzliche Installation ist nicht nötig; die Karte wird automatisch geladen.
+
+![Anlagenkarte: Pelletskessel mit Lager, Puffer, Heizkreis und Frischwassermodul](images/plant-card-pellets.png)
+
+- **Hinzufügen:** ein Dashboard bearbeiten, eine Karte hinzufügen und **ETA Plant** wählen. Eine Panel-Ansicht ergibt das beste Bild.
+- **Seitenleiste:** alternativ die Karte als eigenen Eintrag in der Seitenleiste zeigen, ohne Dashboard: `Konfigurieren` → **ETA in der Seitenleiste** → *Anlagenkarte*. Standardmäßig an. Admins ändern dort Name, Sprache und Symbole über das Zahnrad und die Entitäten über die Listen-Schaltfläche.
+- **Erkennung:** der Aufbau der Anlage wird aus den ausgewählten Werten erkannt. Fehlt ein Wert auf der Karte, den passenden Wert im [Entitäten-Editor](getting-started/entity-editor.md) auswählen oder die Reparatur **Empfohlene Werte auswählen** bestätigen.
+- **Werte von Hand zuordnen:** fehlt ein Wert dann noch oder ist er falsch, in den Karteneinstellungen die richtige Entität je Wert wählen (aus einer Liste oder per eingefügter Entity-ID), Anlagenteile umbenennen, ausblenden oder hinzufügen. **Alles zurücksetzen** kehrt zur automatischen Erkennung zurück.
+- **Live-Werte:** Werte der Karte werden alle 10 Sekunden gelesen (siehe [schnellere Aktualisierung](getting-started/options.md#schnellere-aktualisierung)).
+- **Aschebox:** Füllstand als Balken über dem Kessel (orange ab 80 %, rot ab 100 %, wenn ETA zum Leeren auffordert) und im Reiter Bedienung mit dem voraussichtlichen Datum.
+- **Karteneinstellungen:** Anlage (wenn mehrere eingerichtet sind), Name, Sprache und ein Symbol je Anlagenteil (z. B. das genaue Kesselmodell).
+
+## Reiter
+
+- **Anlage:** die Anlage mit Live-Werten.
+- **Bedienung:** Kessel und Heizkreise ein- oder ausschalten und Heizen, Absenken oder Zeitprogramm wählen. Dafür müssen die passenden Schalter (z. B. *Ein/Aus-Taste*) im Entitäten-Editor ausgewählt sein. Im Nur-Lese-Modus heißt der Reiter **Betrieb** und zeigt nur die Zustände.
+- **Auswertung:** Energiesignatur, Kosten, Verbrauch, Kessel und Lieferungen; siehe [Auswertung](analytics/index.md). Lässt sich unter `Konfigurieren` → **ETA in der Seitenleiste** ausblenden.
+
+## Heizzeiten
+
+Auf den Zeitbalken eines Heizkreises klicken, um seine drei Zeitfenster pro Tag zu bearbeiten, für einen Tag, Mo–Fr, Sa–So oder alle Tage. Braucht ETA-API 1.2 oder neuer und die Zeitfenster als schreibbare Werte ausgewählt; sonst sind sie nur lesbar.
+
+| Heizzeiten | Karteneinstellungen |
+| --- | --- |
+| ![Heizzeiten eines Heizkreises bearbeiten](images/plant-card-times.png) | ![Karteneinstellungen: Name, Sprache, Symbole und zugeordnete Werte](images/plant-card-settings.png) |
+
+## Problem melden
+
+Wird die Anlage nicht richtig dargestellt, am ETA-Gerät **Anlagendaten hochladen** drücken (siehe [Anlagendaten hochladen](plant-data-upload.md)) und dann in den Karteneinstellungen **GitHub-Issue öffnen** verwenden. Das öffnet das Formular mit eingetragener Instanz-UUID; einen Screenshot dazugeben. Die Anlagendaten bleiben verschlüsselt bei den Entwicklern, nichts davon landet im öffentlichen Issue.

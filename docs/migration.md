@@ -1,6 +1,6 @@
 # Moving to ETA Heating
 
-[Deutsche Version](migration.de.md)
+[Deutsche Version](https://github.com/meinETA/homeassistant-eta/blob/main/docs/migration.de.md)
 
 This guide is for installations that still use the previous repository, `Tidone/homeassistant_eta_integration`. Version 1.4.3 of that repository saves the setup automatically, so ETA Heating can restore it without a new scan.
 

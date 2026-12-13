@@ -1,0 +1,113 @@
+site_name: ETA Heating for Home Assistant
+site_url: https://meineta.github.io/homeassistant-eta/
+site_description: Documentation of the ETA Heating integration for Home Assistant
+repo_url: https://github.com/meinETA/homeassistant-eta
+repo_name: meinETA/homeassistant-eta
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+theme:
+  name: material
+  language: en
+  icon:
+    logo: material/fire
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+# the migration guide stays in the repository (linked from the integration)
+exclude_docs: |
+  migration.md
+  migration.de.md
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: de
+          name: Deutsch
+          build: true
+          site_description: Dokumentation der Integration ETA Heating für Home Assistant
+          nav_translations:
+            Overview: Überblick
+            Getting started: Erste Schritte
+            Installation: Installation
+            Entity editor: Entitäten-Editor
+            Options: Optionen
+            Plant card: Anlagenkarte
+            Analytics: Auswertung
+            Energy signature: Energiesignatur
+            Forecasts: Prognosen
+            Deliveries and costs: Lieferungen und Kosten
+            Consumption: Verbrauch
+            Boiler: Kessel
+            Wood chips and log wood: Hackgut und Stückholz
+            Energy dashboard: Energie-Dashboard
+            Automations: Automationen
+            Plant data upload: Anlagendaten hochladen
+            Troubleshooting: Fehlersuche
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Overview: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Entity editor: getting-started/entity-editor.md
+      - Options: getting-started/options.md
+  - Plant card: plant-card.md
+  - Analytics:
+      - Overview: analytics/index.md
+      - Energy signature: analytics/energy-signature.md
+      - Forecasts: analytics/forecasts.md
+      - Deliveries and costs: analytics/deliveries-costs.md
+      - Consumption: analytics/consumption.md
+      - Boiler: analytics/boiler.md
+      - Wood chips and log wood: analytics/wood.md
+  - Energy dashboard: energy-dashboard.md
+  - Automations: automations.md
+  - Plant data upload: plant-data-upload.md
+  - Troubleshooting: troubleshooting.md
+
