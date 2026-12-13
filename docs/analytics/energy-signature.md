@@ -57,4 +57,7 @@ Without a fuel counter and without a heat meter, the heat is computed from the *
 
 ## In the card
 
+![Analytics: energy signature view](../images/analytics-signature.png)
+
+
 The view **Energy signature** shows the daily values of the last year (the last 30 days highlighted), the curve, the heating limit, slope, base consumption and R², and the [store forecast](forecasts.md).

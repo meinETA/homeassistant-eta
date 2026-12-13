@@ -57,4 +57,7 @@ Ohne Brennstoffzähler und ohne Wärmemengenzähler wird die Wärme aus **Vollla
 
 ## In der Karte
 
+![Auswertung: Ansicht Energiesignatur](../images/analytics-signature.png)
+
+
 Die Ansicht **Energiesignatur** zeigt die Tageswerte des letzten Jahres (die letzten 30 Tage hervorgehoben), die Kurve, Heizgrenze, Steigung, Grundverbrauch und R² sowie die [Lagerprognose](forecasts.md).

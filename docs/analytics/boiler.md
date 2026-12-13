@@ -2,6 +2,8 @@
 
 The view **Boiler** shows how the boiler operates, per month for the last twelve months with last year as a dashed line, and the current figures as tiles.
 
+![Analytics: boiler view](../images/analytics-boiler.png)
+
 ## Utilisation
 
 Full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.

@@ -14,9 +14,11 @@ Home Assistant integration for **ETA heating systems** (pellet, wood chip, log w
 - **[Plant data upload](plant-data-upload.md)**: send the data of your unit encrypted to the maintainers, so support for more ETA systems can be added.
 - **Stable entity identities**: entity IDs stay the same across firmware updates, terminal language changes and IP changes.
 
-| Wood chip boiler | Control tab |
+| Control tab | Energy signature |
 | --- | --- |
-| ![Plant card: wood chip boiler](images/plant-card-chips.png) | ![Plant card: control tab](images/plant-card-control.png) |
+| ![Control tab](images/plant-card-control.png) | ![Energy signature](images/analytics-signature.png) |
+| **Consumption** | **Boiler** |
+| ![Consumption](images/analytics-consumption.png) | ![Boiler](images/analytics-boiler.png) |
 
 ## Start here
 

@@ -2,6 +2,8 @@
 
 Die Ansicht **Verbrauch** schaltet zwischen **Monate** und **Tage** um.
 
+![Auswertung: Verbrauch je Monat](../images/analytics-consumption.png)
+
 ## Monate
 
 Zwölf Monate Verbrauch (kg, bzw. kWh bei Wärme), mit dem Vorjahr als Linie und dem **Sollwert laut Energiesignatur** als Markierung. Die Pfeile blättern um zwölf Monate zurück (so weit die Historie reicht).

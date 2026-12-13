@@ -2,6 +2,8 @@
 
 Die Ansicht **Kessel** zeigt, wie der Kessel arbeitet: je Monat über die letzten zwölf Monate, mit dem Vorjahr gestrichelt, und die aktuellen Werte als Kacheln.
 
+![Auswertung: Ansicht Kessel](../images/analytics-boiler.png)
+
 ## Auslastung
 
 Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.

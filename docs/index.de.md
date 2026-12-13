@@ -14,9 +14,11 @@ Home-Assistant-Integration für **ETA-Heizungen** (Pellets, Hackgut, Stückholz 
 - **[Anlagendaten hochladen](plant-data-upload.md)**: die Daten deines Geräts verschlüsselt an die Entwickler senden, damit weitere ETA-Anlagen unterstützt werden können.
 - **Stabile Entity-IDs**: Sie bleiben gleich bei Firmware-Updates, Sprachwechsel am Terminal und IP-Änderungen.
 
-| Hackgutkessel | Bedienung |
+| Bedienung | Energiesignatur |
 | --- | --- |
-| ![Anlagenkarte: Hackgutkessel](images/plant-card-chips.png) | ![Anlagenkarte: Reiter Bedienung](images/plant-card-control.png) |
+| ![Bedienung](images/plant-card-control.png) | ![Energiesignatur](images/analytics-signature.png) |
+| **Verbrauch** | **Kessel** |
+| ![Verbrauch](images/analytics-consumption.png) | ![Kessel](images/analytics-boiler.png) |
 
 ## Der Einstieg
 

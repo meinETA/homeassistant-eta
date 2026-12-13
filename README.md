@@ -15,6 +15,9 @@
 
 Home Assistant integration for **ETA heating systems** (pellet, wood, and combined boilers). It reads sensors, states and counters from your ETA unit, and lets you switch and set writable parameters — all discovered automatically over the local [ETA REST API](https://www.meineta.at/javax.faces.resource/downloads/ETA-RESTful-v1.2.pdf.xhtml?ln=default&v=0), no cloud required.
 
+[![Documentation](https://img.shields.io/badge/Documentation-English-FFC400?style=for-the-badge&logo=materialformkdocs&logoColor=black)](https://meineta.github.io/homeassistant-eta/)
+[![Dokumentation](https://img.shields.io/badge/Dokumentation-Deutsch-FFC400?style=for-the-badge&logo=materialformkdocs&logoColor=black)](https://meineta.github.io/homeassistant-eta/de/)
+
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=meinETA&repository=homeassistant-eta&category=integration)
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eta_webservices)
 
@@ -24,9 +27,11 @@ Your ETA plant on a dashboard, like on the touch display: detected automatically
 
 ![Plant card: pellet boiler with storage, buffer, heating circuit and fresh water module](images/plant-card-pellets.png)
 
-| Wood chip boiler | Control tab |
+| Control tab | Energy signature |
 | --- | --- |
-| ![Plant card: wood chip boiler with buffer and external demand](images/plant-card-chips.png) | ![Plant card: control tab with boiler, heating circuits and heating times](images/plant-card-control.png) |
+| ![Plant card: control tab with boiler, heating circuits and heating times](images/plant-card-control.png) | ![Analytics: energy signature with heating limit, slope and store forecast](images/analytics-signature.png) |
+| **Consumption** | **Boiler** |
+| ![Analytics: consumption per month with last year and the energy signature](images/analytics-consumption.png) | ![Analytics: boiler utilisation, flue gas, ignitions and service counters](images/analytics-boiler.png) |
 
 ## Features
 
@@ -37,7 +42,7 @@ Your ETA plant on a dashboard, like on the touch display: detected automatically
 - **Energy dashboard** ready, **error events** for automations
 - **Plant data upload** to help support more ETA systems
 
-Everything in detail: **[documentation](https://meineta.github.io/homeassistant-eta/)** (English, [Deutsch](https://meineta.github.io/homeassistant-eta/de/)).
+### ➜ [Read the documentation](https://meineta.github.io/homeassistant-eta/) · [Dokumentation auf Deutsch](https://meineta.github.io/homeassistant-eta/de/)
 
 ## Installation
 

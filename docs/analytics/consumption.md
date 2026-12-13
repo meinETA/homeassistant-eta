@@ -2,6 +2,8 @@
 
 The view **Consumption** switches between **Months** and **Days**.
 
+![Analytics: consumption per month](../images/analytics-consumption.png)
+
 ## Months
 
 Twelve months of consumption (kg, or kWh for heat), with last year as a line and the **value expected by the energy signature** as a mark. The arrows page back by twelve months (as far as the history goes).
