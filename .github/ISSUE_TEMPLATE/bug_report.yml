@@ -11,32 +11,17 @@ body:
     id: integration_version
     attributes:
       label: Integration version
-      description: "Example: 1.3.0"
-      placeholder: "1.3.0"
+      description: "Example: 2.3.0"
+      placeholder: "2.3.0"
     validations:
       required: true
   - type: input
-    id: home_assistant_version
+    id: instance_uuid
     attributes:
-      label: Home Assistant version
-      description: "Example: 2026.2.5"
-      placeholder: "2026.2.5"
-    validations:
-      required: false
-  - type: input
-    id: eta_api_version
-    attributes:
-      label: ETA API version
-      description: "Example: 1.2 or 1.1 legacy mode"
-      placeholder: "1.2"
-    validations:
-      required: true
-  - type: input
-    id: eta_model
-    attributes:
-      label: ETA unit / model
-      description: Optional, but useful when comparing behavior across devices
-      placeholder: ETA ePE-K 20 / ETA Touch
+      label: Instance UUID
+      description: |
+        Press **Upload Plant Data** on the general ETA device first, then copy the **Instance UUID** shown on the same device (or in the integration options under *Plant data upload status*). This allows the plant to be reproduced.
+      placeholder: 0f8fad5b-d9cb-469f-a165-70867728950e
     validations:
       required: false
   - type: textarea
@@ -60,24 +45,11 @@ body:
     validations:
       required: false
   - type: textarea
-    id: expected_behavior
-    attributes:
-      label: Expected behavior
-      placeholder: The options flow should save successfully and reload the integration.
-    validations:
-      required: false
-  - type: textarea
     id: relevant_logs
     attributes:
       label: Relevant log output
-      description: Paste only the relevant lines. Remove passwords, tokens, and private hostnames if needed.
+      description: |
+        If available: enable debug logging first (Settings → Devices & services → ETA → *Enable debug logging*), reproduce the problem, then paste the lines containing `eta_webservices`. Remove passwords, tokens, and private hostnames if needed.
       render: shell
     validations:
       required: false
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Checks
-      options:
-        - label: I have searched the existing issues
-          required: true
