@@ -277,3 +277,55 @@ def test_wood_chip_ash_box_forecast_without_pellet_counter() -> None:
     ids = [_uid("/264/10561/0/0/12013"), _uid("/264/10561/0/0/12120")]
     keys = {spec.key for spec in _specs_for(find_sources(ids, STABLE))}
     assert {"ash_fill", "ash_days", "ash_date"} <= keys
+
+
+def test_ignitions_counter_gives_ignition_sensors() -> None:
+    """The ignition counter adds its sensors; per ignition also needs full-load hours."""
+    from custom_components.eta_webservices.analytics.entity import _specs_for
+
+    ign = _uid("/264/10891/0/0/12018")
+    fullload = _uid("/264/10891/0/0/12153")
+    sources = find_sources([ign, fullload], STABLE)
+    assert sources == {"ignitions": ign, "fullload": fullload}
+    keys = {spec.key for spec in _specs_for(sources)}
+    assert {
+        "ignitions_today",
+        "ignitions_yesterday",
+        "ignitions_avg",
+        "fullload_per_ignition",
+    } <= keys
+    only = {spec.key for spec in _specs_for(find_sources([ign], STABLE))}
+    assert "ignitions_avg" in only
+    assert "fullload_per_ignition" not in only
+
+
+async def test_ignition_values_today_average_and_per_ignition(hass) -> None:
+    """Ignitions today from the counter, per day, full-load hours per ignition."""
+    from custom_components.eta_webservices.analytics.coordinator import (
+        EtaAnalyticsCoordinator,
+    )
+
+    today = date(2026, 12, 13)
+    days = [today - timedelta(days=k) for k in range(16, 0, -1)]
+
+    class FakeHistory:
+        def unit(self, unique_id):
+            return "h"
+
+        async def daily(self, unique_id, count, kind):
+            # counter at the end of each day: 5 ignitions / 10 full-load hours a day
+            step = 5 if unique_id == "ign" else 10
+            return {d: 100.0 + step * i for i, d in enumerate(days)}
+
+        async def midnight_values(self, unique_id, avg_days):
+            return 175.0, 170.0, None
+
+    coordinator = EtaAnalyticsCoordinator(
+        hass, {}, {"ignitions": "ign", "fullload": "fl"}
+    )
+    coordinator.history = FakeHistory()
+    out = await coordinator._ignition_values(today, {"ignitions": 178.0})
+    assert out["ignitions_today"] == 3.0
+    assert out["ignitions_yesterday"] == 5.0
+    assert out["ignitions_avg"] == 5.0
+    assert out["fullload_per_ignition"] == 2.0

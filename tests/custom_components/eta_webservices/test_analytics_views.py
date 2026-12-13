@@ -87,3 +87,24 @@ def test_status_missing_and_ready() -> None:
     missing = {"missing": [{"role": "outside", "name": "x"}], "no_source": False}
     assert views.status(missing, {}, False, date(2026, 12, 12))["state"] == "missing"
     assert views.status(missing, {}, True, date(2026, 12, 12))["state"] == "ready"
+
+
+def test_days_rows_with_expected_value_and_ignitions() -> None:
+    """Every full day: [day, use, expected from the signature, temperature, ignitions]."""
+    today = date(2026, 12, 13)
+    used = {today - timedelta(days=k): 10.0 + k for k in range(3)}
+    temps = dict.fromkeys(used, 5.0)  # 2 + 10 = 12 by the signature
+    ignitions = {today - timedelta(days=1): 4.0, today - timedelta(days=5): 3.0}
+    rows = views.days(used, SIG, temps, ignitions, today)
+    assert rows == [
+        ["2026-12-08", None, None, None, 3.0],
+        ["2026-12-11", 12.0, 12.0, 5.0, None],
+        ["2026-12-12", 11.0, 12.0, 5.0, 4.0],
+    ]  # today is not complete yet
+
+
+def test_days_without_signature_or_temperature() -> None:
+    """Without a signature there is no expected value."""
+    today = date(2026, 12, 13)
+    rows = views.days({today - timedelta(days=2): 5.0}, None, {}, {}, today)
+    assert rows == [["2026-12-11", 5.0, None, None, None]]

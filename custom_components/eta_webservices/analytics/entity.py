@@ -78,6 +78,15 @@ SPECS = (
     Spec("wood_season", (), "rm", None, SensorStateClass.TOTAL_INCREASING, 1, only_wood=True),
     Spec("signature_deviation", ("outside",), PERCENTAGE, None, SensorStateClass.MEASUREMENT, 0, any_of=CONSUMPTION_ROLES),
     Spec("signature_r2", ("outside",), None, None, SensorStateClass.MEASUREMENT, 2, any_of=CONSUMPTION_ROLES),
+    # burner ignitions: few per day with long burns are efficient
+    Spec("ignitions_today", ("ignitions",), None, None, SensorStateClass.TOTAL_INCREASING, 0),
+    Spec("ignitions_yesterday", ("ignitions",), None, None, SensorStateClass.MEASUREMENT, 0),
+    Spec("ignitions_avg", ("ignitions",), None, None, SensorStateClass.MEASUREMENT, 1),
+    Spec("fullload_per_ignition", ("ignitions", "fullload"), "h", SensorDeviceClass.DURATION, SensorStateClass.MEASUREMENT, 2),
+    # boiler insights over the last 30 days; combustion only while firing
+    Spec("boiler_load", ("fullload",), PERCENTAGE, None, SensorStateClass.MEASUREMENT, 1),
+    Spec("flue_operating", ("fullload", "flue_gas"), UnitOfTemperature.CELSIUS, SensorDeviceClass.TEMPERATURE, SensorStateClass.MEASUREMENT, 0),
+    Spec("o2_operating", ("fullload", "oxygen"), PERCENTAGE, None, SensorStateClass.MEASUREMENT, 1),
 )  # fmt: skip
 
 

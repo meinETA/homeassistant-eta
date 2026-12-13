@@ -236,3 +236,40 @@ def status(
         if collect.get("season"):
             out["ready"] = (today + timedelta(days=need)).isoformat()
     return out
+
+
+def days(
+    used: dict[date, float],
+    signature: Signature | None,
+    temps: dict[date, float],
+    ignitions: dict[date, float],
+    today: date,
+) -> list[list[Any]]:
+    """Every full day with a value: [day, use, expected, temperature, ignitions].
+
+    Compact rows for the daily bars of the consumption view (two years).
+    """
+    rows: list[list[Any]] = []
+    for day in sorted(set(used) | set(ignitions)):
+        if day >= today:
+            continue
+        temp = temps.get(day)
+        expected = (
+            signature.predict(temp)
+            if signature is not None and temp is not None
+            else None
+        )
+        rows.append(
+            [
+                day.isoformat(),
+                _round(used.get(day)),
+                _round(expected),
+                round(temp, 1) if temp is not None else None,
+                ignitions.get(day),
+            ]
+        )
+    return rows
+
+
+def _round(value: float | None) -> float | None:
+    return round(value, 1) if value is not None else None

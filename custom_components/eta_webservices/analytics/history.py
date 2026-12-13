@@ -107,17 +107,17 @@ class History:
         return {_local(row["start"]).date(): row[kind] for row in rows}
 
     async def hourly(
-        self, unique_id: str | None, days: int
+        self, unique_id: str | None, days: int, kind: str = "max"
     ) -> list[tuple[datetime, float]]:
-        """Hourly maximum of the last days until now, oldest first."""
+        """Hourly maximum (or mean) of the last days until now, oldest first."""
         entity_id = self.entity_id(unique_id)
         if not entity_id:
             return []
         midnight = dt_util.start_of_local_day()
         rows = await self.stats(
-            entity_id, midnight - timedelta(days=days), dt_util.utcnow()
+            entity_id, midnight - timedelta(days=days), dt_util.utcnow(), "hour", kind
         )
-        return [(_local(row["start"]), row["max"]) for row in rows]
+        return [(_local(row["start"]), row[kind]) for row in rows]
 
     async def midnight_values(
         self, unique_id: str | None, avg_days: int

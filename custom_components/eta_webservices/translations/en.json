@@ -231,6 +231,27 @@
             },
             "analytics_wood_season": {
                 "name": "Wood consumption this heating season"
+            },
+            "analytics_ignitions_today": {
+                "name": "Ignitions today"
+            },
+            "analytics_ignitions_yesterday": {
+                "name": "Ignitions yesterday"
+            },
+            "analytics_ignitions_avg": {
+                "name": "Ignitions per day (14-day average)"
+            },
+            "analytics_fullload_per_ignition": {
+                "name": "Full-load hours per ignition (14-day average)"
+            },
+            "analytics_boiler_load": {
+                "name": "Boiler utilisation (30-day average)"
+            },
+            "analytics_flue_operating": {
+                "name": "Flue gas temperature while firing (30-day average)"
+            },
+            "analytics_o2_operating": {
+                "name": "Residual oxygen while firing (30-day average)"
             }
         },
         "select": {

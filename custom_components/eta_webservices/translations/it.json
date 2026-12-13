@@ -231,6 +231,27 @@
             },
             "analytics_wood_season": {
                 "name": "Consumo di legna questa stagione"
+            },
+            "analytics_ignitions_today": {
+                "name": "Accensioni oggi"
+            },
+            "analytics_ignitions_yesterday": {
+                "name": "Accensioni ieri"
+            },
+            "analytics_ignitions_avg": {
+                "name": "Accensioni al giorno (media 14 giorni)"
+            },
+            "analytics_fullload_per_ignition": {
+                "name": "Ore a pieno carico per accensione (media 14 giorni)"
+            },
+            "analytics_boiler_load": {
+                "name": "Utilizzo della caldaia (media 30 giorni)"
+            },
+            "analytics_flue_operating": {
+                "name": "Temperatura fumi in funzionamento (media 30 giorni)"
+            },
+            "analytics_o2_operating": {
+                "name": "Ossigeno residuo in funzionamento (media 30 giorni)"
             }
         },
         "select": {

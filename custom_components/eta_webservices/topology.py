@@ -255,6 +255,11 @@ SLOW_ROLES = frozenset(
         "energy_total",
         "power_max",
         "fullload",
+        "ignitions",
+        "maint_hours",
+        "clean_hours",
+        "maint_used",
+        "el_energy",
     }
 )
 _BUFFER_POSITIONS = ("top", "middle", "bottom")

@@ -37,10 +37,20 @@ SOURCES = {
         "energy_total",
         "power_max",
         "fullload",
+        "ignitions",
+        "maint_hours",
+        "clean_hours",
+        "maint_used",
+        "flue_gas",
+        "oxygen",
+        "el_energy",
     ),
     "silo": ("stock", "stock_warn", "stock_max"),
     "system": ("outside",),
 }
+
+# boiler insights: hourly statistics of a bit more than a year (comparison)
+BOILER_DAYS = 400
 
 # log wood: heat content per stacked cubic metre (air-dry, ~20 % water) and the
 # share of it the boiler turns into heat; the full-load hours count that heat

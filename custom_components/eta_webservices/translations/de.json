@@ -231,6 +231,27 @@
             },
             "analytics_wood_season": {
                 "name": "Holzverbrauch diese Heizsaison"
+            },
+            "analytics_ignitions_today": {
+                "name": "Zündungen heute"
+            },
+            "analytics_ignitions_yesterday": {
+                "name": "Zündungen gestern"
+            },
+            "analytics_ignitions_avg": {
+                "name": "Zündungen pro Tag (Ø 14 Tage)"
+            },
+            "analytics_fullload_per_ignition": {
+                "name": "Volllaststunden je Zündung (Ø 14 Tage)"
+            },
+            "analytics_boiler_load": {
+                "name": "Kesselauslastung (Ø 30 Tage)"
+            },
+            "analytics_flue_operating": {
+                "name": "Abgastemperatur im Betrieb (Ø 30 Tage)"
+            },
+            "analytics_o2_operating": {
+                "name": "Restsauerstoff im Betrieb (Ø 30 Tage)"
             }
         },
         "select": {
