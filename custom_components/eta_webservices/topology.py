@@ -260,6 +260,20 @@ SLOW_ROLES = frozenset(
         "clean_hours",
         "maint_used",
         "el_energy",
+        # values that change only a few times an hour or a day
+        "stock",
+        "hopper",
+        "ash_used",
+        "pressure",
+        "outside",
+        "room",
+        "energy",
+        "today",
+        "yesterday",
+        # on/off keys and the heating curve shift: written by the card (the
+        # new state is shown at once) or changed at the terminal
+        "switch",
+        "shift",
     }
 )
 _BUFFER_POSITIONS = ("top", "middle", "bottom")

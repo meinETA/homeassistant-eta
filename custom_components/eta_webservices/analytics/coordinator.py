@@ -156,6 +156,7 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._signature,
             self._temps,
             self.costs.daily if self.costs else {},
+            25,  # two years: the card pages back by twelve months
         )
         out = views.cost_values(self.costs, active, today) | compute(
             values, at_mid, at_prev, avg, today, daily,

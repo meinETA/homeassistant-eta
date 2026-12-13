@@ -82,8 +82,8 @@ const LABELS = {
     h_lowfit: "Das Bestimmtheitsmaß R² gibt an, welcher Anteil der Streuung der Tagesverbräuche durch die Kennlinie erklärt wird. Unter 50 % wird die Energiesignatur nicht für die Prognose verwendet.<br><br>Typische Ursachen: solare Heizungsunterstützung, ein zweiter Wärmeerzeuger (Kaminofen, Wärmepumpe), stark schwankender Warmwasserbedarf, ein ungünstig platzierter Außenfühler (Sonneneinstrahlung, Wärmeabgabe der Hauswand) oder bauliche bzw. regelungstechnische Änderungen innerhalb der letzten 12 Monate.<br><br>Die Kennlinie wird täglich neu berechnet und wieder verwendet, sobald R² 50 % erreicht.",
     d_ign: "Zündungen",
     d_avg: "Zündungen pro Tag",
-    d_help: "Balken: Verbrauch je Tag des gewählten Monats. Mit den Pfeilen lässt sich monatsweise durch die Historie blättern. Im Sommer heizt der Kessel oft nur alle zwei bis drei Tage (Warmwasserladung über den Puffer); Tage ohne Brennerbetrieb sind als grauer Strich bei 0 dargestellt. Die durchgezogene Linie ist der gleitende Mittelwert der letzten 7 Tage; er glättet den Wechsel zwischen Tagen mit und ohne Brennerbetrieb und ist direkt mit dem Sollwert vergleichbar. Brennertage: Tage mit Verbrauch im gewählten Monat. Die orange Linie ist der Sollwert laut Energiesignatur, ebenfalls als gleitendes 7-Tage-Mittel: Liegt Gelb über Orange, wurde mehr verbraucht, als die Außentemperatur erklärt.",
-    d_help_ign: "Linie: Anzahl der Brennerzündungen pro Tag (rechte Achse). Jede Zündung bringt Anfahrverluste und erhöhte Emissionen in der Startphase. Wenige Zündungen mit langen Brennphasen sprechen für eine passend eingestellte Leistung und ausreichend Puffervolumen; viele kurze Brennphasen (Takten) deuten auf zu hohe Leistung, zu kleine Schaltdifferenzen oder zu wenig Pufferkapazität.<br><br>Volllaststunden je Zündung: Volllaststunden geteilt durch die Zündungen, also die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.",
+    d_help: "<b>Balken:</b> Verbrauch je Tag des gewählten Monats; mit den Pfeilen lässt sich monatsweise durch die Historie blättern.<ul><li><b>Gelbe Linie:</b> gleitender Mittelwert der letzten 7 Tage. Er glättet den Wechsel zwischen Tagen mit und ohne Brennerbetrieb.</li><li><b>Orange Linie:</b> Sollwert laut Energiesignatur, ebenfalls als 7-Tage-Mittel.</li><li><b>Gelb über Orange:</b> mehr verbraucht, als die Außentemperatur erklärt.</li><li><b>Grauer Strich bei 0:</b> Tag ohne Brennerbetrieb. Im Sommer heizt der Kessel oft nur alle zwei bis drei Tage (Warmwasserladung über den Puffer).</li><li><b>Brennertage:</b> Tage mit Verbrauch im gewählten Monat.</li></ul>",
+    d_help_ign: "<b>Zündungen</b> (im Tooltip und als Kachel): Jede Zündung bringt Anfahrverluste und erhöhte Emissionen in der Startphase.<ul><li><b>Wenige Zündungen, lange Brennphasen:</b> passend eingestellte Leistung und ausreichend Puffervolumen.</li><li><b>Viele kurze Brennphasen (Takten):</b> Hinweis auf zu hohe Leistung, zu kleine Schaltdifferenzen oder zu wenig Pufferkapazität.</li></ul>",
     u_months: "Monate",
     u_days: "Tage",
     u_sum: "Verbrauch im Monat",
@@ -114,7 +114,7 @@ const LABELS = {
     k_since: "seit",
     k_fullload_since: "Volllaststunden",
     k_fullload_h: "Volllaststunden",
-    k_help: "<b>Auslastung:</b> Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.<br><br><b>Abgastemperatur und Restsauerstoff:</b> Mittelwerte nur über Stunden mit Brennerbetrieb, gewichtet mit dem Volllastanteil der Stunde; Stillstand zählt nicht. Liegt die Abgastemperatur bei vergleichbarer Auslastung höher als im Vorjahr, gibt der Wärmetauscher durch Belag weniger Wärme ab; eine Reinigung senkt Abgastemperatur und Abgasverlust. Der Restsauerstoff zeigt den Luftüberschuss der Verbrennung, die Lambdasonde regelt ihn lastabhängig.<br><br><b>Wartung und Reinigung:</b> Volllaststunden seit dem letzten Zurücksetzen der Zähler am Kessel; ein Datum erscheint, wenn das Zurücksetzen in der Historie liegt.<br><br><b>Hilfsstrom:</b> elektrische Energie des Kessels für Gebläse, Austragung, Zündung und Regelung.<br><br><b>Volllaststunden gesamt:</b> Betriebszeit des Kessels seit Inbetriebnahme, umgerechnet auf Nennleistung; in Tagen à 24 Stunden.",
+    k_help: "<b>Auslastung:</b> Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.<br><br><b>Abgastemperatur und Restsauerstoff:</b> Mittelwerte nur über Stunden mit Brennerbetrieb, gewichtet mit dem Volllastanteil der Stunde; Stillstand zählt nicht. Liegt die Abgastemperatur bei vergleichbarer Auslastung höher als im Vorjahr, gibt der Wärmetauscher durch Belag weniger Wärme ab; eine Reinigung senkt Abgastemperatur und Abgasverlust. Der Restsauerstoff zeigt den Luftüberschuss der Verbrennung, die Lambdasonde regelt ihn lastabhängig.<br><br><b>Wartung und Reinigung:</b> Volllaststunden seit dem letzten Zurücksetzen der Zähler am Kessel; ein Datum erscheint, wenn das Zurücksetzen in der Historie liegt.<br><br><b>Hilfsstrom:</b> elektrische Energie des Kessels für Gebläse, Austragung, Zündung und Regelung.<br><br><b>Volllaststunden gesamt:</b> Zählerstand des Kessels seit Inbetriebnahme. Eine Volllaststunde entspricht einer Stunde Betrieb mit Nennleistung; zwei Stunden mit halber Leistung zählen ebenfalls als eine Volllaststunde. Die Anzeige in Tagen ist die Summe geteilt durch 24.<br><br><b>Volllaststunden je Zündung:</b> Volllaststunden geteilt durch die Zündungen, also die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.",
     u_avg7: "Ø 7 Tage (gleitend)",
     u_fire_days: "Brennertage",
     u_fire_txt: "Ø {v} je Brennertag",
@@ -201,8 +201,8 @@ const LABELS = {
     h_lowfit: "The coefficient of determination R² states which share of the variance of daily consumption is explained by the curve. Below 50 % the energy signature is not used for the forecast.<br><br>Typical causes: solar heating support, a second heat source (wood stove, heat pump), strongly varying hot water demand, a poorly placed outside sensor (sunlight, heat from the house wall) or structural or control changes within the last 12 months.<br><br>The curve is computed daily and used again as soon as R² reaches 50 %.",
     d_ign: "ignitions",
     d_avg: "Ignitions per day",
-    d_help: "Bars: consumption per day of the selected month. The arrows step through the history month by month. In summer the boiler often runs only every two to three days (hot water charged via the buffer); days without burner operation are shown as a grey line at 0. The solid line is the moving average of the last 7 days; it smooths the alternation between days with and without burner operation and is directly comparable with the expected value. Burner days: days with consumption in the selected month. The orange line is the expected value from the energy signature, also as a moving 7-day average: yellow above orange means more was used than the outside temperature explains.",
-    d_help_ign: "Line: number of burner ignitions per day (right axis). Every ignition causes start-up losses and higher emissions during the start phase. Few ignitions with long burn phases indicate a suitable power setting and sufficient buffer volume; many short burn phases (cycling) indicate too high power, too small switching differentials or too little buffer capacity.<br><br>Full-load hours per ignition: full-load hours divided by the ignitions, i.e. the mean operating time per burn phase converted to nominal power.",
+    d_help: "<b>Bars:</b> consumption per day of the selected month; the arrows step through the history month by month.<ul><li><b>Yellow line:</b> moving average of the last 7 days. It smooths the alternation between days with and without burner operation.</li><li><b>Orange line:</b> expected value from the energy signature, also as a 7-day average.</li><li><b>Yellow above orange:</b> more used than the outside temperature explains.</li><li><b>Grey line at 0:</b> day without burner operation. In summer the boiler often runs only every two to three days (hot water charged via the buffer).</li><li><b>Burner days:</b> days with consumption in the selected month.</li></ul>",
+    d_help_ign: "<b>Ignitions</b> (in the tooltip and as a tile): every ignition causes start-up losses and higher emissions during the start phase.<ul><li><b>Few ignitions, long burn phases:</b> suitable power setting and sufficient buffer volume.</li><li><b>Many short burn phases (cycling):</b> indicates too high power, too small switching differentials or too little buffer capacity.</li></ul>",
     u_months: "Months",
     u_days: "Days",
     u_sum: "Consumption in the month",
@@ -214,7 +214,7 @@ const LABELS = {
     k_flue: "Flue gas",
     k_o2: "Residual oxygen",
     k_ignitions: "Ignitions",
-    k_electric: "Power",
+    k_electric: "Electricity",
     kt_load: "Utilisation per month (%)",
     kt_flue: "Flue gas temperature while firing per month (°C)",
     kt_o2: "Residual oxygen while firing per month (%)",
@@ -233,10 +233,10 @@ const LABELS = {
     k_since: "since",
     k_fullload_since: "full-load hours",
     k_fullload_h: "full-load hours",
-    k_help: "<b>Utilisation:</b> full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.<br><br><b>Flue gas temperature and residual oxygen:</b> means over hours with burner operation only, weighted by the full-load share of the hour; stand-by does not count. If the flue gas temperature is higher than last year at comparable utilisation, deposits reduce the heat transfer of the heat exchanger; cleaning lowers flue gas temperature and flue gas loss. Residual oxygen shows the excess air of the combustion, controlled by the lambda probe depending on the load.<br><br><b>Service and cleaning:</b> full-load hours since the counters were last reset at the boiler; a date appears when the reset lies within the history.<br><br><b>Auxiliary power:</b> electrical energy of the boiler for fans, feed system, ignition and control.<br><br><b>Full-load hours in total:</b> operating time of the boiler since commissioning, converted to nominal power; in days of 24 hours.",
+    k_help: "<b>Utilisation:</b> full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.<br><br><b>Flue gas temperature and residual oxygen:</b> means over hours with burner operation only, weighted by the full-load share of the hour; stand-by does not count. If the flue gas temperature is higher than last year at comparable utilisation, deposits reduce the heat transfer of the heat exchanger; cleaning lowers flue gas temperature and flue gas loss. Residual oxygen shows the excess air of the combustion, controlled by the lambda probe depending on the load.<br><br><b>Service and cleaning:</b> full-load hours since the counters were last reset at the boiler; a date appears when the reset lies within the history.<br><br><b>Auxiliary power:</b> electrical energy of the boiler for fans, feed system, ignition and control.<br><br><b>Full-load hours in total:</b> counter of the boiler since commissioning. One full-load hour equals one hour of operation at nominal power; two hours at half power also count as one full-load hour. The value in days is the total divided by 24.<br><br><b>Full-load hours per ignition:</b> full-load hours divided by the ignitions, i.e. the mean operating time per burn phase converted to nominal power.",
     u_avg7: "7-day average (moving)",
     u_fire_days: "Burner days",
-    u_fire_txt: "Ø {v} per burner day",
+    u_fire_txt: "avg. {v} per burner day",
     k_total: "Full-load hours in total",
     k_days: "days",
     u_ref7: "expected by energy signature, 7-day average",
@@ -320,8 +320,8 @@ const LABELS = {
     h_lowfit: "Il coefficiente di determinazione R² indica quale quota della varianza dei consumi giornalieri è spiegata dalla curva. Sotto il 50 % la firma energetica non viene usata per la previsione.<br><br>Cause tipiche: integrazione solare al riscaldamento, un secondo generatore di calore (stufa, pompa di calore), fabbisogno di acqua calda molto variabile, un sensore esterno mal posizionato (irraggiamento solare, calore della parete) o modifiche edilizie o di regolazione negli ultimi 12 mesi.<br><br>La curva viene ricalcolata ogni giorno e riutilizzata appena R² raggiunge il 50 %.",
     d_ign: "accensioni",
     d_avg: "Accensioni al giorno",
-    d_help: "Barre: consumo per giorno del mese selezionato. Con le frecce si scorre la cronologia mese per mese. In estate la caldaia spesso funziona solo ogni due o tre giorni (carica dell'acqua calda tramite il puffer); i giorni senza funzionamento del bruciatore sono indicati con una linea grigia a 0. La linea continua è la media mobile degli ultimi 7 giorni; attenua l'alternanza tra giorni con e senza funzionamento del bruciatore ed è direttamente confrontabile con il valore atteso. Giorni di funzionamento: giorni con consumo nel mese selezionato. La linea arancione è il valore atteso dalla firma energetica, anch'essa come media mobile di 7 giorni: giallo sopra arancione significa un consumo superiore a quanto spiega la temperatura esterna.",
-    d_help_ign: "Linea: numero di accensioni del bruciatore al giorno (asse destro). Ogni accensione comporta perdite di avviamento ed emissioni più elevate nella fase di avvio. Poche accensioni con lunghe fasi di combustione indicano una potenza ben impostata e un volume di accumulo sufficiente; molte fasi brevi (funzionamento intermittente) indicano potenza troppo alta, differenziali di commutazione troppo piccoli o capacità di accumulo insufficiente.<br><br>Ore a pieno carico per accensione: ore a pieno carico divise per le accensioni, cioè la durata media di funzionamento per fase di combustione riportata alla potenza nominale.",
+    d_help: "<b>Barre:</b> consumo per giorno del mese selezionato; con le frecce si scorre la cronologia mese per mese.<ul><li><b>Linea gialla:</b> media mobile degli ultimi 7 giorni. Attenua l'alternanza tra giorni con e senza funzionamento del bruciatore.</li><li><b>Linea arancione:</b> valore atteso dalla firma energetica, anch'esso come media di 7 giorni.</li><li><b>Giallo sopra arancione:</b> consumo superiore a quanto spiega la temperatura esterna.</li><li><b>Linea grigia a 0:</b> giorno senza funzionamento del bruciatore. In estate la caldaia spesso funziona solo ogni due o tre giorni (carica dell'acqua calda tramite il puffer).</li><li><b>Giorni di funzionamento:</b> giorni con consumo nel mese selezionato.</li></ul>",
+    d_help_ign: "<b>Accensioni</b> (nel tooltip e come riquadro): ogni accensione comporta perdite di avviamento ed emissioni più elevate nella fase di avvio.<ul><li><b>Poche accensioni, lunghe fasi di combustione:</b> potenza ben impostata e volume di accumulo sufficiente.</li><li><b>Molte fasi brevi (funzionamento intermittente):</b> indica potenza troppo alta, differenziali di commutazione troppo piccoli o capacità di accumulo insufficiente.</li></ul>",
     u_months: "Mesi",
     u_days: "Giorni",
     u_sum: "Consumo nel mese",
@@ -333,7 +333,7 @@ const LABELS = {
     k_flue: "Fumi",
     k_o2: "Ossigeno residuo",
     k_ignitions: "Accensioni",
-    k_electric: "Corrente",
+    k_electric: "Elettricità",
     kt_load: "Utilizzo per mese (%)",
     kt_flue: "Temperatura fumi in funzionamento per mese (°C)",
     kt_o2: "Ossigeno residuo in funzionamento per mese (%)",
@@ -352,10 +352,10 @@ const LABELS = {
     k_since: "dal",
     k_fullload_since: "ore a pieno carico",
     k_fullload_h: "ore a pieno carico",
-    k_help: "<b>Utilizzo:</b> ore a pieno carico per ora del periodo, cioè la potenza media rispetto alla potenza nominale. Se resta bassa anche in inverno, la caldaia è dimensionata in abbondanza rispetto al fabbisogno; lunghe fasi di combustione con un volume di accumulo sufficiente compensano.<br><br><b>Temperatura fumi e ossigeno residuo:</b> medie solo sulle ore con bruciatore in funzione, ponderate con la quota di pieno carico dell'ora; il fermo non conta. Se la temperatura fumi è più alta dell'anno precedente a parità di utilizzo, i depositi riducono lo scambio termico; la pulizia abbassa temperatura e perdita dei fumi. L'ossigeno residuo indica l'eccesso d'aria della combustione, regolato dalla sonda lambda in base al carico.<br><br><b>Manutenzione e pulizia:</b> ore a pieno carico dall'ultimo azzeramento dei contatori in caldaia; la data compare se l'azzeramento rientra nella cronologia.<br><br><b>Energia ausiliaria:</b> energia elettrica della caldaia per ventilatori, alimentazione, accensione e regolazione.<br><br><b>Ore a pieno carico totali:</b> tempo di funzionamento della caldaia dalla messa in servizio, riportato alla potenza nominale; in giorni di 24 ore.",
+    k_help: "<b>Utilizzo:</b> ore a pieno carico per ora del periodo, cioè la potenza media rispetto alla potenza nominale. Se resta bassa anche in inverno, la caldaia è dimensionata in abbondanza rispetto al fabbisogno; lunghe fasi di combustione con un volume di accumulo sufficiente compensano.<br><br><b>Temperatura fumi e ossigeno residuo:</b> medie solo sulle ore con bruciatore in funzione, ponderate con la quota di pieno carico dell'ora; il fermo non conta. Se la temperatura fumi è più alta dell'anno precedente a parità di utilizzo, i depositi riducono lo scambio termico; la pulizia abbassa temperatura e perdita dei fumi. L'ossigeno residuo indica l'eccesso d'aria della combustione, regolato dalla sonda lambda in base al carico.<br><br><b>Manutenzione e pulizia:</b> ore a pieno carico dall'ultimo azzeramento dei contatori in caldaia; la data compare se l'azzeramento rientra nella cronologia.<br><br><b>Energia ausiliaria:</b> energia elettrica della caldaia per ventilatori, alimentazione, accensione e regolazione.<br><br><b>Ore a pieno carico totali:</b> contatore della caldaia dalla messa in servizio. Un'ora a pieno carico corrisponde a un'ora di funzionamento alla potenza nominale; anche due ore a metà potenza contano come un'ora a pieno carico. Il valore in giorni è il totale diviso per 24.<br><br><b>Ore a pieno carico per accensione:</b> ore a pieno carico divise per le accensioni, cioè la durata media di funzionamento per fase di combustione riportata alla potenza nominale.",
     u_avg7: "media 7 giorni (mobile)",
     u_fire_days: "Giorni di funzionamento",
-    u_fire_txt: "Ø {v} per giorno di funzionamento",
+    u_fire_txt: "media {v} per giorno di funzionamento",
     k_total: "Ore a pieno carico totali",
     k_days: "giorni",
     u_ref7: "valore atteso firma energetica, media 7 giorni",
@@ -398,6 +398,7 @@ const CSS = `
   .hpanel:has(.hgrid){width:min(1280px,94%)}
   .hgrid{display:grid;grid-template-columns:minmax(0,470px) 1fr;gap:34px;align-items:start}
   .hfig svg{width:100%;height:auto;display:block;background:#141414;border:1px solid #333;border-radius:12px}
+  .htxt ul{margin:8px 0 0;padding-left:22px}.htxt li{margin:5px 0}
   .htxt{font-size:18px;line-height:1.5;color:#ddd}.htxt b{color:#fff;font-weight:600}
   .hx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid #666;
     background:#2a2a2a;color:#ddd;font-size:18px;cursor:pointer;padding:0}.hx:hover{border-color:#ffc400;color:#ffc400}
@@ -423,7 +424,7 @@ const CSS = `
   .mnav{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#eee}
   .mnav button{font:inherit;width:36px;height:36px;border-radius:50%;border:1px solid #555;background:#222;color:#ffc400;font-size:20px;cursor:pointer;padding:0}
   .mnav button:disabled{opacity:.3;cursor:default}
-  .mnav span{min-width:170px;text-align:center}
+  .mnav span{min-width:240px;text-align:center}
   .stlg .lp{width:26px;height:4px;border-radius:2px;background:#5aa9ff}
   .ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ctiles .stt{min-width:0;overflow-wrap:anywhere}
   .dlist{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -511,6 +512,10 @@ const METHODS = {
       if (view === "deliv") this._bindCost(box);
       box.querySelectorAll("[data-bm]").forEach((b) => b.addEventListener("click", () => {
         this._boilerMetric = b.dataset.bm;
+        this._renderStats(box);
+      }));
+      box.querySelectorAll("[data-ym]").forEach((b) => b.addEventListener("click", () => {
+        this._useYearOff = Math.max(0, (this._useYearOff || 0) + Number(b.dataset.ym));
         this._renderStats(box);
       }));
       box.querySelectorAll("[data-um]").forEach((b) => b.addEventListener("click", () => {
@@ -753,7 +758,7 @@ const METHODS = {
         last ? tile(this._t("c_last"), `${this._money(f.price(last.price_per_kg), cur)}${f.priceUnit}`, `${this._date(last.day)} · ${this._amount(last, d)}`) : "",
         st("stock_value") != null ? tile(this._t("c_value"), this._money(st("stock_value"), cur)) : "",
       ].join("");
-      const months = (d.months || []).filter((m) => m.cost != null);
+      const months = (d.months || []).slice(-12).filter((m) => m.cost != null);
       const chart = months.length
         ? this._bars(months.map((m) => ({ label: this._date(`${m.month}-15`, { month: "short" }), v: m.cost, prev: m.prev_cost })), (v) => this._money(v, cur), 1000, 560 + this._extra(), (v) => this._money0(v, cur))
           + (months.some((m) => m.prev_cost != null) ? `<div class="stlg"><span><i class="lb"></i>${this._t("sv_cost")}</span><span><i class="lp"></i>${this._t("u_prev")}</span></div>` : "")
@@ -866,23 +871,32 @@ const METHODS = {
       const mode = this._useMode === "day" && days.length ? "day" : "month";
       const seg = days.length ? `<div class="seg"><button data-um="month" class="${mode === "month" ? "act" : ""}">${this._t("u_months")}</button><button data-um="day" class="${mode === "day" ? "act" : ""}">${this._t("u_days")}</button></div>` : "";
       if (mode === "day") return this._useDaysHtml(d, seg);
+      // twelve months at a time; the arrows page back by a year
+      const all = months;
+      const pages = Math.max(1, Math.ceil(all.length / 12));
+      const off = Math.min(this._useYearOff || 0, pages - 1);
+      const end = all.length - 12 * off;
+      // the oldest page is filled up to twelve months as well
+      const win = all.slice(Math.max(0, end - 12), Math.max(end, Math.min(12, all.length)));
+      const span = (m) => this._date(`${m.month}-15`, { month: "short", year: "numeric" });
+      const ynav = pages > 1 ? `<div class="mnav"><button data-ym="1"${off < pages - 1 ? "" : " disabled"}>‹</button><span>${span(win[0])} – ${span(win[win.length - 1])}</span><button data-ym="-1"${off > 0 ? "" : " disabled"}>›</button></div>` : "";
       const fmt = (v) => this._num(v, 0);
-      const chart = this._bars(months.map((m) => {
+      const chart = this._bars(win.map((m) => {
         const full = m.days >= 28;
         const temp = m.temp != null ? ` · Ø ${this._num(m.temp, 1)} °C` : "";
         const usual = m.expected ? ` · ${this._t("u_usual_tip")}: ${fmt(m.expected)} ${u}` : "";
         const wood = d.kwh_per_rm ? ` · ≈ ${this._num(m.used / d.kwh_per_rm, 1)} rm` : "";
         return { label: this._date(`${m.month}-15`, { month: "short" }), v: m.used, ref: m.expected, prev: m.prev_used, unit: u, cls: full ? "bar" : "bar part", tip: ` ${u}${wood}${temp}${usual}${full ? "" : ` · ${this._t("u_partial")}`}` };
       }), fmt, 1000, 550 + this._extra());
-      const legend = `<div class="stlg"><span><i class="lb"></i>${this._t("u_used")} (${u})</span>${months.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${months.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
+      const legend = `<div class="stlg"><span><i class="lb"></i>${this._t("u_used")} (${u})</span>${win.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${win.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       // does the consumption fit the outside temperature of the month?
-      const rows = months.filter((m) => m.expected && m.days >= 28).slice(-6).reverse().map((m) => {
+      const rows = win.filter((m) => m.expected && m.days >= 28).slice(-6).reverse().map((m) => {
         const pct = Math.round((m.used / m.expected - 1) * 100);
         const verdict = Math.abs(pct) <= 5 ? this._t("u_normal") : this._t(pct > 0 ? "u_more" : "u_less").replace("{p}", Math.abs(pct));
         return `<div class="urow"><span>${this._date(`${m.month}-15`, { month: "long" })}${m.temp != null ? ` <i>Ø ${this._num(m.temp, 1)} °C</i>` : ""}</span><b class="${pct > 5 ? "up" : pct < -5 ? "dn" : ""}">${verdict}</b></div>`;
       }).join("");
       const fit = rows ? `<div class="stt"><div class="h big hrow">${this._t("u_fit_q")}</div>${this._helpBody("use", this._t("u_fit_txt"))}${rows}</div>` : "";
-      return `<div class="stc">${seg ? `<div class="useh">${seg}</div>` : ""}${chart}${legend}</div><div class="sts">${fit}</div>`;
+      return `<div class="stc">${seg || ynav ? `<div class="useh">${seg}${ynav}</div>` : ""}${chart}${legend}</div><div class="sts">${fit}</div>`;
     },
 
     // the days of one month: use per day, expected from the signature, ignitions
@@ -940,12 +954,12 @@ const METHODS = {
         dev != null ? tile(this._t("u_fit_q"), Math.abs(dev) <= 5 ? this._t("u_normal") : this._t(dev > 0 ? "u_more" : "u_less").replace("{p}", Math.abs(dev)), "", true) : "",
         ign.length ? tile(this._t("d_avg"), this._num(sum(ign) / ign.length, 1), `${this._num(sum(ign), 0)} ${this._t("d_ign")} ${this._t("u_in_month")}`) : "",
       ].join("");
-      const help = this._helpBody("days", `${this._t("d_help")}${ign.length ? `<br><br>${this._t("d_help_ign")}` : ""}`);
+      const help = this._helpBody("days", `${this._t("d_help")}${ign.length ? `<br>${this._t("d_help_ign")}` : ""}`);
       return `<div class="stc"><div class="useh">${seg}${nav}</div>${chart}${legend}</div><div class="sts"><div class="ctiles">${tiles}</div>${help}</div>`;
     },
 
     // line per month (SVG) with last year dashed; points: [{label, v, prev, tip}]
-    _lines(points, fmt, W, Hh, zero) {
+    _lines(points, fmt, W, Hh, zero, axisUnit = "") {
       const L = 110, R = 20, T = 24, B = 70;
       const all = points.flatMap((p) => [p.v, p.prev]).filter((v) => v != null);
       if (!all.length) return "";
@@ -959,7 +973,7 @@ const METHODS = {
       const X = (i) => L + i * bw + bw / 2;
       const dec = step < 1 ? 1 : 0;
       let g = "";
-      for (let y = min; y <= max + 1e-9; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${this._num(y, dec)}</text>`;
+      for (let y = min; y <= max + 1e-9; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${this._num(y, dec)}${axisUnit ? ` ${axisUnit}` : ""}</text>`;
       points.forEach((p, i) => { g += `<text x="${X(i)}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${p.label}</text>`; });
       const line = (key, cls, dot) => {
         let seg = [];
@@ -997,7 +1011,8 @@ const METHODS = {
         prev: (byMonth[prevKey(m.month)] || {})[key],
         tip: key === "load" && m.hours != null ? ` · ${this._num(m.hours, 0)} ${this._t("k_fullload_h")}` : "",
       }));
-      const chart = this._lines(points, fmt, 1000, 560 + this._extra(), zero);
+      // short units fit next to the axis numbers
+      const chart = this._lines(points, fmt, 1000, 560 + this._extra(), zero, unit === "%" || unit === "°C" ? unit : "");
       const legend = `<div class="stlg"><span><i class="lk"></i>${this._t(`kt_${key}`)}</span>${points.some((p) => p.prev != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       const tile = (h, v, x) => `<div class="stt"><div class="h">${h}</div><div class="v">${v}</div>${x ? `<div class="x">${x}</div>` : ""}</div>`;
       const day = (iso) => this._date(iso, { day: "numeric", month: "long", year: "numeric" });
