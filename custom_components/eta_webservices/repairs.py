@@ -1,4 +1,4 @@
-"""Repair flows: enter the price of a detected pellet delivery."""
+"""Repair flows: price of a detected delivery, recommended values to select."""
 
 from __future__ import annotations
 
@@ -11,6 +11,9 @@ from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 
 from .analytics import ANALYTICS_DATA
+from .const import BACKGROUND_DISCOVERY
+from .entity_editor.rediscovery import rediscovery_running
+from .recommended import async_apply, async_dismissed, describe, missing_recommended
 
 
 class DeliveryPriceFlow(RepairsFlow):
@@ -30,7 +33,8 @@ class DeliveryPriceFlow(RepairsFlow):
         delivery = store.get(self.delivery_id) if store else None
         if store is None or delivery is None:
             return self.async_abort(reason="delivery_gone")
-        if user_input is not None:
+        # the first call carries the issue data, not an answer of the form
+        if user_input is not None and "is_delivery" in user_input:
             if not user_input["is_delivery"]:
                 await store.async_dismiss(delivery.id)
             else:
@@ -62,9 +66,45 @@ class DeliveryPriceFlow(RepairsFlow):
         )
 
 
+class RecommendedValuesFlow(RepairsFlow):
+    """Select the recommended values that are missing, or decline them."""
+
+    def __init__(self, entry_id: str) -> None:
+        """Flow for one config entry."""
+        self.entry_id = entry_id
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> data_entry_flow.FlowResult:
+        """List the values by device; one tick selects them all."""
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        if entry is None:
+            return self.async_abort(reason="entry_gone")
+        if entry.data.get(BACKGROUND_DISCOVERY) or rediscovery_running(
+            self.hass, self.entry_id
+        ):
+            return self.async_abort(reason="discovery_running")
+        # the first call carries the issue data, not an answer of the form
+        if user_input is not None and "select" in user_input:
+            await async_apply(self.hass, entry, user_input["select"])
+            return self.async_create_entry(data={})
+        config = {**entry.data, **entry.options}
+        missing = missing_recommended(
+            config, await async_dismissed(self.hass, self.entry_id)
+        )
+        count, names = describe(config, missing)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({vol.Required("select", default=True): bool}),
+            description_placeholders={"count": str(count), "list": names},
+        )
+
+
 async def async_create_fix_flow(
     hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None
 ) -> RepairsFlow:
     """Create the fix flow of a repair issue."""
     data = data or {}
+    if data.get("kind") == "recommended":
+        return RecommendedValuesFlow(str(data.get("entry_id")))
     return DeliveryPriceFlow(str(data.get("entry_id")), str(data.get("delivery_id")))

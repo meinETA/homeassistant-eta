@@ -72,6 +72,7 @@ from .panel import (
     async_setup_panels,
     async_update_panel,
 )
+from .recommended import async_check_recommended
 from .services import async_setup_services
 from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
@@ -353,6 +354,12 @@ async def async_setup_entry(
     )
 
     async_update_panel(hass, entry)
+    # recommended values (plant card, analytics) not selected: offer them
+    entry.async_create_background_task(
+        hass,
+        async_check_recommended(hass, entry),
+        name=f"{DOMAIN} recommended values {entry.entry_id}",
+    )
 
     if entry.data.get(BACKGROUND_DISCOVERY):
         # Runs after setup; HA cancels it on unload/reload and on shutdown.

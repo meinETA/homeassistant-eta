@@ -135,6 +135,24 @@
                     "delivery_gone": "Questa consegna non esiste più."
                 }
             }
+        },
+        "recommended_values": {
+            "title": "Valori consigliati non selezionati ({name})",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Seleziona i valori consigliati",
+                        "description": "Nell'impianto ci sono {count} valori consigliati per la scheda impianto e l'analisi che non sono selezionati:\n\n{list}\n\n**Con la spunta:** i valori vengono selezionati. L'integrazione si ricarica; da allora Home Assistant ne registra la cronologia.\n\n**Senza spunta:** questi valori non vengono più proposti. Si possono selezionare in qualsiasi momento nell'editor delle entità.",
+                        "data": {
+                            "select": "Seleziona i valori"
+                        }
+                    }
+                },
+                "abort": {
+                    "entry_gone": "L'integrazione non è più configurata.",
+                    "discovery_running": "È in corso una ricerca dei valori. Riprova al termine."
+                }
+            }
         }
     },
     "entity": {

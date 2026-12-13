@@ -135,6 +135,24 @@
                     "delivery_gone": "Diese Lieferung gibt es nicht mehr."
                 }
             }
+        },
+        "recommended_values": {
+            "title": "Empfohlene Werte nicht ausgewählt ({name})",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Empfohlene Werte auswählen",
+                        "description": "An der Anlage gibt es {count} empfohlene Werte für die Anlagenkarte und die Auswertung, die nicht ausgewählt sind:\n\n{list}\n\n**Mit Haken:** Die Werte werden ausgewählt. Die Integration lädt neu, ab dann zeichnet Home Assistant ihre Historie auf.\n\n**Ohne Haken:** Diese Werte werden nicht mehr vorgeschlagen. Auswählen lassen sie sich jederzeit im Entitäten-Editor.",
+                        "data": {
+                            "select": "Werte auswählen"
+                        }
+                    }
+                },
+                "abort": {
+                    "entry_gone": "Die Integration ist nicht mehr eingerichtet.",
+                    "discovery_running": "Gerade läuft eine Suche nach Werten. Bitte danach erneut versuchen."
+                }
+            }
         }
     },
     "entity": {
