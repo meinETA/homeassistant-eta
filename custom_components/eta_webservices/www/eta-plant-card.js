@@ -1641,9 +1641,10 @@
       if (!box || !cv) return;
       const sw = box.clientWidth / W;
       if (!sw) { requestAnimationFrame(() => this._fit()); return; }
-      // never taller than the visible area below the card top (panel / full screen view)
+      // never taller than the visible area below the card top (panel / full screen view),
+      // minus the bottom margin and the card's bottom border
       const top = Math.max(0, box.getBoundingClientRect().top + window.scrollY);
-      const avail = window.innerHeight - Math.min(top, window.innerHeight / 2) - 12;
+      const avail = window.innerHeight - Math.min(top, window.innerHeight / 2) - 14;
       // sidebar panel: the canvas takes the shape of the window (taller screens get
       // more room); the plant stays centred, the other tabs grow downwards
       const h = this._fill && avail > 200 ? Math.round(Math.min(1150, Math.max(H, avail / sw))) : H;
