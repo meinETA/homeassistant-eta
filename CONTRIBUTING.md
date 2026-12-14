@@ -40,6 +40,5 @@ The documentation is built from `docs/` (English `*.md`, German `*.de.md`) with 
 
 ```bash
 pip install -r requirements_docs.txt
-cp -r images docs/images
 mkdocs serve
 ```
