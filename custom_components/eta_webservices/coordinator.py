@@ -764,7 +764,10 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
             batch = await eta_client.read_values(
                 requests, _deadline(self), self.rounds.order
             )
-        _warn_unread(self.config, "Fast update", batch, self)
+        # do not warn about unread values in the fast update coordinator
+        # It updates every 10 seconds and if hundreds of entities are added to HA,
+        # it simply can't get the semaphore fast enough in some cases
+
         sensor_values: dict[str, Any] = _values_of(batch, _VALUE)
         sensor_values.update(_switch_states(_values_of(batch, _SWITCH), switches))
         writable_values = _values_of(batch, _WRITABLE)
