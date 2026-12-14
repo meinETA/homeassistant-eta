@@ -57,4 +57,4 @@ Parameters with a unit of `°C`, `kg` or `%` can be written back to the unit. Af
 
 ## Services
 
-The integration provides services to write values to the unit. See the [wiki](https://github.com/meinETA/homeassistant-eta/wiki/Custom-Services) for details.
+The integration provides services to write values to the unit. See the [Services page](services.md) for details.

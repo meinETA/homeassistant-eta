@@ -16,6 +16,15 @@
 - Neuere ETA-Geräte: `8–15` (wenn stabil)
 - Bei API-Fehlern oder Zeitüberschreitungen den Wert schrittweise senken.
 
+## Abfrageintervall
+
+Das **Abfrageintervall** legt fest, wie oft die Entitäten aktualisiert werden. Kürzere Intervalle führen zu öfteren Aktualisierungen, können das Gerät aber mehr belasten.
+
+- Standard: 60 s
+- Erlaubter Bereich: 20 s - 120 s
+
+Falls in den Home Assistant Protokolle Warnungen auftauchen, dass einige Werte nicht innerhalb der verfügbaren Zeit gelesen werden konnten, sollte der Wert erhöht werden.
+
 ## Schnellere Aktualisierung
 
 Werte der [Anlagenkarte](../plant-card.md) werden alle 10 Sekunden gelesen, ausgenommen Werte, die sich selten ändern (Lagervorrat, Pelletsbehälter, Aschebox-Zähler, Druck, Außen- und Raumtemperatur, Wärmezähler-Stände, Ein/Aus-Tasten, Heizkurven-Schieber); sie werden im normalen Abfrageintervall gelesen.

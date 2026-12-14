@@ -16,6 +16,15 @@
 - Newer ETA units: `8–15` (if stable)
 - If you see API errors or timeouts, reduce the value step by step.
 
+## Update interval
+
+**Upload interval** controls how often the entities are updated. Shorter intervals will update the entities more often while putting a higher load on the unit.
+
+- Default: 60 s
+- Allowed range: 20 s - 120 s
+
+If you see warnings that some values could not be read within the time limit, you may want to increase the value.
+
 ## Faster updates
 
 Values shown on the [plant card](../plant-card.md) are read every 10 seconds, except values that change rarely (store level, hopper, ash box counter, pressure, outside and room temperature, heat meter readings, on/off keys, heating curve shift); those keep the normal update interval.

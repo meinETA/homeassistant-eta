@@ -57,4 +57,4 @@ Parameter mit der Einheit `°C`, `kg` oder `%` können an das Gerät zurückgesc
 
 ## Dienste
 
-Die Integration stellt Dienste bereit, um Werte an das Gerät zu schreiben. Details im [Wiki](https://github.com/meinETA/homeassistant-eta/wiki/Custom-Services).
+Die Integration stellt Dienste bereit, um Werte an das Gerät zu schreiben. Details findest du in der [Dienste](services.md) Seite.
