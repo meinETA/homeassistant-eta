@@ -21,7 +21,7 @@ This repository contains the Home Assistant integration for ETA heating systems.
 ## Pull requests
 
 - Keep PRs focused. Separate refactors, behavior changes, and documentation updates when practical.
-- Update translations and README text if the user-facing behavior changes.
+- Update translations and the documentation in `docs/` (English and German) if the user-facing behavior changes.
 - Add or update tests if parser, coordinator, config flow, or API behavior changes.
 - Avoid committing private ETA hostnames, credentials, or full Home Assistant logs.
 
@@ -33,3 +33,12 @@ The `tests/fixtures/` files are recorded ETA API responses used by the test suit
 - `tests/helpers/update_sensor_reference_v11.py` and `tests/helpers/update_sensor_reference_v12.py` rebuild the expected sensor-assignment reference files from fixture data.
 
 If you update fixtures, describe why in the PR so reviewers know whether the change is expected parser behavior or only refreshed source data.
+
+## Documentation
+
+The documentation is built from `docs/` (English `*.md`, German `*.de.md`) with MkDocs Material:
+
+```bash
+pip install -r requirements_docs.txt
+mkdocs serve
+```
