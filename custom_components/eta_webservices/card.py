@@ -24,6 +24,8 @@ CARD_FILE = "eta-plant-card.js"
 CARD_JS_URL = f"{DOMAIN}_card_js_url"
 # analytics tab of the card, loaded by the card when the tab opens
 ANALYTICS_FILE = "eta-analytics.js"
+# winter effect, loaded by the card from its own URL (same version query)
+SNOW_FILE = "eta-snow.js"
 ANALYTICS_JS_URL = f"{DOMAIN}_analytics_js_url"
 _WWW = Path(__file__).parent / "www"
 
@@ -33,8 +35,11 @@ async def async_setup_card(hass: HomeAssistant, version: str) -> None:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_URL_BASE, str(_WWW), cache_headers=False)]
     )
-    # Content hash in the URL: browsers reload the card whenever it changes.
-    digest = await hass.async_add_executor_job(_file_digest, _WWW / CARD_FILE)
+    # Content hash in the URL: browsers reload the card whenever it changes. The snow
+    # module takes the card's query, so its content counts in the hash as well.
+    digest = await hass.async_add_executor_job(
+        _file_digest, _WWW / CARD_FILE, _WWW / SNOW_FILE
+    )
     hass.data[CARD_JS_URL] = f"{CARD_URL_BASE}/{CARD_FILE}?v={version}-{digest}"
     digest = await hass.async_add_executor_job(_file_digest, _WWW / ANALYTICS_FILE)
     hass.data[ANALYTICS_JS_URL] = (
@@ -48,8 +53,11 @@ async def async_setup_card(hass: HomeAssistant, version: str) -> None:
     websocket_api.async_register_command(hass, ws_delivery_rescan)
 
 
-def _file_digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+def _file_digest(*paths: Path) -> str:
+    sha = hashlib.sha256()
+    for path in paths:
+        sha.update(path.read_bytes())
+    return sha.hexdigest()[:8]
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/topology"})
