@@ -88,14 +88,16 @@
             },
             "sidebar": {
                 "title": "ETA in der Seitenleiste",
-                "description": "Eigene Seiten in der Seitenleiste, ohne Dashboard.",
+                "description": "Eigene Seiten in der Seitenleiste.",
                 "data": {
                     "sidebar_panel": "Anlagenkarte",
-                    "sidebar_editor": "Entitäten-Editor"
+                    "sidebar_editor": "Entitäten-Editor",
+                    "card_statistics": "Auswertung in der Anlagenkarte"
                 },
                 "data_description": {
-                    "sidebar_panel": "Die Anlage als ganze Seite. Name, Sprache und Icons über das Zahnrad.",
-                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins: in der Anlagenkarte über die Listen-Schaltfläche, ohne Anlagenkarte als eigener Eintrag."
+                    "sidebar_panel": "Die Anlage als ganze Seite.",
+                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins.",
+                    "card_statistics": "Reiter mit Energiesignatur, Kosten, Lieferungen und Verbrauch. Die Sensoren im Gerät Auswertung laufen immer."
                 }
             },
             "plant_data": {
@@ -123,6 +125,43 @@
         "rename_reselect": {
             "title": "ETA Heating: fehlende Sensoren erneut auswählen",
             "description": "Die Umbenennung auf das namensbasierte Schema in Version 2.0.0 hat Sensoren, die nach der Ersteinrichtung hinzugefügt wurden, aus der Auswahl entfernt. Sie werden jetzt als nicht verfügbar angezeigt. Doppelte `_2`-Entitäten wurden automatisch entfernt.\n\nWähle die fehlenden Sensoren im Entitäten-Editor erneut aus: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Entity-IDs und Verlauf bleiben erhalten. Dieser Hinweis verschwindet, sobald die Auswahl gespeichert ist."
+        },
+        "delivery_price": {
+            "title": "Pelletslieferung am {day}: Preis eintragen",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Pelletslieferung am {day}",
+                        "description": "Der Vorrat im Lager ist am {day} um etwa {kg} kg gestiegen. Trage den bezahlten Gesamtpreis ein, damit die Pelletskosten stimmen. Wenn es keine Lieferung war, entferne den Haken.",
+                        "data": {
+                            "price": "Gesamtpreis der Lieferung",
+                            "kg": "Menge (kg)",
+                            "is_delivery": "Das war eine Lieferung"
+                        }
+                    }
+                },
+                "abort": {
+                    "delivery_gone": "Diese Lieferung gibt es nicht mehr."
+                }
+            }
+        },
+        "recommended_values": {
+            "title": "Empfohlene Werte auswählen ({name})",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Neue Werte für die Anlage",
+                        "description": "{count} empfohlene Werte für Anlagenkarte und Auswertung sind noch nicht ausgewählt:\n\n{list}\n\n**Mit Haken:** Die Werte werden ausgewählt. Die Integration lädt neu und Home Assistant zeichnet ab sofort ihre Historie auf.\n\n**Ohne Haken:** Die Werte werden nicht mehr vorgeschlagen. Im Entitäten-Editor lassen sie sich jederzeit auswählen.",
+                        "data": {
+                            "select": "Werte auswählen"
+                        }
+                    }
+                },
+                "abort": {
+                    "entry_gone": "Die Integration ist nicht mehr eingerichtet.",
+                    "discovery_running": "Gerade läuft eine Suche nach Werten. Bitte danach erneut versuchen."
+                }
+            }
         },
         "legacy_mode_deprecated": {
             "title": "ETA Heating ({title}): der Legacy-API-Modus ist veraltet",
@@ -191,12 +230,83 @@
             "analytics_method": {
                 "name": "Prognose-Methode",
                 "state": {
+                    "signature": "Energiesignatur",
                     "seasonal": "Vorjahr (saisonal)",
                     "average": "Ø 14 Tage"
                 }
             },
             "instance_uuid": {
                 "name": "UUID der Instanz"
+            },
+            "analytics_signature_balance": {
+                "name": "Heizgrenze"
+            },
+            "analytics_signature_slope": {
+                "name": "Steigung der Energiesignatur"
+            },
+            "analytics_signature_base": {
+                "name": "Grundverbrauch"
+            },
+            "analytics_signature_r2": {
+                "name": "Bestimmtheitsmaß der Energiesignatur"
+            },
+            "analytics_cost_month": {
+                "name": "Heizkosten diesen Monat"
+            },
+            "analytics_cost_year": {
+                "name": "Heizkosten dieses Jahr"
+            },
+            "analytics_stock_value": {
+                "name": "Lagerwert"
+            },
+            "analytics_price_avg": {
+                "name": "Durchschnittlicher Brennstoffpreis"
+            },
+            "analytics_last_delivery": {
+                "name": "Letzte Lieferung"
+            },
+            "analytics_used_month": {
+                "name": "Verbrauch diesen Monat"
+            },
+            "analytics_signature_deviation": {
+                "name": "Abweichung von der Energiesignatur (Vormonat)"
+            },
+            "analytics_wood_season": {
+                "name": "Holzverbrauch diese Heizsaison"
+            },
+            "analytics_ignitions_today": {
+                "name": "Zündungen heute"
+            },
+            "analytics_ignitions_yesterday": {
+                "name": "Zündungen gestern"
+            },
+            "analytics_ignitions_avg": {
+                "name": "Zündungen pro Tag (Ø 14 Tage)"
+            },
+            "analytics_fullload_per_ignition": {
+                "name": "Volllaststunden je Zündung (Ø 14 Tage)"
+            },
+            "analytics_boiler_load": {
+                "name": "Kesselauslastung (Ø 30 Tage)"
+            },
+            "analytics_flue_operating": {
+                "name": "Abgastemperatur im Betrieb (Ø 30 Tage)"
+            },
+            "analytics_o2_operating": {
+                "name": "Restsauerstoff im Betrieb (Ø 30 Tage)"
+            },
+            "analytics_pellet_energy": {
+                "name": "Pelletsenergie gesamt"
+            }
+        },
+        "select": {
+            "analytics_wood_type": {
+                "name": "Holzart",
+                "state": {
+                    "hardwood": "Hartholz (Buche, Eiche)",
+                    "softwood": "Weichholz (Fichte, Kiefer)",
+                    "mixed": "Gemischt"
+                }
             }
         }
     },
@@ -232,21 +342,6 @@
         },
         "discovery_legacy_mode": {
             "message": "Das Gerät unterstützt API v1.2 nicht, daher wurde der Kompatibilitätsmodus verwendet."
-        },
-        "discovery_varinfo_fallback": {
-            "message": "Das Gerät meldet API v1.2, aber seine Metadaten (varinfo) konnten nicht gelesen werden, daher wurde der Kompatibilitätsmodus verwendet."
-        },
-        "discovery_unread_endpoints": {
-            "message": "{count} Werte konnten auch nach mehreren Versuchen nicht vom Gerät gelesen werden, ihre Entitäten fehlen deshalb. Sobald das Gerät wieder erreichbar ist, kannst du sie mit der Schaltfläche „Neu suchen“ im Entitäts-Editor von {name} nachträglich suchen."
-        },
-        "rediscovery_finished": {
-            "message": "Neue Entitätssuche für {name} abgeschlossen.\n\n- Neu: {added}\n- In eine andere Kategorie verschoben: {moved}\n- Nicht mehr verfügbar: {removed}\n- Konnten nicht gelesen werden (Gerät nicht erreichbar): {unread}"
-        },
-        "rediscovery_unread_endpoints": {
-            "message": "Die Werte, die nicht gelesen werden konnten, wurden unverändert beibehalten. Starte die Suche erneut, sobald das Gerät wieder erreichbar ist."
-        },
-        "rediscovery_failed": {
-            "message": "Neue Entitätssuche für {name} fehlgeschlagen, die Entitäten wurden nicht verändert. Details stehen im Log."
         },
         "discovery_failed": {
             "message": "Entitätssuche für {name} fehlgeschlagen. Sie wird beim nächsten Neustart oder Neuladen der Integration wiederholt. Details stehen im Log."
@@ -295,6 +390,21 @@
         },
         "upload_done": {
             "message": "Danke! Die Anlagendaten von {name} wurden gesendet (Upload {upload_id}). Das hilft uns, weitere ETA-Anlagen zu unterstützen.\n\nInstanz-UUID und Löschcode: Einstellungen > Geräte & Dienste > ETA Heating > Konfigurieren > Status der hochgeladenen Anlagendaten."
+        },
+        "discovery_varinfo_fallback": {
+            "message": "Das Gerät meldet API v1.2, aber seine Metadaten (varinfo) konnten nicht gelesen werden, daher wurde der Kompatibilitätsmodus verwendet."
+        },
+        "discovery_unread_endpoints": {
+            "message": "{count} Werte konnten auch nach mehreren Versuchen nicht vom Gerät gelesen werden, ihre Entitäten fehlen deshalb. Sobald das Gerät wieder erreichbar ist, kannst du sie mit der Schaltfläche „Neu suchen“ im Entitäts-Editor von {name} nachträglich suchen."
+        },
+        "rediscovery_finished": {
+            "message": "Neue Entitätssuche für {name} abgeschlossen.\n\n- Neu: {added}\n- In eine andere Kategorie verschoben: {moved}\n- Nicht mehr verfügbar: {removed}\n- Konnten nicht gelesen werden (Gerät nicht erreichbar): {unread}"
+        },
+        "rediscovery_unread_endpoints": {
+            "message": "Die Werte, die nicht gelesen werden konnten, wurden unverändert beibehalten. Starte die Suche erneut, sobald das Gerät wieder erreichbar ist."
+        },
+        "rediscovery_failed": {
+            "message": "Neue Entitätssuche für {name} fehlgeschlagen, die Entitäten wurden nicht verändert. Details stehen im Log."
         }
     },
     "services": {

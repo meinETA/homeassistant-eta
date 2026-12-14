@@ -46,6 +46,9 @@ OPTIONS_ACTION_DELETE_LEGACY_BACKUP = "delete_legacy_mode_backup"
 SIDEBAR_PANEL = "sidebar_panel"
 # own sidebar entry for the entity editor (admins only)
 SIDEBAR_EDITOR = "sidebar_editor"
+# statistics view (energy signature) on the plant card; the values on the
+# "Auswertung" device are always computed
+CARD_STATISTICS = "card_statistics"
 # Old stable id, staged by the opt-in migration; consumed once in async_setup_entry.
 RENAME_PENDING_FROM = "rename_pending_from"
 ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION = (

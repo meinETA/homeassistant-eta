@@ -21,6 +21,7 @@ from .api import EtaAPI
 from .const import (
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
     BACKGROUND_DISCOVERY,
+    CARD_STATISTICS,
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
     CHOSEN_SWITCHES,
@@ -64,7 +65,12 @@ from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_find_snapshot,
 )
-from .panel import async_set_sidebar, editor_sidebar_enabled, sidebar_enabled
+from .panel import (
+    async_set_sidebar,
+    card_statistics_enabled,
+    editor_sidebar_enabled,
+    sidebar_enabled,
+)
 from .upload import async_get_upload_info
 from .utils.legacy_mode import (
     ISSUES_URL as LEGACY_MODE_ISSUES_URL,
@@ -589,6 +595,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 entry,
                 bool(user_input[SIDEBAR_PANEL]),
                 bool(user_input[SIDEBAR_EDITOR]),
+                bool(user_input.get(CARD_STATISTICS, True)),
             )
             return self.async_create_entry(title="", data=dict(entry.options))
         return self.async_show_form(
@@ -600,6 +607,10 @@ class EtaOptionsFlowHandler(OptionsFlow):
                     ): cv.boolean,
                     vol.Required(
                         SIDEBAR_EDITOR, default=editor_sidebar_enabled(self.hass, entry)
+                    ): cv.boolean,
+                    vol.Required(
+                        CARD_STATISTICS,
+                        default=card_statistics_enabled(self.hass, entry),
                     ): cv.boolean,
                 }
             ),
