@@ -171,6 +171,7 @@ def ws_panel_get(
 _CARD_KEYS = (
     "title",
     "language",
+    "snow",
     "icons",
     "roles",
     "names",

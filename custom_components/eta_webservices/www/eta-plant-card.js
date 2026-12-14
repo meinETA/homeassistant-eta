@@ -585,6 +585,11 @@
     border-radius:9px;padding:7px 20px;cursor:pointer}
   .tabs button.act{color:#1a1a1a;background:linear-gradient(90deg,#ffd31a,#ffc000);border-color:#ffc000}
   .pg{position:absolute;left:0;top:0;right:0;bottom:0}
+  /* winter: a cold night sky behind the plant, a faint glow over the horizon; the floor stays.
+     It reaches above the page: in the sidebar the plant page is shifted down, the sky must not end mid picture */
+  .pg.plant.winter::before{content:"";position:absolute;left:0;right:0;top:-400px;height:${FLOOR + 380}px;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 30% at 50% 100%,rgba(170,195,230,.12),rgba(0,0,0,0) 70%),
+      linear-gradient(to bottom,rgba(44,70,112,.34),rgba(44,70,112,.30) 50%,rgba(34,52,82,.16) 80%,rgba(0,0,0,0))}
   .stw{position:absolute;left:0;right:0;top:64px;bottom:0;padding:22px 28px;display:flex;gap:26px}
   .stmsg{margin:60px auto;max-width:900px;font-size:24px;line-height:1.5;color:#bbb;text-align:center}
   .pg.hide{display:none}
@@ -675,6 +680,12 @@
   const ICON_LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>';
   // analytics tab (eta-analytics.js): loaded once, then shared by all cards
   let analytics = null;
+  // winter effect (eta-snow.js) next to this script: only loaded when the setting is on
+  const CARD_SRC = (document.currentScript && document.currentScript.src)
+    || ((window.performance && performance.getEntriesByType ? performance.getEntriesByType("resource") : [])
+      .find((e) => /\/eta-plant-card\.js/.test(e.name)) || {}).name || "";
+  const SNOW_SRC = CARD_SRC ? CARD_SRC.replace(/eta-plant-card\.js/, "eta-snow.js") : "/eta_webservices_static/eta-snow.js";
+  let snowMod = null;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   class EtaPlantCard extends HTMLElement {
@@ -713,6 +724,11 @@
     // back on the page while the first discovery runs: resume asking for the topology
     connectedCallback() {
       if (this._setupPending() && this._hass && !this._loading) this._load();
+      if (this._built) this._snowSync();
+    }
+
+    disconnectedCallback() {
+      if (this._snow) this._snow.stop();
     }
 
     async _load() {
@@ -936,6 +952,7 @@
         cv.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("act", x === btn));
         for (const x of ["plant", "ctl", "stats"]) cv.querySelector(`.pg.${x}`).classList.toggle("hide", this._tab !== x);
         if (this._tab === "stats") this._loadStats();
+        this._snowSync();
       }));
       if (tab === "stats") this._loadStats();
       // on/off switches directly; switching off asks first, so nothing goes off by accident
@@ -1712,9 +1729,53 @@
       if (shift > 0) vals.style.transform = `translateX(${-shift}px)`;
     }
 
+    // winter effect: snow on the plant page (card setting "snow")
+    _snowSync() {
+      const on = !!this._config.snow;
+      const host = this.shadowRoot && this.shadowRoot.querySelector(".pg.plant");
+      if (host) host.classList.toggle("winter", on);
+      if (!on || !host) {
+        if (this._snow) { this._snow.destroy(); this._snow = null; }
+        return;
+      }
+      snowMod = snowMod || import(SNOW_SRC);
+      snowMod.then((mod) => {
+        if (!this._snow || this._snow.host !== host) {
+          if (this._snow) this._snow.destroy();
+          this._snow = new mod.Snow(host);
+        }
+        const imgs = [...host.querySelectorAll(".blk .icon img")];
+        // wait for the pictures: snow needs their outline
+        if (imgs.some((img) => !img.complete || !img.naturalWidth)) {
+          imgs.forEach((img) => { if (!img.complete) img.addEventListener("load", () => this._snowSync(), { once: true }); });
+          return;
+        }
+        const box = host.getBoundingClientRect();
+        const s = box.width / (host.offsetWidth || W) || 1;
+        const parts = imgs.map((img) => {
+          const r = img.getBoundingClientRect();
+          const blk = img.closest(".blk");
+          const id = blk.dataset.b;
+          // the store keeps no snow on its open top (looks odd); the floor around it does
+          const bare = blk.classList.contains("t-silo") || blk.classList.contains("t-chip_store");
+          return { key: id, img, x: (r.left - box.left) / s, y: (r.top - box.top) / s, w: r.width / s, h: r.height / s, bare };
+        });
+        this._snow.setScale(s);
+        this._snow.setScene(parts, FLOOR, host.offsetWidth || W, host.offsetHeight || H);
+        // snowfall from the outside temperature: denser when colder
+        const st = this._hass.states[(this._topo.plant || {}).outside];
+        const t = st ? Number(st.state) : NaN;
+        const cold = Number.isFinite(t) ? Math.min(1, Math.max(0, (3 - t) / 10)) : 0.5;
+        this._snow.setWeather(Math.max(0.7, cold), 12);
+        if ((this._tab || "plant") === "plant" && this.isConnected) this._snow.start();
+        else this._snow.stop();
+      }).catch(() => {});
+    }
+
     _update() {
       const root = this.shadowRoot;
       if (!root || !this._topo) return;
+      this._snowSync();
       let resized = false;
       root.querySelectorAll("[data-e]").forEach((el) => {
         // no value (e.g. flow temperature while the circuit is off, forecast without history): hide the box
@@ -1882,7 +1943,7 @@
     de: {
       settings: "Einstellungen", entities: "Entitäten", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
       order: "Reihenfolge", order_text: "Reihenfolge der Anlagenteile von links nach rechts, z. B. wie am ETA-Terminal.", up: "nach links", down: "nach rechts", order_reset: "Automatisch",
-      auto: "Automatisch", plant: "Anlage", language: "Sprache", lang_auto: "Automatisch (HA)", title: "Name der Anlage",
+      auto: "Automatisch", plant: "Anlage", language: "Sprache", lang_auto: "Automatisch (HA)", title: "Name der Anlage", snow: "Winter-Theme",
       store: "Lager", no_icons: "Keine Anlagenteile mit Icon-Auswahl erkannt.", loading: "Anlage wird geladen …",
       report: "Anlage melden",
       report_text: "Wird deine Anlage nicht richtig dargestellt? Drücke zuerst „Anlagendaten hochladen“ am ETA-Gerät: Die Anlagendaten gehen verschlüsselt an die Entwickler der Integration. „GitHub-Issue öffnen“ öffnet dann ein Formular, in dem deine Instanz-UUID schon eingetragen ist. Das Issue ist öffentlich sichtbar: achte auf dem Screenshot auf persönliche Namen.",
@@ -1891,7 +1952,7 @@
     en: {
       settings: "Settings", entities: "Entities", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
       order: "Order", order_text: "Order of the plant parts from left to right, e.g. as on the ETA terminal.", up: "move left", down: "move right", order_reset: "Automatic",
-      auto: "Automatic", plant: "Plant", language: "Language", lang_auto: "Automatic (HA)", title: "Plant name",
+      auto: "Automatic", plant: "Plant", language: "Language", lang_auto: "Automatic (HA)", title: "Plant name", snow: "Winter theme",
       store: "Store", no_icons: "No plant parts with an icon choice detected.", loading: "Loading plant …",
       report: "Report plant",
       report_text: "Is your plant not shown correctly? First press \u201cUpload Plant Data\u201d on the ETA device: the plant data goes encrypted to the developers of the integration. \u201cOpen GitHub issue\u201d then opens a form with your instance UUID filled in. The issue is public: check the screenshot for personal names.",
@@ -1900,7 +1961,7 @@
     it: {
       settings: "Impostazioni", entities: "Entità", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
       order: "Ordine", order_text: "Ordine dei componenti da sinistra a destra, ad es. come sul terminale ETA.", up: "sposta a sinistra", down: "sposta a destra", order_reset: "Automatico",
-      auto: "Automatico", plant: "Impianto", language: "Lingua", lang_auto: "Automatica (HA)", title: "Nome impianto",
+      auto: "Automatico", plant: "Impianto", language: "Lingua", lang_auto: "Automatica (HA)", title: "Nome impianto", snow: "Tema invernale",
       store: "Deposito", no_icons: "Nessun componente con selezione icona rilevato.", loading: "Caricamento impianto …",
       report: "Segnala impianto",
       report_text: "Il tuo impianto non viene visualizzato correttamente? Premi prima «Carica dati impianto» sul dispositivo ETA: i dati dell'impianto vengono inviati in forma cifrata agli sviluppatori dell'integrazione. «Apri segnalazione GitHub» apre poi un modulo con il tuo UUID istanza già inserito. La segnalazione è pubblica: controlla che lo screenshot non contenga nomi personali.",
@@ -1996,9 +2057,18 @@
         .vals .ft button,.vals .add button{padding:5px 10px;cursor:pointer}
         .vals .add{display:flex;gap:8px;align-items:center;margin-top:10px}
         .vals .danger{background:#c62828;color:#fff;border:1px solid #c62828;border-radius:4px}
+        /* on/off switch */
+        label.tog{display:flex;flex-direction:row;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;margin:6px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--divider-color,#444)}
+        label.tog input{position:absolute;opacity:0;width:0;height:0}
+        label.tog span{position:relative;flex:0 0 36px;height:14px;border-radius:7px;background:rgba(127,127,127,.5);transition:background .2s}
+        label.tog span::after{content:"";position:absolute;left:-2px;top:-3px;width:20px;height:20px;border-radius:50%;background:#fafafa;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s,background .2s}
+        label.tog input:checked + span{background:rgba(3,169,244,.5);background:color-mix(in srgb,var(--switch-checked-color,var(--primary-color,#03a9f4)) 50%,transparent)}
+        label.tog input:checked + span::after{transform:translateX(20px);background:var(--switch-checked-color,var(--primary-color,#03a9f4))}
+        label.tog input:focus-visible + span{outline:2px solid var(--primary-color,#03a9f4);outline-offset:3px}
         .report{margin-top:20px;padding-top:12px;border-top:1px solid var(--divider-color,#444);font-size:13px}
         .report button{padding:6px 12px;cursor:pointer}
       </style>
+      <label class="tog">${T.snow}<input type="checkbox" id="snow" ${this._config.snow ? "checked" : ""}><span></span></label>
       ${this._all && this._all.length > 1 && !this.fixedEntry ? `<label>${T.plant}<select id="entry">${this._all.map((e) =>
         `<option value="${e.title}" ${this._topo && this._topo.entry_id === e.entry_id ? "selected" : ""}>${e.title}</option>`).join("")}</select></label>` : ""}
       <label>${T.language}<select id="lang">${[["", T.lang_auto], ["de", "Deutsch"], ["en", "English"], ["it", "Italiano"]].map(([v, l]) =>
@@ -2015,6 +2085,11 @@
       this.shadowRoot.getElementById("lang").addEventListener("change", (ev) => {
         const cfg = { ...this._config, language: ev.target.value };
         if (!cfg.language) delete cfg.language;
+        this._emit(cfg);
+      });
+      this.shadowRoot.getElementById("snow").addEventListener("change", (ev) => {
+        const cfg = { ...this._config, snow: "on" };
+        if (!ev.target.checked) delete cfg.snow;
         this._emit(cfg);
       });
       this.shadowRoot.getElementById("title").addEventListener("change", (ev) => {
