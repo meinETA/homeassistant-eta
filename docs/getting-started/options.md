@@ -18,12 +18,12 @@
 
 ## Update interval
 
-**Upload interval** controls how often the entities are updated. Shorter intervals will update the entities more often while putting a higher load on the unit.
+**Sensor update interval** controls how often the entities are updated. Shorter intervals update the entities more often but put a higher load on the unit.
 
 - Default: 60 s
-- Allowed range: 20 s - 120 s
+- Options: 20, 30, 60, 90 or 120 s
 
-If you see warnings that some values could not be read within the time limit, you may want to increase the value.
+If the log shows warnings that some values could not be read in time, increase the interval.
 
 ## Faster updates
 

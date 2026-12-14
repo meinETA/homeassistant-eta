@@ -25,13 +25,13 @@ Nur möglich, solange das ETA-Terminal tatsächlich einen aktiven Fehler meldet.
 
 1. Home Assistant in zwei Tabs öffnen.
 2. Tab 1: `Einstellungen → Geräte & Dienste → Geräte → ETA`.
-3. Tab 2: `Entwicklerwerkzeuge → Ereignisse`, `eta_webservices_error_detected` abonnieren.
+3. Tab 2: `Einstellungen → Werkzeuge → Ereignisse`, `eta_webservices_error_detected` abonnieren.
 4. Tab 1: die Schaltfläche `Fehler-Ereignisse neu senden` drücken.
 5. Tab 2: die Details des Ereignisses erscheinen.
 
 ### Test-Ereignis senden
 
-1. `Entwicklerwerkzeuge → Ereignisse`.
+1. `Einstellungen → Werkzeuge → Ereignisse`.
 2. Ereignistyp: `eta_webservices_error_detected`.
 3. Ereignisdaten:
    ```yaml

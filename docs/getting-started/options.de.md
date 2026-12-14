@@ -18,12 +18,12 @@
 
 ## Abfrageintervall
 
-Das **Abfrageintervall** legt fest, wie oft die Entitäten aktualisiert werden. Kürzere Intervalle führen zu öfteren Aktualisierungen, können das Gerät aber mehr belasten.
+Das **Sensor-Aktualisierungsintervall** legt fest, wie oft die Entitäten aktualisiert werden. Kürzere Intervalle führen zu öfteren Aktualisierungen, können das Gerät aber mehr belasten.
 
 - Standard: 60 s
-- Erlaubter Bereich: 20 s - 120 s
+- Auswahl: 20, 30, 60, 90 oder 120 s
 
-Falls in den Home Assistant Protokolle Warnungen auftauchen, dass einige Werte nicht innerhalb der verfügbaren Zeit gelesen werden konnten, sollte der Wert erhöht werden.
+Falls in den Home-Assistant-Protokollen Warnungen auftauchen, dass einige Werte nicht innerhalb der verfügbaren Zeit gelesen werden konnten, sollte der Wert erhöht werden.
 
 ## Schnellere Aktualisierung
 

@@ -25,13 +25,13 @@ Only possible while the ETA terminal actually reports an active error.
 
 1. Open Home Assistant in two tabs.
 2. Tab 1: `Settings → Devices & Services → Devices → ETA`.
-3. Tab 2: `Developer tools → Events`, subscribe to `eta_webservices_error_detected`.
+3. Tab 2: `Settings → Tools → Events`, subscribe to `eta_webservices_error_detected`.
 4. Tab 1: click the `Resend Error Events` button.
 5. Tab 2: the detailed event info appears.
 
 ### Sending a test event
 
-1. `Developer tools → Events`.
+1. `Settings → Tools → Events`.
 2. Event type: `eta_webservices_error_detected`.
 3. Event data:
    ```yaml
