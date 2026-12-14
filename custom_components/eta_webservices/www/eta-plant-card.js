@@ -1657,6 +1657,7 @@
       cv.style.left = `${(box.clientWidth - W * s) / 2}px`;
       box.style.height = `${h * s}px`;
       if (grew && this._tab === "stats" && this._stats && this._renderStats) this._renderStats(cv.querySelector(".pg.stats .stw"));
+      if (grew && this._snow) this._snowSync();
     }
 
     _fmt(entityId) {
@@ -1729,9 +1730,9 @@
       if (shift > 0) vals.style.transform = `translateX(${-shift}px)`;
     }
 
-    // winter effect: snow on the plant page (card setting "snow")
+    // winter effect: snow on the plant page; on unless switched off (card setting snow: "off")
     _snowSync() {
-      const on = !!this._config.snow;
+      const on = this._config.snow !== "off";
       const host = this.shadowRoot && this.shadowRoot.querySelector(".pg.plant");
       if (host) host.classList.toggle("winter", on);
       if (!on || !host) {
@@ -1761,7 +1762,8 @@
           return { key: id, img, x: (r.left - box.left) / s, y: (r.top - box.top) / s, w: r.width / s, h: r.height / s, bare };
         });
         this._snow.setScale(s);
-        this._snow.setScene(parts, FLOOR, host.offsetWidth || W, host.offsetHeight || H);
+        // sidebar: the page sits lower in a taller canvas, the snow also falls above it
+        this._snow.setScene(parts, FLOOR, host.offsetWidth || W, host.offsetHeight || H, ((this._ch || H) - H) / 2);
         // snowfall from the outside temperature: denser when colder
         const st = this._hass.states[(this._topo.plant || {}).outside];
         const t = st ? Number(st.state) : NaN;
@@ -2068,7 +2070,7 @@
         .report{margin-top:20px;padding-top:12px;border-top:1px solid var(--divider-color,#444);font-size:13px}
         .report button{padding:6px 12px;cursor:pointer}
       </style>
-      <label class="tog">${T.snow}<input type="checkbox" id="snow" ${this._config.snow ? "checked" : ""}><span></span></label>
+      <label class="tog">${T.snow}<input type="checkbox" id="snow" ${this._config.snow !== "off" ? "checked" : ""}><span></span></label>
       ${this._all && this._all.length > 1 && !this.fixedEntry ? `<label>${T.plant}<select id="entry">${this._all.map((e) =>
         `<option value="${e.title}" ${this._topo && this._topo.entry_id === e.entry_id ? "selected" : ""}>${e.title}</option>`).join("")}</select></label>` : ""}
       <label>${T.language}<select id="lang">${[["", T.lang_auto], ["de", "Deutsch"], ["en", "English"], ["it", "Italiano"]].map(([v, l]) =>
@@ -2088,8 +2090,9 @@
         this._emit(cfg);
       });
       this.shadowRoot.getElementById("snow").addEventListener("change", (ev) => {
-        const cfg = { ...this._config, snow: "on" };
-        if (!ev.target.checked) delete cfg.snow;
+        // on is the default: only "off" is stored
+        const cfg = { ...this._config, snow: "off" };
+        if (ev.target.checked) delete cfg.snow;
         this._emit(cfg);
       });
       this.shadowRoot.getElementById("title").addEventListener("change", (ev) => {

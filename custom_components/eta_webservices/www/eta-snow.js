@@ -60,8 +60,10 @@ export class Snow {
     this.host = host;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "snow";
-    this.canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5";
-    host.appendChild(this.canvas);
+    this.canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none";
+    // next to the page, not in it: a shifted page (sidebar) is a layer of its own and the
+    // snow would fall behind the header; shown only while it runs
+    (host.parentNode || host).appendChild(this.canvas);
     // background: hills with fir trees on the horizon and a few stars, behind the plant
     this.bg = document.createElement("canvas");
     this.bg.className = "snow-bg";
@@ -69,6 +71,7 @@ export class Snow {
     host.insertBefore(this.bg, host.firstChild);
     this.ctx = this.canvas.getContext("2d");
     this.flakes = [];
+    this.lift = 0;
     this.crumbs = [];
     this.parts = [];
     this.intensity = 0;
@@ -79,8 +82,10 @@ export class Snow {
     this._frame = (t) => this._step(t);
   }
 
-  // parts: [{key, x, y, w, h, img, bare}], floor: y of the floor line, size: page size
-  setScene(parts, floor, width, height) {
+  // parts: [{key, x, y, w, h, img, bare}], floor: y of the floor line, size: page size,
+  // lift: visible room above the page (sidebar: the page is shifted down), snow falls there too
+  setScene(parts, floor, width, height, lift = 0) {
+    this.lift = Math.max(0, Math.round(lift));
     const resized = width !== this.width || height !== this.height;
     this.width = Math.round(width);
     this.height = Math.round(height);
@@ -152,15 +157,20 @@ export class Snow {
     const k = clamp((this.scale || 1) * (window.devicePixelRatio || 1), 1, 2.5);
     const w = Math.round(this.width * k);
     const h = Math.round(this.height * k);
-    if (this.canvas.width !== w || this.canvas.height !== h) {
+    // the falling snow reaches up into the room above the page
+    const lift = this.lift || 0;
+    const hl = Math.round((this.height + lift) * k);
+    if (this.canvas.width !== w || this.canvas.height !== hl) {
       this.canvas.width = w;
-      this.canvas.height = h;
+      this.canvas.height = hl;
     }
+    this.canvas.style.height = `${this.height + lift}px`;
     this.k = k;
-    if (this.bg.width !== w || this.bg.height !== h || this._bgFloor !== this.floor) {
+    if (this.bg.width !== w || this.bg.height !== h || this._bgFloor !== this.floor || this._bgLift !== lift) {
       this.bg.width = w;
       this.bg.height = h;
       this._bgFloor = this.floor;
+      this._bgLift = lift;
       this._drawBackground();
     }
   }
@@ -184,7 +194,7 @@ export class Snow {
     // stars in the upper sky
     this.stars = [];
     for (let i = 0; i < 60; i++) {
-      this.stars.push({ x: rnd() * this.width, y: 70 + rnd() * (base - 260), r: 0.4 + rnd() * 0.9, p: rnd() * 6.28, s: 0.5 + rnd() * 1.5 });
+      this.stars.push({ x: rnd() * this.width, y: 70 - this.lift + rnd() * (base - 260 + this.lift), r: 0.4 + rnd() * 0.9, p: rnd() * 6.28, s: 0.5 + rnd() * 1.5 });
     }
     // two soft hill chains, the far one lighter
     const hills = (h, amp, color, seed) => {
@@ -248,6 +258,7 @@ export class Snow {
   start() {
     this._warmStart();
     if (this.running || this.reduced) return;
+    this.canvas.style.display = "";
     this.running = true;
     this._last = null;
     requestAnimationFrame(this._frame);
@@ -255,6 +266,7 @@ export class Snow {
 
   stop() {
     this.running = false;
+    this.canvas.style.display = "none";
   }
 
   destroy() {
@@ -278,7 +290,8 @@ export class Snow {
   }
 
   _spawn(dt) {
-    const want = Math.round(MAX_FLAKES * this.intensity);
+    // as dense in the room above the page as on it
+    const want = Math.round(MAX_FLAKES * this.intensity * (this.height + this.lift) / this.height);
     let n = Math.min(want - this.flakes.length, Math.ceil(want * dt * 0.7) + 1);
     while (n-- > 0) {
       const z = Math.random() ** 0.7; // more small, far flakes
@@ -286,7 +299,7 @@ export class Snow {
       const side = Math.abs(this._wind || 0) > 60 && Math.random() < 0.4;
       this.flakes.push({
         x: side ? (this._wind > 0 ? -20 : this.width + 20) : Math.random() * (this.width + 200) - 100,
-        y: side ? Math.random() * this.floor : -10 - Math.random() * 60,
+        y: side ? Math.random() * this.floor : -this.lift - 10 - Math.random() * 60,
         z,
         r: 0.7 + z * 2.3,
         fall: 16 + z * 38 + Math.random() * 8,
@@ -353,7 +366,7 @@ export class Snow {
         if (f.z > 0.35) this._deposit(x, 3.2 + f.r * 3.2);
         continue;
       }
-      if (f.y > this.height + 10 || f.y < -120 || f.x < -160 || f.x > this.width + 160) continue;
+      if (f.y > this.height + 10 || f.y < -120 - this.lift || f.x < -160 || f.x > this.width + 160) continue;
       keep.push(f);
     }
     this.flakes = keep;
@@ -583,8 +596,8 @@ export class Snow {
   _draw() {
     const g = this.ctx;
     const k = this.k;
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.clearRect(0, 0, this.width, this.height);
+    g.setTransform(k, 0, 0, k, 0, this.lift * k);
+    g.clearRect(0, -this.lift, this.width, this.height + this.lift);
     g.imageSmoothingEnabled = true;
     g.shadowColor = "rgba(0,0,0,0.35)";
     g.shadowBlur = 4;
