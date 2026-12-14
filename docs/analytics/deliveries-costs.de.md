@@ -13,6 +13,8 @@ In der Karte listet die Ansicht **Lieferungen** alle Lieferungen:
 - **Löschen**; eine erkannte Lieferung wird als ignoriert gemerkt und nicht erneut erkannt.
 - **In der Historie suchen** sucht erneut nach Lieferungen und stellt ignorierte wieder her.
 
+![Analytics: deliveries view](../images/analytics-deliveries.png)
+
 ## Kosten
 
 Die Kosten werden nach dem **FIFO-Prinzip** (first in, first out) bewertet: Der Tagesverbrauch wird immer der ältesten noch nicht aufgebrauchten Lieferung zugeordnet. Liegt nach einer neuen Lieferung noch älterer, günstigerer Brennstoff im Lager, zählt zuerst dieser.
@@ -25,3 +27,5 @@ Die Kosten werden nach dem **FIFO-Prinzip** (first in, first out) bewertet: Der 
 - **Teilweise geschätzt:** Brennstoff ohne bekannten Preis (der Anfangsbestand vor Beginn der Historie oder Lieferungen ohne Preis) wird mit dem zeitlich nächsten bekannten Preis bewertet. Sind die fehlenden Preise eingetragen, ist die Bewertung exakt.
 
 Die Ansicht **Kosten** zeigt die Kosten je Monat mit Vorjahresvergleich sowie Durchschnittspreis, Summe aller Lieferungen, letzte Lieferung und Lagerwert.
+
+![Analytics: costs view](../images/analytics-costs.png)

@@ -7,10 +7,12 @@ The entity editor shows the menu tree of the ETA terminal with a search, so you 
 - **Recommended** selects every value the plant card and the analytics use. When values of this set are not selected, the repair **Select recommended values** offers to add them with one click (Settings → Repairs). Declined values are not offered again; new ones after an update are.
 - Old sensor values in the tree are refreshed in the background when the editor is opened.
 - Selected values start recording history from then on; the [analytics](../analytics/index.md) need some of it.
+- **Read-only mode** can be enabled in the top right corner. Enabling it will remove all selected writable sensors and turn all switches into binary sensors.
+- If a value has multiple variants, like the `Vorlauf Max` in the picture, the desired variant can be selected on the right side of the value. Enabling such a value via the checkbox will select all available variants.
 
 ## Updating the list of values
 
-If the values on the ETA unit change (e.g. new hardware is added), search the terminal again: press **Rediscover** at the bottom of the entity editor. The search runs in the background and takes a few minutes; the footer shows its progress, and the editor stays locked meanwhile. Afterwards the integration reloads and the editor shows the result:
+If the values on the ETA unit change (e.g. new hardware is added), search the terminal again: press **Rediscover** at the bottom of the entity editor. The search runs in the background and takes a few minutes; the footer shows its progress, and the editor stays locked meanwhile and can be closed while the search runs in the background. A notification showing the results of the search will pop up when the search is finished. Afterwards the integration reloads and the editor shows the result:
 
 - New values are added to the editor but not selected; tick the ones you want and save.
 - Values the terminal no longer offers are removed. Their entities stay in Home Assistant as *unavailable* until you delete them under Settings → Entities.

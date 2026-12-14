@@ -13,6 +13,8 @@ In the card, the view **Deliveries** lists all deliveries:
 - **Delete** a delivery; a detected one is remembered as ignored and not detected again.
 - **Search history** looks for deliveries again and restores ignored ones.
 
+![Analytics: deliveries view](../images/analytics-deliveries.png)
+
 ## Costs
 
 Costs follow the **FIFO principle** (first in, first out): the daily consumption is always assigned to the oldest delivery not yet used up. If older, cheaper fuel is still in the store after a new delivery, it counts first.
@@ -25,3 +27,5 @@ Costs follow the **FIFO principle** (first in, first out): the daily consumption
 - **Partly estimated:** fuel without a known price (the initial stock before the history starts, or deliveries without a price) is valued at the nearest known price in time. With the missing prices the valuation is exact.
 
 The view **Costs** shows the costs per month with last year, average price, all deliveries, last delivery and stock value.
+
+![Analytics: costs view](../images/analytics-costs.png)
