@@ -4,15 +4,36 @@ import asyncio
 from datetime import datetime
 import logging
 
-from aiohttp import ClientSession
+from aiohttp import ClientResponseError, ClientSession, ClientTimeout
 import xmltodict
 
 from homeassistant.exceptions import HomeAssistantError
 
-from ..const import DOMAIN  # noqa: TID252
+from ..const import (  # noqa: TID252
+    DOMAIN,
+    HTTP_CONNECT_TIMEOUT,
+    HTTP_MENU_REQUEST_TIMEOUT,
+    HTTP_REQUEST_TIMEOUT,
+)
+from .batch import note_request_started
+from .raw_http import (
+    IgnoredStatusResponse,
+    get_text_ignoring_status,
+    is_bad_status_line,
+    mark_status_ignored,
+)
 from .types import FLOAT_SENSOR_UNITS, ETAError, MenuNode
 
 _LOGGER = logging.getLogger(__name__)
+
+MENU_PATH = "/user/menu"
+VARINFO_PREFIX = "/user/varinfo/"
+REQUEST_TIMEOUT = ClientTimeout(
+    total=HTTP_REQUEST_TIMEOUT, sock_connect=HTTP_CONNECT_TIMEOUT
+)
+MENU_REQUEST_TIMEOUT = ClientTimeout(
+    total=HTTP_MENU_REQUEST_TIMEOUT, sock_connect=HTTP_CONNECT_TIMEOUT
+)
 
 
 class EtaReadOnlyError(HomeAssistantError):
@@ -64,34 +85,101 @@ class APIClient:
         # set during a discovery: every response text read by get_text(), by
         # path (like /user/var//120/1/123), for the raw data collection
         self.raw_responses: dict[str, str] | None = None
+        # set once the terminal answered a varinfo request with an invalid
+        # status line: the varinfo requests are then read ignoring the status
+        # (see raw_http.py)
+        self.varinfo_ignore_status = False
 
     def _build_uri(self, suffix: str) -> str:
         """Build full URI from suffix."""
         return f"http://{self._host}:{self._port}{suffix}"
 
     async def get_request(self, suffix: str):
-        """Execute GET request."""
+        """Execute GET request.
+
+        Times out after HTTP_REQUEST_TIMEOUT seconds (the menu after
+        HTTP_MENU_REQUEST_TIMEOUT), reading the response included.
+        """
+        timeout = MENU_REQUEST_TIMEOUT if suffix == MENU_PATH else REQUEST_TIMEOUT
         async with self._request_semaphore:
-            return await self._session.get(self._build_uri(suffix))
+            note_request_started()
+            return await self._session.get(self._build_uri(suffix), timeout=timeout)
 
     async def get_text(self, suffix: str) -> str:
         """Execute a GET request and return the response text.
 
         The text is recorded in self.raw_responses if that is set, error
         answers of the terminal included.
+
+        A varinfo request which aiohttp rejects because of an invalid status
+        line is read again ignoring the status, and so are all varinfo
+        requests after it (self.varinfo_ignore_status). The recorded copy of
+        such a response gets a marker comment (raw_http.mark_status_ignored),
+        the returned text does not.
         """
-        response = await self.get_request(suffix)
-        text = await response.text()
-        if self.raw_responses is not None:
-            self.raw_responses[suffix] = text
+        text, _ = await self._read_text(suffix)
         return text
+
+    async def get_raw_text(self, suffix: str) -> str:
+        """Execute a GET request and return the text as recorded for the raw data.
+
+        Like get_text, but a response read ignoring its status line is
+        returned with the marker comment.
+        """
+        _, raw_text = await self._read_text(suffix)
+        return raw_text
+
+    async def _read_text(self, suffix: str) -> tuple[str, str]:
+        """Execute a GET request, return the text and its copy for the raw data.
+
+        The copy is recorded in self.raw_responses if that is set (see get_text).
+        """
+        is_varinfo = suffix.startswith(VARINFO_PREFIX)
+        if is_varinfo and self.varinfo_ignore_status:
+            response = await self._get_text_ignoring_status(suffix)
+        else:
+            try:
+                http_response = await self.get_request(suffix)
+                text = await http_response.text()
+            except ClientResponseError as err:
+                if not (is_varinfo and is_bad_status_line(err)):
+                    raise
+                response = await self._get_text_ignoring_status(suffix)
+                if not self.varinfo_ignore_status:
+                    self.varinfo_ignore_status = True
+                    _LOGGER.warning(
+                        "The terminal answers varinfo requests with an invalid HTTP "
+                        "status line (%s), reading them ignoring the status",
+                        " ".join(str(err.message).split()),
+                    )
+            else:
+                return self._record(suffix, text, text)
+        return self._record(
+            suffix,
+            response.text,
+            mark_status_ignored(response.text, response.status_line),
+        )
+
+    def _record(self, suffix: str, text: str, raw_text: str) -> tuple[str, str]:
+        """Record raw_text in self.raw_responses if that is set; return both texts."""
+        if self.raw_responses is not None:
+            self.raw_responses[suffix] = raw_text
+        return text, raw_text
+
+    async def _get_text_ignoring_status(self, suffix: str) -> IgnoredStatusResponse:
+        """Execute a GET request over a plain connection, ignoring the status line."""
+        async with self._request_semaphore:
+            note_request_started()
+            return await get_text_ignoring_status(self._host, self._port, suffix)
 
     async def post_request(self, suffix: str, data: dict):
         """Execute POST request; raises EtaReadOnlyError in read-only mode."""
         if self.read_only:
             raise EtaReadOnlyError
         async with self._request_semaphore:
-            return await self._session.post(self._build_uri(suffix), data=data)
+            return await self._session.post(
+                self._build_uri(suffix), data=data, timeout=REQUEST_TIMEOUT
+            )
 
     def _evaluate_xml_dict(self, xml_dict, uri_dict: dict, prefix: str = ""):
         """Recursively evaluate XML dictionary and extract URIs."""
@@ -121,7 +209,7 @@ class APIClient:
 
     async def get_menu(self):
         """Request the menu from the ETA API."""
-        return xmltodict.parse(await self.get_text("/user/menu"))
+        return xmltodict.parse(await self.get_text(MENU_PATH))
 
     def extract_uris(self, menu: dict) -> list[str]:
         """Return all unique URIs of a parsed menu, in the order of the menu.

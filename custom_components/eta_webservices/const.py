@@ -39,6 +39,9 @@ OPTIONS_ACTION_DECIMAL_PLACES = "decimal_places"
 OPTIONS_ACTION_RENAME_ENTITIES = "rename_entities_to_named_scheme"
 OPTIONS_ACTION_SIDEBAR = "sidebar_panel"
 OPTIONS_ACTION_PLANT_DATA = "plant_data_upload"
+# only offered while a backup from the legacy-mode repair exists
+OPTIONS_ACTION_RESTORE_LEGACY_BACKUP = "restore_legacy_mode_backup"
+OPTIONS_ACTION_DELETE_LEGACY_BACKUP = "delete_legacy_mode_backup"
 # sidebar panel on/off (on unless switched off in the options)
 SIDEBAR_PANEL = "sidebar_panel"
 # own sidebar entry for the entity editor (admins only)
@@ -60,6 +63,7 @@ FAST_UPDATE_COORDINATOR = "fast_update_coordinator"
 # hass.data key of the stored card settings (panel.py)
 PANEL_DATA = f"{DOMAIN}_panel_data"
 LAST_COORDINATOR_WARNING_TIMESTAMP = "last_coordinator_warning_timestamp"
+LAST_UNREAD_VALUES_WARNING_TIMESTAMP = "last_unread_values_warning_timestamp"
 
 CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT = "minutes_since_midnight"
 CUSTOM_UNIT_TIMESLOT = "timeslot"
@@ -100,7 +104,17 @@ PAUSE_COORDINATORS_START_TIMESTAMP = "pause_coordinators_start_timestamp"
 PAUSE_COORDINATORS_MAX_DURATION = 10 * 60  # seconds
 
 # Defaults
-REQUEST_TIMEOUT = 60
+# A coordinator update reads its values until its update interval is over;
+# the values not read by then keep their last value. After this many updates
+# in a row without a value, the entity becomes unavailable.
+MAX_MISSED_UPDATES = 3
+# Timeouts of a single HTTP request to the terminal, in seconds. They start
+# once the request semaphore is acquired, so waiting for it does not count.
+# The terminal normally answers within a few seconds even while it is polled.
+HTTP_REQUEST_TIMEOUT = 30
+HTTP_CONNECT_TIMEOUT = 10
+# the menu response is large and every discovery depends on it
+HTTP_MENU_REQUEST_TIMEOUT = 60
 DEFAULT_MAX_PARALLEL_REQUESTS = 5
 DEFAULT_UPDATE_INTERVAL = 60  # seconds
 DEFAULT_FAST_UPDATE_INTERVAL = 10  # seconds, values shown on the plant card
