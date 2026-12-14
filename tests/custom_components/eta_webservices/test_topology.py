@@ -139,6 +139,20 @@ def test_temperature_slider_prefers_writable_twin():
     assert blocks[0].roles == {"shift": "number.hk_slider"}
 
 
+def test_display_role_prefers_sensor_over_writable_twin():
+    """A value the card only shows keeps the sensor (long-term statistics)."""
+    rows = [
+        (f"eta_{STABLE}_264_10201_0_0_12015_writable", "number.stock", None),
+        (f"eta_{STABLE}_264_10201_0_0_12015", "sensor.stock", None),
+    ]
+    for order in (rows, rows[::-1]):
+        blocks, _ = build_blocks(order, STABLE)
+        assert blocks[0].roles["stock"] == "sensor.stock"
+    # the twin alone still provides the role
+    blocks, _ = build_blocks(rows[:1], STABLE)
+    assert blocks[0].roles["stock"] == "number.stock"
+
+
 def test_boiler_power_prefers_measured_then_target():
     """Boiler power: measured value first, then target, then requested power."""
     rows = [

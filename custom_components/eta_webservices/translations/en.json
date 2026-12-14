@@ -53,12 +53,13 @@
         "abort": {
             "integration_busy": "The integration is still starting up or reloading. Please wait a moment and try configuring it again.",
             "already_named_scheme": "This installation already uses the name-based scheme (v2) – no migration needed.",
-            "discovery_running": "An entity discovery is still running. Please try again once it has finished."
+            "discovery_running": "An entity discovery is still running. Please try again once it has finished.",
+            "backup_not_found": "There is no legacy-mode backup (any more)."
         },
         "step": {
             "init": {
                 "title": "Options",
-                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.",
+                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.\n\n**Restore / delete legacy-mode backup**: only shown after the legacy API mode was switched off by the repair; puts back or deletes the configuration from before.",
                 "data": {
                     "options_update_action": "Action"
                 }
@@ -87,19 +88,29 @@
             },
             "sidebar": {
                 "title": "ETA in the sidebar",
-                "description": "Own pages in the sidebar, no dashboard needed.",
+                "description": "Own pages in the sidebar.",
                 "data": {
                     "sidebar_panel": "Plant card",
-                    "sidebar_editor": "Entity editor"
+                    "sidebar_editor": "Entity editor",
+                    "card_statistics": "Analytics on the plant card"
                 },
                 "data_description": {
-                    "sidebar_panel": "The plant as a full page. Name, language and icons via the gear.",
-                    "sidebar_editor": "Selection of the entities, admins only: in the plant card via the list button, without the plant card as its own entry."
+                    "sidebar_panel": "The plant as a full page.",
+                    "sidebar_editor": "Selection of the entities, admins only.",
+                    "card_statistics": "Tab with energy signature, costs, deliveries and consumption. The sensors on the Analytics device always run."
                 }
             },
             "plant_data": {
                 "title": "Plant data upload status",
                 "description": "Plant data is only sent when you press **Upload Plant Data** on the ETA device. It is encrypted before it leaves Home Assistant.\n\n**Instance UUID:** `{uuid}`\n\n**Deletion code:** `{code}`\n\n**Last upload:** {last}\n\n**Last raw data collection:** {collected}\n\nTo have uploaded data deleted, open an issue in the repository of the integration with the instance UUID and the deletion code."
+            },
+            "restore_legacy_backup": {
+                "title": "Restore legacy-mode backup",
+                "description": "Puts back the configuration backed up on {created}, before the legacy API mode was switched off. Changes made since then (e.g. by the rediscovery) are lost, and the integration reloads.\n\nThe legacy API mode is switched on again, so the repair notice comes back. The backup is deleted afterwards.\n\nIf entities were missing after the rediscovery, please [open a GitHub issue]({issues_url})."
+            },
+            "delete_legacy_backup": {
+                "title": "Delete legacy-mode backup",
+                "description": "Deletes the configuration backed up on {created}, before the legacy API mode was switched off. Do this once all entities you need are found again; the backup cannot be restored afterwards."
             }
         },
         "error": {
@@ -114,6 +125,58 @@
         "rename_reselect": {
             "title": "ETA Heating: select missing sensors again",
             "description": "The rename to the name-based scheme in version 2.0.0 removed sensors that were added after the initial setup from the selection. They now show as unavailable. Duplicate `_2` entities have been removed automatically.\n\nSelect the missing sensors again in the entity editor: the list button in the ETA sidebar panel (admins only). Their entity ids and history are kept. This notice disappears once the selection is saved."
+        },
+        "delivery_price": {
+            "title": "Pellet delivery on {day}: enter the price",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Pellet delivery on {day}",
+                        "description": "The store level rose by about {kg} kg on {day}. Enter the total price paid so the pellet costs are right. If it was no delivery, untick the box.",
+                        "data": {
+                            "price": "Total price of the delivery",
+                            "kg": "Amount (kg)",
+                            "is_delivery": "This was a delivery"
+                        }
+                    }
+                },
+                "abort": {
+                    "delivery_gone": "This delivery no longer exists."
+                }
+            }
+        },
+        "recommended_values": {
+            "title": "Select recommended values ({name})",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "New values for the plant",
+                        "description": "{count} recommended values for the plant card and the analytics are not selected yet:\n\n{list}\n\n**With the tick:** the values are selected. The integration reloads and Home Assistant records their history from now on.\n\n**Without the tick:** the values are no longer suggested. They can be selected in the entity editor at any time.",
+                        "data": {
+                            "select": "Select values"
+                        }
+                    }
+                },
+                "abort": {
+                    "entry_gone": "The integration is no longer set up.",
+                    "discovery_running": "A search for values is running. Please try again afterwards."
+                }
+            }
+        },
+        "legacy_mode_deprecated": {
+            "title": "ETA Heating ({title}): the legacy API mode is deprecated",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Switch off the legacy API mode",
+                        "description": "The setting **force legacy API mode** is switched on for **{title}**. It is deprecated and will be removed completely in a future version.\n\n1. Submit this repair. The current configuration is backed up first, then the legacy API mode is switched off and the integration reloads.\n2. Open the **entity editor** (list button in the ETA sidebar panel, admins only) and run a **rediscovery**.\n3. Check that all entities you need are still found.\n\nIf something went wrong: restore the backup under **Settings → Devices & Services → ETA Heating → Configure → Restore legacy-mode backup**, then [open a GitHub issue]({issues_url}).\n\nℹ️ The setting only affects the discovery of entities: entities that were already added keep working, whether or not you run a rediscovery."
+                    }
+                },
+                "abort": {
+                    "entry_not_found": "The ETA installation of this repair no longer exists.",
+                    "discovery_running": "An entity discovery is still running. Please try again once it has finished."
+                }
+            }
         }
     },
     "entity": {
@@ -167,12 +230,83 @@
             "analytics_method": {
                 "name": "Forecast method",
                 "state": {
+                    "signature": "Energy signature",
                     "seasonal": "Last year (seasonal)",
                     "average": "14-day average"
                 }
             },
             "instance_uuid": {
                 "name": "Instance UUID"
+            },
+            "analytics_signature_balance": {
+                "name": "Heating limit"
+            },
+            "analytics_signature_slope": {
+                "name": "Energy signature slope"
+            },
+            "analytics_signature_base": {
+                "name": "Base consumption"
+            },
+            "analytics_signature_r2": {
+                "name": "Energy signature coefficient of determination"
+            },
+            "analytics_cost_month": {
+                "name": "Heating costs this month"
+            },
+            "analytics_cost_year": {
+                "name": "Heating costs this year"
+            },
+            "analytics_stock_value": {
+                "name": "Stock value"
+            },
+            "analytics_price_avg": {
+                "name": "Average fuel price"
+            },
+            "analytics_last_delivery": {
+                "name": "Last delivery"
+            },
+            "analytics_used_month": {
+                "name": "Consumption this month"
+            },
+            "analytics_signature_deviation": {
+                "name": "Deviation from energy signature (last month)"
+            },
+            "analytics_wood_season": {
+                "name": "Wood consumption this heating season"
+            },
+            "analytics_ignitions_today": {
+                "name": "Ignitions today"
+            },
+            "analytics_ignitions_yesterday": {
+                "name": "Ignitions yesterday"
+            },
+            "analytics_ignitions_avg": {
+                "name": "Ignitions per day (14-day average)"
+            },
+            "analytics_fullload_per_ignition": {
+                "name": "Full-load hours per ignition (14-day average)"
+            },
+            "analytics_boiler_load": {
+                "name": "Boiler utilisation (30-day average)"
+            },
+            "analytics_flue_operating": {
+                "name": "Flue gas temperature while firing (30-day average)"
+            },
+            "analytics_o2_operating": {
+                "name": "Residual oxygen while firing (30-day average)"
+            },
+            "analytics_pellet_energy": {
+                "name": "Pellet energy total"
+            }
+        },
+        "select": {
+            "analytics_wood_type": {
+                "name": "Wood type",
+                "state": {
+                    "hardwood": "Hardwood (beech, oak)",
+                    "softwood": "Softwood (spruce, pine)",
+                    "mixed": "Mixed"
+                }
             }
         }
     },
@@ -183,7 +317,9 @@
                 "decimal_places": "Decimal places of writable values",
                 "rename_entities_to_named_scheme": "Migrate to the name-based scheme (v2)",
                 "sidebar_panel": "ETA in the sidebar",
-                "plant_data_upload": "Plant data upload status"
+                "plant_data_upload": "Plant data upload status",
+                "restore_legacy_mode_backup": "Restore legacy-mode backup",
+                "delete_legacy_mode_backup": "Delete legacy-mode backup"
             }
         },
         "preset": {
@@ -254,6 +390,21 @@
         },
         "upload_done": {
             "message": "Thank you! The plant data of {name} was sent (upload {upload_id}). It helps us to support more ETA systems.\n\nInstance UUID and deletion code: Settings > Devices & services > ETA Heating > Configure > Plant data upload status."
+        },
+        "discovery_varinfo_fallback": {
+            "message": "The terminal reports API v1.2, but its metadata (varinfo) could not be read, so the compatibility mode was used."
+        },
+        "discovery_unread_endpoints": {
+            "message": "{count} values could not be read from the terminal, even after several retries, so their entities are missing. Once the terminal is reachable again, search for them with the \"Rediscover\" button in the entity editor of {name}."
+        },
+        "rediscovery_finished": {
+            "message": "Entity rediscovery for {name} finished.\n\n- New: {added}\n- Moved to another category: {moved}\n- No longer available: {removed}\n- Could not be read (terminal not reachable): {unread}"
+        },
+        "rediscovery_unread_endpoints": {
+            "message": "The values which could not be read were kept unchanged. Start the rediscovery again once the terminal is reachable."
+        },
+        "rediscovery_failed": {
+            "message": "Entity rediscovery for {name} failed, the entities were not changed. See the log for details."
         }
     },
     "services": {

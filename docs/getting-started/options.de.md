@@ -23,7 +23,7 @@ Das **Sensor-Aktualisierungsintervall** legt fest, wie oft die Entitäten aktual
 - Standard: 60 s
 - Auswahl: 20, 30, 60, 90 oder 120 s
 
-Falls in den Home-Assistant-Protokollen Warnungen auftauchen, dass einige Werte nicht innerhalb der verfügbaren Zeit gelesen werden konnten, sollte der Wert erhöht werden.
+Jede Aktualisierung liest ihre Werte, bis das Intervall abgelaufen ist. Bis dahin nicht gelesene Werte behalten ihren letzten Wert und werden in der nächsten Aktualisierung zuerst gelesen; nach drei Aktualisierungen in Folge ohne Wert wird die Entität nicht verfügbar, bis der Wert wieder gelesen wird. Eine Warnung wie `Sensor update: 12 of 340 values could not be read within 60 s` im Protokoll bedeutet, dass das Intervall für die Anzahl der ausgewählten Werte zu kurz ist: das Intervall erhöhen oder weniger Werte auswählen.
 
 ## Schnellere Aktualisierung
 

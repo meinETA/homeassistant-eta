@@ -241,6 +241,7 @@ async def async_setup_entry(
             hass,
             config,
             [*chosen_float_sensors, *chosen_text_sensors, *chosen_writable_sensors],
+            config_entry.entry_id,
         )
     )
     # add Instance UUID sensor

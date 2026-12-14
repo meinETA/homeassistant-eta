@@ -132,6 +132,7 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
         self, float_dict, switches_dict, text_dict, writable_dict, pending_dict
     ):
         """Enumerate all sensors using v1.1 methods."""
+        self.unread_endpoints = {}
         self._emit_progress("Loading endpoint list", 0.05)
         self._http.num_duplicates = 0
         all_endpoints = await self._http.get_sensors_dict()
@@ -172,6 +173,7 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
         ]
 
         endpoint_data: dict[str, tuple[float | str, str, dict]] = {}
+        data_failed: dict[str, BaseException] = {}
         total_data_tasks = len(data_tasks)
         progress_step = max(1, total_data_tasks // 20) if total_data_tasks else 1
 
@@ -182,6 +184,7 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
                 uri, result = await task
                 if isinstance(result, Exception):
                     _LOGGER.debug("Failed to get data for %s: %s", uri, str(result))
+                    data_failed[uri] = result
                 else:
                     endpoint_data[uri] = result
                 if (
@@ -198,6 +201,10 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
         except asyncio.CancelledError:
             await self._cancel_tasks(data_tasks)
             raise
+
+        await self._retry_failed(
+            data_failed, self._http.get_data_plus_raw, endpoint_data, "var"
+        )
 
         # Sanitize duplicates
         self._emit_progress("Resolving duplicate endpoints", 0.95)
@@ -302,6 +309,7 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
             total_uris,
             self._http.num_duplicates,
         )
+        self._log_unread_endpoints()
         self._emit_progress(
             f"Done: {valid_endpoints} entities discovered",
             1.0,

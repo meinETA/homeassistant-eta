@@ -23,7 +23,7 @@
 - Default: 60 s
 - Options: 20, 30, 60, 90 or 120 s
 
-If the log shows warnings that some values could not be read in time, increase the interval.
+Each update reads its values until the interval is over. Values not read by then keep their last value and are read first in the next update; after three updates in a row without a value, the entity becomes unavailable until the value is read again. A warning like `Sensor update: 12 of 340 values could not be read within 60 s` in the log means the interval is too short for the number of selected values: increase it, or select fewer values.
 
 ## Faster updates
 

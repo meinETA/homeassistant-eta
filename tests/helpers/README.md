@@ -60,6 +60,18 @@ The reports of both scripts are written into each subfolder, and a summary of al
 ./summarize_plants.py
 ```
 
+## Fixture server
+
+This script emulates an ETA terminal: every GET request is answered from a fixture file, so the integration can be run against it (host of the machine running the script, port 8081).
+
+With `--timeout-tests`, a random set of var/varinfo endpoints does not answer in time, to test the retries of the discovery and the raw data collection. Some of them only time out on their first request, the others on every request. A request is held for `--timeout-delay` seconds (default 40, longer than the 30 s timeout of the integration's requests). The selection is printed at startup and can be reproduced with `--seed`. `--timeout-api once|always` lets the API version check time out as well, which fails the discovery. Restart the server to reset the "first request only" state.
+
+```
+./fixture_server.py --fixture ../plants/<plant>/api_endpoint_data.json
+./fixture_server.py --timeout-tests --timeout-count 20 --timeout-once-ratio 0.5 --seed 42
+./fixture_server.py --timeout-tests --timeout-count 0 --timeout-api once
+```
+
 ## Convert fixture file to Unicode
 
 This script will open the fixture file and replace all escaped unicode sequences (`\u...`) with the actual unicode characters.\

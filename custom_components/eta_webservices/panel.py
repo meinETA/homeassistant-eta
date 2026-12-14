@@ -53,18 +53,28 @@ def editor_sidebar_enabled(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return bool(hass.data[_DATA].get(entry.entry_id, {}).get("editor_sidebar", True))
 
 
+def card_statistics_enabled(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Return whether the plant card shows the statistics (energy signature)."""
+    return bool(hass.data[_DATA].get(entry.entry_id, {}).get("card_statistics", True))
+
+
 def _save(hass: HomeAssistant) -> None:
     hass.data[_STORE].async_delay_save(lambda: hass.data[_DATA], 1)
 
 
 @callback
 def async_set_sidebar(
-    hass: HomeAssistant, entry: ConfigEntry, enabled: bool, editor: bool = True
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    enabled: bool,
+    editor: bool = True,
+    statistics: bool = True,
 ) -> None:
     """Store the sidebar settings and apply them right away."""
     stored = hass.data[_DATA].setdefault(entry.entry_id, {})
     stored["sidebar"] = enabled
     stored["editor_sidebar"] = editor
+    stored["card_statistics"] = statistics
     _save(hass)
     async_update_panel(hass, entry)
 
@@ -161,6 +171,7 @@ def ws_panel_get(
 _CARD_KEYS = (
     "title",
     "language",
+    "snow",
     "icons",
     "roles",
     "names",

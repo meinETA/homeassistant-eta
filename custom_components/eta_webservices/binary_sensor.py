@@ -25,7 +25,7 @@ from .const import (
     SWITCHES_DICT,
 )
 from .coordinator import ETAErrorUpdateCoordinator, ETASensorUpdateCoordinator
-from .entity import EtaEntity, EtaErrorEntity
+from .entity import EtaEntity, EtaErrorEntity, has_value
 from .utils.read_only import is_read_only
 
 _LOGGER = logging.getLogger(__name__)
@@ -124,3 +124,8 @@ class EtaBinarySensor(
         if self.coordinator.data:
             self._attr_is_on = bool(data) if data is not None else None
         super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        """Return whether the last updates read a value (see ValueRounds)."""
+        return super().available and has_value(self, self.coordinator)

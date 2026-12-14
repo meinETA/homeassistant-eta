@@ -53,12 +53,13 @@
         "abort": {
             "integration_busy": "L'integrazione è ancora in fase di avvio o ricaricamento. Attendi un momento e riprova a configurarla.",
             "already_named_scheme": "Questa installazione utilizza già lo schema basato sul nome (v2) – nessuna migrazione necessaria.",
-            "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato."
+            "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato.",
+            "backup_not_found": "Non esiste (più) alcun backup della modalità legacy."
         },
         "step": {
             "init": {
                 "title": "Opzioni",
-                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**ETA nella barra laterale**: scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.",
+                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**ETA nella barra laterale**: scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.\n\n**Ripristina / elimina backup modalità legacy**: mostrato solo dopo che la riparazione ha disattivato la modalità API legacy; ripristina o elimina la configurazione precedente.",
                 "data": {
                     "options_update_action": "Azione"
                 }
@@ -87,19 +88,29 @@
             },
             "sidebar": {
                 "title": "ETA nella barra laterale",
-                "description": "Pagine dedicate nella barra laterale, senza plancia.",
+                "description": "Pagine proprie nella barra laterale.",
                 "data": {
                     "sidebar_panel": "Scheda impianto",
-                    "sidebar_editor": "Editor delle entità"
+                    "sidebar_editor": "Editor delle entità",
+                    "card_statistics": "Analisi nella scheda impianto"
                 },
                 "data_description": {
-                    "sidebar_panel": "L'impianto a pagina intera. Nome, lingua e icone tramite l'ingranaggio.",
-                    "sidebar_editor": "Selezione delle entità, solo amministratori: nella scheda impianto tramite il pulsante elenco, senza scheda impianto come voce dedicata."
+                    "sidebar_panel": "L'impianto come pagina intera.",
+                    "sidebar_editor": "Selezione delle entità, solo amministratori.",
+                    "card_statistics": "Scheda con firma energetica, costi, consegne e consumo. I sensori del dispositivo Analisi funzionano sempre."
                 }
             },
             "plant_data": {
                 "title": "Stato caricamento dati impianto",
                 "description": "I dati dell'impianto vengono inviati solo quando premi **Carica dati impianto** sul dispositivo ETA. Vengono crittografati prima di lasciare Home Assistant.\n\n**UUID istanza:** `{uuid}`\n\n**Codice di eliminazione:** `{code}`\n\n**Ultimo caricamento:** {last}\n\n**Ultima raccolta dei dati grezzi:** {collected}\n\nPer far eliminare i dati caricati, apri una segnalazione nel repository dell'integrazione indicando l'UUID dell'istanza e il codice di eliminazione."
+            },
+            "restore_legacy_backup": {
+                "title": "Ripristina backup modalità legacy",
+                "description": "Ripristina la configurazione salvata il {created}, prima che la modalità API legacy venisse disattivata. Le modifiche successive (ad es. dal nuovo rilevamento) vanno perse e l'integrazione si ricarica.\n\nLa modalità API legacy viene riattivata, quindi l'avviso di riparazione ricompare. Il backup viene poi eliminato.\n\nSe hai riscontrato problemi durante il nuovo rilevamento, [apri una issue su GitHub]({issues_url})."
+            },
+            "delete_legacy_backup": {
+                "title": "Elimina backup modalità legacy",
+                "description": "Elimina la configurazione salvata il {created}, prima che la modalità API legacy venisse disattivata. Fallo quando tutte le entità di cui hai bisogno vengono di nuovo trovate; dopo il backup non può più essere ripristinato."
             }
         },
         "error": {
@@ -114,6 +125,58 @@
         "rename_reselect": {
             "title": "ETA Heating: seleziona nuovamente i sensori mancanti",
             "description": "La rinomina allo schema basato sul nome nella versione 2.0.0 ha rimosso dalla selezione i sensori aggiunti dopo la configurazione iniziale, che ora risultano non disponibili. Le entità duplicate `_2` sono state rimosse automaticamente.\n\nSeleziona nuovamente i sensori mancanti nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). I relativi ID entità e la cronologia vengono mantenuti. Questo avviso scompare una volta salvata la selezione."
+        },
+        "delivery_price": {
+            "title": "Consegna pellet del {day}: inserisci il prezzo",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Consegna pellet del {day}",
+                        "description": "Il livello del deposito è salito di circa {kg} kg il {day}. Inserisci il prezzo totale pagato perché i costi del pellet siano corretti. Se non è stata una consegna, togli la spunta.",
+                        "data": {
+                            "price": "Prezzo totale della consegna",
+                            "kg": "Quantità (kg)",
+                            "is_delivery": "È stata una consegna"
+                        }
+                    }
+                },
+                "abort": {
+                    "delivery_gone": "Questa consegna non esiste più."
+                }
+            }
+        },
+        "recommended_values": {
+            "title": "Seleziona i valori consigliati ({name})",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Nuovi valori per l'impianto",
+                        "description": "{count} valori consigliati per la scheda impianto e l'analisi non sono ancora selezionati:\n\n{list}\n\n**Con la spunta:** i valori vengono selezionati. L'integrazione si ricarica e Home Assistant ne registra la cronologia da subito.\n\n**Senza spunta:** i valori non vengono più proposti. Si possono selezionare in qualsiasi momento nell'editor delle entità.",
+                        "data": {
+                            "select": "Seleziona i valori"
+                        }
+                    }
+                },
+                "abort": {
+                    "entry_gone": "L'integrazione non è più configurata.",
+                    "discovery_running": "È in corso una ricerca dei valori. Riprova al termine."
+                }
+            }
+        },
+        "legacy_mode_deprecated": {
+            "title": "ETA Heating ({title}): la modalità API legacy è deprecata",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Disattiva la modalità API legacy",
+                        "description": "Per **{title}** è attiva l'impostazione **forza modalità API legacy**. È deprecata e verrà rimossa completamente in una versione futura.\n\n1. Esegui questa riparazione. La configurazione attuale viene prima salvata, poi la modalità API legacy viene disattivata e l'integrazione si ricarica.\n2. Apri l'**editor delle entità** (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) ed esegui un **nuovo rilevamento**.\n3. Controlla che tutte le entità di cui hai bisogno vengano ancora trovate.\n\nSe qualcosa è andato storto: ripristina il backup in **Impostazioni → Dispositivi e servizi → ETA Heating → Configura → Ripristina backup modalità legacy**, poi [apri una issue su GitHub]({issues_url}).\n\nℹ️ L'impostazione influisce solo sul rilevamento delle entità: le entità già aggiunte continuano a funzionare, che tu esegua o meno un nuovo rilevamento."
+                    }
+                },
+                "abort": {
+                    "entry_not_found": "L'installazione ETA di questa riparazione non esiste più.",
+                    "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato."
+                }
+            }
         }
     },
     "entity": {
@@ -167,12 +230,83 @@
             "analytics_method": {
                 "name": "Metodo di previsione",
                 "state": {
+                    "signature": "Firma energetica",
                     "seasonal": "Anno scorso (stagionale)",
                     "average": "Media 14 giorni"
                 }
             },
             "instance_uuid": {
                 "name": "UUID istanza"
+            },
+            "analytics_signature_balance": {
+                "name": "Limite di riscaldamento"
+            },
+            "analytics_signature_slope": {
+                "name": "Pendenza della firma energetica"
+            },
+            "analytics_signature_base": {
+                "name": "Consumo di base"
+            },
+            "analytics_signature_r2": {
+                "name": "Coefficiente di determinazione della firma energetica"
+            },
+            "analytics_cost_month": {
+                "name": "Costi di riscaldamento questo mese"
+            },
+            "analytics_cost_year": {
+                "name": "Costi di riscaldamento quest'anno"
+            },
+            "analytics_stock_value": {
+                "name": "Valore del deposito"
+            },
+            "analytics_price_avg": {
+                "name": "Prezzo medio del combustibile"
+            },
+            "analytics_last_delivery": {
+                "name": "Ultima consegna"
+            },
+            "analytics_used_month": {
+                "name": "Consumo questo mese"
+            },
+            "analytics_signature_deviation": {
+                "name": "Scostamento dalla firma energetica (mese precedente)"
+            },
+            "analytics_wood_season": {
+                "name": "Consumo di legna questa stagione"
+            },
+            "analytics_ignitions_today": {
+                "name": "Accensioni oggi"
+            },
+            "analytics_ignitions_yesterday": {
+                "name": "Accensioni ieri"
+            },
+            "analytics_ignitions_avg": {
+                "name": "Accensioni al giorno (media 14 giorni)"
+            },
+            "analytics_fullload_per_ignition": {
+                "name": "Ore a pieno carico per accensione (media 14 giorni)"
+            },
+            "analytics_boiler_load": {
+                "name": "Utilizzo della caldaia (media 30 giorni)"
+            },
+            "analytics_flue_operating": {
+                "name": "Temperatura fumi in funzionamento (media 30 giorni)"
+            },
+            "analytics_o2_operating": {
+                "name": "Ossigeno residuo in funzionamento (media 30 giorni)"
+            },
+            "analytics_pellet_energy": {
+                "name": "Energia pellet totale"
+            }
+        },
+        "select": {
+            "analytics_wood_type": {
+                "name": "Tipo di legna",
+                "state": {
+                    "hardwood": "Legno duro (faggio, quercia)",
+                    "softwood": "Legno tenero (abete, pino)",
+                    "mixed": "Misto"
+                }
             }
         }
     },
@@ -183,7 +317,9 @@
                 "decimal_places": "Cifre decimali dei valori scrivibili",
                 "rename_entities_to_named_scheme": "Migra allo schema basato sul nome (v2)",
                 "sidebar_panel": "ETA nella barra laterale",
-                "plant_data_upload": "Stato caricamento dati impianto"
+                "plant_data_upload": "Stato caricamento dati impianto",
+                "restore_legacy_mode_backup": "Ripristina backup modalità legacy",
+                "delete_legacy_mode_backup": "Elimina backup modalità legacy"
             }
         },
         "preset": {
@@ -254,6 +390,21 @@
         },
         "upload_done": {
             "message": "Grazie! I dati dell'impianto di {name} sono stati inviati (caricamento {upload_id}). Ci aiuta a supportare più sistemi ETA.\n\nUUID istanza e codice di eliminazione: Impostazioni > Dispositivi e servizi > ETA Heating > Configura > Stato caricamento dati impianto."
+        },
+        "discovery_varinfo_fallback": {
+            "message": "Il terminale indica le API v1.2, ma i suoi metadati (varinfo) non sono stati letti, pertanto è stata utilizzata la modalità di compatibilità."
+        },
+        "discovery_unread_endpoints": {
+            "message": "Non è stato possibile leggere {count} valori dal terminale, nemmeno dopo diversi tentativi, quindi le relative entità mancano. Quando il terminale sarà di nuovo raggiungibile, cercali con il pulsante \"Rileva di nuovo\" nell'editor delle entità di {name}."
+        },
+        "rediscovery_finished": {
+            "message": "Nuovo rilevamento entità per {name} completato.\n\n- Nuove: {added}\n- Spostate in un'altra categoria: {moved}\n- Non più disponibili: {removed}\n- Non leggibili (terminale non raggiungibile): {unread}"
+        },
+        "rediscovery_unread_endpoints": {
+            "message": "I valori che non è stato possibile leggere sono stati mantenuti invariati. Avvia di nuovo il rilevamento quando il terminale sarà raggiungibile."
+        },
+        "rediscovery_failed": {
+            "message": "Nuovo rilevamento entità per {name} non riuscito, le entità non sono state modificate. Consulta il log per i dettagli."
         }
     },
     "services": {
