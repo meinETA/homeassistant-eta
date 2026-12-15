@@ -62,10 +62,13 @@
       all: "All",
       none: "None",
       preset_tips: {
-        recommended: "Select only the values shown on the plant card. Replaces the current selection.",
+        recommended: "Select the values shown on the plant card. If other entities are selected too, you can replace the selection or only add the missing ones.",
         all: "Select every value found (several hundred entities on large systems). Replaces the current selection.",
         none: "Deselect all values, to choose the entities yourself.",
       },
+      preset_extra: (n, missing) => `${n} selected ${n === 1 ? "entity is" : "entities are"} not part of the recommended preset. ${missing ? "Replace the selection with the recommended entities, or only add the missing ones?" : "Replace the selection with the recommended entities?"}`,
+      preset_replace: "Replace selection",
+      preset_add: (n) => `Add missing (${n})`,
       selected_only: "Selected only",
       changed_only: "Changed only",
       select_matches: "Select matches",
@@ -134,10 +137,13 @@
       all: "Alle",
       none: "Keine",
       preset_tips: {
-        recommended: "Nur die Werte auswählen, die die Anlagenkarte zeigt. Ersetzt die aktuelle Auswahl.",
+        recommended: "Die Werte auswählen, die die Anlagenkarte zeigt. Sind auch andere Entitäten ausgewählt, kannst du die Auswahl ersetzen oder nur die fehlenden hinzufügen.",
         all: "Jeden gefundenen Wert auswählen (bei großen Anlagen mehrere hundert Entitäten). Ersetzt die aktuelle Auswahl.",
         none: "Alle Werte abwählen, um die Entitäten selbst auszuwählen.",
       },
+      preset_extra: (n, missing) => `${n} ausgewählte ${n === 1 ? "Entität gehört" : "Entitäten gehören"} nicht zur empfohlenen Vorlage. ${missing ? "Die Auswahl durch die empfohlenen Entitäten ersetzen oder nur die fehlenden hinzufügen?" : "Die Auswahl durch die empfohlenen Entitäten ersetzen?"}`,
+      preset_replace: "Auswahl ersetzen",
+      preset_add: (n) => `Fehlende hinzufügen (${n})`,
       selected_only: "Nur ausgewählte",
       changed_only: "Nur geänderte",
       select_matches: "Treffer auswählen",
@@ -206,10 +212,13 @@
       all: "Tutte",
       none: "Nessuna",
       preset_tips: {
-        recommended: "Seleziona solo i valori mostrati nella scheda dell'impianto. Sostituisce la selezione attuale.",
+        recommended: "Seleziona i valori mostrati nella scheda dell'impianto. Se sono selezionate anche altre entità, puoi sostituire la selezione o aggiungere solo quelle mancanti.",
         all: "Seleziona ogni valore trovato (diverse centinaia di entità su impianti di grandi dimensioni). Sostituisce la selezione attuale.",
         none: "Deseleziona tutti i valori, per scegliere tu le entità.",
       },
+      preset_extra: (n, missing) => `${n} ${n === 1 ? "entità selezionata non fa" : "entità selezionate non fanno"} parte della preimpostazione consigliata. ${missing ? "Sostituire la selezione con le entità consigliate o aggiungere solo quelle mancanti?" : "Sostituire la selezione con le entità consigliate?"}`,
+      preset_replace: "Sostituisci selezione",
+      preset_add: (n) => `Aggiungi mancanti (${n})`,
       selected_only: "Solo selezionati",
       changed_only: "Solo modificati",
       select_matches: "Seleziona risultati",
@@ -679,12 +688,68 @@
       this._commit();
     }
 
-    // presets replace the selection; every variant of a value is chosen
-    _preset(name) {
+    // presets replace the selection; every variant of a value is chosen.
+    // "recommended" asks first if entities outside the preset are selected:
+    // replace the selection, or only add the missing entities
+    async _preset(name) {
+      const all = name === "recommended" ? this._recommended : name === "all" ? [...this._eps.keys()] : [];
+      const uris = all.filter((u) => this._eps.has(u));
+      if (name === "recommended") {
+        const ids = new Set(uris.flatMap((u) => {
+          const ep = this._eps.get(u);
+          return this._avail(ep).map((k) => ep.ids[k]);
+        }));
+        const extra = [...this._chosen].filter((id) => !ids.has(id)).length;
+        const missing = [...ids].filter((id) => !this._chosen.has(id)).length;
+        if (extra) {
+          const T = this._t();
+          const choice = await this._ask(T.preset_extra(extra, missing), [
+            ["cancel", T.cancel],
+            ["replace", T.preset_replace, !missing],
+            ...(missing ? [["add", T.preset_add(missing), true]] : []),
+          ]);
+          if (choice !== "replace" && choice !== "add") return;
+          if (choice === "add") {
+            for (const uri of uris) this._setValue(uri, true);
+            this._commit();
+            return;
+          }
+        }
+      }
       this._chosen.clear();
-      const uris = name === "recommended" ? this._recommended : name === "all" ? [...this._eps.keys()] : [];
-      for (const uri of uris) if (this._eps.has(uri)) this._setValue(uri, true);
+      for (const uri of uris) this._setValue(uri, true);
       this._commit();
+    }
+
+    // dialog with several choices (window.confirm has only two); a modal <dialog>
+    // lies above the whole page, so its backdrop also covers the box around the
+    // editor. Resolves with the key of the chosen button, null if dismissed
+    // (Escape, click on the backdrop).
+    _ask(text, options) {
+      return new Promise((resolve) => {
+        const dlg = document.createElement("dialog");
+        dlg.className = "ask";
+        dlg.innerHTML = `<div class="ask-in"><p>${esc(text)}</p><div class="ask-bt">${
+          options.map(([key, label, main]) => `<button class="opt${main ? " main" : ""}" data-key="${key}">${esc(label)}</button>`).join("")}</div></div>`;
+        let result = null;
+        dlg.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-key]");
+          if (b) result = b.dataset.key;
+          // the content fills the dialog: a click on the dialog itself hit the backdrop
+          if (b || e.target === dlg) dlg.close();
+        });
+        // Escape closes the dialog by itself; it must not reach the page as well
+        dlg.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") e.stopPropagation();
+        });
+        dlg.addEventListener("close", () => {
+          dlg.remove();
+          resolve(result);
+        });
+        this.shadowRoot.appendChild(dlg);
+        dlg.showModal();
+        (dlg.querySelector(".opt.main") || dlg.querySelector(".opt")).focus();
+      });
     }
 
     _setMatches(on) {
@@ -1071,6 +1136,14 @@
     .cancel,.save{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#3a3a3a);background:none}
     .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
     .save:disabled{opacity:.4;cursor:default}
+    .ask{padding:0;border:0;border-radius:12px;background:none;color:inherit;max-width:min(560px,calc(100vw - 32px))}
+    .ask::backdrop{background:rgba(0,0,0,.45)}
+    .ask-in{padding:20px;border-radius:12px;background:var(--card-background-color,#1c1c1c);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+    .ask-in p{margin:0 0 16px;line-height:1.45}
+    .ask-bt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .opt{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#3a3a3a);background:none;white-space:nowrap}
+    .opt.main{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
+    @media (max-width:600px){.ask-bt{flex-direction:column-reverse;align-items:stretch}}
     @media (max-width:600px){.val{display:none}.row{padding-left:calc(var(--d) * 14px + 2px)}}
   `;
 
