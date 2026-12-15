@@ -61,6 +61,11 @@
       recommended: "Recommended",
       all: "All",
       none: "None",
+      preset_tips: {
+        recommended: "Select only the values shown on the plant card. Replaces the current selection.",
+        all: "Select every value found (several hundred entities on large systems). Replaces the current selection.",
+        none: "Deselect all values, to choose the entities yourself.",
+      },
       selected_only: "Selected only",
       changed_only: "Changed only",
       select_matches: "Select matches",
@@ -128,6 +133,11 @@
       recommended: "Empfohlen",
       all: "Alle",
       none: "Keine",
+      preset_tips: {
+        recommended: "Nur die Werte auswählen, die die Anlagenkarte zeigt. Ersetzt die aktuelle Auswahl.",
+        all: "Jeden gefundenen Wert auswählen (bei großen Anlagen mehrere hundert Entitäten). Ersetzt die aktuelle Auswahl.",
+        none: "Alle Werte abwählen, um die Entitäten selbst auszuwählen.",
+      },
       selected_only: "Nur ausgewählte",
       changed_only: "Nur geänderte",
       select_matches: "Treffer auswählen",
@@ -195,6 +205,11 @@
       recommended: "Consigliate",
       all: "Tutte",
       none: "Nessuna",
+      preset_tips: {
+        recommended: "Seleziona solo i valori mostrati nella scheda dell'impianto. Sostituisce la selezione attuale.",
+        all: "Seleziona ogni valore trovato (diverse centinaia di entità su impianti di grandi dimensioni). Sostituisce la selezione attuale.",
+        none: "Deseleziona tutti i valori, per scegliere tu le entità.",
+      },
       selected_only: "Solo selezionati",
       changed_only: "Solo modificati",
       select_matches: "Seleziona risultati",
@@ -721,7 +736,7 @@
           <div class="tools">
             <label class="search">${ICON_SEARCH}<input type="search" class="q" placeholder="${esc(T.search)}" value="${esc(this._f.q)}"><button class="clear" title="${esc(T.clear)}" aria-label="${esc(T.clear)}"${this._f.q ? "" : " hidden"}>${ICON_CLOSE}</button></label>
             <div class="preset"><span>${T.preset}:</span>
-              <button data-preset="recommended">${T.recommended}</button><button data-preset="all">${T.all}</button><button data-preset="none">${T.none}</button>
+              ${["recommended", "all", "none"].map((p) => `<button data-preset="${p}" title="${esc(T.preset_tips[p])}">${T[p]}</button>`).join("")}
             </div>
           </div>
           <div class="tools chips">
