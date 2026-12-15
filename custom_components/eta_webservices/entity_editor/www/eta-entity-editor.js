@@ -61,6 +61,8 @@
       recommended: "Recommended",
       all: "All",
       none: "None",
+      rec_tag: "recommended",
+      rec_tip: "Recommended: shown on the plant card",
       preset_tips: {
         recommended: "Select the values shown on the plant card. If other entities are selected too, you can replace the selection or only add the missing ones.",
         all: "Select every value found (several hundred entities on large systems). Replaces the current selection.",
@@ -136,6 +138,8 @@
       recommended: "Empfohlen",
       all: "Alle",
       none: "Keine",
+      rec_tag: "empfohlen",
+      rec_tip: "Empfohlen: wird auf der Anlagenkarte angezeigt",
       preset_tips: {
         recommended: "Die Werte auswählen, die die Anlagenkarte zeigt. Sind auch andere Entitäten ausgewählt, kannst du die Auswahl ersetzen oder nur die fehlenden hinzufügen.",
         all: "Jeden gefundenen Wert auswählen (bei großen Anlagen mehrere hundert Entitäten). Ersetzt die aktuelle Auswahl.",
@@ -211,6 +215,8 @@
       recommended: "Consigliate",
       all: "Tutte",
       none: "Nessuna",
+      rec_tag: "consigliato",
+      rec_tip: "Consigliato: mostrato nella scheda dell'impianto",
       preset_tips: {
         recommended: "Seleziona i valori mostrati nella scheda dell'impianto. Se sono selezionate anche altre entità, puoi sostituire la selezione o aggiungere solo quelle mancanti.",
         all: "Seleziona ogni valore trovato (diverse centinaia di entità su impianti di grandi dimensioni). Sostituisce la selezione attuale.",
@@ -543,6 +549,7 @@
       }
       this._readOnly = this._initialReadOnly = !!res.read_only;
       this._recommended = res.recommended || [];
+      this._recSet = new Set(this._recommended);
       this._expanded = new Set();
       this._fcollapsed = new Set(); // collapsed while a filter is active
       this._f = { q: "", kinds: new Set(), selected: false, changed: false };
@@ -985,7 +992,7 @@
         <span class="caret${n.children.length ? (open ? " open" : "") : " none"}">${n.children.length ? ICON_CARET : ""}</span>
         <span class="cb ${state}" role="checkbox" aria-checked="${state === "on" ? "true" : state === "part" ? "mixed" : "false"}">${state === "on" ? ICON_CHECK : state === "part" ? ICON_DASH : ""}</span>
         <span class="name${n.children.length ? " grp" : ""}${filtering && !n.match && n.children.length ? " dim" : ""}" title="${esc(n.path)}">${this._highlight(n.name)}</span>
-        ${badge}<span class="sp"></span>${tail}
+        ${n.ep && this._recSet.has(n.uri) ? `<span class="rec" title="${esc(T.rec_tip)}">${T.rec_tag}</span>` : ""}${badge}<span class="sp"></span>${tail}
       </div>`;
     }
 
@@ -1121,6 +1128,7 @@
     .name.grp{font-weight:500}
     .name.dim{color:var(--secondary-text-color,#9b9b9b)}
     mark{background:rgba(255,193,7,.45);color:inherit;border-radius:2px}
+    .rec{flex:none;font-size:11px;padding:1px 7px;border-radius:10px;background:rgba(67,160,71,.18);color:var(--success-color,#43a047)}
     .badge{font-size:12px;padding:1px 7px;border-radius:10px;background:rgba(127,127,127,.18);color:var(--secondary-text-color,#9b9b9b);flex:none}
     .badge.some{background:rgba(3,169,244,.18);color:var(--primary-color,#03a9f4)}
     .val{color:var(--secondary-text-color,#9b9b9b);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;text-align:right}
