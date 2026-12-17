@@ -44,6 +44,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from ..const import BACKGROUND_DISCOVERY, DOMAIN, READ_ONLY  # noqa: TID252
+from ..utils.issues import RENAME_RESELECT_ISSUE_PREFIX  # noqa: TID252
 from .menu_tree import async_ensure_menu_tree, async_load_menu_tree
 from .rediscovery import (
     async_start_rediscovery,
@@ -292,7 +293,9 @@ async def ws_entity_selection_save(
 
     async_remove_deselected_entities(hass, entry.entry_id, config, selection)
     # the selection was reviewed, so the reselect hint after a rename is done
-    ir.async_delete_issue(hass, DOMAIN, f"rename_reselect_{entry.entry_id}")
+    ir.async_delete_issue(
+        hass, DOMAIN, f"{RENAME_RESELECT_ISSUE_PREFIX}{entry.entry_id}"
+    )
 
     changed = bool(config.get(READ_ONLY, False)) != read_only or any(
         list(config.get(key) or []) != selection[key] for key in CHOSEN_KEYS
