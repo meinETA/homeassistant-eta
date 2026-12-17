@@ -17,6 +17,7 @@ from .const import DOMAIN, PANEL_DATA, SIDEBAR_PANEL, STABLE_ID
 from .entity_editor.websocket import EDITOR_JS_URL
 
 _STORE = f"{DOMAIN}_panel_store"
+_PANEL_NAME = "eta-plant-panel"
 # name of the editor's sidebar entry after the plant name
 _EDITOR_TITLE = {"de": "Entitäten", "en": "Entities", "it": "Entità"}
 _DATA = PANEL_DATA
@@ -80,6 +81,24 @@ def async_set_sidebar(
 
 
 @callback
+def _async_remove_entry_panels(
+    hass: HomeAssistant, entry_id: str, *, keep_url: str | None = None
+) -> None:
+    """Remove ETA panels owned by the entry, including URLs from before a rename."""
+    panels = hass.data.get(frontend.DATA_PANELS, {})
+    for url, registered_panel in list(panels.items()):
+        config = registered_panel.config or {}
+        custom = config.get("_panel_custom")
+        if (
+            url != keep_url
+            and config.get("entry_id") == entry_id
+            and isinstance(custom, dict)
+            and custom.get("name") == _PANEL_NAME
+        ):
+            frontend.async_remove_panel(hass, url, warn_if_unknown=False)
+
+
+@callback
 def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Register, update or remove the sidebar entries of a config entry.
 
@@ -87,8 +106,8 @@ def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     list button (only with the editor on). Plant card off and editor on: the
     editor alone as its own entry (admins only).
 
-    An existing panel is updated in place: removing it, even briefly, makes
-    the frontend leave the panel for the default dashboard.
+    Update the panel in place when its URL stays the same so the frontend
+    stays on it.
     """
     # the plant name set via the gear wins over the entry title
     title = hass.data[_DATA].get(entry.entry_id, {}).get("card", {}).get("title")
@@ -97,7 +116,7 @@ def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     editor = editor_sidebar_enabled(hass, entry)
     config = {
         "_panel_custom": {
-            "name": "eta-plant-panel",
+            "name": _PANEL_NAME,
             "js_url": hass.data[CARD_JS_URL],
             "embed_iframe": False,
             "trust_external": False,
@@ -107,8 +126,9 @@ def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # the panel has no list button
         "editor_js_url": hass.data.get(EDITOR_JS_URL) if editor else None,
     }
-    url = panel_url(entry)
+    url = None
     if card:
+        url = panel_url(entry)
         frontend.async_register_built_in_panel(
             hass,
             component_name="custom",
@@ -119,10 +139,8 @@ def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
             require_admin=False,
             update=True,
         )
-    else:
-        frontend.async_remove_panel(hass, url, warn_if_unknown=False)
-    url = editor_url(entry)
-    if editor and not card:
+    elif editor:
+        url = editor_url(entry)
         frontend.async_register_built_in_panel(
             hass,
             component_name="custom",
@@ -134,15 +152,13 @@ def async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
             require_admin=True,
             update=True,
         )
-    else:
-        frontend.async_remove_panel(hass, url, warn_if_unknown=False)
+    _async_remove_entry_panels(hass, entry.entry_id, keep_url=url)
 
 
 @callback
 def async_remove_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove the sidebar entries (entry disabled or deleted)."""
-    frontend.async_remove_panel(hass, panel_url(entry), warn_if_unknown=False)
-    frontend.async_remove_panel(hass, editor_url(entry), warn_if_unknown=False)
+    _async_remove_entry_panels(hass, entry.entry_id)
 
 
 @callback
