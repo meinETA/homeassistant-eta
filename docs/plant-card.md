@@ -15,7 +15,7 @@ The integration ships a dashboard card that shows the plant like the ETA touch d
 ## Tabs
 
 - **Plant:** the plant with live values.
-- **Control:** switch the boiler and heating circuits on or off and select heat, setback or time program. This needs the corresponding switches (e.g. *On/Off button*) to be selected in the entity editor. In read-only mode the tab is called **Operation** and only shows the states.
+- **Control:** switch the boiler and heating circuits on or off and select heat, setback or time program. **Charge now** charges a buffer or hot water tank once, without changing the charging times; on a buffer with a hot water zone, **Charge DHW** charges only this zone. This needs the corresponding switches (e.g. *On/Off button*) to be selected in the entity editor. In read-only mode the tab is called **Operation** and only shows the states.
 - **Analytics:** energy signature, costs, consumption, boiler and deliveries; see [Analytics](analytics/index.md). It can be hidden under `Configure` → **ETA in the sidebar**.
 
 ## Heating times

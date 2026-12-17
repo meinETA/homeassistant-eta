@@ -4,9 +4,11 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.eta_webservices.const import (
     CHOSEN_FLOAT_SENSORS,
+    CHOSEN_SWITCHES,
     CHOSEN_WRITABLE_SENSORS,
     DOMAIN,
     FLOAT_DICT,
+    SWITCHES_DICT,
     WRITABLE_DICT,
 )
 from custom_components.eta_webservices.recommended import (
@@ -107,3 +109,16 @@ async def test_fix_flow_ignores_issue_data_on_open(hass) -> None:
         {"entry_id": entry.entry_id, "kind": "recommended"}
     )
     assert result["type"] == "form"
+
+
+def test_unused_charge_key_is_not_recommended() -> None:
+    """The hot water key of a buffer without hot water zone is not offered."""
+    buffer = "eta_x_264_10601_0_0_13025"
+    zone = "eta_x_264_10601_0_0_12134"
+    config = {
+        SWITCHES_DICT: {
+            buffer: {**_ep("/264/10601/0/0/13025", "Puffer > Sofort laden")},
+            zone: {**_ep("/264/10601/0/0/12134", "Puffer > Warmwasser sofort laden")},
+        },
+    }
+    assert missing_recommended(config, set()) == {CHOSEN_SWITCHES: [buffer]}

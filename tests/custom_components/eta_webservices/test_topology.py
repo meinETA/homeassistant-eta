@@ -4,12 +4,15 @@ import json
 from pathlib import Path
 import re
 
+import pytest
+
 from custom_components.eta_webservices.topology import (
     block_type_for_object,
     build_blocks,
     is_role_uri,
     parse_unique_id,
     unselected_roles,
+    unused_load_uris,
 )
 
 STABLE = "keller"
@@ -419,3 +422,70 @@ def test_is_role_uri() -> None:
     assert not is_role_uri("/40/10021/0/0/99999")  # boiler, no role
     assert not is_role_uri("/40/99999/0/11109/0")  # unknown object
     assert not is_role_uri("/40/10021")  # function block
+
+
+def _charge_conf(obj: str, values: dict[str, str]) -> dict:
+    """Discovery data with the given parameters of a buffer or hot water tank."""
+    return {
+        "SWITCHES_DICT": {
+            f"eta_{STABLE}_120_{obj}_0_0_{param}": {
+                "url": f"/120/{obj}/0/0/{param}",
+                "value": value,
+            }
+            for param, value in values.items()
+        }
+    }
+
+
+def test_charge_keys_are_roles():
+    """Hot water tank and buffer have charge keys."""
+    rows = [
+        _row("/120/10111/0/0/12134", "switch.tank"),
+        _row("/120/10601/0/0/13025", "switch.buffer"),
+        _row("/120/10601/0/0/13026", "sensor.reason"),
+        _row("/120/10601/0/0/12134", "switch.zone"),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert {b.type: b.roles for b in blocks} == {
+        "dhw": {"load": "switch.tank"},
+        "buffer": {
+            "load": "switch.buffer",
+            "load_status": "sensor.reason",
+            "load_dhw": "switch.zone",
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    ("obj", "values", "unused"),
+    [
+        # PufferFlex without hot water zone: the key is listed, its target is not
+        ("10601", {"13025": "Aus", "12134": "Aus"}, {"12134"}),
+        ("10601", {"13025": "Aus", "12134": "Aus", "14257": "xxx"}, {"12134"}),
+        ("10601", {"13025": "Aus", "12134": "Aus", "14257": "60"}, set()),
+        # older buffers list the key only with a hot water zone
+        ("10251", {"13025": "xxx", "12134": "Aus"}, {"13025"}),
+        ("10111", {"12134": "Aus"}, set()),
+        ("10111", {"12134": "xxx"}, {"12134"}),
+    ],
+)
+def test_unused_load_uris(obj: str, values: dict, unused: set) -> None:
+    """Charge keys without a function on the plant are left out."""
+    assert unused_load_uris(_charge_conf(obj, values)) == {
+        f"/120/{obj}/0/0/{param}" for param in unused
+    }
+
+
+def test_unused_charge_key_is_no_role():
+    """An unused key keeps its entity but provides no role and no hint."""
+    conf = _charge_conf("10601", {"13025": "Aus", "12134": "Aus"})
+    unused = unused_load_uris(conf)
+    rows = [
+        _row("/120/10601/0/0/12134", "switch.zone"),
+        _row("/120/10601/0/0/12528", "sensor.charge"),
+    ]
+    blocks, _ = build_blocks(rows, STABLE, unused)
+    assert blocks[0].roles == {"charge": "sensor.charge"}
+    assert blocks[0].entities == ["switch.zone", "sensor.charge"]
+    unselected_roles(blocks, set(conf["SWITCHES_DICT"]), STABLE, unused)
+    assert blocks[0].unselected == {"load": "0/0/13025"}

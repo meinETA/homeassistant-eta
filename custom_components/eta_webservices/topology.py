@@ -8,6 +8,7 @@ Menu names are not used, so detection works independent of language.
 
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 import json
 from pathlib import Path
@@ -156,6 +157,36 @@ def is_role_uri(uri: str) -> bool:
     )
 
 
+def unused_load_uris(conf: Mapping[str, Any]) -> set[str]:
+    """Return the uris of charge keys ("load" roles) without a function on this plant.
+
+    ETA reports "xxx" for a key that is not active. A PufferFlex (10601) lists
+    "Warmwasser sofort laden" as "Aus" even without a hot water zone; only the
+    target temperature of the key (14257) tells whether the zone exists.
+    """
+    values: dict[str, Any] = {}
+    for key in (TEXT_DICT, FLOAT_DICT, WRITABLE_DICT, SWITCHES_DICT):
+        for endpoint in (conf.get(key) or {}).values():
+            if isinstance(endpoint, dict) and endpoint.get("url"):
+                values[endpoint["url"]] = endpoint.get("value")
+    unused = set()
+    for uri, value in values.items():
+        match = _URI_RE.match(uri.strip("/").replace("/", "_"))
+        if not match:
+            continue
+        node, obj, *address = match.groups()
+        block_type = block_type_for_object(obj) or ""
+        role, _ = _ROLE_INDEX.get(block_type, {}).get("/".join(address), ("", 0))
+        if not role.startswith("load"):
+            continue
+        target = values.get(f"/{node}/{obj}/0/0/14257", "xxx")
+        if value == "xxx" or (
+            role == "load_dhw" and obj == "10601" and target == "xxx"
+        ):
+            unused.add(uri)
+    return unused
+
+
 @dataclass
 class Block:
     """One function block of the plant."""
@@ -182,10 +213,13 @@ class Block:
 
 
 def build_blocks(
-    entries: list[tuple[str, str, str | None]], stable: str
+    entries: list[tuple[str, str, str | None]],
+    stable: str,
+    unused: Collection[str] = (),
 ) -> tuple[list[Block], dict[str, str]]:
     """Build blocks from (unique_id, entity_id, device_name) tuples.
 
+    Values at the uris in unused provide no role (see unused_load_uris).
     Returns the visible blocks in card order and plant-wide roles (e.g. the
     outside temperature from the system block).
     """
@@ -206,6 +240,8 @@ def build_blocks(
         block_type = block_type_for_object(obj) or "unknown"
         role, prio = _ROLE_INDEX.get(block_type, {}).get(address, (None, 0))
         key = f"{node}/{obj}"
+        if f"/{key}/{address}" in unused:
+            role = None
         have = best.get((key, role), prio + 1) if role else 0
         if role and (have < prio or (have == prio and twin != _writes(role))):
             role = None  # a preferred address already provides this role
@@ -351,7 +387,9 @@ def _card_state(
         if reg.disabled_by is None
     ]
     blocks, plant = build_blocks(
-        [(reg.unique_id, reg.entity_id, None) for reg in regs], stable
+        [(reg.unique_id, reg.entity_id, None) for reg in regs],
+        stable,
+        unused_load_uris({**entry.data, **entry.options}),
     )
     stored = hass.data.get(PANEL_DATA, {}).get(entry.entry_id, {})
     return regs, card_entities(blocks, plant, stored.get("card") or {}), stable
@@ -485,7 +523,12 @@ def chosen_ids(conf: dict[str, Any]) -> set[str]:
     return chosen
 
 
-def unselected_roles(blocks: list[Block], unselected: set[str], stable: str) -> None:
+def unselected_roles(
+    blocks: list[Block],
+    unselected: set[str],
+    stable: str,
+    unused: Collection[str] = (),
+) -> None:
     """Note roles a block lacks although the discovery found them (not selected).
 
     The card shows a hint there, e.g. the flow temperature of a heating circuit
@@ -498,6 +541,8 @@ def unselected_roles(blocks: list[Block], unselected: set[str], stable: str) -> 
         if parsed is None:
             continue
         node, obj, address = parsed
+        if f"/{node}/{obj}/{address}" in unused:
+            continue
         block = by_key.get(f"{node}/{obj}")
         if block is None:
             continue
@@ -514,9 +559,12 @@ def async_get_topology(hass: HomeAssistant) -> list[dict[str, Any]]:
     result = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         stable = _stable(entry)
-        blocks, plant = build_blocks(_entry_rows(hass, entry), stable)
         conf = {**entry.data, **entry.options}
-        unselected_roles(blocks, discovered_ids(conf) - chosen_ids(conf), stable)
+        unused = unused_load_uris(conf)
+        blocks, plant = build_blocks(_entry_rows(hass, entry), stable, unused)
+        unselected_roles(
+            blocks, discovered_ids(conf) - chosen_ids(conf), stable, unused
+        )
         # computed values of the integration ("Auswertung" device)
         prefix = f"eta_{stable}_analytics_"
         for reg_entry in er.async_entries_for_config_entry(ent_reg, entry.entry_id):

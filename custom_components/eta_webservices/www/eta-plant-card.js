@@ -246,6 +246,7 @@
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
       no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", tab_stats: "Auswertung", st_none: "Keine Energiesignatur verfügbar.", st_loading: "Lade Auswertung …", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
+      load: "Sofort laden", load_dhw: "WW laden", ask_load: "jetzt laden? Dafür kann der Kessel starten.",
       no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
       times: "Heizzeiten", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
       apply: "Übernehmen für", only_day: "nur diesen Tag", workdays: "Mo–Fr", weekend: "Sa–So", all_days: "alle Tage",
@@ -269,6 +270,7 @@
       external_demand: "Ext. demand", external_heat: "External heat",
       no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", tab_stats: "Analytics", st_none: "No energy signature available.", st_loading: "Loading analytics …", ro_mode: "Read-only mode: no controls available.",
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
+      load: "Charge now", load_dhw: "Charge DHW", ask_load: "charge now? The boiler may start for this.",
       no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
       times: "Heating times", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
       apply: "Apply to", only_day: "this day only", workdays: "Mon–Fri", weekend: "Sat–Sun", all_days: "all days",
@@ -292,6 +294,7 @@
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
       no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", tab_stats: "Analisi", st_none: "Nessuna firma energetica disponibile.", st_loading: "Caricamento analisi …", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
+      load: "Carica subito", load_dhw: "Carica ACS", ask_load: "caricare subito? La caldaia potrebbe avviarsi.",
       no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
       times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
       apply: "Applica a", only_day: "solo questo giorno", workdays: "Lun–Ven", weekend: "Sab–Dom", all_days: "tutti i giorni",
@@ -374,7 +377,9 @@
     chip_store: [["auger", "Förderung", "Conveyor", "onoff"], ["discharge", "Austragung", "Discharge", "onoff"]],
     buffer: [["top", "Oben", "Top", "temp"], ["middle", "Mitte", "Middle", "temp"], ["bottom", "Unten", "Bottom", "temp"],
       ["hot_water", "Warmwasser", "Hot water", "temp"], ["charge", "Ladezustand", "Charge", "level"],
-      ["status", "Status", "Status", "text"]],
+      ["status", "Status", "Status", "text"], ["load", "Taste Sofort laden", "Charge now button", "switch"],
+      ["load_status", "Grund der Ladung", "Reason for charging", "text"],
+      ["load_dhw", "Taste Warmwasser laden", "Charge hot water button", "switch"]],
     heating_circuit: [["flow", "Vorlauftemperatur", "Flow temperature", "temp"], ["room", "Raumtemperatur", "Room temperature", "temp"],
       ["return", "Rücklauf", "Return", "temp"], ["status", "Status", "Status", "text"],
       ["pump", "Pumpe", "Pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"],
@@ -382,7 +387,7 @@
       ["auto", "Taste Zeitautomatik", "Time program button", "switch"],
       ["shift", "Temperaturschieber", "Temperature slider", "level"]],
     dhw: [["temperature", "Warmwassertemperatur", "Hot water temperature", "temp"], ["status", "Status", "Status", "text"],
-      ["pump", "Pumpe", "Pump", "onoff"]],
+      ["pump", "Pumpe", "Pump", "onoff"], ["load", "Taste Sofort laden", "Charge now button", "switch"]],
     solar: [["collector", "Kollektor", "Collector", "temp"], ["storage_top", "Speicher oben", "Storage top", "temp"],
       ["status", "Status", "Status", "text"], ["pump", "Pumpe", "Pump", "onoff"]],
     external_heat: [["temperature", "Temperatur", "Temperature", "temp"], ["return", "Rücklauf", "Return", "temp"],
@@ -413,6 +418,7 @@
     discharge: "Estrazione", top: "Alto", middle: "Centro", bottom: "Basso", hot_water: "Acqua calda",
     charge: "Stato di carica", flow: "Temperatura mandata", "fwm.flow": "Portata", "heat_meter.flow": "Mandata",
     room: "Temperatura ambiente", heat: "Pulsante Riscalda", lower: "Pulsante Ridotto", auto: "Pulsante Automatico",
+    load: "Pulsante Carica subito", load_status: "Motivo della carica", load_dhw: "Pulsante Carica acqua calda",
     collector: "Collettore", storage_top: "Accumulo alto", storage: "Accumulo",
     primary_flow: "Mandata primario", primary_return: "Ritorno primario",
     spread: "Salto termico", power: "Potenza", energy: "Energia", today: "Energia oggi", yesterday: "Energia ieri",
@@ -615,6 +621,9 @@
   .md{flex:1;font:inherit;font-size:18px;font-weight:600;color:#ddd;background:#232323;border:1px solid #444;border-radius:12px;
     padding:12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
   .md i{font-style:normal;line-height:0}
+  .ldr{align-items:center}.ldr .md{flex:0 0 calc((100% - 24px) / 3);box-sizing:border-box}
+  .ld .ck{display:none;stroke:#ffc400}.ld.tp .ck{display:inline}.ld.tp .hd{display:none}
+  .ldr .why{flex:1;min-width:0;font-size:17px;line-height:1.3;color:#aaa}
   .md.act{color:#ffc400;border-color:#ffc400;background:#2b2610}
   .tile .vrow{display:flex;gap:10px;margin-top:14px}.tile .vrow.wrap{flex-wrap:wrap;row-gap:8px}
   .tile .src{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.tile .src span{font-size:13px;color:#aaa}
@@ -1024,7 +1033,18 @@
         const b = this._blocks.find((x) => x.id === el.dataset.ts);
         if (b) this._openTimes(b);
       }));
-      cv.querySelectorAll(".md").forEach((el) => el.addEventListener("click", () => {
+      // charge keys of buffer and hot water tank: ETA switches them off again after charging
+      cv.querySelectorAll(".ld").forEach((el) => el.addEventListener("click", () => {
+        if (ro) return;
+        const e = el.dataset.ld;
+        const want = !this._shownOn(e);
+        if (want && el.dataset.ask && !window.confirm(`${el.dataset.ask}: ${this._t("ask_load")}`)) return;
+        this._swPending = this._swPending || {};
+        this._swPending[e] = { on: want, until: Date.now() + 180000 };
+        this._call(el, e, want ? "turn_on" : "turn_off");
+        this._update();
+      }));
+      cv.querySelectorAll(".md:not(.ld)").forEach((el) => el.addEventListener("click", () => {
         if (ro || el.classList.contains("act")) return;
         // the other mode keys only update with the next poll: show the chosen one alone until then
         this._pending = this._pending || {};
@@ -1108,7 +1128,7 @@
     _controlHtml() {
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
-      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || (b.roles.shift && !b.roles.room));
+      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || b.roles.load || b.roles.load_dhw || (b.roles.shift && !b.roles.room));
       const plant = this._topo.plant || {};
       const side = this._topo.blocks.filter((b) => SIDE_ICONS[b.type]);
       const epHtml = side.map((b) => {
@@ -1143,10 +1163,20 @@
         ["lower", svg(`<path d="M24 4.5A16 16 0 1 0 35.5 24 13 13 0 0 1 24 4.5Z" fill="currentColor" stroke="none"/>`)],
         ["auto", svg(`<circle cx="20" cy="20" r="15"/><path d="M20 10v10l7 4"/>`)],
       ];
+      // thermometer, arrow and hand; a clock replaces the hand while a time program is set
+      // (same meaning as on the ETA terminal)
+      const tank = svg(`<g stroke-width="2.2"><path d="M6 24.5V7a3.5 3.5 0 0 1 7 0v17.5a6.5 6.5 0 1 1-7 0Z"/><path d="M9.5 28V12"/></g>
+        <circle cx="9.5" cy="30" r="3" fill="currentColor" stroke="none"/>
+        <path d="M27 2l8.5 9H31v6h-8v-6h-4.5Z" fill="currentColor" stroke="none"/>
+        <g class="hd" stroke-width="2.9"><path d="M24 28v-6.5M27.6 27v-7.5M31.2 27v-6.8M34.7 28v-4.5M20 26.5l3.5 4"/><path d="M24 27h10.7v3.5c0 4-2.2 6-5.400 6s-4.300-1.5-5.8-5.5Z" fill="currentColor" stroke-width="1.5" stroke-linejoin="round"/></g>
+        <g class="ck" stroke-width="2.2"><circle cx="28" cy="28.5" r="8"/><path d="M28 24v4.8l3.2 1.900"/></g>`);
+      const drop = svg(`<path d="M20 5C20 5 9 17.5 9 25a11 11 0 0 0 22 0C31 17.5 20 5 20 5Z"/><path d="M20 31v-11M15.5 24l4.5-4.5 4.5 4.5"/>`);
       return `<div class="tiles">${tiles.map((b) => {
         const name = this._name(b);
         // all values of the part, the boiler also with its power (measured, else target or requested)
-        const vals = [...(TOP_VALUES[b.type] || []), ...(b.type === "boiler" ? ["power"] : [])].filter((r) => b.roles[r])
+        // (a buffer without charge level or hot water zone shows its top and bottom temperature)
+        const noTop = b.type === "buffer" && !TOP_VALUES.buffer.some((r) => b.roles[r]);
+        const vals = [...(noTop ? ["top", "bottom"] : TOP_VALUES[b.type] || []), ...(b.type === "boiler" ? ["power"] : [])].filter((r) => b.roles[r])
           .map((r) => `<div class="pill" data-e="${b.roles[r]}"${LABELLED.includes(r) ? ` data-lbl="${esc(this._t(`lbl_${r}`))}"` : ""}></div>`).join("");
         // temporary keys when available: "Heizen" = ETA "Kommen" (until the next setback time),
         // "Absenken" = ETA "Gehen" (until the next heating time)
@@ -1156,6 +1186,11 @@
           const also = temp[r] && b.roles[temp[r]] && b.roles[r] ? ` data-also="${b.roles[r]}"` : "";
           return `<button class="md" data-mode="${r}" data-md="${target(r)}"${also}><i>${ic}</i>${this._t(r)}</button>`;
         }).join("");
+        // charging a buffer can start the boiler: ask first
+        const load = ["load", "load_dhw"].filter((r) => b.roles[r]).map((r) => {
+          const ask = b.type === "buffer" && r === "load" ? ` data-ask="${name}"` : "";
+          return `<button class="md ld" data-ld="${b.roles[r]}"${ask}${ask && b.roles.load_status ? ` data-st="${b.roles.load_status}"` : ""}><i>${ask ? tank : drop}</i>${this._t(r)}</button>`;
+        }).join("") + (b.roles.load && b.roles.load_status ? `<div class="why" data-why="${b.roles.load_status}" data-of="${b.roles.load}"></div>` : "");
         return `<div class="tile" data-tile="${b.id}">
           <div class="th">${geo[b.id] ? `<img${/^Kessel\/Brenner\/.*_ein\.webp$/.test(geo[b.id].file) ? ` data-onoff="${geo[b.id].file}"` : ""} src="${iconSrc(geo[b.id].file)}">`
             : DEFAULT_BY_OBJECT[b.object] ? `<img src="${iconSrc(DEFAULT_BY_OBJECT[b.object][0])}">` : ""}
@@ -1169,6 +1204,7 @@
           ${b.roles.hopper ? `<div class="ash hop" data-hop="${b.roles.hopper}">${hopSvg(38)}
                 <div class="col"><div class="tx"><b></b><span></span></div><div class="bar"><i></i></div></div></div>` : ""}
           ${m ? `<div class="modes">${m}</div>` : ""}
+          ${load ? `<div class="modes ldr">${load}</div>` : ""}
           ${b.roles.shift && !b.roles.room ? `<div class="sh" data-sh="${b.roles.shift}">
             <div class="info"><span>${this._t("shift")}</span><i></i><b></b></div>
             <div class="pnl">${b.roles.shift.startsWith("number.") ? `<button data-d="-1" title="${this._t("colder")}"><svg viewBox="0 0 12 24" width="12" height="24"><path d="M0 12L12 0V24Z" fill="currentColor"/></svg></button>` : ""}
@@ -1843,7 +1879,20 @@
         const on = this._shownOn(el.dataset.sw);
         if (el._on !== on) { el.classList.toggle("on", on); el._on = on; }
       });
-      root.querySelectorAll(".modes").forEach((row) => {
+      root.querySelectorAll(".ld").forEach((el) => {
+        const on = this._shownOn(el.dataset.ld);
+        if (el._on !== on) { el.classList.toggle("act", on); el._on = on; }
+        // "Zeitprogramm eingestellt" / "Laden wegen Zeitprogramm", in the language of the terminal
+        const st = el.dataset.st && this._hass.states[el.dataset.st];
+        el.classList.toggle("tp", !!st && /zeitprog|time|temporal|horaire/i.test(String(st.state)));
+      });
+      // why a buffer is charged: by hand or by its time program
+      root.querySelectorAll(".why").forEach((el) => {
+        const st = this._hass.states[el.dataset.why];
+        const txt = this._shownOn(el.dataset.of) && this._isOn(el.dataset.of) && this._valid(el.dataset.why) ? String(st.state) : "";
+        if (el.textContent !== txt) el.textContent = txt;
+      });
+      root.querySelectorAll(".modes:not(.ldr)").forEach((row) => {
         const key = row.closest(".tile").dataset.tile;
         const btns = [...row.querySelectorAll(".md")];
         // one mode lights up: heat / setback override the time program, which ETA keeps "on" meanwhile

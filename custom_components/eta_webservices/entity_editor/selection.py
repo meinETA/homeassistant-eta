@@ -39,7 +39,7 @@ from ..const import (  # noqa: TID252
     TEXT_DICT,
     WRITABLE_DICT,
 )
-from ..topology import is_role_uri  # noqa: TID252
+from ..topology import is_role_uri, unused_load_uris  # noqa: TID252
 from .menu_tree import prune_tree, stale_urls, tree_uris
 from .values import display_value
 
@@ -164,12 +164,15 @@ def editor_payload(
     index = endpoint_index(config, values)
     editor_tree = build_editor_tree(tree, index)
     in_tree = tree_uris(editor_tree)  # type: ignore[arg-type]
+    unused = unused_load_uris(config)
     return {
         "tree": editor_tree,
         "selection": {key: list(config.get(key) or []) for key in CHOSEN_KEYS},
         "read_only": bool(config.get(READ_ONLY, False)),
         "recommended": sorted(
-            url for url in index if url in in_tree and is_role_uri(url)
+            url
+            for url in index
+            if url in in_tree and is_role_uri(url) and url not in unused
         ),
         "stale_count": len(stale_urls(tree, dict(config))),
         "revision": selection_revision(config),
@@ -208,6 +211,7 @@ def preset_selection(
     preset); none: nothing. Read-only mode drops all writable entities.
     """
     chosen: dict[str, list[str]] = {}
+    unused = unused_load_uris(config)
     for dict_key, chosen_key in KINDS.values():
         endpoints = _endpoints(config, dict_key)
         if preset == PRESET_ALL:
@@ -216,7 +220,9 @@ def preset_selection(
             chosen[chosen_key] = [
                 uid
                 for uid, endpoint in endpoints.items()
-                if isinstance(endpoint, dict) and is_role_uri(endpoint.get("url", ""))
+                if isinstance(endpoint, dict)
+                and is_role_uri(endpoint.get("url", ""))
+                and endpoint["url"] not in unused
             ]
         else:
             chosen[chosen_key] = []
