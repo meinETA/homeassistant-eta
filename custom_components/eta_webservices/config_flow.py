@@ -9,7 +9,7 @@ from typing import Any
 import aiohttp
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import callback
 from homeassistant.helpers import selector
@@ -132,6 +132,14 @@ def _is_invalid_host_input(host: str) -> bool:
     return False
 
 
+def _entry_stable_id(entry: ConfigEntry) -> str:
+    """Return the stored stable ID or the legacy host-based ID."""
+    return str(
+        entry.data.get(STABLE_ID)
+        or str(entry.data.get(CONF_HOST, "")).replace(".", "_")
+    )
+
+
 class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
     """Config flow for Eta."""
 
@@ -181,9 +189,14 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
                 self._errors["base"] = "unknown_host"
                 return await self._show_config_form_user(user_input)
 
-            platform_entries = self._async_current_entries()
-            for entry in platform_entries:
-                if entry.data.get(CONF_HOST, "") == user_input[CONF_HOST]:
+            name_slug = slugify(user_input[CONF_NAME])
+            stable_id = user_input.get(STABLE_ID, name_slug)
+            for entry in self._async_current_entries():
+                if (
+                    entry.data.get(CONF_HOST, "") == user_input[CONF_HOST]
+                    or slugify(entry.data.get(CONF_NAME)) == name_slug
+                    or _entry_stable_id(entry) == stable_id
+                ):
                     return self.async_abort(reason="single_instance_allowed")
             if user_input[ENABLE_DEBUG_LOGGING] and _LOGGER.parent is not None:
                 self._old_logging_level = _LOGGER.parent.getEffectiveLevel()
@@ -193,7 +206,7 @@ class EtaFlowHandler(ConfigFlow, domain=DOMAIN):
             # the legacy mode is no longer offered in the form, but stays in the data
             self.data[FORCE_LEGACY_MODE] = False
             # Name = frozen identity (konzept-v2): unique_id = eta_<slug(name)>_<uri>.
-            self.data.setdefault(STABLE_ID, slugify(self.data[CONF_NAME]))
+            self.data[STABLE_ID] = stable_id
             self._endpoint_discovery_error = None
             self._endpoint_discovery_task = self.hass.async_create_task(
                 self._async_check_connection(
@@ -705,16 +718,21 @@ class EtaOptionsFlowHandler(OptionsFlow):
         if user_input is not None:
             name = str(user_input[CONF_NAME]).strip()
             new_stable = slugify(name)
+
+            for other_entry in self.hass.config_entries.async_entries(DOMAIN):
+                if slugify(other_entry.data.get(CONF_NAME)) == new_stable or (
+                    other_entry is not entry
+                    and _entry_stable_id(other_entry) == new_stable
+                ):
+                    return self.async_abort(reason="single_instance_allowed")
+
             # The options flow and the pending promotion keep the newer selection
             # in entry.options, and setup merges options over data. Fold them
             # into data so everything is re-keyed once, then clear the options:
             # no stale old keys or old stable id can be merged back in.
             data = {**entry.data, **entry.options}
             # The stable id comes from entry.data only; an options copy may be stale.
-            old_stable = str(
-                entry.data.get(STABLE_ID)
-                or str(entry.data.get(CONF_HOST, "")).replace(".", "_")
-            )
+            old_stable = _entry_stable_id(entry)
             old_uid_prefix = "eta_" + old_stable + "_"
             new_uid_prefix = "eta_" + new_stable + "_"
 
