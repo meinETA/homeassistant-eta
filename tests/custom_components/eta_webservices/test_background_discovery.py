@@ -848,6 +848,11 @@ async def test_full_config_flow(
     errors,
 ):
     """Name/host -> connection check -> preset step -> entry, through HA's flow manager."""
+    MockConfigEntry(
+        domain=DOMAIN,
+        title="Other boiler",
+        data={CONF_HOST: "192.168.0.26", CONF_NAME: "Other boiler"},
+    ).add_to_hass(hass)
     # the integration counts as set up: the new entry only runs the patched
     # async_setup_entry (no frontend needed)
     hass.config.components.add(DOMAIN)

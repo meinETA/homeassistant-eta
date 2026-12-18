@@ -46,7 +46,7 @@
             "check_connection": "Connecting to the ETA terminal …"
         },
         "abort": {
-            "single_instance_allowed": "Host already configured. Only a single instance is allowed."
+            "single_instance_allowed": "Host or unit name already configured. Only a single instance is allowed."
         }
     },
     "options": {
@@ -54,7 +54,8 @@
             "integration_busy": "The integration is still starting up or reloading. Please wait a moment and try configuring it again.",
             "already_named_scheme": "This installation already uses the name-based scheme (v2) – no migration needed.",
             "discovery_running": "An entity discovery is still running. Please try again once it has finished.",
-            "backup_not_found": "There is no legacy-mode backup (any more)."
+            "backup_not_found": "There is no legacy-mode backup (any more).",
+            "single_instance_allowed": "Host or unit name already configured. Only a single instance is allowed."
         },
         "step": {
             "init": {
