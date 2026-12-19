@@ -2,10 +2,12 @@
 
 import asyncio
 import logging
+import re
 
 from .sensor_discovery_base import SensorDiscoveryBase
 from .types import (
     DEFAULT_VALID_WRITABLE_VALUES,
+    ENDPOINT_TYPE_FORCED_NUMBER,
     VALID_SWITCH_OFFSET_VALUES_V11,
     WRITABLE_SENSOR_UNITS,
     ETAEndpoint,
@@ -17,6 +19,27 @@ _LOGGER = logging.getLogger(__name__)
 
 class SensorDiscoveryV11(SensorDiscoveryBase):
     """ETA API v1.1 specific sensor discovery implementation."""
+
+    def _is_valid_loadtime_value(self, loadtime: str) -> bool:
+        """Check if a string is a valid time in the format "1234h 53m"."""
+        if loadtime == "":
+            return False
+
+        regex = r"^\d+h \d+m$"
+        p = re.compile(regex)
+        m = re.search(p, loadtime)
+
+        return m is not None
+
+    def _check_for_loadtime(self, endpoint_info: ETAEndpoint, raw_dict: dict):
+        """Check if an endpoint is a loadtime and parse it."""
+        if endpoint_info["unit"] == "" and self._is_valid_loadtime_value(
+            str(endpoint_info["value"])
+        ):
+            value, _ = self._http.parse_data(raw_dict, force_number_handling=True)
+            endpoint_info["unit"] = "s"
+            endpoint_info["value"] = value
+            endpoint_info["endpoint_type"] = ENDPOINT_TYPE_FORCED_NUMBER
 
     def _is_switch(self, endpoint_info: ETAEndpoint, text_offset: str) -> bool:
         """Check if endpoint is a switch (v1.1 method)."""
@@ -269,6 +292,10 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
                         _LOGGER.debug(
                             "Skipping duplicate writable sensor %s", writable_key
                         )
+
+                # loadtime sensors send an empty unit on API 1.1, so we have to check for them explicitely
+                # also, we have to do this check after the writable check because fullload sensors are never writable
+                self._check_for_loadtime(endpoint_info, raw_dict)
 
                 if self._is_float_sensor(endpoint_info):
                     _LOGGER.debug("Adding %s as float sensor", uri)

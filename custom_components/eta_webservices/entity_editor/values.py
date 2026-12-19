@@ -25,7 +25,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
-from ..api import EtaAPI  # noqa: TID252
+from ..api import ENDPOINT_TYPE_FORCED_NUMBER, EtaAPI  # noqa: TID252
 from ..const import (  # noqa: TID252
     CUSTOM_UNITS,
     DEFAULT_MAX_PARALLEL_REQUESTS,
@@ -68,7 +68,10 @@ def value_request_list(config: Mapping[str, Any]) -> dict[str, dict[str, bool]]:
     for key in (FLOAT_DICT, SWITCHES_DICT):
         sensor_list.update(
             {
-                endpoint["url"]: {}
+                endpoint["url"]: {
+                    "force_number_handling": endpoint.get("endpoint_type")
+                    == ENDPOINT_TYPE_FORCED_NUMBER
+                }
                 for endpoint in _endpoints(config, key).values()
                 if isinstance(endpoint, dict) and endpoint.get("url")
             }
