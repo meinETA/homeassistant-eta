@@ -17,6 +17,7 @@
     dhw: ["FUBs/Warmwasser/WW.webp", 200, 720 / 1040],
     external_demand: ["FUBs/Externe_Waermeanforderung/Externe_Waermeanforderung.webp", 220, 1000 / 684],
     solar: ["FUBs/Solar/Solar.webp", 240, 1],
+    pool: ["FUBs/Pool/Pool.webp", 260, 988 / 872],
     unknown: ["FUBs/System/System.webp", 170, 1200 / 1000],
     external_heat: ["FUBs/System/System.webp", 170, 1200 / 1000],
   };
@@ -130,6 +131,7 @@
     "FUBs/FWM/FWM_Brauchwasser.webp": [0.056,0.131,0.913,0.916],
     "FUBs/Warmwasser/WW.webp": [0.139,0.078,0.858,0.906],
     "FUBs/Solar/Solar.webp": [0.09,0.053,0.898,0.894],
+    "FUBs/Pool/Pool.webp": [0.035,0.038,0.94,0.937],
     "FUBs/Externe_Waermeanforderung/Externe_Waermeanforderung.webp": [0.013,0.089,0.958,0.909],
     "Austragungen_Befuellungen/Hack_Austragung/Ruehrwerk.webp": [0.045,0.194,0.999,0.867],
     "FUBs/System/System.webp": [0.08,0.068,0.916,0.927],
@@ -149,6 +151,7 @@
     "FUBs/Heizkreise/FBH_aus.webp": { in: [0.0, 0.72, "h"], out: [0.805, 0.44, "u"] },
     "FUBs/Externe_Waermeanforderung/Externe_Waermeanforderung.webp": { in: [0.03, 0.184, "h"], out: [0.013, 0.827, "h"] },
     "FUBs/FWM/FWM_Brauchwasser.webp": { in: [0.07, 0.719, "h"], out: [0.056, 0.207, "h"] },
+    "FUBs/Pool/Pool.webp": { in: [0.155, 0.44, "h"], out: [0.155, 0.62, "h"] },
   };
   // tank body inside images with parts beside it (x fractions): sensors sit on it, pipes leave it
   const BODY = {
@@ -194,7 +197,7 @@
   // visible height of the device on the 1600px canvas, per block type
   const TARGET_H = {
     silo: 220, chip_store: 200, boiler: 300, buffer: 330, heating_circuit: 140, fwm: 170,
-    dhw: 290, solar: 220, unknown: 150, external_demand: 150, external_heat: 150,
+    dhw: 290, solar: 220, pool: 170, unknown: 150, external_demand: 150, external_heat: 150,
   };
   // default icon per ETA object id where the type alone is ambiguous
   const DEFAULT_BY_OBJECT = {
@@ -241,7 +244,7 @@
   const LABELS = {
     de: {
       silo: "Silo", chip_store: "Hackgutlager", boiler: "Kessel", buffer: "Puffer", heating_circuit: "Heizkreis",
-      fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
+      fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", pool: "Pool", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
       source_1: "Erzeuger 1", source_2: "Erzeuger 2",
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
       no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", tab_stats: "Auswertung", st_none: "Keine Energiesignatur verfügbar.", st_loading: "Lade Auswertung …", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
@@ -265,7 +268,7 @@
     },
     en: {
       silo: "Storage", chip_store: "Chip store", boiler: "Boiler", buffer: "Buffer", heating_circuit: "Heating circuit",
-      fwm: "Fresh water", dhw: "Hot water", solar: "Solar", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
+      fwm: "Fresh water", dhw: "Hot water", solar: "Solar", pool: "Pool", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
       source_1: "Source 1", source_2: "Source 2",
       external_demand: "Ext. demand", external_heat: "External heat",
       no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", tab_stats: "Analytics", st_none: "No energy signature available.", st_loading: "Loading analytics …", ro_mode: "Read-only mode: no controls available.",
@@ -289,7 +292,7 @@
     },
     it: {
       silo: "Deposito", chip_store: "Deposito cippato", boiler: "Caldaia", buffer: "Puffer", heating_circuit: "Circuito riscaldamento",
-      fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
+      fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", pool: "Piscina", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
       source_1: "Generatore 1", source_2: "Generatore 2",
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
       no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", tab_stats: "Analisi", st_none: "Nessuna firma energetica disponibile.", st_loading: "Caricamento analisi …", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
@@ -322,6 +325,7 @@
     fwm: ["hot_water", "flow", "primary_flow"],
     dhw: ["temperature"],
     solar: ["collector"],
+    pool: ["temperature", "flow"],
     external_heat: ["temperature", "return", "spread", "power", "energy"],
   };
   // temperature slider (ETA "Schieber Position"): -100 ... +100 % = -5 ... +5 °C wanted room
@@ -334,7 +338,7 @@
   const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "pronto", "spento", "unavailable", "unknown"];
   const ON = ["ein", "an", "on", "true", "läuft", "running"];
   const COLLECTOR_COLD = /^(kollektor|collector|collettore)\S* .*(zu niedrig|too low|troppo bass)/;
-  const CONSUMERS = ["heating_circuit", "external_demand", "fwm", "dhw", "unknown"];
+  const CONSUMERS = ["heating_circuit", "external_demand", "fwm", "dhw", "pool", "unknown"];
   // picture of an other heat source by the name given on the terminal (German, English and Italian)
   const HEAT_BY_NAME = [
     [/holz|ofen|kamin|kachel|biomass|wood|stove|fireplace|legna|stufa|camino/i, "Kessel/Brenner/Biomasse_ein.webp"],
@@ -399,6 +403,9 @@
       ["primary_flow", "Vorlauf primär", "Primary flow", "temp"],
       ["primary_return", "Rücklauf primär", "Primary return", "temp"], ["status", "Status", "Status", "text"],
       ["pump", "Pumpe", "Pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"]],
+    pool: [["temperature", "Pooltemperatur", "Pool temperature", "temp"], ["target", "Pool-Solltemperatur", "Pool target temperature", "temp"],
+      ["flow", "Vorlauf", "Flow", "temp"], ["status", "Status", "Status", "text"],
+      ["pump", "Primärpumpe", "Primary pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"]],
     external_demand: [["status", "Status", "Status", "text"]],
     particle_separator: [["status", "Status", "Status", "text"]],
     condenser: [["status", "Status", "Status", "text"], ["return", "Rücklauf", "Return", "temp"]],
@@ -413,7 +420,8 @@
   // Italian names of the roles in EDIT_ROLES ("type.role" before "role")
   const EDIT_ROLES_IT = {
     outside: "Temperatura esterna", temperature: "Temperatura", "boiler.temperature": "Temperatura caldaia",
-    "dhw.temperature": "Temperatura acqua calda", pressure: "Pressione",
+    "dhw.temperature": "Temperatura acqua calda", "pool.temperature": "Temperatura piscina",
+    "pool.target": "Temperatura nominale piscina", "pool.flow": "Mandata", "pool.pump": "Pompa primario", pressure: "Pressione",
     hopper: "Serbatoio giornaliero", oxygen: "Ossigeno residuo", flue_gas: "Fumi", return: "Ritorno",
     status: "Stato", pump: "Pompa", switch: "Pulsante On/Off", stock: "Scorta", auger: "Coclea / Trasporto",
     discharge: "Estrazione", top: "Alto", middle: "Centro", bottom: "Basso", hot_water: "Acqua calda",
@@ -442,7 +450,7 @@
     return [...new Set([...(TOP_VALUES[type] || []), ...more])];
   };
   // block types a user can add by hand
-  const ADD_TYPES = ["boiler", "silo", "buffer", "heating_circuit", "dhw", "solar", "fwm", "external_heat"];
+  const ADD_TYPES = ["boiler", "silo", "buffer", "heating_circuit", "dhw", "solar", "fwm", "pool", "external_heat"];
 
   // manual settings of the editor on top of the detected topology:
   // roles {block: {role: entity | "-" (none)}}, names {block: text}, hidden [block], extra [{id, type}]

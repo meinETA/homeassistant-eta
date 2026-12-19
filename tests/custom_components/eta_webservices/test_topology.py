@@ -489,3 +489,22 @@ def test_unused_charge_key_is_no_role():
     assert blocks[0].entities == ["switch.zone", "sensor.charge"]
     unselected_roles(blocks, set(conf["SWITCHES_DICT"]), STABLE, unused)
     assert blocks[0].unselected == {"load": "0/0/13025"}
+
+
+def test_pool_block():
+    """A pool (ETA object 10521) is a consumer with its own roles."""
+    assert block_type_for_object("10521") == "pool"
+    rows = [
+        _row("/120/10521/0/11245/0", "sensor.pool_temp"),
+        _row("/120/10521/0/0/13948", "sensor.pool_target"),
+        _row("/120/10521/0/11325/0", "sensor.primary_pump"),
+        _row("/120/10521/0/0/12080", "switch.pool"),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].type == "pool"
+    assert blocks[0].roles == {
+        "temperature": "sensor.pool_temp",
+        "target": "sensor.pool_target",
+        "pump": "sensor.primary_pump",
+        "switch": "switch.pool",
+    }

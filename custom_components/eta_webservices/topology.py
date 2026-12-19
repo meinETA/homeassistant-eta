@@ -95,6 +95,7 @@ BLOCK_ORDER = (
     "external_demand",
     "dhw",
     "fwm",
+    "pool",
     "pv",
 )
 _HIDDEN = {"diagnostics", "system"}

@@ -1,6 +1,6 @@
 # Plant card
 
-The integration ships a dashboard card that shows the plant like the ETA touch display: storage, boiler, buffer, heating circuits and fresh water module with live values and animated pipes. No extra installation is needed; the card is loaded automatically.
+The integration ships a dashboard card that shows the plant like the ETA touch display: storage, boiler, buffer, heating circuits, fresh water module and pool with live values and animated pipes. No extra installation is needed; the card is loaded automatically.
 
 ![Plant card: pellet boiler with storage, buffer, heating circuit and fresh water module](images/plant-card-pellets.png)
 

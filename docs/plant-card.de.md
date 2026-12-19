@@ -1,6 +1,6 @@
 # Anlagenkarte
 
-Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch-Display zeigt: Lager, Kessel, Puffer, Heizkreise und Frischwassermodul mit Live-Werten und animierten Leitungen. Eine zusätzliche Installation ist nicht nötig; die Karte wird automatisch geladen.
+Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch-Display zeigt: Lager, Kessel, Puffer, Heizkreise, Frischwassermodul und Pool mit Live-Werten und animierten Leitungen. Eine zusätzliche Installation ist nicht nötig; die Karte wird automatisch geladen.
 
 ![Anlagenkarte: Pelletskessel mit Lager, Puffer, Heizkreis und Frischwassermodul](images/plant-card-pellets.png)
 

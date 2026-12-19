@@ -19,6 +19,7 @@
     "10311": "external_demand",
     "10541": "heat_meter",
     "10531": "fwm",
+    "10521": "pool",
     "10571": "particle_separator",
     "10851": "condenser",
     "10651": "switch_valve",
@@ -139,6 +140,15 @@
       ["0/0/12195", "status"],
       ["0/0/19409", "status"],
       ["0/11280/0", "pump"],
+      ["0/0/12080", "switch"]
+    ],
+    "pool": [
+      ["0/11245/0", "temperature"],
+      ["0/0/12751", "temperature"],
+      ["0/0/13948", "target"],
+      ["0/0/12241", "flow"],
+      ["0/0/12753", "status"],
+      ["0/11325/0", "pump"],
       ["0/0/12080", "switch"]
     ],
     "external_demand": [
