@@ -10,6 +10,7 @@ The integration ships a dashboard card that shows the plant like the ETA touch d
 - **Assign values manually:** if a value is still missing or wrong, pick the right entity per value in the card settings (from a list or by pasting the entity ID), rename, hide or add plant parts. **Reset everything** returns to the automatic detection.
 - **Live values:** values shown on the card are read every 10 seconds (see [faster updates](getting-started/options.md#faster-updates)).
 - **Ash box:** fill level as a bar above the boiler (orange from 80 %, red from 100 % when ETA asks to empty it) and in the control tab with the expected emptying date.
+- **Heating rod:** an electric heating rod in the buffer (e.g. for PV surplus) can be added in the card settings as plant part **Heating rod**, also with values of other integrations (paste the entity ID). It shows in the control tab and glows while its power is above 0 W.
 - **Card settings:** plant (if several are configured), name, language and an icon per block (e.g. the exact boiler model).
 
 ## Tabs

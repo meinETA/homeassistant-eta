@@ -235,6 +235,8 @@
     condenser: { off: "Kessel/Brennwert_WT/Brennwert_WT.webp", on: "Kessel/Brennwert_WT/Brennwert_WT.webp" },
     switch_valve: { off: "FUBs/Umschaltventil/Umschaltventil.webp", on: "FUBs/Umschaltventil/Umschaltventil.webp" },
     heat_meter: { off: "FUBs/System/Messwert.webp", on: "FUBs/System/Messwert.webp" },
+    // electric heating rod in the buffer (e.g. PV surplus), values of any integration
+    heating_rod: { off: "FUBs/PVM/pvModul_aus.webp", on: "FUBs/PVM/pvModul_ein.webp" },
   };
   // heat meter tile: [role, label key] per row
   const METER_ROWS = [
@@ -244,7 +246,7 @@
   const LABELS = {
     de: {
       silo: "Silo", chip_store: "Hackgutlager", boiler: "Kessel", buffer: "Puffer", heating_circuit: "Heizkreis",
-      fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", pool: "Pool", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler",
+      fwm: "Frischwasser", dhw: "Warmwasser", solar: "Solar", pool: "Pool", unknown: "Modul", particle_separator: "Partikelabscheider", condenser: "Brennwertwärmetauscher", switch_valve: "Umschaltventil", heat_meter: "Wärmemengenzähler", heating_rod: "Heizstab",
       source_1: "Erzeuger 1", source_2: "Erzeuger 2",
       external_demand: "Ext. Anforderung", external_heat: "Fremdwärme",
       no_blocks: "Keine Anlagenteile erkannt. Wähle die Entitäten von Kessel, Heizkreis usw. im Entitäten-Editor aus (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) oder melde deine Anlage: „Anlagendaten hochladen“ am ETA-Gerät drücken und ein GitHub-Issue mit der Instanz-UUID eröffnen.", outside: "Außen", tab_plant: "Anlage", tab_ctl: "Bedienung", tab_ops: "Betrieb", tab_stats: "Auswertung", st_none: "Keine Energiesignatur verfügbar.", st_loading: "Lade Auswertung …", ro_mode: "Nur-Lese-Modus: keine Steuerung verfügbar.",
@@ -268,7 +270,7 @@
     },
     en: {
       silo: "Storage", chip_store: "Chip store", boiler: "Boiler", buffer: "Buffer", heating_circuit: "Heating circuit",
-      fwm: "Fresh water", dhw: "Hot water", solar: "Solar", pool: "Pool", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter",
+      fwm: "Fresh water", dhw: "Hot water", solar: "Solar", pool: "Pool", unknown: "Module", particle_separator: "Particle separator", condenser: "Condensing heat exchanger", switch_valve: "Switch valve", heat_meter: "Heat meter", heating_rod: "Heating rod",
       source_1: "Source 1", source_2: "Source 2",
       external_demand: "Ext. demand", external_heat: "External heat",
       no_blocks: "No plant parts detected. Select the boiler, heating circuit, ... entities in the entity editor (list button in the ETA sidebar panel, admins only) or report your plant: press \u201cUpload Plant Data\u201d on the ETA device and open a GitHub issue with the instance UUID.", outside: "Outside", tab_plant: "Plant", tab_ctl: "Control", tab_ops: "Operation", tab_stats: "Analytics", st_none: "No energy signature available.", st_loading: "Loading analytics …", ro_mode: "Read-only mode: no controls available.",
@@ -292,7 +294,7 @@
     },
     it: {
       silo: "Deposito", chip_store: "Deposito cippato", boiler: "Caldaia", buffer: "Puffer", heating_circuit: "Circuito riscaldamento",
-      fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", pool: "Piscina", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore",
+      fwm: "Acqua fresca", dhw: "Acqua calda", solar: "Solare", pool: "Piscina", unknown: "Modulo", particle_separator: "Separatore particelle", condenser: "Scambiatore a condensazione", switch_valve: "Valvola deviatrice", heat_meter: "Contatore di calore", heating_rod: "Resistenza elettrica",
       source_1: "Generatore 1", source_2: "Generatore 2",
       external_demand: "Richiesta est.", external_heat: "Calore esterno",
       no_blocks: "Nessun componente rilevato. Seleziona le entità di caldaia, circuito ecc. nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) oppure segnala il tuo impianto: premi «Carica dati impianto» sul dispositivo ETA e apri una segnalazione su GitHub con l'UUID istanza.", outside: "Esterno", tab_plant: "Impianto", tab_ctl: "Controllo", tab_ops: "Funzionamento", tab_stats: "Analisi", st_none: "Nessuna firma energetica disponibile.", st_loading: "Caricamento analisi …", ro_mode: "Modalità sola lettura: nessun comando disponibile.",
@@ -413,6 +415,9 @@
       ["yesterday", "Ertrag gestern", "Yield yesterday", "energy"], ["energy", "Energie", "Energy", "energy"],
       ["flow", "Vorlauf", "Flow", "temp"], ["return", "Rücklauf", "Return", "temp"], ["spread", "Spreizung", "Spread", "temp"],
       ["flow_rate", "Durchfluss", "Flow rate", "flow"]],
+    heating_rod: [["power", "Leistung", "Power", "power"], ["today", "Energie heute", "Energy today", "energy"],
+      ["energy", "Energie gesamt", "Energy total", "energy"], ["status", "Status", "Status", "text"],
+      ["switch", "Ein/Aus", "On/off", "onoff"]],
     switch_valve: [["status", "Status", "Status", "text"], ["source_1", "Erzeuger 1", "Source 1", "temp"],
       ["source_2", "Erzeuger 2", "Source 2", "temp"]],
     unknown: [["temperature", "Temperatur", "Temperature", "temp"], ["status", "Status", "Status", "text"]],
@@ -450,7 +455,7 @@
     return [...new Set([...(TOP_VALUES[type] || []), ...more])];
   };
   // block types a user can add by hand
-  const ADD_TYPES = ["boiler", "silo", "buffer", "heating_circuit", "dhw", "solar", "fwm", "pool", "external_heat"];
+  const ADD_TYPES = ["boiler", "silo", "buffer", "heating_circuit", "dhw", "solar", "fwm", "pool", "external_heat", "heating_rod"];
 
   // manual settings of the editor on top of the detected topology:
   // roles {block: {role: entity | "-" (none)}}, names {block: text}, hidden [block], extra [{id, type}]
@@ -1147,13 +1152,17 @@
         const src = ["source_1", "source_2"].filter((r) => b.roles[r]).map((r) =>
           `<div class="src"><span>${this._t(r)}</span><div class="pill" data-e="${b.roles[r]}"></div></div>`).join("");
         // heat meter: power and yields, then the temperatures
+        // heating rod: power and energy; it glows while the power is above 0 (else on/off, else status)
+        const rod = b.type === "heating_rod" ? ["power", "today", "energy"].filter((r) => b.roles[r]) : [];
+        const rodVals = rod.length ? `<div class="vrow wrap">${rod.map((r) => `<div class="pill" data-e="${b.roles[r]}"${r === "today" ? ` data-lbl="${esc(this._t("lbl_today"))}"` : ""}></div>`).join("")}</div>` : "";
+        const rodOn = b.type === "heating_rod" ? ` data-pw="${b.roles.power || ""}" data-on="${b.roles.switch || ""}"` : "";
         const meter = b.type === "heat_meter" ? METER_ROWS.map((row) => row.filter(([r]) => b.roles[r]))
           .filter((row) => row.length).map((row) => `<div class="vrow wrap">${row.map(([r, l]) =>
             `<div class="pill" data-e="${b.roles[r]}"${l ? ` data-lbl="${esc(this._t(l))}"` : ""}></div>`).join("")}</div>`).join("") : "";
         return `<div class="tile" data-tile="${b.id}"><div class="th">
-          <img src="${iconSrc(SIDE_ICONS[b.type].off)}" data-ep="${st || ""}" data-side="${b.type}">
+          <img src="${iconSrc(SIDE_ICONS[b.type].off)}" data-ep="${st || ""}" data-side="${b.type}"${rodOn}>
           <div class="tx"><div class="tn">${this._name(b)}</div>${st ? `<div class="chip" data-chip="${st}"></div>` : ""}</div>
-        </div>${b.type === "heat_meter" ? meter : ret}${src ? `<div class="vrow">${src}</div>` : ""}</div>`;
+        </div>${b.type === "heat_meter" ? meter : b.type === "heating_rod" ? rodVals : ret}${src ? `<div class="vrow">${src}</div>` : ""}</div>`;
       }).join("");
       if (!tiles.length && epHtml) return `<div class="tiles">${epHtml}</div>`;
       if (!tiles.length) {
@@ -1973,7 +1982,11 @@
       });
       root.querySelectorAll("img[data-ep]").forEach((img) => {
         const ic = SIDE_ICONS[img.dataset.side] || SIDE_ICONS.particle_separator;
-        const file = img.dataset.ep && !this._isIdle(img.dataset.ep) ? ic.on : ic.off;
+        const pw = img.dataset.pw && this._hass.states[img.dataset.pw];
+        const on = pw && this._valid(img.dataset.pw) ? Number(pw.state) > 0
+          : img.dataset.on ? this._isOn(img.dataset.on)
+            : !!img.dataset.ep && !this._isIdle(img.dataset.ep);
+        const file = on ? ic.on : ic.off;
         if (!img.src.includes(file)) img.src = iconSrc(file);
       });
       // other heat sources: flame / coloured fan only while running, same test as their lines
