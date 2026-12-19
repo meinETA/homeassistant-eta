@@ -333,6 +333,7 @@
   const LABELLED = ["flue_gas", "return", "room", "spread"];
   const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "pronto", "spento", "unavailable", "unknown"];
   const ON = ["ein", "an", "on", "true", "läuft", "running"];
+  const COLLECTOR_COLD = /^(kollektor|collector|collettore)\S* .*(zu niedrig|too low|troppo bass)/;
   const CONSUMERS = ["heating_circuit", "external_demand", "fwm", "dhw", "unknown"];
   // picture of an other heat source by the name given on the terminal (German, English and Italian)
   const HEAT_BY_NAME = [
@@ -1414,7 +1415,8 @@
       const buffers = g.filter((x) => x.b.type === "buffer");
       const boiler = boilers[0];
       const icons = this._config.icons || {};
-      const heats = g.filter((x) => isHeat(x.b, icons));
+      // solar charges the buffer like another heat source: own lines, flowing while its pump runs
+      const heats = g.filter((x) => isHeat(x.b, icons) || (x.b.type === "solar" && buffers.length));
       const consumers = g.filter((x) => CONSUMERS.includes(x.b.type) && !heats.includes(x));
       const T = 9;
       const BEND = 5; // radius of the dash curve at pipe bends
@@ -1747,7 +1749,8 @@
       if (!st) return true;
       const v = String(st.state).toLowerCase();
       // ETA texts like "Aus Heizgrenze [Absenken]" or "Bereit" count as idle
-      return IDLE.some((w) => v === w || v.startsWith(`${w} `));
+      // solar waiting for sun: "Kollektortemperatur zu niedrig"
+      return IDLE.some((w) => v === w || v.startsWith(`${w} `)) || COLLECTOR_COLD.test(v);
     }
 
     // the store's values must not cover the pellet hoses: move them left as far as
