@@ -10,6 +10,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 
 from ..const import DOMAIN  # noqa: TID252
+from ..utils.issues import DELIVERY_ISSUE_PREFIX  # noqa: TID252
 from .deliveries import Delivery
 
 # detected deliveries younger than this ask for their price as a repair; older
@@ -19,7 +20,7 @@ ASK_DAYS = 60
 
 def issue_id(entry_id: str, delivery_id: str) -> str:
     """Repair issue of a delivery without price."""
-    return f"delivery_{entry_id}_{delivery_id}"
+    return f"{DELIVERY_ISSUE_PREFIX}{entry_id}_{delivery_id}"
 
 
 class DeliveryStore:
@@ -72,6 +73,9 @@ class DeliveryStore:
 
     def ask_price(self, delivery: Delivery) -> None:
         """Create the repair asking for the price of a delivery."""
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        if entry is None or entry.domain != DOMAIN:
+            return
         ir.async_create_issue(
             self.hass,
             DOMAIN,

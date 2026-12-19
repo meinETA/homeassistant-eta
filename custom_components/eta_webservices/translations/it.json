@@ -46,7 +46,7 @@
             "check_connection": "Connessione al terminale ETA …"
         },
         "abort": {
-            "single_instance_allowed": "Host già configurato. È consentita una sola istanza."
+            "single_instance_allowed": "Host o nome dell'unità già configurato. È consentita una sola istanza."
         }
     },
     "options": {
@@ -54,7 +54,8 @@
             "integration_busy": "L'integrazione è ancora in fase di avvio o ricaricamento. Attendi un momento e riprova a configurarla.",
             "already_named_scheme": "Questa installazione utilizza già lo schema basato sul nome (v2) – nessuna migrazione necessaria.",
             "discovery_running": "È ancora in corso un rilevamento delle entità. Riprova una volta terminato.",
-            "backup_not_found": "Non esiste (più) alcun backup della modalità legacy."
+            "backup_not_found": "Non esiste (più) alcun backup della modalità legacy.",
+            "single_instance_allowed": "Host o nome dell'unità già configurato. È consentita una sola istanza."
         },
         "step": {
             "init": {
