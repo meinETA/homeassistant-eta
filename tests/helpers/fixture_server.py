@@ -212,7 +212,7 @@ def make_app(
                 content_type="application/xml",
                 charset="utf-8",
             )
-        if path == API_PATH:
+        if path == API_PATH and path not in fixture:
             logging.debug(f"serving hardcoded api response for {path}")
             return web.Response(
                 text=API_RESPONSE,
@@ -266,7 +266,7 @@ async def run(
 
     print(f"Fixture server listening on http://0.0.0.0:{listen_port}")
     print(
-        f"Serving {len(fixture)} fixture paths; {ERRORS_PATH} and {API_PATH} are hardcoded"
+        f"Serving {len(fixture)} fixture paths; {ERRORS_PATH} is hardcoded, {API_PATH} is too if it's not found in the fixture"
     )
     if timeouts is not None:
         print(timeouts.describe())
