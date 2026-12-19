@@ -1814,8 +1814,8 @@
           const r = img.getBoundingClientRect();
           const blk = img.closest(".blk");
           const id = blk.dataset.b;
-          // the store keeps no snow on its open top (looks odd); the floor around it does
-          const bare = blk.classList.contains("t-silo") || blk.classList.contains("t-chip_store");
+          // the store and the pool keep no snow on their open top (looks odd); the floor around them does
+          const bare = ["t-silo", "t-chip_store", "t-pool"].some((c) => blk.classList.contains(c));
           return { key: id, img, x: (r.left - box.left) / s, y: (r.top - box.top) / s, w: r.width / s, h: r.height / s, bare };
         });
         this._snow.setScale(s);
