@@ -14,6 +14,7 @@ from custom_components.eta_webservices._api.sensor_discovery_v12 import (
     SensorDiscoveryV12,
 )
 from custom_components.eta_webservices.api import (
+    ENDPOINT_TYPE_FORCED_NUMBER,
     FAILED_RAW_RESPONSE_ATTRIBUTE,
     EtaAPI,
     EtaApiVersionCheckError,
@@ -784,6 +785,7 @@ async def test_get_all_sensors_v11_distinguishes_sensor_types():
         '<object uri="/120/10101/0/0/12080" name="SwitchSensor"/>'
         '<object uri="/120/10101/0/0/12132" name="WritableSensor"/>'
         '<object uri="/120/10101/0/0/12476" name="TextSensor"/>'
+        '<object uri="/120/10101/0/0/12477" name="StandbyStatus"/>'
         "</fub>"
         "</menu>"
         "</eta>"
@@ -837,6 +839,11 @@ async def test_get_all_sensors_v11_distinguishes_sensor_types():
             response.text = AsyncMock(return_value=writable_var)
         elif "12476" in suffix:
             response.text = AsyncMock(return_value=text_var)
+        elif "12477" in suffix:
+            response.text = AsyncMock(
+                return_value='<eta><value unit="" strValue="Standby" '
+                'advTextOffset="0"/></eta>'
+            )
         else:
             response.text = AsyncMock(
                 return_value='<?xml version="1.0" encoding="utf-8"?>'
@@ -860,8 +867,59 @@ async def test_get_all_sensors_v11_distinguishes_sensor_types():
     assert len(float_dict) > 0, "Float sensor should be added"
     assert len(switches_dict) > 0, "Switch should be added"
     assert len(writable_dict) > 0, "Writable sensor should be added"
-    # Text sensor with empty value should not be added
-    assert len(text_dict) == 0, "Empty text sensor should not be added"
+    (text_endpoint,) = text_dict.values()
+    assert text_endpoint["url"] == "/120/10101/0/0/12477"
+    assert text_endpoint["value"] == "Standby"
+
+
+@pytest.mark.parametrize(
+    ("unit", "raw_value", "scale_factor", "dec_places_attr", "endpoint_type"),
+    [
+        pytest.param(
+            "",
+            "3600.1",
+            1,
+            ' decPlaces="0"',
+            ENDPOINT_TYPE_FORCED_NUMBER,
+            id="unscaled",
+        ),
+        pytest.param(
+            "", "36001", 10, ' decPlaces="0"', ENDPOINT_TYPE_FORCED_NUMBER, id="scaled"
+        ),
+        pytest.param(
+            "", "36001", 10, "", ENDPOINT_TYPE_FORCED_NUMBER, id="no-decimal-places"
+        ),
+        pytest.param("s", "36001", 10, ' decPlaces="0"', "TEXT", id="explicit-unit"),
+    ],
+)
+async def test_get_all_sensors_v11_discovers_loadtime(
+    unit, raw_value, scale_factor, dec_places_attr, endpoint_type
+):
+    """A loadtime is discovered as read-only seconds with its full precision."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "eta", 8080)
+    uri = "/120/10101/0/0/12197"
+    responses = {
+        "/user/menu": (
+            '<eta><menu><fub uri="/120/10101" name="Boiler">'
+            f'<object uri="{uri}" name="Full load hours"/></fub></menu></eta>'
+        ),
+        f"/user/var/{uri}": (
+            f'<eta><value unit="{unit}" strValue="1h 0m" scaleFactor="{scale_factor}"'
+            f'{dec_places_attr} advTextOffset="0">{raw_value}</value></eta>'
+        ),
+    }
+    api._http.get_text = AsyncMock(side_effect=responses.__getitem__)
+    floats, switches, texts, writables, pending = {}, {}, {}, {}, {}
+
+    await api.get_all_sensors(True, floats, switches, texts, writables, pending)
+
+    (endpoint,) = floats.values()
+    assert endpoint["url"] == uri
+    assert endpoint["unit"] == "s"
+    assert endpoint["value"] == pytest.approx(3600.1)
+    assert endpoint["endpoint_type"] == endpoint_type
+    assert endpoint["is_writable"] is False
+    assert (switches, texts, writables, pending) == ({}, {}, {}, {})
 
 
 @pytest.mark.asyncio

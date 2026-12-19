@@ -40,6 +40,9 @@ class ETAEndpoint(TypedDict):
     is_invalid: bool
 
 
+ENDPOINT_TYPE_FORCED_NUMBER = "FORCED_NUMBER"
+
+
 class MenuNode(TypedDict):
     """One node of the ETA menu tree (/user/menu).
 

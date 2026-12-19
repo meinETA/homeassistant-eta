@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import pytest
 
+from custom_components.eta_webservices.api import ENDPOINT_TYPE_FORCED_NUMBER
 from custom_components.eta_webservices.const import (
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
     FLOAT_DICT,
@@ -39,9 +40,15 @@ def _ago(**delta) -> str:
 
 
 def test_value_request_list():
-    """All stored values except pending ones; custom units are read as text."""
+    """Build refresh requests with the appropriate parsing flags."""
     config = {
-        FLOAT_DICT: {"f": _ep("/f", "°C"), "dup": _ep("/w")},
+        FLOAT_DICT: {
+            "f": _ep("/f", "°C"),
+            "loadtime": _ep(
+                "/loadtime", "s", endpoint_type=ENDPOINT_TYPE_FORCED_NUMBER
+            ),
+            "dup": _ep("/w"),
+        },
         SWITCHES_DICT: {"s": _ep("/s")},
         TEXT_DICT: {"t": _ep("/t", CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT)},
         WRITABLE_DICT: {"w": _ep("/w", "°C")},
@@ -49,8 +56,9 @@ def test_value_request_list():
     }
 
     assert value_request_list(config) == {
-        "/f": {},
-        "/s": {},
+        "/f": {"force_number_handling": False},
+        "/loadtime": {"force_number_handling": True},
+        "/s": {"force_number_handling": False},
         "/t": {"force_string_handling": True},
         "/w": {"force_string_handling": False},
     }

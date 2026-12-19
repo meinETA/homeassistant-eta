@@ -29,6 +29,7 @@ from ._api.sensor_discovery_v12 import EtaVarinfoUnavailableError, SensorDiscove
 # Re-export types for backward compatibility
 from ._api.types import (  # noqa: F401
     DEFAULT_VALID_WRITABLE_VALUES,
+    ENDPOINT_TYPE_FORCED_NUMBER,
     FLOAT_SENSOR_UNITS,
     WRITABLE_SENSOR_UNITS,
     ETAEndpoint,
