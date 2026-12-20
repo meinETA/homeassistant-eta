@@ -210,8 +210,8 @@ def test_merge_discovery_keeps_unread_values():
     assert merged[CHOSEN_WRITABLE_SENSORS] == ["unread_writable"]
 
 
-def test_merge_discovery_keeps_chosen_values_still_in_the_menu():
-    """A chosen value that is only "xxx" at the moment stays as it is."""
+def test_merge_discovery_keeps_values_still_in_the_menu():
+    """A value that is only "xxx" at the moment stays as it is, chosen or not."""
     config = _data(
         **{
             FLOAT_DICT: {
@@ -238,16 +238,17 @@ def test_merge_discovery_keeps_chosen_values_still_in_the_menu():
 
     merged, counts = merge_discovery(config, new, menu_uris=menu)
 
-    # not in the menu, not chosen, or found in another form: handled as before
+    # not in the menu or found in another form: handled as before
     assert merged[FLOAT_DICT] == {
         "power": _ep("/power", 4.5, "kW"),
+        "not_chosen": _ep("/not_chosen"),
         "read_only_now": _ep("/ro"),
     }
     assert merged[CHOSEN_FLOAT_SENSORS] == ["power"]
     assert merged[CHOSEN_TEXT_SENSORS] == ["to_text"]
     assert list(merged[WRITABLE_DICT]) == ["limit_writable"]
     assert merged[CHOSEN_WRITABLE_SENSORS] == ["limit_writable"]
-    assert counts == {"added": 1, "removed": 3, "moved": 1, "unread": 0}
+    assert counts == {"added": 1, "removed": 2, "moved": 1, "unread": 0}
 
 
 def test_merge_discovery():

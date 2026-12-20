@@ -6,8 +6,8 @@ endpoint data:
 
 - new values are added, but not chosen,
 - values the terminal no longer offers are removed (also from the selection),
-- selected values which are still in the menu of the terminal, but have no value
-  at the moment ("xxx"), are kept unchanged,
+- values which are still in the menu of the terminal, but have no value at the
+  moment ("xxx"), are kept unchanged (and stay chosen if they were),
 - values which could not be read (terminal not reachable, even after the
   retries) are kept unchanged,
 - a value that moved to another category stays chosen in its new category,
@@ -143,8 +143,8 @@ def handle_deleted_sensors(
     """Remove the values the discovery did not find again.
 
     They also leave the chosen lists. Values whose URI the discovery could not
-    read (unread_uris) are kept: they are not known to be gone. So are chosen
-    values that are still in the menu (menu_uris): the terminal reports "xxx" for
+    read (unread_uris) are kept: they are not known to be gone. So are values
+    that are still in the menu (menu_uris), chosen or not: the terminal reports "xxx" for
     some values at times, e.g. the requested power of a buffer that is not
     charging, and the discovery skips them then. Returns
     (unavailable, moved): values gone from the terminal, and values found in
@@ -160,7 +160,7 @@ def handle_deleted_sensors(
             url = _url(data[category][key])
             if key in new[category] or url in unread_uris:
                 continue
-            if key in data[chosen_key] and url in menu_uris and url not in found:
+            if url in menu_uris and url not in found:
                 _LOGGER.info("Kept %s, it has no value at the moment", key)
                 continue
             if key in data[chosen_key]:
@@ -257,8 +257,8 @@ def merge_discovery(
 
     Returns the new endpoint dicts and chosen lists, and the numbers of added,
     removed and moved values and of the endpoints the discovery could not read
-    (unread_uris; their stored values are kept). Chosen values without a value at
-    the moment are kept too if they are in menu_uris. config is not changed; new is.
+    (unread_uris; their stored values are kept). Values without a value at the
+    moment are kept too if they are in menu_uris. config is not changed; new is.
     """
     data: dict[str, Any] = {}
     for category, chosen_key in CATEGORIES.items():
