@@ -61,6 +61,16 @@
       recommended: "Recommended",
       all: "All",
       none: "None",
+      rec_tag: "recommended",
+      rec_tip: "Recommended: shown on the plant card",
+      preset_tips: {
+        recommended: "Select the values shown on the plant card. If other entities are selected too, you can replace the selection or only add the missing ones.",
+        all: "Select every value found (several hundred entities on large systems). Replaces the current selection.",
+        none: "Deselect all values, to choose the entities yourself.",
+      },
+      preset_extra: (n, missing) => `${n} selected ${n === 1 ? "entity is" : "entities are"} not part of the recommended preset. ${missing ? "Replace the selection with the recommended entities, or only add the missing ones?" : "Replace the selection with the recommended entities?"}`,
+      preset_replace: "Replace selection",
+      preset_add: (n) => `Add missing (${n})`,
       selected_only: "Selected only",
       changed_only: "Changed only",
       select_matches: "Select matches",
@@ -128,6 +138,16 @@
       recommended: "Empfohlen",
       all: "Alle",
       none: "Keine",
+      rec_tag: "empfohlen",
+      rec_tip: "Empfohlen: wird auf der Anlagenkarte angezeigt",
+      preset_tips: {
+        recommended: "Die Werte auswählen, die die Anlagenkarte zeigt. Sind auch andere Entitäten ausgewählt, kannst du die Auswahl ersetzen oder nur die fehlenden hinzufügen.",
+        all: "Jeden gefundenen Wert auswählen (bei großen Anlagen mehrere hundert Entitäten). Ersetzt die aktuelle Auswahl.",
+        none: "Alle Werte abwählen, um die Entitäten selbst auszuwählen.",
+      },
+      preset_extra: (n, missing) => `${n} ausgewählte ${n === 1 ? "Entität gehört" : "Entitäten gehören"} nicht zur empfohlenen Vorlage. ${missing ? "Die Auswahl durch die empfohlenen Entitäten ersetzen oder nur die fehlenden hinzufügen?" : "Die Auswahl durch die empfohlenen Entitäten ersetzen?"}`,
+      preset_replace: "Auswahl ersetzen",
+      preset_add: (n) => `Fehlende hinzufügen (${n})`,
       selected_only: "Nur ausgewählte",
       changed_only: "Nur geänderte",
       select_matches: "Treffer auswählen",
@@ -195,6 +215,16 @@
       recommended: "Consigliate",
       all: "Tutte",
       none: "Nessuna",
+      rec_tag: "consigliato",
+      rec_tip: "Consigliato: mostrato nella scheda dell'impianto",
+      preset_tips: {
+        recommended: "Seleziona i valori mostrati nella scheda dell'impianto. Se sono selezionate anche altre entità, puoi sostituire la selezione o aggiungere solo quelle mancanti.",
+        all: "Seleziona ogni valore trovato (diverse centinaia di entità su impianti di grandi dimensioni). Sostituisce la selezione attuale.",
+        none: "Deseleziona tutti i valori, per scegliere tu le entità.",
+      },
+      preset_extra: (n, missing) => `${n} ${n === 1 ? "entità selezionata non fa" : "entità selezionate non fanno"} parte della preimpostazione consigliata. ${missing ? "Sostituire la selezione con le entità consigliate o aggiungere solo quelle mancanti?" : "Sostituire la selezione con le entità consigliate?"}`,
+      preset_replace: "Sostituisci selezione",
+      preset_add: (n) => `Aggiungi mancanti (${n})`,
       selected_only: "Solo selezionati",
       changed_only: "Solo modificati",
       select_matches: "Seleziona risultati",
@@ -519,6 +549,7 @@
       }
       this._readOnly = this._initialReadOnly = !!res.read_only;
       this._recommended = res.recommended || [];
+      this._recSet = new Set(this._recommended);
       this._expanded = new Set();
       this._fcollapsed = new Set(); // collapsed while a filter is active
       this._f = { q: "", kinds: new Set(), selected: false, changed: false };
@@ -664,12 +695,68 @@
       this._commit();
     }
 
-    // presets replace the selection; every variant of a value is chosen
-    _preset(name) {
+    // presets replace the selection; every variant of a value is chosen.
+    // "recommended" asks first if entities outside the preset are selected:
+    // replace the selection, or only add the missing entities
+    async _preset(name) {
+      const all = name === "recommended" ? this._recommended : name === "all" ? [...this._eps.keys()] : [];
+      const uris = all.filter((u) => this._eps.has(u));
+      if (name === "recommended") {
+        const ids = new Set(uris.flatMap((u) => {
+          const ep = this._eps.get(u);
+          return this._avail(ep).map((k) => ep.ids[k]);
+        }));
+        const extra = [...this._chosen].filter((id) => !ids.has(id)).length;
+        const missing = [...ids].filter((id) => !this._chosen.has(id)).length;
+        if (extra) {
+          const T = this._t();
+          const choice = await this._ask(T.preset_extra(extra, missing), [
+            ["cancel", T.cancel],
+            ["replace", T.preset_replace, !missing],
+            ...(missing ? [["add", T.preset_add(missing), true]] : []),
+          ]);
+          if (choice !== "replace" && choice !== "add") return;
+          if (choice === "add") {
+            for (const uri of uris) this._setValue(uri, true);
+            this._commit();
+            return;
+          }
+        }
+      }
       this._chosen.clear();
-      const uris = name === "recommended" ? this._recommended : name === "all" ? [...this._eps.keys()] : [];
-      for (const uri of uris) if (this._eps.has(uri)) this._setValue(uri, true);
+      for (const uri of uris) this._setValue(uri, true);
       this._commit();
+    }
+
+    // dialog with several choices (window.confirm has only two); a modal <dialog>
+    // lies above the whole page, so its backdrop also covers the box around the
+    // editor. Resolves with the key of the chosen button, null if dismissed
+    // (Escape, click on the backdrop).
+    _ask(text, options) {
+      return new Promise((resolve) => {
+        const dlg = document.createElement("dialog");
+        dlg.className = "ask";
+        dlg.innerHTML = `<div class="ask-in"><p>${esc(text)}</p><div class="ask-bt">${
+          options.map(([key, label, main]) => `<button class="opt${main ? " main" : ""}" data-key="${key}">${esc(label)}</button>`).join("")}</div></div>`;
+        let result = null;
+        dlg.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-key]");
+          if (b) result = b.dataset.key;
+          // the content fills the dialog: a click on the dialog itself hit the backdrop
+          if (b || e.target === dlg) dlg.close();
+        });
+        // Escape closes the dialog by itself; it must not reach the page as well
+        dlg.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") e.stopPropagation();
+        });
+        dlg.addEventListener("close", () => {
+          dlg.remove();
+          resolve(result);
+        });
+        this.shadowRoot.appendChild(dlg);
+        dlg.showModal();
+        (dlg.querySelector(".opt.main") || dlg.querySelector(".opt")).focus();
+      });
     }
 
     _setMatches(on) {
@@ -721,7 +808,7 @@
           <div class="tools">
             <label class="search">${ICON_SEARCH}<input type="search" class="q" placeholder="${esc(T.search)}" value="${esc(this._f.q)}"><button class="clear" title="${esc(T.clear)}" aria-label="${esc(T.clear)}"${this._f.q ? "" : " hidden"}>${ICON_CLOSE}</button></label>
             <div class="preset"><span>${T.preset}:</span>
-              <button data-preset="recommended">${T.recommended}</button><button data-preset="all">${T.all}</button><button data-preset="none">${T.none}</button>
+              ${["recommended", "all", "none"].map((p) => `<button data-preset="${p}" title="${esc(T.preset_tips[p])}">${T[p]}</button>`).join("")}
             </div>
           </div>
           <div class="tools chips">
@@ -905,7 +992,7 @@
         <span class="caret${n.children.length ? (open ? " open" : "") : " none"}">${n.children.length ? ICON_CARET : ""}</span>
         <span class="cb ${state}" role="checkbox" aria-checked="${state === "on" ? "true" : state === "part" ? "mixed" : "false"}">${state === "on" ? ICON_CHECK : state === "part" ? ICON_DASH : ""}</span>
         <span class="name${n.children.length ? " grp" : ""}${filtering && !n.match && n.children.length ? " dim" : ""}" title="${esc(n.path)}">${this._highlight(n.name)}</span>
-        ${badge}<span class="sp"></span>${tail}
+        ${n.ep && this._recSet.has(n.uri) ? `<span class="rec" title="${esc(T.rec_tip)}">${T.rec_tag}</span>` : ""}${badge}<span class="sp"></span>${tail}
       </div>`;
     }
 
@@ -1041,6 +1128,7 @@
     .name.grp{font-weight:500}
     .name.dim{color:var(--secondary-text-color,#9b9b9b)}
     mark{background:rgba(255,193,7,.45);color:inherit;border-radius:2px}
+    .rec{flex:none;font-size:11px;padding:1px 7px;border-radius:10px;background:rgba(67,160,71,.18);color:var(--success-color,#43a047)}
     .badge{font-size:12px;padding:1px 7px;border-radius:10px;background:rgba(127,127,127,.18);color:var(--secondary-text-color,#9b9b9b);flex:none}
     .badge.some{background:rgba(3,169,244,.18);color:var(--primary-color,#03a9f4)}
     .val{color:var(--secondary-text-color,#9b9b9b);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;text-align:right}
@@ -1056,6 +1144,14 @@
     .cancel,.save{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#3a3a3a);background:none}
     .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
     .save:disabled{opacity:.4;cursor:default}
+    .ask{padding:0;border:0;border-radius:12px;background:none;color:inherit;max-width:min(560px,calc(100vw - 32px))}
+    .ask::backdrop{background:rgba(0,0,0,.45)}
+    .ask-in{padding:20px;border-radius:12px;background:var(--card-background-color,#1c1c1c);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+    .ask-in p{margin:0 0 16px;line-height:1.45}
+    .ask-bt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .opt{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#3a3a3a);background:none;white-space:nowrap}
+    .opt.main{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
+    @media (max-width:600px){.ask-bt{flex-direction:column-reverse;align-items:stretch}}
     @media (max-width:600px){.val{display:none}.row{padding-left:calc(var(--d) * 14px + 2px)}}
   `;
 

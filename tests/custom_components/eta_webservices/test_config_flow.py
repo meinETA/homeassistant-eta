@@ -1,4 +1,4 @@
-"""Unit tests for the config flow helpers and the options flow."""
+"""Unit tests for the config and options flows."""
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, PropertyMock, patch
@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, PropertyMock, patch
 import pytest
 
 from custom_components.eta_webservices.config_flow import (
+    EtaFlowHandler,
     EtaOptionsFlowHandler,
     _decimal_place_candidates,
     _is_invalid_host_input,
@@ -21,6 +22,8 @@ from custom_components.eta_webservices.const import (
     CHOSEN_WRITABLE_SENSORS,
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
     DEFAULT_UPDATE_INTERVAL,
+    DOMAIN,
+    ENABLE_DEBUG_LOGGING,
     FLOAT_DICT,
     FORCE_LEGACY_MODE,
     INSTANCE_UUID,
@@ -43,8 +46,18 @@ from custom_components.eta_webservices.const import (
 from custom_components.eta_webservices.entity_editor.selection import (
     sanitize_selected_entity_ids as _sanitize_selected_entity_ids,
 )
+from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
+
+NAMED_ENTRY_DATA = {
+    CONF_HOST: "192.168.0.25",
+    CONF_NAME: "Boiler Room",
+    STABLE_ID: "boiler_room",
+}
+LEGACY_ENTRY_DATA = {CONF_HOST: "192.168.0.27", STABLE_ID: "192_168_0_25"}
+LEGACY_ENTRY_WITHOUT_STABLE_ID = {CONF_HOST: "192.168.0.25"}
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -219,6 +232,57 @@ def test_is_invalid_host_input_accepts_valid_hosts():
     assert not _is_invalid_host_input("172.24.120.210")
     assert not _is_invalid_host_input("eta.local")
     assert not _is_invalid_host_input("[2001:db8::1]")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("host", "name", "existing_data"),
+    [
+        (" 192.168.0.25 ", "Other boiler", NAMED_ENTRY_DATA),
+        ("192.168.0.26", "Boiler Room", NAMED_ENTRY_DATA),
+        ("192.168.0.26", "Boiler-Room", NAMED_ENTRY_DATA),
+        ("192.168.0.26", "boiler room", NAMED_ENTRY_DATA),
+        ("192.168.0.26", "192.168.0.25", LEGACY_ENTRY_DATA),
+        ("192.168.0.26", "192.168.0.25", LEGACY_ENTRY_WITHOUT_STABLE_ID),
+    ],
+    ids=[
+        "duplicate-host",
+        "duplicate-name",
+        "name-punctuation",
+        "name-case",
+        "stored-legacy-id",
+        "host-derived-legacy-id",
+    ],
+)
+async def test_user_aborts_before_connecting_for_duplicate_entry(
+    host, name, existing_data
+):
+    """A host, name, or stable ID collision blocks setup before connecting."""
+    flow = EtaFlowHandler()
+    flow.hass = Mock()
+    flow.handler = DOMAIN
+    flow.flow_id = "eta_setup"
+    flow.context = {"source": SOURCE_USER}
+    flow.hass.config_entries.async_entries.return_value = [
+        SimpleNamespace(data=existing_data)
+    ]
+
+    with patch.object(
+        flow, "_async_check_connection", new_callable=Mock
+    ) as check_connection:
+        result = await flow.async_step_user(
+            {
+                CONF_HOST: host,
+                CONF_NAME: name,
+                CONF_PORT: 8080,
+                ENABLE_DEBUG_LOGGING: False,
+            }
+        )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "single_instance_allowed"
+    check_connection.assert_not_called()
+    flow.hass.async_create_task.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -546,6 +610,61 @@ async def test_parallel_requests_step_aborts_when_no_runtime_config():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("name", "existing_data"),
+    [
+        (" Boiler Room ", NAMED_ENTRY_DATA),
+        ("Boiler-Room", NAMED_ENTRY_DATA),
+        ("boiler room", NAMED_ENTRY_DATA),
+        ("192.168.0.25", LEGACY_ENTRY_DATA),
+        ("192.168.0.25", LEGACY_ENTRY_WITHOUT_STABLE_ID),
+    ],
+    ids=[
+        "name-whitespace",
+        "name-punctuation",
+        "name-case",
+        "stored-legacy-id",
+        "host-derived-legacy-id",
+    ],
+)
+async def test_rename_entities_aborts_for_duplicate_entry(name, existing_data):
+    """A legacy entry cannot take another entry's name slug or stable ID."""
+    entry = SimpleNamespace(data={CONF_HOST: "192.168.80.100"}, options={})
+    flow = _make_flow()
+    flow.hass.config_entries.async_entries.return_value = [
+        entry,
+        SimpleNamespace(data=existing_data),
+    ]
+
+    with patch.object(
+        type(flow), "config_entry", new_callable=PropertyMock, return_value=entry
+    ):
+        result = await flow.async_step_rename_entities(user_input={CONF_NAME: name})
+
+    assert result == "aborted:single_instance_allowed"
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    flow.async_create_entry.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_rename_entities_can_keep_its_own_stable_id():
+    """A legacy entry can choose a name that keeps its existing stable ID."""
+    entry = SimpleNamespace(data=LEGACY_ENTRY_DATA, options={})
+    flow = _make_flow()
+    flow.hass.config_entries.async_entries.return_value = [entry]
+
+    with patch.object(
+        type(flow), "config_entry", new_callable=PropertyMock, return_value=entry
+    ):
+        result = await flow.async_step_rename_entities({CONF_NAME: "192.168.0.25"})
+
+    assert result == "entry_result"
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved[CONF_NAME] == "192.168.0.25"
+    assert saved[STABLE_ID] == LEGACY_ENTRY_DATA[STABLE_ID]
+
+
+@pytest.mark.asyncio
 async def test_rename_entities_folds_options_into_data():
     """The rename keeps a selection held in the options and ignores a stale id.
 
@@ -575,6 +694,10 @@ async def test_rename_entities_folds_options_into_data():
     )
     flow = _make_flow()
     flow.async_create_entry = Mock(return_value="entry_result")
+    flow.hass.config_entries.async_entries.return_value = [
+        entry,
+        SimpleNamespace(data={CONF_HOST: "192.168.80.101", CONF_NAME: "Other ETA"}),
+    ]
 
     with patch.object(
         type(flow), "config_entry", new_callable=PropertyMock, return_value=entry
