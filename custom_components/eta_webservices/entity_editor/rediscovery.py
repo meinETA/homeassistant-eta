@@ -6,6 +6,8 @@ endpoint data:
 
 - new values are added, but not chosen,
 - values the terminal no longer offers are removed (also from the selection),
+- selected values which are still in the menu of the terminal, but have no value
+  at the moment ("xxx"), are kept unchanged,
 - values which could not be read (terminal not reachable, even after the
   retries) are kept unchanged,
 - a value that moved to another category stays chosen in its new category,
@@ -58,7 +60,7 @@ from ..utils.raw_data import (  # noqa: TID252
     async_start_raw_data_collection,
 )
 from ..utils.read_only import is_read_only  # noqa: TID252
-from .menu_tree import async_remove_menu_tree, async_save_menu_tree
+from .menu_tree import async_remove_menu_tree, async_save_menu_tree, tree_uris
 from .selection import CHOSEN_KEYS, async_remove_deselected_entities, clean_selection
 from .values import async_cancel_value_refresh
 
@@ -136,19 +138,30 @@ def handle_deleted_sensors(
     data: dict[str, Any],
     new: Mapping[str, dict[str, Any]],
     unread_uris: Collection[str] = (),
+    menu_uris: Collection[str] = (),
 ) -> tuple[dict[str, dict], dict[str, dict]]:
     """Remove the values the discovery did not find again.
 
     They also leave the chosen lists. Values whose URI the discovery could not
-    read (unread_uris) are kept: they are not known to be gone. Returns
+    read (unread_uris) are kept: they are not known to be gone. So are chosen
+    values that are still in the menu (menu_uris): the terminal reports "xxx" for
+    some values at times, e.g. the requested power of a buffer that is not
+    charging, and the discovery skips them then. Returns
     (unavailable, moved): values gone from the terminal, and values found in
     another category, each with "old_category" (and "new_category" for moved ones).
     """
     unavailable: dict[str, dict] = {}
     moved: dict[str, dict] = {}
+    found = {
+        _url(endpoint) for category in CATEGORIES for endpoint in new[category].values()
+    }
     for category, chosen_key in CATEGORIES.items():
         for key in list(data[category]):
-            if key in new[category] or _url(data[category][key]) in unread_uris:
+            url = _url(data[category][key])
+            if key in new[category] or url in unread_uris:
+                continue
+            if key in data[chosen_key] and url in menu_uris and url not in found:
+                _LOGGER.info("Kept %s, it has no value at the moment", key)
                 continue
             if key in data[chosen_key]:
                 data[chosen_key].remove(key)
@@ -238,12 +251,14 @@ def merge_discovery(
     config: Mapping[str, Any],
     new: dict[str, dict[str, Any]],
     unread_uris: Collection[str] = (),
+    menu_uris: Collection[str] = (),
 ) -> tuple[dict[str, Any], dict[str, int]]:
     """Merge a discovery result into the stored data.
 
     Returns the new endpoint dicts and chosen lists, and the numbers of added,
     removed and moved values and of the endpoints the discovery could not read
-    (unread_uris; their stored values are kept). config is not changed; new is.
+    (unread_uris; their stored values are kept). Chosen values without a value at
+    the moment are kept too if they are in menu_uris. config is not changed; new is.
     """
     data: dict[str, Any] = {}
     for category, chosen_key in CATEGORIES.items():
@@ -258,7 +273,7 @@ def merge_discovery(
         _LOGGER.warning(
             "Kept %i stored values which could not be read from the terminal", kept
         )
-    unavailable, moved = handle_deleted_sensors(data, new, unread_uris)
+    unavailable, moved = handle_deleted_sensors(data, new, unread_uris, menu_uris)
     for key, info in moved.items():
         # the old flow preselected them through their registry entries
         if key in chosen_before[CATEGORIES[info["old_category"]]]:
@@ -426,7 +441,9 @@ async def _async_rediscover(
             )
 
         current = {**entry.data, **entry.options}
-        merged, counts = merge_discovery(current, result.dicts, result.unread_uris)
+        merged, counts = merge_discovery(
+            current, result.dicts, result.unread_uris, tree_uris(result.menu_tree)
+        )
         async_remove_deselected_entities(
             hass, entry.entry_id, merged, {key: merged[key] for key in CHOSEN_KEYS}
         )
