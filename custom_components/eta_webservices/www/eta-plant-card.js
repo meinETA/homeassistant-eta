@@ -265,6 +265,8 @@
       setup: "Anlage wird gescannt und eingerichtet",
       lbl_flue_gas: "Abgas", lbl_return: "RL", lbl_room: "Raum", lbl_spread: "Δ",
       lbl_today: "heute", lbl_yesterday: "gestern", lbl_flow: "VL",
+      lbl_primary_flow: "VL", lbl_primary_return: "RL", lbl_pump: "Pumpe", lbl_mix_pump: "Beimischpumpe",
+      lbl_top: "oben", lbl_middle: "Mitte", lbl_bottom: "unten", lbl_target: "Soll", lbl_storage: "Speicher", on: "Ein", off: "Aus",
       shift: "Temperaturschieber", warmer: "wärmer", colder: "kälter",
       hint_selected: "Dieser Wert ist am Terminal vorhanden, aber in der Integration nicht ausgewählt. Im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins). Soll er nicht angezeigt werden: Zahnrad → Werte manuell zuordnen → „nicht anzeigen“.",
     },
@@ -289,6 +291,8 @@
       setup: "Scanning and setting up the plant",
       lbl_flue_gas: "Flue", lbl_return: "Ret", lbl_room: "Room", lbl_spread: "Δ",
       lbl_today: "today", lbl_yesterday: "yesterday", lbl_flow: "Flow",
+      lbl_primary_flow: "Flow", lbl_primary_return: "Ret", lbl_pump: "Pump", lbl_mix_pump: "Mixing pump",
+      lbl_top: "top", lbl_middle: "middle", lbl_bottom: "bottom", lbl_target: "Target", lbl_storage: "Storage", on: "On", off: "Off",
       shift: "Temperature slider", warmer: "warmer", colder: "colder",
       hint_selected: "This value exists on the terminal but is not selected in the integration. Select it in the entity editor: the list button in the ETA sidebar panel (admins only). To hide it: gear → Assign values manually → \u201cdo not show\u201d.",
     },
@@ -313,6 +317,8 @@
       setup: "Scansione e configurazione dell'impianto",
       lbl_flue_gas: "Fumi", lbl_return: "Rit", lbl_room: "Amb", lbl_spread: "Δ",
       lbl_today: "oggi", lbl_yesterday: "ieri", lbl_flow: "Mand",
+      lbl_primary_flow: "Mand", lbl_primary_return: "Rit", lbl_pump: "Pompa", lbl_mix_pump: "Pompa di miscelazione",
+      lbl_top: "alto", lbl_middle: "centro", lbl_bottom: "basso", lbl_target: "Nominale", lbl_storage: "Accumulo", on: "On", off: "Off",
       shift: "Cursore temperatura", warmer: "più caldo", colder: "più freddo",
       hint_selected: "Questo valore è presente sul terminale ma non è selezionato nell'integrazione. Selezionalo nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori). Per nasconderlo: ingranaggio → Assegna valori manualmente → «non mostrare».",
     },
@@ -337,6 +343,8 @@
   const SHIFT_K_PER_PCT = 0.05;
   // value roles shown with a short label (same unit as the main value)
   const LABELLED = ["flue_gas", "return", "room", "spread"];
+  // control tab: every value of the part, so more of them need a label
+  const CTL_LABELLED = [...LABELLED, "primary_flow", "primary_return", "top", "middle", "bottom", "target", "storage", "pump", "mix_pump"];
   const IDLE = ["bereit", "aus", "ready", "off", "standby", "abgeschaltet", "ausgeschaltet", "pronto", "spento", "unavailable", "unknown"];
   const ON = ["ein", "an", "on", "true", "läuft", "running"];
   const COLLECTOR_COLD = /^(kollektor|collector|collettore)\S* .*(zu niedrig|too low|troppo bass)/;
@@ -404,7 +412,7 @@
     fwm: [["hot_water", "Warmwasser", "Hot water", "temp"], ["flow", "Durchfluss", "Flow rate", "flow"],
       ["primary_flow", "Vorlauf primär", "Primary flow", "temp"],
       ["primary_return", "Rücklauf primär", "Primary return", "temp"], ["status", "Status", "Status", "text"],
-      ["pump", "Pumpe", "Pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"]],
+      ["pump", "Pufferpumpe", "Buffer pump", "onoff"], ["mix_pump", "Beimischpumpe", "Mixing pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"]],
     pool: [["temperature", "Pooltemperatur", "Pool temperature", "temp"], ["target", "Pool-Solltemperatur", "Pool target temperature", "temp"],
       ["flow", "Vorlauf", "Flow", "temp"], ["status", "Status", "Status", "text"],
       ["pump", "Primärpumpe", "Primary pump", "onoff"], ["switch", "Ein/Aus-Taste", "On/off button", "switch"]],
@@ -426,7 +434,7 @@
   const EDIT_ROLES_IT = {
     outside: "Temperatura esterna", temperature: "Temperatura", "boiler.temperature": "Temperatura caldaia",
     "dhw.temperature": "Temperatura acqua calda", "pool.temperature": "Temperatura piscina",
-    "pool.target": "Temperatura nominale piscina", "pool.flow": "Mandata", "pool.pump": "Pompa primario", pressure: "Pressione",
+    "pool.target": "Temperatura nominale piscina", "pool.flow": "Mandata", "pool.pump": "Pompa primario", "fwm.pump": "Pompa accumulo", mix_pump: "Pompa di miscelazione", pressure: "Pressione",
     hopper: "Serbatoio giornaliero", oxygen: "Ossigeno residuo", flue_gas: "Fumi", return: "Ritorno",
     status: "Stato", pump: "Pompa", switch: "Pulsante On/Off", stock: "Scorta", auger: "Coclea / Trasporto",
     discharge: "Estrazione", top: "Alto", middle: "Centro", bottom: "Basso", hot_water: "Acqua calda",
@@ -1191,11 +1199,12 @@
       const drop = svg(`<path d="M20 5C20 5 9 17.5 9 25a11 11 0 0 0 22 0C31 17.5 20 5 20 5Z"/><path d="M20 31v-11M15.5 24l4.5-4.5 4.5 4.5"/>`);
       return `<div class="tiles">${tiles.map((b) => {
         const name = this._name(b);
-        // all values of the part, the boiler also with its power (measured, else target or requested)
-        // (a buffer without charge level or hot water zone shows its top and bottom temperature)
-        const noTop = b.type === "buffer" && !TOP_VALUES.buffer.some((r) => b.roles[r]);
-        const vals = [...(noTop ? ["top", "bottom"] : TOP_VALUES[b.type] || []), ...(b.type === "boiler" ? ["power"] : [])].filter((r) => b.roles[r])
-          .map((r) => `<div class="pill" data-e="${b.roles[r]}"${LABELLED.includes(r) ? ` data-lbl="${esc(this._t(`lbl_${r}`))}"` : ""}></div>`).join("");
+        // all values of the part and its pumps (the slider position has its own control);
+        // an entity that serves two roles stands there once
+        const seen = new Set();
+        const vals = [...topChoices(b.type).filter((r) => r !== "shift"), "pump", "mix_pump"]
+          .filter((r) => b.roles[r] && !seen.has(b.roles[r]) && seen.add(b.roles[r]))
+          .map((r) => `<div class="pill" data-e="${b.roles[r]}"${CTL_LABELLED.includes(r) ? ` data-lbl="${esc(this._t(`lbl_${r}`))}"` : ""}></div>`).join("");
         // temporary keys when available: "Heizen" = ETA "Kommen" (until the next setback time),
         // "Absenken" = ETA "Gehen" (until the next heating time)
         const temp = { heat: "come", lower: "go" };
@@ -1721,6 +1730,7 @@
       if (!st) return null;
       const unit = st.attributes.unit_of_measurement || "";
       let v = st.state;
+      if (v === "on" || v === "off") return this._t(v);
       const num = Number(v);
       if (v !== "" && !Number.isNaN(num)) {
         const digits = unit === "bar" || unit === "m³/h" ? 2 : unit === "l/min" || unit === "kW" ? 1 : 0;
@@ -2266,7 +2276,7 @@
       if (kind === "energy") return ["Wh", "kWh", "MWh"].includes(unit);
       if (kind === "switch") return dom === "switch";
       if (kind === "text") return dom === "sensor" && !num && !unit;
-      if (kind === "onoff") return dom === "switch" || dom === "binary_sensor" || (dom === "sensor" && !unit);
+      if (kind === "onoff") return dom === "switch" || dom === "binary_sensor" || (dom === "sensor" && (!unit || unit === "%"));
       return true;
     }
 

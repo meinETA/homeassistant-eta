@@ -508,3 +508,29 @@ def test_pool_block():
         "pump": "sensor.primary_pump",
         "switch": "switch.pool",
     }
+
+
+def test_fwm_pumps_and_display_addresses():
+    """Both pumps have a role; display addresses stand in for the sensors."""
+    display = [
+        _row("/79/10531/0/0/12291", "sensor.hot_water_display"),
+        _row("/79/10531/0/0/12690", "sensor.flow_display"),
+        _row("/79/10531/0/0/12292", "sensor.return_display"),
+        _row("/79/10531/0/0/12575", "sensor.pump_display"),
+        _row("/79/10531/0/0/12851", "sensor.mix_display"),
+    ]
+    blocks, _ = build_blocks(display, STABLE)
+    assert blocks[0].roles == {
+        "hot_water": "sensor.hot_water_display",
+        "primary_flow": "sensor.flow_display",
+        "primary_return": "sensor.return_display",
+        "pump": "sensor.pump_display",
+        "mix_pump": "sensor.mix_display",
+    }
+    outputs = [
+        _row("/79/10531/0/11280/0", "sensor.pump"),
+        _row("/79/10531/0/11270/0", "sensor.mix"),
+    ]
+    blocks, _ = build_blocks(display + outputs, STABLE)
+    assert blocks[0].roles["pump"] == "sensor.pump"
+    assert blocks[0].roles["mix_pump"] == "sensor.mix"
