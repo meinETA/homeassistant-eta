@@ -1,0 +1,18 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Discussions are for questions, ideas and exchange with other users.
+
+        - **Bug or something not working?** [Open a bug report](https://github.com/meinETA/homeassistant-eta/issues/new?template=bug_report.yml)
+        - **Plant card shows your plant wrong?** [Open a plant card issue](https://github.com/meinETA/homeassistant-eta/issues/new?template=plant-card.yml)
+        - **Concrete feature request?** [Open a feature request](https://github.com/meinETA/homeassistant-eta/issues/new?template=feature_request.yml)
+
+        Issues are tracked and closed with a release; discussions are not.
+  - type: textarea
+    id: text
+    attributes:
+      label: "Question"
+      description: "What do you want to know? Add your integration version and boiler type if it is about your plant."
+    validations:
+      required: true

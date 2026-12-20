@@ -54,7 +54,7 @@ Coming from `Tidone/homeassistant_eta_integration`? See the [migration guide](do
 
 ## Support
 
-[Open an issue](https://github.com/meinETA/homeassistant-eta/issues) with the instance UUID of the [plant data upload](https://meineta.github.io/homeassistant-eta/plant-data-upload/). Contributions: see [CONTRIBUTING](CONTRIBUTING.md).
+[Open an issue](https://github.com/meinETA/homeassistant-eta/issues) for bugs and feature requests, with the instance UUID of the [plant data upload](https://meineta.github.io/homeassistant-eta/plant-data-upload/). Questions and exchange with other users: [Discussions](https://github.com/meinETA/homeassistant-eta/discussions). Contributions: see [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Credits
 
