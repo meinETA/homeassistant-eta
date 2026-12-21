@@ -16,4 +16,5 @@ Der Entitäten-Editor zeigt den Menübaum des ETA-Terminals mit einer Suche, sod
 
 - Neue Werte erscheinen im Editor, sind aber nicht ausgewählt; die gewünschten können angehakt und gespeichert werden.
 - Werte, die das Terminal nicht mehr anbietet, werden entfernt. Ihre Entitäten bleiben in Home Assistant als *nicht verfügbar*, bis du sie unter Einstellungen → Entitäten löschst.
+- Werte, die das Terminal nur gerade nicht liefert (z. B. die angeforderte Leistung eines Puffers, der nicht lädt), bleiben erhalten und, falls ausgewählt, ausgewählt.
 - Ein ausgewählter Wert, der in eine andere Kategorie gewandert ist (z. B. von Sensor zu Schalter), bleibt in der neuen Kategorie ausgewählt.

@@ -15,6 +15,7 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
+from .analytics import ANALYTICS_DATA
 from .card import async_setup_card
 from .config_flow import EtaFlowHandler
 from .const import (
@@ -77,10 +78,15 @@ from .services import async_setup_services
 from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
 from .utils.instance_uuid import create_new_instance_uuid
+from .utils.issues import (
+    LEGACY_SCHEME_ISSUE_PREFIX,
+    RENAME_RESELECT_ISSUE_PREFIX,
+    async_remove_entry_issues,
+    async_remove_orphaned_issues,
+)
 from .utils.legacy_mode import (
     async_remove_backup as async_remove_legacy_mode_backup,
     async_sync_legacy_mode_issue,
-    legacy_mode_issue_id,
 )
 from .utils.raw_data import async_remove_raw_data, async_start_raw_data_collection
 from .utils.read_only import apply_read_only, async_remove_mode_leftovers
@@ -215,7 +221,7 @@ def _remove_stale_rename_duplicates(
         ir.async_create_issue(
             hass,
             DOMAIN,
-            f"rename_reselect_{entry.entry_id}",
+            f"{RENAME_RESELECT_ISSUE_PREFIX}{entry.entry_id}",
             is_fixable=False,
             is_persistent=True,
             severity=ir.IssueSeverity.WARNING,
@@ -231,7 +237,7 @@ def _sync_migration_issue(
     Informational repair for legacy (auto-migrated) entries without a name; it
     clears once the entry has a name (fresh install or opt-in migration done).
     """
-    issue_id = f"legacy_scheme_{entry.entry_id}"
+    issue_id = f"{LEGACY_SCHEME_ISSUE_PREFIX}{entry.entry_id}"
     if entry.data.get(CONF_NAME):
         ir.async_delete_issue(hass, DOMAIN, issue_id)
         return
@@ -250,7 +256,8 @@ def _sync_migration_issue(
 
 
 async def async_setup(hass: core.HomeAssistant, config: ConfigType) -> bool:
-    """Register the dashboard card and its topology API."""
+    """Clean up orphaned issues and set up integration-wide features."""
+    async_remove_orphaned_issues(hass)
     integration = await async_get_integration(hass, DOMAIN)
     await async_setup_card(hass, str(integration.version))
     await async_setup_entity_editor(hass, str(integration.version))
@@ -627,15 +634,15 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: core.HomeAssistant, entry: config_entries.ConfigEntry
 ) -> None:
-    """Forget the sidebar settings, the raw API data, the menu tree, the upload token and the legacy-mode backup of a deleted entry."""
+    """Clean up issues, runtime data and stored settings for a deleted entry."""
+    async_remove_entry_issues(hass, entry.entry_id)
+    hass.data.get(ANALYTICS_DATA, {}).pop(entry.entry_id, None)
     async_remove_panel(hass, entry)
     async_forget_entry(hass, entry.entry_id)
     await async_remove_raw_data(hass, entry.entry_id)
     await async_remove_menu_tree(hass, entry.entry_id)
     await async_remove_upload_info(hass, entry.entry_id)
     await async_remove_legacy_mode_backup(hass, entry.entry_id)
-    # issues are not removed together with their config entry
-    ir.async_delete_issue(hass, DOMAIN, legacy_mode_issue_id(entry.entry_id))
     persistent_notification.async_dismiss(
         hass, discovery_notification_id(entry.entry_id)
     )

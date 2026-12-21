@@ -16,4 +16,5 @@ If the values on the ETA unit change (e.g. new hardware is added), search the te
 
 - New values are added to the editor but not selected; tick the ones you want and save.
 - Values the terminal no longer offers are removed. Their entities stay in Home Assistant as *unavailable* until you delete them under Settings → Entities.
+- Values the terminal just does not report at the moment (e.g. the requested power of a buffer that is not charging) are kept, and stay selected if they were.
 - A selected value that moved to another category (e.g. from sensor to switch) stays selected in its new category.

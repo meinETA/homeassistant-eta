@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from aiohttp import ClientError, ClientSession
 import pytest
 
+from custom_components.eta_webservices._api.api_client import APIClient
 from custom_components.eta_webservices._api.batch import (
     UNFINISHED,
     gather_until,
@@ -15,6 +16,7 @@ from custom_components.eta_webservices._api.batch import (
     read_batch,
 )
 from custom_components.eta_webservices.api import (
+    ENDPOINT_TYPE_FORCED_NUMBER,
     BatchOrder,
     EtaAPI,
     ValueBatch,
@@ -539,3 +541,40 @@ async def test_fast_round_merges_what_was_read_and_counts_it_as_read():
     assert sensor.data[B] == 2.0  # not read in time: unchanged
     assert writable.data[WRITABLE] == 22.0
     assert A not in sensor.rounds.missed
+
+
+async def test_regular_and_fast_poll_read_numeric_loadtime():
+    """Both polls use the raw value and scale factor for a unitless loadtime."""
+    config = {
+        **_config(),
+        FLOAT_DICT: {
+            "a": {"url": A, "unit": "s", "endpoint_type": ENDPOINT_TYPE_FORCED_NUMBER}
+        },
+        CHOSEN_FLOAT_SENSORS: ["a"],
+        CHOSEN_SWITCHES: [],
+        CHOSEN_WRITABLE_SENSORS: [],
+    }
+    sensor = ETASensorUpdateCoordinator(MagicMock(), config)
+    writable = ETAWritableUpdateCoordinator(MagicMock(), config)
+    fast = ETAFastUpdateCoordinator(MagicMock(), config, MagicMock(), sensor, writable)
+    value_xml = (
+        '<eta><value unit="" strValue="1h 0m" scaleFactor="10" '
+        'decPlaces="0">{}</value></eta>'
+    )
+
+    with (
+        patch.object(
+            APIClient,
+            "get_text",
+            side_effect=[value_xml.format(36001), value_xml.format(36002)],
+        ),
+        patch(f"{_MODULE}.async_fast_uris", return_value=({A}, 0)),
+    ):
+        assert await _round(sensor) == {A: 3600.1}
+        sensor.last_update_success = True
+        sensor.async_update_listeners = MagicMock()
+
+        assert await fast._async_update_data() == 1
+
+    assert sensor.data == {A: 3600.2}
+    sensor.async_update_listeners.assert_called_once()
