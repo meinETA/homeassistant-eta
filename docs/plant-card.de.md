@@ -1,6 +1,6 @@
 # Anlagenkarte
 
-Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch-Display zeigt: Lager, Kessel, Puffer, Heizkreise und Frischwassermodul mit Live-Werten und animierten Leitungen. Eine zusätzliche Installation ist nicht nötig; die Karte wird automatisch geladen.
+Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch-Display zeigt: Lager, Kessel, Puffer, Heizkreise, Frischwassermodul und Pool mit Live-Werten und animierten Leitungen. Eine zusätzliche Installation ist nicht nötig; die Karte wird automatisch geladen.
 
 ![Anlagenkarte: Pelletskessel mit Lager, Puffer, Heizkreis und Frischwassermodul](images/plant-card-pellets.png)
 
@@ -10,12 +10,13 @@ Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch
 - **Werte von Hand zuordnen:** fehlt ein Wert dann noch oder ist er falsch, in den Karteneinstellungen die richtige Entität je Wert wählen (aus einer Liste oder per eingefügter Entity-ID), Anlagenteile umbenennen, ausblenden oder hinzufügen. **Alles zurücksetzen** kehrt zur automatischen Erkennung zurück.
 - **Live-Werte:** Werte der Karte werden alle 10 Sekunden gelesen (siehe [schnellere Aktualisierung](getting-started/options.md#schnellere-aktualisierung)).
 - **Aschebox:** Füllstand als Balken über dem Kessel (orange ab 80 %, rot ab 100 %, wenn ETA zum Leeren auffordert) und im Reiter Bedienung mit dem voraussichtlichen Datum.
+- **Heizstab:** ein elektrischer Heizstab im Puffer (z. B. für PV-Überschuss) lässt sich in den Karteneinstellungen als Anlagenteil **Heizstab** hinzufügen, auch mit Werten anderer Integrationen (Entity-ID einfügen). Er erscheint im Reiter Bedienung und leuchtet, solange seine Leistung über 0 W liegt.
 - **Karteneinstellungen:** Anlage (wenn mehrere eingerichtet sind), Name, Sprache und ein Symbol je Anlagenteil (z. B. das genaue Kesselmodell).
 
 ## Reiter
 
 - **Anlage:** die Anlage mit Live-Werten.
-- **Bedienung:** Kessel und Heizkreise ein- oder ausschalten und Heizen, Absenken oder Zeitprogramm wählen. Dafür müssen die passenden Schalter (z. B. *Ein/Aus-Taste*) im Entitäten-Editor ausgewählt sein. Im Nur-Lese-Modus heißt der Reiter **Betrieb** und zeigt nur die Zustände.
+- **Bedienung:** Kessel und Heizkreise ein- oder ausschalten und Heizen, Absenken oder Zeitprogramm wählen. **Sofort laden** lädt Puffer oder Warmwasserspeicher einmalig, ohne die Ladezeiten zu ändern; bei einem Puffer mit Warmwasserbereich lädt **WW laden** nur diesen. Dafür müssen die passenden Schalter (z. B. *Ein/Aus-Taste*) im Entitäten-Editor ausgewählt sein. Im Nur-Lese-Modus heißt der Reiter **Betrieb** und zeigt nur die Zustände.
 - **Auswertung:** Energiesignatur, Kosten, Verbrauch, Kessel und Lieferungen; siehe [Auswertung](analytics/index.md). Lässt sich unter `Konfigurieren` → **ETA in der Seitenleiste** ausblenden.
 
 ## Heizzeiten
