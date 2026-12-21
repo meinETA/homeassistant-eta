@@ -210,6 +210,47 @@ def test_merge_discovery_keeps_unread_values():
     assert merged[CHOSEN_WRITABLE_SENSORS] == ["unread_writable"]
 
 
+def test_merge_discovery_keeps_values_still_in_the_menu():
+    """A value that is only "xxx" at the moment stays as it is, chosen or not."""
+    config = _data(
+        **{
+            FLOAT_DICT: {
+                "power": _ep("/power", 4.5, "kW"),
+                "not_chosen": _ep("/not_chosen"),
+                "gone": _ep("/gone"),
+                "to_text": _ep("/to_text"),
+            },
+            WRITABLE_DICT: {
+                "limit_writable": _ep("/limit"),
+                "read_only_now_writable": _ep("/ro"),
+            },
+            CHOSEN_FLOAT_SENSORS: ["power", "gone", "to_text"],
+            CHOSEN_WRITABLE_SENSORS: ["limit_writable", "read_only_now_writable"],
+        }
+    )
+    new = _new(
+        **{
+            FLOAT_DICT: {"read_only_now": _ep("/ro")},
+            TEXT_DICT: {"to_text": _ep("/to_text", "Ein")},
+        }
+    )
+    menu = {"/power", "/not_chosen", "/to_text", "/limit", "/ro"}
+
+    merged, counts = merge_discovery(config, new, menu_uris=menu)
+
+    # not in the menu or found in another form: handled as before
+    assert merged[FLOAT_DICT] == {
+        "power": _ep("/power", 4.5, "kW"),
+        "not_chosen": _ep("/not_chosen"),
+        "read_only_now": _ep("/ro"),
+    }
+    assert merged[CHOSEN_FLOAT_SENSORS] == ["power"]
+    assert merged[CHOSEN_TEXT_SENSORS] == ["to_text"]
+    assert list(merged[WRITABLE_DICT]) == ["limit_writable"]
+    assert merged[CHOSEN_WRITABLE_SENSORS] == ["limit_writable"]
+    assert counts == {"added": 1, "removed": 2, "moved": 1, "unread": 0}
+
+
 def test_merge_discovery():
     """New values unselected, gone ones removed, moved ones keep their selection."""
     config = _data(
@@ -439,6 +480,28 @@ async def test_rediscovery_keeps_unread_values(hass: HomeAssistant, entry):
         "moved": 0,
         "unread": 1,
     }
+
+
+async def test_rediscovery_keeps_chosen_value_without_value(hass: HomeAssistant, entry):
+    """The menu of the discovery decides whether a chosen value is gone."""
+
+    async def discover(hass, config, progress_callback):
+        result = _result(**{FLOAT_DICT: {"f1": _ep("/f1", 2.0)}})
+        result.menu_tree = [{"uri": "/gone", "name": "Angeforderte Leistung"}]
+        return result
+
+    with (
+        patch(DISCOVER, side_effect=discover),
+        patch(KEEP_RESPONSES),
+        patch(RAW_CANCEL),
+        patch(RAW_START, AsyncMock()),
+        patch(NOTIFICATION) as notification,
+    ):
+        assert async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert "No longer available: 0" in notification.async_create.call_args.args[1]
+    assert entry.options[CHOSEN_FLOAT_SENSORS] == ["f1", "gone"]
 
 
 async def test_rediscovery_without_changes_announces_at_once(
