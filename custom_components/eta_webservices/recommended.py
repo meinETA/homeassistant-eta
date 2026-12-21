@@ -30,8 +30,8 @@ from .const import (
     WRITABLE_DICT,
 )
 from .entity_editor.selection import CHOSEN_KEYS, clean_selection, preset_selection
+from .utils.issues import RECOMMENDED_VALUES_ISSUE_PREFIX as ISSUE_PREFIX
 
-ISSUE_PREFIX = "recommended_values_"
 _STORE_VERSION = 1
 _DICTS = (FLOAT_DICT, WRITABLE_DICT, SWITCHES_DICT, TEXT_DICT, PENDING_DICT)
 # names listed in the repair, at most
@@ -95,6 +95,9 @@ async def async_check_recommended(hass: HomeAssistant, entry: ConfigEntry) -> No
         if entry.data.get(BACKGROUND_DISCOVERY)
         else missing_recommended(config, await async_dismissed(hass, entry.entry_id))
     )
+    if hass.config_entries.async_get_entry(entry.entry_id) is not entry:
+        return
+
     # a new set of values gets a new issue: an ignored one stays ignored
     digest = hashlib.sha1(
         ",".join(sorted(uid for ids in missing.values() for uid in ids)).encode()

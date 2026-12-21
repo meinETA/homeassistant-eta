@@ -18,7 +18,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import BatchOrder, EtaAPI, ETAEndpoint, ETAError, ValueBatch, ValueRequest
+from .api import (
+    ENDPOINT_TYPE_FORCED_NUMBER,
+    BatchOrder,
+    EtaAPI,
+    ETAEndpoint,
+    ETAError,
+    ValueBatch,
+    ValueRequest,
+)
 from .const import (
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
@@ -87,7 +95,9 @@ def _requests(
     """Build the requests of one batch, keyed by (kind, uri)."""
     requests: dict[tuple[str, str], ValueRequest] = {
         (_VALUE, uri): ValueRequest(
-            uri, force_string_handling=flags.get("force_string_handling", False)
+            uri,
+            force_string_handling=flags.get("force_string_handling", False),
+            force_number_handling=flags.get("force_number_handling", False),
         )
         for uri, flags in sensors.items()
     }
@@ -286,7 +296,7 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
         self.all_text_sensors: dict[str, ETAEndpoint] = config[TEXT_DICT]
         self.all_writable_sensors: dict[str, ETAEndpoint] = config[WRITABLE_DICT]
 
-        self.sensor_queries: dict[str, tuple[str, bool]] = {}
+        self.sensor_queries: dict[str, dict[str, str | bool]] = {}
         self.switch_queries: dict[str, tuple[str, int, int]] = {}
         self._build_queries()
         self._lock = _read_lock(config)
@@ -311,14 +321,18 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
         )
 
     def _build_queries(self) -> None:
-        # Exclude float sensors that are also writable, they are handled by writable coordinator.
+        # Exclude float sensors that are also writable, they are handled by the writable coordinator.
         for sensor in self.chosen_float_sensors:
             if sensor + "_writable" in self.chosen_writable_sensors:
                 continue
             if sensor not in self.all_float_sensors:
                 continue
             endpoint = self.all_float_sensors[sensor]
-            self.sensor_queries[sensor] = (endpoint["url"], False)
+            self.sensor_queries[sensor] = {
+                "url": endpoint["url"],
+                "force_number_handling": endpoint.get("endpoint_type")
+                == ENDPOINT_TYPE_FORCED_NUMBER,
+            }
 
         for sensor in self.chosen_text_sensors:
             if sensor not in self.all_text_sensors:
@@ -333,10 +347,10 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
             ):
                 continue
 
-            self.sensor_queries[sensor] = (
-                endpoint["url"],
-                endpoint["unit"] in CUSTOM_UNITS,
-            )
+            self.sensor_queries[sensor] = {
+                "url": endpoint["url"],
+                "force_string_handling": endpoint["unit"] in CUSTOM_UNITS,
+            }
 
         for sensor in self.chosen_writable_sensors:
             if sensor not in self.all_writable_sensors:
@@ -347,7 +361,10 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
                 CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
             ):
                 continue
-            self.sensor_queries[sensor] = (endpoint["url"], True)
+            self.sensor_queries[sensor] = {
+                "url": endpoint["url"],
+                "force_string_handling": True,
+            }
 
         for switch in self.chosen_switches:
             if switch not in self.all_switches:
@@ -375,11 +392,13 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
 
         uri_sensor_queries: dict[str, dict[str, bool]] = {}
         # Multiple entities can point to the same URI; query each endpoint only once.
-        for uri, force_string_handling in self.sensor_queries.values():
-            if uri not in uri_sensor_queries:
-                uri_sensor_queries[uri] = {}
-            if force_string_handling:
-                uri_sensor_queries[uri]["force_string_handling"] = True
+        for query in self.sensor_queries.values():
+            if query["url"] not in uri_sensor_queries:
+                uri_sensor_queries[str(query["url"])] = {}
+            if query.get("force_string_handling", False):
+                uri_sensor_queries[str(query["url"])]["force_string_handling"] = True
+            if query.get("force_number_handling", False):
+                uri_sensor_queries[str(query["url"])]["force_number_handling"] = True
         # Query shared switch URIs only once
         switch_uris = list(dict.fromkeys(q[0] for q in self.switch_queries.values()))
         # sensors and switches share one batch, so the same values are not
@@ -448,9 +467,6 @@ class ETAWritableUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str]]
             max_concurrent_requests=self.max_parallel_requests,
             request_semaphore=self.request_semaphore,
         )
-
-    def _should_force_number_handling(self, unit):
-        return unit == CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT
 
     async def _async_update_data(self) -> dict[str, float | str]:
         """Update data via library."""
@@ -703,11 +719,13 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
                 FAST_UPDATE_MAX,
             )
         sensors: dict[str, dict[str, bool]] = {}
-        for uri, force_string_handling in self._sensor.sensor_queries.values():
-            if uri in fast:
-                flags = sensors.setdefault(uri, {})
-                if force_string_handling:
+        for query in self._sensor.sensor_queries.values():
+            if query["url"] in fast:
+                flags = sensors.setdefault(query["url"], {})
+                if query.get("force_string_handling", False):
                     flags["force_string_handling"] = True
+                if query.get("force_number_handling", False):
+                    flags["force_number_handling"] = True
         switches = {
             key: query
             for key, query in self._sensor.switch_queries.items()

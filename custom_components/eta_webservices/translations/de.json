@@ -46,7 +46,7 @@
             "check_connection": "Verbindung zum ETA-Terminal wird hergestellt …"
         },
         "abort": {
-            "single_instance_allowed": "Host bereits konfiguriert. Nur eine Instanz ist erlaubt."
+            "single_instance_allowed": "Host oder Anlagenname bereits konfiguriert. Nur eine Instanz ist erlaubt."
         }
     },
     "options": {
@@ -54,7 +54,8 @@
             "integration_busy": "Die Integration wird gerade noch gestartet oder neu geladen. Bitte warte einen Moment und versuche das Konfigurieren dann erneut.",
             "already_named_scheme": "Diese Anlage nutzt bereits das namensbasierte Schema (v2) – eine Migration ist nicht mehr nötig.",
             "discovery_running": "Eine Suche nach Entitäten läuft noch. Bitte versuche es erneut, sobald sie abgeschlossen ist.",
-            "backup_not_found": "Es gibt keine Legacy-Modus-Sicherung (mehr)."
+            "backup_not_found": "Es gibt keine Legacy-Modus-Sicherung (mehr).",
+            "single_instance_allowed": "Host oder Anlagenname bereits konfiguriert. Nur eine Instanz ist erlaubt."
         },
         "step": {
             "init": {

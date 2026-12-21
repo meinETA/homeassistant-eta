@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import BACKGROUND_DISCOVERY, DOMAIN, FORCE_LEGACY_MODE  # noqa: TID252
 from ..entity_editor.rediscovery import rediscovery_running  # noqa: TID252
+from .issues import LEGACY_MODE_ISSUE_PREFIX
 
 STORAGE_VERSION = 1
 ISSUE_TRANSLATION_KEY = "legacy_mode_deprecated"
@@ -35,7 +36,7 @@ def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
 
 def legacy_mode_issue_id(entry_id: str) -> str:
     """Return the id of the repair issue of an entry."""
-    return f"legacy_mode_{entry_id}"
+    return f"{LEGACY_MODE_ISSUE_PREFIX}{entry_id}"
 
 
 def is_legacy_mode(config: Mapping[str, Any]) -> bool:
