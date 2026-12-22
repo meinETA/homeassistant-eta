@@ -62,6 +62,8 @@ from .topology import async_fast_uris
 
 _LOGGER = logging.getLogger(__name__)
 
+_TIMESLOT_UNITS = (CUSTOM_UNIT_TIMESLOT, CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE)
+
 
 def _read_lock(config: dict) -> Lock:
     """Return the lock that keeps the polls of one entry from overlapping."""
@@ -356,10 +358,7 @@ class ETASensorUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str | b
             if sensor not in self.all_writable_sensors:
                 continue
             endpoint = self.all_writable_sensors[sensor]
-            if endpoint["unit"] not in (
-                CUSTOM_UNIT_TIMESLOT,
-                CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
-            ):
+            if endpoint["unit"] not in _TIMESLOT_UNITS:
                 continue
             self.sensor_queries[sensor] = {
                 "url": endpoint["url"],
@@ -459,6 +458,15 @@ class ETAWritableUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str]]
             ),
         )
 
+    def poll_uris(self) -> list[str]:
+        """Return writable URIs in selection order, excluding sensor timeslots."""
+        uris: dict[str, None] = {}
+        for sensor in self.chosen_writable_sensors:
+            endpoint = self.all_writable_sensors.get(sensor)
+            if endpoint is not None and endpoint["unit"] not in _TIMESLOT_UNITS:
+                uris[endpoint["url"]] = None
+        return list(uris)
+
     def _create_eta_client(self):
         return EtaAPI(
             self.session,
@@ -479,12 +487,7 @@ class ETAWritableUpdateCoordinator(DataUpdateCoordinator[dict[str, float | str]]
         start_time = time.monotonic()
 
         eta_client = self._create_eta_client()
-        uris = list(
-            dict.fromkeys(
-                self.all_writable_sensors[sensor]["url"]
-                for sensor in self.chosen_writable_sensors
-            )
-        )
+        uris = self.poll_uris()
         requests = _requests({}, writables=uris)
 
         async with self._lock:
@@ -731,11 +734,9 @@ class ETAFastUpdateCoordinator(DataUpdateCoordinator[int]):
             for key, query in self._sensor.switch_queries.items()
             if query[0] in fast
         }
-        writables: dict[str, dict[str, bool]] = {}
-        for sensor in self._writable.chosen_writable_sensors:
-            endpoint = self._writable.all_writable_sensors.get(sensor)
-            if endpoint and endpoint["url"] in fast:
-                writables[endpoint["url"]] = {}
+        writables: dict[str, dict[str, bool]] = {
+            uri: {} for uri in self._writable.poll_uris() if uri in fast
+        }
         return sensors, switches, writables
 
     @staticmethod
