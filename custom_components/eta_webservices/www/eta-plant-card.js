@@ -502,8 +502,12 @@
     const dup = (b) => {
       if (!b.manual) return false;
       const mine = Object.values(b.roles).filter((e) => e && e !== "-");
-      return mine.length > 0 && blocks.some((x) => !x.manual && x.type === b.type
-        && mine.every((e) => (topo.blocks.find((t) => t.id === x.id) || { entities: [] }).entities.includes(e)));
+      return mine.length > 0 && blocks.some((x) => {
+        const found = !x.manual && x.type === b.type && topo.blocks.find((t) => t.id === x.id);
+        if (!found || !mine.every((e) => found.entities.includes(e))) return false;
+        // a buffer with only some of the sensors is a tank of its own (several tanks on one ETA buffer)
+        return b.type !== "buffer" || bufferSensors(found.roles).every((r) => mine.includes(found.roles[r]));
+      });
     };
     const dups = new Set(blocks.filter(dup).map((b) => b.id));
     // order picked by hand (like on the ETA terminal); parts not in the list keep their place at the end
