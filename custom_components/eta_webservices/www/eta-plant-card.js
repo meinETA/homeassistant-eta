@@ -24,9 +24,10 @@
   // selectable icons per block type: [label, file, aspect w/h]
   const STORE_CHOICES = [
       ["Pelletslager", "Austragungen_Befuellungen/Pelletslager/Pelletslager.webp", 1557 / 1096],
-      ["Saugsystem 3-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/3fach.webp", 300 / 300],
-      ["Saugsystem 4-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/4fach.webp", 300 / 300],
-      ["Saugsystem 8-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/8fach.webp", 300 / 300],
+      // drawn by storeSvg(), the names are kept for icon choices saved earlier
+      ["Saugsystem 3-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/3fach.webp", 300 / 185],
+      ["Saugsystem 4-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/4fach.webp", 300 / 185],
+      ["Saugsystem 8-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/8fach.webp", 300 / 185],
       ["Hackgut Rührwerk", "Austragungen_Befuellungen/Hack_Austragung/Ruehrwerk.webp", 1200 / 1200],
       ["Hackgut Schnecke", "Austragungen_Befuellungen/Hack_Austragung/Schnecke.webp", 300 / 300],
       ["Rührer", "Austragungen_Befuellungen/Ruehrer/Ruehrer.webp", 300 / 300],
@@ -87,9 +88,6 @@
   };
   // visible bounds of each icon (fractions of the image), from the PNG alpha
   const BBOX = {
-    "Austragungen_Befuellungen/Pellets_Umschalteinheit/3fach.webp": [0.000,0.060,1.000,0.950],
-    "Austragungen_Befuellungen/Pellets_Umschalteinheit/4fach.webp": [0.000,0.060,1.000,0.950],
-    "Austragungen_Befuellungen/Pellets_Umschalteinheit/8fach.webp": [0.000,0.060,1.000,0.950],
     "Austragungen_Befuellungen/Hack_Austragung/Schnecke.webp": [0.007,0.023,0.980,0.993],
     "Austragungen_Befuellungen/Ruehrer/Ruehrer.webp": [0.000,0.080,1.000,0.910],
     "Austragungen_Befuellungen/Pendelschnecke/Grundbild_1er.webp": [0.150,0.160,0.850,0.847],
@@ -700,7 +698,63 @@
 
   // icons ship with the integration (served by card.py under /eta_webservices_static)
   const ICON_BASE = "/eta_webservices_static/icons";
-  const iconSrc = (file) => `${ICON_BASE}/${file}?r=${ICON_REV}`;
+  // Pellet store with a suction probe changeover unit, drawn like on the ETAtouch: every probe with
+  // its number, the active one yellow, locked ones red. Too many combinations for picture files.
+  // Narrow columns get a taller store with larger numbers and probes.
+  const PROBES = /Pellets_Umschalteinheit\/(\d)fach\.webp$/;
+  const PROBE_LOCKED = /^(gesperrt|locked|blocked|bloccat|bloqu|verrouill)/i;
+  const STORE_H = 185;
+  const STORE_TALL = 320;
+  const STORE_HEAP = "M13.0 211.4C15.6 210.5 23.8 208.5 28.4 206.3C33.0 204.1 36.3 200.2 40.8 198.0C45.2 195.7 50.0 195.3 55.1 192.6C60.3 189.9 66.1 184.6 71.6 181.6C77.1 178.5 83.6 176.6 88.0 174.1C92.5 171.6 93.9 170.9 98.3 166.7C102.8 162.4 108.9 153.8 114.8 148.8C120.6 143.8 126.1 140.6 133.3 136.9C140.5 133.1 150.4 127.4 157.9 126.4C165.5 125.4 172.3 128.4 178.5 130.9C184.7 133.4 189.5 138.7 195.0 141.3C200.4 144.0 205.2 145.5 211.4 146.7C217.6 147.9 225.1 146.9 232.0 148.8C238.8 150.6 243.3 152.8 252.5 157.7C261.7 162.7 281.3 175.1 287.1 178.6V270H13z";
+  const storeSvg = (n, active, locked, tall) => {
+    const few = n <= 4;
+    const w = few ? (tall ? 40 : 25) : tall ? 27 : 22, bh = tall ? w : 25;
+    const step = few ? 248 / n : 260 / n;
+    const font = tall ? (few ? 32 : 26) : 15;
+    const H0 = tall ? STORE_TALL : STORE_H;
+    const floor = 85 + H0, k = (floor - 102) / 168;
+    const text = 105 + font, top = text + 3, by = floor - 7 - bh, mid = (top + by) / 2 - 4, u = w / 25;
+    const probes = Array.from({ length: n }, (_, i) => {
+      const x = 150 + (i - (n - 1) / 2) * step, no = i + 1;
+      const kind = locked.includes(no) ? "r" : no === active ? "y" : "g";
+      const c = { r: "#e3151b", y: "#ffc400", g: "#8f8f8f" }[kind];
+      const pw = (few ? 4.6 : 4) * (tall ? 1.4 : 1);
+      const glow = kind === "g" ? "" : `<rect x="${x - w / 2 - 1}" y="${by - 1}" width="${w + 2}" height="${bh + 2}" rx="5" fill="${c}" opacity=".75" filter="url(#b)"/>`;
+      const head = kind === "r"
+        ? `<path d="M${x - 5 * u} ${by + bh / 2 - 5 * u}l${10 * u} ${10 * u}m0 ${-10 * u}l${-10 * u} ${10 * u}" stroke="#f3262c" stroke-width="${3.6 * u}"/>`
+        : `<rect x="${x - 3.4 * u}" y="${by + 1.2}" width="${6.8 * u}" height="${bh - 2.4}" fill="url(#c)"/><path d="M${x - 4.6 * u} ${by + 1.4}v${bh - 2.8}M${x + 4.6 * u} ${by + 1.4}v${bh - 2.8}" stroke="url(#m)" stroke-width="${2.3 * u}"/>`;
+      return `<text x="${x}" y="${text}" font-size="${font}" fill="${kind === "g" ? "#a2a2a2" : c}" text-anchor="middle" font-family="Eurostile,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${no}</text>
+        <rect x="${x - pw / 2}" y="${top}" width="${pw}" height="${by - top}" fill="url(#${kind})"/><rect x="${x - pw / 2}" y="${top}" width="${pw}" height="${by - top}" fill="url(#l)"/>
+        ${kind === "r" ? `<path d="M${x - 8} ${mid}l16-9v7l-16 9z" fill="#2b2b2b"/><path d="M${x - 8} ${mid}l16-9m-16 16l16-9" stroke="${c}" stroke-width="2.2"/>` : ""}
+        ${glow}<rect x="${x - w / 2}" y="${by}" width="${w}" height="${bh}" rx="4" fill="url(#k)" stroke="${c}" stroke-width="${kind === "g" ? 0.9 : 1.4}"/>${head}`;
+    }).join("");
+    // vertical gradients: along the hoses in drawing units, else within the shape
+    const lg = (id, ...stops) => `<linearGradient id="${id}" x1="0" x2="0" ${/[gyr]/.test(id)
+      ? `gradientUnits="userSpaceOnUse" y1="${top}" y2="${by}"` : 'y1="0" y2="1"'}>${stops.map(([o, c, a = 1]) =>
+      `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+    const hatch = (id, s, a, b) => `<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${s}" height="${s}" fill="${a}"/><rect width="${s / 2}" height="${s}" fill="${b}"/></pattern>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${H0 * 4}" viewBox="0 100 300 ${H0}"><defs>
+      ${lg("k", [0, "#3c3c3c"], [0.5, "#2c2c2c"], [0.52, "#1f1f1f"], [1, "#171717"])}${lg("m", [0, "#c9c9c9"], [1, "#7d7d7d"])}
+      ${lg("g", [0, "#8e8e8e", 0], [0.12, "#8e8e8e"], [1, "#9a9a9a"])}${lg("y", [0, "#ffc400", 0.2], [0.14, "#ffc400"], [1, "#ffd000"])}${lg("r", [0, "#e3151b", 0.2], [0.14, "#d8161c"], [1, "#e3151b"])}
+      ${hatch("d", 2.8, "#1f1f1f", "#444")}${hatch("e", 2, "#191919", "#1f1f1f")}${hatch("c", 1.8, "#1c1c1c", "#3f3f3f")}
+      <pattern id="l" width="6" height="2" patternUnits="userSpaceOnUse"><rect width="6" height=".7" fill="#000" opacity=".22"/></pattern>
+      <radialGradient id="v" cx=".5" cy=".5" r=".62"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
+      <filter id="b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="n" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="4"/>
+        <feColorMatrix values=".17 .17 0 0 .04 .17 .17 0 0 .04 .17 .17 0 0 .04 0 0 0 0 1" result="t"/><feGaussianBlur in="SourceGraphic" stdDeviation=".7" result="s"/><feComposite in="t" in2="s" operator="in"/></filter>
+      <filter id="u" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="2" seed="9"/>
+        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.62"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+      <path d="M0 102H300V${100 + H0}H0z" fill="url(#d)"/><rect x="12" y="102" width="276" height="${floor - 100}" fill="#0c0c0c"/><rect x="13" y="102" width="274" height="${floor - 102}" fill="url(#e)"/>
+      <g transform="matrix(1 0 0 ${k} 0 ${102 * (1 - k)})"><path d="${STORE_HEAP}" filter="url(#n)"/><path d="${STORE_HEAP}" filter="url(#u)" opacity=".35"/></g>
+      <rect x="13" y="102" width="274" height="${floor - 102}" fill="url(#v)"/>
+      ${probes}
+      <path d="M13 102V${floor}H287V102" fill="none" stroke="#e2ad00" stroke-width="1.5"/><path d="M0 101.5H300" stroke="#ffc61a" stroke-width="2.6"/></svg>`;
+  };
+  const storeSrc = (n, active = 0, locked = [], tall = false) => `data:image/svg+xml,${encodeURIComponent(storeSvg(n, active, locked, tall))}`;
+  const iconSrc = (file) => {
+    const m = PROBES.exec(file);
+    return m ? storeSrc(+m[1]) : `${ICON_BASE}/${file}?r=${ICON_REV}`;
+  };
   // icon choices saved by earlier versions used .png names
   const webp = (file) => (file ? String(file).replace(/\.png$/, ".webp") : file);
 
@@ -881,9 +935,14 @@
         }
         // buffer whose hot water zone has a sensor (not "xxx") and no own hot water tank: combi tank
         if (b.type === "buffer" && this._valid(b.roles.hot_water) && !blocks.some((x) => ["dhw", "fwm"].includes(x.type))) [file, aspect] = ["FUBs/PufferFlex/Kombi.webp", 300 / 300];
+        // changeover unit for suction probes: the store with its 3, 4 or 8 probes
+        const probes = b.type === "silo" && this._probeCount(b);
+        if (probes) [file, aspect] = [`Austragungen_Befuellungen/Pellets_Umschalteinheit/${probes}fach.webp`, 300 / STORE_H];
         const pick = webp((this._config.icons || {})[b.id]);
         const choice = pick && (ICON_CHOICES[b.type] || []).find((c) => c[1] === pick);
         if (pick) { file = pick; aspect = choice ? choice[2] : aspect; }
+        const tall = PROBES.test(file) && colW < 200;
+        if (tall) aspect = 300 / STORE_TALL;
         const bx = BBOX[file] || [0, 0, 1, 1];
         // same visible device height per type, independent of the image margins
         // other heat sources are drawn like a small boiler, not like a module
@@ -903,7 +962,7 @@
         const sink = (1 - bx[3]) * h; // transparent margin below the device
         const y0 = FLOOR - h + sink;
         return {
-          b, file, bx, body, cx, w, h, x0, y0, sink, dx: dx || 0, left: x0 + bx[0] * w, right: x0 + bx[2] * w,
+          b, file, tall, bx, body, cx, w, h, x0, y0, sink, dx: dx || 0, left: x0 + bx[0] * w, right: x0 + bx[2] * w,
           bodyRight: x0 + body[1] * w,
           shift: BODY[file] ? x0 + (body[0] + body[1]) / 2 * w - cx : 0,
           top: y0 + bx[1] * h, bottom: y0 + bx[3] * h, anchors: ANCHORS[file],
@@ -956,7 +1015,7 @@
         const mv = g.shift ? ` style="transform:translateX(${g.shift}px)"` : "";
         html += `<div class="blk t-${b.type}" data-b="${b.id}" style="left:${g.cx - colW / 2}px;width:${colW}px">
           <div class="stack">${this._boilerRows(b, b === firstBoiler)}<div class="vals"${mv}>${vals}</div>
-          <div class="icon" style="margin-bottom:${-g.sink}px${g.dx ? `;transform:translateX(${g.dx}px)` : ""}"><div class="shadow" style="bottom:${g.sink - 12}px"></div><img data-type="${b.type}"${/^Kessel\/Brenner\/.*_ein\.webp$/.test(g.file) ? ` data-onoff="${g.file}"` : ""}${b.type === "heating_circuit" ? ` data-file="${g.file}"` : ""} src="${iconSrc(g.file)}" style="width:${g.w}px">${tank}</div></div>
+          <div class="icon" style="margin-bottom:${-g.sink}px${g.dx ? `;transform:translateX(${g.dx}px)` : ""}"><div class="shadow" style="bottom:${g.sink - 12}px"></div><img data-type="${b.type}"${/^Kessel\/Brenner\/.*_ein\.webp$/.test(g.file) ? ` data-onoff="${g.file}"` : ""}${b.type === "heating_circuit" ? ` data-file="${g.file}"` : ""} src="${this._probeSrc(g) || iconSrc(g.file)}" style="width:${g.w}px">${tank}</div></div>
           <div class="name"${mv}>${this._name(b)}</div>
           ${b.partner && b.partner.roles.status && b.roles.status
             ? `<div class="chips"${mv}><div class="chip" data-chip="${b.roles.status}" data-pre="${this._t("pellets")}"></div><div class="chip" data-chip="${b.partner.roles.status}" data-pre="${this._t("wood")}"></div></div>`
@@ -1383,6 +1442,26 @@
         return units.includes(st.attributes.unit_of_measurement) && !e.endsWith("_writable");
       }).sort((x, y) => units.indexOf(this._hass.states[x].attributes.unit_of_measurement)
         - units.indexOf(this._hass.states[y].attributes.unit_of_measurement)).slice(0, 2);
+    }
+
+    // probes of the changeover unit: its type ("4-fach"), else the highest probe that can be locked;
+    // 0 for a store without a unit (or with none of these values selected)
+    _probeCount(b) {
+      const known = (n) => ([3, 4, 8].includes(n) ? n : 0);
+      const type = this._valid(b.roles.probe_type) && /\d/.exec(this._hass.states[b.roles.probe_type].state);
+      return known(type ? +type[0] : 0)
+        || known(Math.max(0, ...Object.keys(b.roles).filter((r) => /^probe_lock_\d$/.test(r)).map((r) => +r.slice(-1))));
+    }
+
+    // picture of a store with suction probes in its current state, null for all other parts
+    _probeSrc(g) {
+      const m = PROBES.exec(g.file);
+      if (!m) return null;
+      const text = (role) => (this._valid(g.b.roles[role]) ? String(this._hass.states[g.b.roles[role]].state) : "");
+      // only "Position 2" is an active probe, not "Vor 2" (moving) or "Spülposition 2" (rinsing)
+      const at = /^pos\D*(\d)$/i.exec(text("probe"));
+      const locked = Array.from({ length: +m[1] }, (_, i) => i + 1).filter((n) => PROBE_LOCKED.test(text(`probe_lock_${n}`)));
+      return storeSrc(+m[1], at ? +at[1] : 0, locked, g.tall);
     }
 
     _roleLabel(type, role) {
@@ -2006,6 +2085,12 @@
         const b = this._blocks.find((x) => x.id === (host.dataset.b || host.dataset.tile));
         const file = active(b) ? on : on.replace(/_ein\.webp$/, "_aus.webp");
         if (!img.src.includes(file)) img.src = iconSrc(file);
+      });
+      // suction probes: active and locked ones
+      root.querySelectorAll("img[data-type=silo]").forEach((img) => {
+        const g = this._geo.find((x) => x.b.id === img.closest(".blk").dataset.b);
+        const src = g && this._probeSrc(g);
+        if (src && img.getAttribute("src") !== src) img.src = src;
       });
       // radiator / underfloor heating: the "off" picture while the circuit does not run
       root.querySelectorAll("img[data-type=heating_circuit]").forEach((img) => {
