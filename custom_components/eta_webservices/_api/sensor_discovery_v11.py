@@ -87,7 +87,7 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
         # that's why we have to assume sensible valid ranges for the endpoints based on their unit
         endpoint_info["valid_values"] = DEFAULT_VALID_WRITABLE_VALUES[
             endpoint_info["unit"]
-        ]
+        ].copy()
         endpoint_info["valid_values"]["dec_places"] = int(raw_dict["@decPlaces"])
         endpoint_info["valid_values"]["scale_factor"] = int(raw_dict["@scaleFactor"])
         endpoint_info["is_writable"] = True

@@ -31,15 +31,20 @@ from typing import Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+from ..api import ETAEndpoint  # noqa: TID252
 from ..const import (  # noqa: TID252
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
     CHOSEN_SWITCHES,
     CHOSEN_TEXT_SENSORS,
     CHOSEN_WRITABLE_SENSORS,
+    CUSTOM_UNIT_TIMESLOT,
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
     DOMAIN,
     FLOAT_DICT,
     PENDING_DICT,
@@ -384,6 +389,32 @@ def _notify(
     )
 
 
+@callback
+def _async_remove_stale_timeslot_numbers(
+    hass: HomeAssistant,
+    entry_id: str,
+    writable_endpoints: Mapping[str, ETAEndpoint],
+) -> None:
+    """Remove old number entries for writable timeslots found by rediscovery."""
+    timeslot_ids = {
+        unique_id
+        for unique_id, endpoint in writable_endpoints.items()
+        if endpoint["unit"]
+        in (CUSTOM_UNIT_TIMESLOT, CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE)
+    }
+    if not timeslot_ids:
+        return
+
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry_id):
+        if (
+            entity.platform == DOMAIN
+            and entity.domain == Platform.NUMBER
+            and entity.unique_id in timeslot_ids
+        ):
+            registry.async_remove(entity.entity_id)
+
+
 async def _async_rediscover(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -476,6 +507,9 @@ async def _async_rediscover(
         _notify_finished(hass, entry, texts, counts)
         # the raw data collection afterwards only reads what is missing
         async_keep_discovery_responses(hass, entry.entry_id, result.raw_responses)
+        _async_remove_stale_timeslot_numbers(
+            hass, entry.entry_id, result.dicts[WRITABLE_DICT]
+        )
         # Must be the last statement: the update listener reloads the entry,
         # which cancels this task; the next setup announces the result.
         if not hass.config_entries.async_update_entry(

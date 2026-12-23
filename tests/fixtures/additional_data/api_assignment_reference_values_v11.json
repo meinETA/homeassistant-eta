@@ -16,7 +16,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Warmwasser",
       "unit": "°C",
@@ -46,7 +46,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Warmwasser > Fixwert",
       "unit": "°C",
@@ -61,7 +61,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Puffer oben Frischwasser",
       "unit": "°C",
@@ -76,7 +76,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Vorlauf",
       "unit": "°C",
@@ -106,7 +106,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Vorlauf > Fixwert",
       "unit": "°C",
@@ -121,7 +121,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Rücklauf",
       "unit": "°C",
@@ -151,7 +151,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Rücklauf > Fixwert",
       "unit": "°C",
@@ -266,7 +266,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Temperatur",
       "unit": "°C",
@@ -281,7 +281,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -296,7 +296,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -311,7 +311,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -326,7 +326,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -341,7 +341,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -356,7 +356,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -371,7 +371,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -436,7 +436,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Warmwasser",
       "unit": "°C",
@@ -451,7 +451,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Soll Temperatur",
       "unit": "°C",
@@ -466,7 +466,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Anforderungsdifferenz",
       "unit": "°C",
@@ -481,7 +481,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Vorlauf",
       "unit": "°C",
@@ -496,7 +496,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Vorlauf > Primär Vorlauf Soll",
       "unit": "°C",
@@ -511,7 +511,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Rücklauf",
       "unit": "°C",
@@ -526,7 +526,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Rücklauf > Primär Rücklauf Soll",
       "unit": "°C",
@@ -571,7 +571,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 1 (oben)",
       "unit": "°C",
@@ -601,7 +601,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 1 (oben) > Fixwert",
       "unit": "°C",
@@ -616,7 +616,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 2",
       "unit": "°C",
@@ -646,7 +646,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 2 > Fixwert",
       "unit": "°C",
@@ -661,7 +661,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 3",
       "unit": "°C",
@@ -691,7 +691,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 3 > Fixwert",
       "unit": "°C",
@@ -731,7 +731,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Rücklauf der Verbraucher",
       "unit": "°C",
@@ -746,7 +746,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Laden mit Erzeuger > Einschaltdifferenz",
       "unit": "°C",
@@ -761,7 +761,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Laden mit Erzeuger > Puffer aus",
       "unit": "°C",
@@ -776,7 +776,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Puffer min",
       "unit": "°C",
@@ -791,7 +791,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Puffer aus",
       "unit": "°C",
@@ -806,7 +806,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 1 > Warnung unter",
       "unit": "°C",
@@ -821,7 +821,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 1 > Warnung über",
       "unit": "°C",
@@ -846,7 +846,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 2 > Warnung unter",
       "unit": "°C",
@@ -861,7 +861,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 2 > Warnung über",
       "unit": "°C",
@@ -901,7 +901,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben",
       "unit": "°C",
@@ -916,7 +916,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer unten",
       "unit": "°C",
@@ -946,7 +946,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Starten nach zusätzlichen Kriterien > Extra laden > Puffer min Extra laden",
       "unit": "°C",
@@ -961,7 +961,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Starten nach zusätzlichen Kriterien > Extra laden > Puffer aus Extra laden",
       "unit": "°C",
@@ -991,7 +991,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Restwärme Differenz",
       "unit": "°C",
@@ -1006,7 +1006,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Restwärme Differenz > Hysterese Restwärme",
       "unit": "°C",
@@ -1021,7 +1021,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben Soll",
       "unit": "°C",
@@ -1036,7 +1036,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben Soll > Hysterese",
       "unit": "°C",
@@ -1051,7 +1051,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben Soll > Soll-Abweichung für maximale Leistung",
       "unit": "°C",
@@ -1066,7 +1066,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Anforderungsdifferenz",
       "unit": "°C",
@@ -1081,7 +1081,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Freigabe Temperatur",
       "unit": "°C",
@@ -1221,7 +1221,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 1 (oben) > Puffer oben",
       "unit": "°C",
@@ -1236,7 +1236,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 1 (oben) > Puffer aus",
       "unit": "°C",
@@ -1251,7 +1251,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 1 (oben) > angeforderte Temperatur",
       "unit": "°C",
@@ -1266,7 +1266,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 2 > Puffer oben",
       "unit": "°C",
@@ -1281,7 +1281,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 2 > Puffer aus",
       "unit": "°C",
@@ -1296,7 +1296,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 2 > angeforderte Temperatur",
       "unit": "°C",
@@ -1311,7 +1311,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Temperatur",
       "unit": "°C",
@@ -1326,7 +1326,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1341,7 +1341,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1356,7 +1356,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1371,7 +1371,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1386,7 +1386,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1401,7 +1401,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1416,7 +1416,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -1590,8 +1590,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Restsauerstoff",
       "unit": "%",
@@ -1605,8 +1605,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Restsauerstoff > Restsauerstoff",
       "unit": "%",
@@ -1700,8 +1700,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Kessel",
       "unit": "°C",
@@ -1715,7 +1715,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Kessel > Kalibrierwert",
@@ -1730,8 +1730,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Kessel > Fixwert",
       "unit": "°C",
@@ -1745,8 +1745,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Rücklauf",
       "unit": "°C",
@@ -1760,7 +1760,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Rücklauf > Kalibrierwert",
@@ -1775,8 +1775,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Rücklauf > Fixwert",
       "unit": "°C",
@@ -1790,8 +1790,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Abgas Wendekammer",
       "unit": "°C",
@@ -1805,7 +1805,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Abgas Wendekammer > Kalibrierwert",
@@ -1820,8 +1820,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Abgas Wendekammer > Fixwert",
       "unit": "°C",
@@ -2431,7 +2431,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Einstellungen > Ausfallbereitschaft > Außentemperatur verzögert",
       "unit": "°C",
@@ -2446,7 +2446,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Einstellungen > Ausfallbereitschaft > Außentemperatur verzögert > Lag x",
       "unit": "°C",
@@ -2481,7 +2481,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Einstellungen > Ausfallbereitschaft > Außentemperatur verzögert > Lag y",
       "unit": "°C",
@@ -2545,8 +2545,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel",
       "unit": "°C",
@@ -2560,8 +2560,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Soll",
       "unit": "°C",
@@ -2576,7 +2576,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Soll > Angeforderte Temperatur",
       "unit": "°C",
@@ -2590,8 +2590,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Soll > Begrenzung aufgrund Min/Max-Parameter",
       "unit": "°C",
@@ -2605,8 +2605,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Min",
       "unit": "°C",
@@ -2620,7 +2620,7 @@
       "valid_values": {
         "scaled_min_value": 0,
         "scaled_max_value": 1000,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Kessel > Leistung Soll",
@@ -2635,7 +2635,7 @@
       "valid_values": {
         "scaled_min_value": 0,
         "scaled_max_value": 1000,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Kessel > Leistung Soll > Angeforderte Leistung",
@@ -2650,7 +2650,7 @@
       "valid_values": {
         "scaled_min_value": 0,
         "scaled_max_value": 1000,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Kessel > Leistung Soll > Begrenzung aufgrund Abgastemperatur",
@@ -2705,7 +2705,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kesseltemperatur-Regelung > Feuerungsleistung",
@@ -2755,8 +2755,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Rücklauf",
       "unit": "°C",
@@ -2770,8 +2770,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Rücklauf > Rücklauf Soll",
       "unit": "°C",
@@ -2785,7 +2785,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Rücklauf > Umschaltpunkt Durchfluss/RL-Soll",
@@ -2800,8 +2800,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Abgas Wendekammer",
       "unit": "°C",
@@ -2815,8 +2815,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Abgas Wendekammer > Abgas Min",
       "unit": "°C",
@@ -2830,8 +2830,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Abgas Wendekammer > Abgas Max",
       "unit": "°C",
@@ -2845,8 +2845,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff",
       "unit": "%",
@@ -2860,8 +2860,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll",
       "unit": "%",
@@ -2905,8 +2905,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll > Lin y1",
       "unit": "%",
@@ -2935,8 +2935,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll > Lin y2",
       "unit": "%",
@@ -2950,8 +2950,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll > Lin y",
       "unit": "%",
@@ -3205,8 +3205,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S711 T1",
       "unit": "°C",
@@ -3220,8 +3220,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S711 T2",
       "unit": "°C",
@@ -3235,8 +3235,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S711 T3",
       "unit": "°C",
@@ -3250,8 +3250,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S500 T4",
       "unit": "°C",
@@ -3265,8 +3265,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S500 T5",
       "unit": "°C",
@@ -3280,8 +3280,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S500 T6",
       "unit": "°C",
@@ -3295,8 +3295,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T7",
       "unit": "°C",
@@ -3310,8 +3310,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T8",
       "unit": "°C",
@@ -3325,8 +3325,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T9",
       "unit": "°C",
@@ -3340,8 +3340,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T10",
       "unit": "°C",
@@ -3355,8 +3355,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T11",
       "unit": "°C",
@@ -3370,8 +3370,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T12",
       "unit": "°C",
@@ -3385,7 +3385,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Diagnose > Eingänge > Boardtemp.",
@@ -3470,8 +3470,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S703 T RL",
       "unit": "°C",
@@ -3751,7 +3751,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Eingänge > Vorlauf",
       "unit": "°C",
@@ -3781,7 +3781,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Eingänge > Vorlauf > Fixwert",
       "unit": "°C",
@@ -3891,7 +3891,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Vorlauf",
       "unit": "°C",
@@ -3906,7 +3906,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Vorlauf > Vorlauf Max",
       "unit": "°C",
@@ -3921,7 +3921,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve",
       "unit": "°C",
@@ -3951,7 +3951,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf bei -10°C",
       "unit": "°C",
@@ -3966,7 +3966,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf bei +10°C",
       "unit": "°C",
@@ -3981,7 +3981,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf Absenkung",
       "unit": "°C",
@@ -3996,7 +3996,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf Min",
       "unit": "°C",
@@ -4161,7 +4161,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Freigabe Temperatur",
       "unit": "°C",
@@ -4176,7 +4176,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Anforderungsdifferenz",
       "unit": "°C",
@@ -4191,7 +4191,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkreismischer",
       "unit": "°C",
@@ -4206,7 +4206,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Vorlauf Soll",
       "unit": "°C",
@@ -4231,7 +4231,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Anstieg um",
       "unit": "°C",
@@ -4256,7 +4256,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Maximale Temperatur",
       "unit": "°C",
@@ -4281,7 +4281,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Absenkung um",
       "unit": "°C",
@@ -4316,7 +4316,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > erneute Maximaltemperatur",
       "unit": "°C",
@@ -5776,7 +5776,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 1",
       "unit": "timeslot",
@@ -5791,7 +5791,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 2",
       "unit": "timeslot",
@@ -5806,7 +5806,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 3",
       "unit": "timeslot",
@@ -5821,7 +5821,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 1",
       "unit": "timeslot",
@@ -5836,7 +5836,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 2",
       "unit": "timeslot",
@@ -5851,7 +5851,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 3",
       "unit": "timeslot",
@@ -5866,7 +5866,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 1",
       "unit": "timeslot",
@@ -5881,7 +5881,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 2",
       "unit": "timeslot",
@@ -5896,7 +5896,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 3",
       "unit": "timeslot",
@@ -5911,7 +5911,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 1",
       "unit": "timeslot",
@@ -5926,7 +5926,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 2",
       "unit": "timeslot",
@@ -5941,7 +5941,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 3",
       "unit": "timeslot",
@@ -5956,7 +5956,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 1",
       "unit": "timeslot",
@@ -5971,7 +5971,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 2",
       "unit": "timeslot",
@@ -5986,7 +5986,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 3",
       "unit": "timeslot",
@@ -6001,7 +6001,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 1",
       "unit": "timeslot",
@@ -6016,7 +6016,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 2",
       "unit": "timeslot",
@@ -6031,7 +6031,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 3",
       "unit": "timeslot",
@@ -6046,7 +6046,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 1",
       "unit": "timeslot",
@@ -6061,7 +6061,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 2",
       "unit": "timeslot",
@@ -6076,7 +6076,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 3",
       "unit": "timeslot",
@@ -8003,7 +8003,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Warmwasser",
       "unit": "°C",
@@ -8033,7 +8033,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Warmwasser > Fixwert",
       "unit": "°C",
@@ -8048,7 +8048,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Puffer oben Frischwasser",
       "unit": "°C",
@@ -8063,7 +8063,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Vorlauf",
       "unit": "°C",
@@ -8093,7 +8093,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Vorlauf > Fixwert",
       "unit": "°C",
@@ -8108,7 +8108,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Rücklauf",
       "unit": "°C",
@@ -8138,7 +8138,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Eingänge > Primär Rücklauf > Fixwert",
       "unit": "°C",
@@ -8213,7 +8213,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Temperatur",
       "unit": "°C",
@@ -8228,7 +8228,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8288,7 +8288,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8348,7 +8348,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8408,7 +8408,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8468,7 +8468,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8528,7 +8528,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8588,7 +8588,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -8648,7 +8648,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Warmwasser",
       "unit": "°C",
@@ -8663,7 +8663,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Soll Temperatur",
       "unit": "°C",
@@ -8678,7 +8678,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Anforderungsdifferenz",
       "unit": "°C",
@@ -8693,7 +8693,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Vorlauf",
       "unit": "°C",
@@ -8708,7 +8708,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Vorlauf > Primär Vorlauf Soll",
       "unit": "°C",
@@ -8723,7 +8723,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Rücklauf",
       "unit": "°C",
@@ -8738,7 +8738,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Primär Rücklauf > Primär Rücklauf Soll",
       "unit": "°C",
@@ -8783,7 +8783,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 1 (oben)",
       "unit": "°C",
@@ -8813,7 +8813,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 1 (oben) > Fixwert",
       "unit": "°C",
@@ -8828,7 +8828,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 2",
       "unit": "°C",
@@ -8858,7 +8858,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 2 > Fixwert",
       "unit": "°C",
@@ -8873,7 +8873,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 3",
       "unit": "°C",
@@ -8903,7 +8903,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Eingänge > Fühler 3 > Fixwert",
       "unit": "°C",
@@ -8933,7 +8933,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Rücklauf der Verbraucher",
       "unit": "°C",
@@ -8948,7 +8948,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Laden mit Erzeuger > Einschaltdifferenz",
       "unit": "°C",
@@ -8963,7 +8963,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Laden mit Erzeuger > Puffer aus",
       "unit": "°C",
@@ -8978,7 +8978,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Puffer min",
       "unit": "°C",
@@ -8993,7 +8993,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Puffer aus",
       "unit": "°C",
@@ -9008,7 +9008,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 1 > Warnung unter",
       "unit": "°C",
@@ -9023,7 +9023,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 1 > Warnung über",
       "unit": "°C",
@@ -9038,7 +9038,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 2 > Warnung unter",
       "unit": "°C",
@@ -9053,7 +9053,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Einstellungen > Temperaturwarnung 2 > Warnung über",
       "unit": "°C",
@@ -9083,7 +9083,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben",
       "unit": "°C",
@@ -9098,7 +9098,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer unten",
       "unit": "°C",
@@ -9128,7 +9128,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Starten nach zusätzlichen Kriterien > Extra laden > Puffer min Extra laden",
       "unit": "°C",
@@ -9143,7 +9143,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Starten nach zusätzlichen Kriterien > Extra laden > Puffer aus Extra laden",
       "unit": "°C",
@@ -9173,7 +9173,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Restwärme Differenz",
       "unit": "°C",
@@ -9188,7 +9188,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Restwärme Differenz > Hysterese Restwärme",
       "unit": "°C",
@@ -9203,7 +9203,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben Soll",
       "unit": "°C",
@@ -9218,7 +9218,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben Soll > Hysterese",
       "unit": "°C",
@@ -9233,7 +9233,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Puffer oben Soll > Soll-Abweichung für maximale Leistung",
       "unit": "°C",
@@ -9248,7 +9248,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Anforderungsdifferenz",
       "unit": "°C",
@@ -9263,7 +9263,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Freigabe Temperatur",
       "unit": "°C",
@@ -9278,7 +9278,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 1",
       "unit": "timeslot",
@@ -9293,7 +9293,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 2",
       "unit": "timeslot",
@@ -9308,7 +9308,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 3",
       "unit": "timeslot",
@@ -9323,7 +9323,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 1",
       "unit": "timeslot",
@@ -9338,7 +9338,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 2",
       "unit": "timeslot",
@@ -9353,7 +9353,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 3",
       "unit": "timeslot",
@@ -9368,7 +9368,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 1",
       "unit": "timeslot",
@@ -9383,7 +9383,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 2",
       "unit": "timeslot",
@@ -9398,7 +9398,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 3",
       "unit": "timeslot",
@@ -9413,7 +9413,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 1",
       "unit": "timeslot",
@@ -9428,7 +9428,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 2",
       "unit": "timeslot",
@@ -9443,7 +9443,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 3",
       "unit": "timeslot",
@@ -9458,7 +9458,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 1",
       "unit": "timeslot",
@@ -9473,7 +9473,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 2",
       "unit": "timeslot",
@@ -9488,7 +9488,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 3",
       "unit": "timeslot",
@@ -9503,7 +9503,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 1",
       "unit": "timeslot",
@@ -9518,7 +9518,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 2",
       "unit": "timeslot",
@@ -9533,7 +9533,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 3",
       "unit": "timeslot",
@@ -9548,7 +9548,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 1",
       "unit": "timeslot",
@@ -9563,7 +9563,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 2",
       "unit": "timeslot",
@@ -9578,7 +9578,7 @@
         "scaled_min_value": 0,
         "scaled_max_value": 96,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 3",
       "unit": "timeslot",
@@ -9698,7 +9698,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 1 (oben) > Puffer oben",
       "unit": "°C",
@@ -9713,7 +9713,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 1 (oben) > Puffer aus",
       "unit": "°C",
@@ -9728,7 +9728,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 1 (oben) > angeforderte Temperatur",
       "unit": "°C",
@@ -9743,7 +9743,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 2 > Puffer oben",
       "unit": "°C",
@@ -9758,7 +9758,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 2 > Puffer aus",
       "unit": "°C",
@@ -9773,7 +9773,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Verbraucherniveaus > Verbraucher 2 > angeforderte Temperatur",
       "unit": "°C",
@@ -9788,7 +9788,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Temperatur",
       "unit": "°C",
@@ -9803,7 +9803,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -9863,7 +9863,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -9923,7 +9923,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -9983,7 +9983,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -10043,7 +10043,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -10103,7 +10103,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -10163,7 +10163,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Wert außerhalb der Zeitfenster",
       "unit": "°C",
@@ -10222,8 +10222,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Restsauerstoff",
       "unit": "%",
@@ -10237,8 +10237,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Restsauerstoff > Restsauerstoff",
       "unit": "%",
@@ -10252,8 +10252,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Kessel",
       "unit": "°C",
@@ -10267,7 +10267,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Kessel > Kalibrierwert",
@@ -10282,8 +10282,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Kessel > Fixwert",
       "unit": "°C",
@@ -10297,8 +10297,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Rücklauf",
       "unit": "°C",
@@ -10312,7 +10312,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Rücklauf > Kalibrierwert",
@@ -10327,8 +10327,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Rücklauf > Fixwert",
       "unit": "°C",
@@ -10342,8 +10342,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Abgas Wendekammer",
       "unit": "°C",
@@ -10357,7 +10357,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Eingänge > Abgas Wendekammer > Kalibrierwert",
@@ -10372,8 +10372,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Eingänge > Abgas Wendekammer > Fixwert",
       "unit": "°C",
@@ -10643,7 +10643,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Einstellungen > Ausfallbereitschaft > Außentemperatur verzögert",
       "unit": "°C",
@@ -10658,7 +10658,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Einstellungen > Ausfallbereitschaft > Außentemperatur verzögert > Lag x",
       "unit": "°C",
@@ -10673,7 +10673,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Einstellungen > Ausfallbereitschaft > Außentemperatur verzögert > Lag y",
       "unit": "°C",
@@ -10687,8 +10687,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel",
       "unit": "°C",
@@ -10702,8 +10702,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Soll",
       "unit": "°C",
@@ -10718,7 +10718,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Soll > Angeforderte Temperatur",
       "unit": "°C",
@@ -10732,8 +10732,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Soll > Begrenzung aufgrund Min/Max-Parameter",
       "unit": "°C",
@@ -10747,8 +10747,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kessel Min",
       "unit": "°C",
@@ -10762,7 +10762,7 @@
       "valid_values": {
         "scaled_min_value": 0,
         "scaled_max_value": 1000,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Kessel > Leistung Soll",
@@ -10777,7 +10777,7 @@
       "valid_values": {
         "scaled_min_value": 0,
         "scaled_max_value": 1000,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Kessel > Leistung Soll > Angeforderte Leistung",
@@ -10792,7 +10792,7 @@
       "valid_values": {
         "scaled_min_value": 0,
         "scaled_max_value": 1000,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Kessel > Leistung Soll > Begrenzung aufgrund Abgastemperatur",
@@ -10837,7 +10837,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Kessel > Kesseltemperatur-Regelung > Feuerungsleistung",
@@ -10867,8 +10867,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Rücklauf",
       "unit": "°C",
@@ -10882,8 +10882,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Rücklauf > Rücklauf Soll",
       "unit": "°C",
@@ -10897,7 +10897,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Rücklauf > Umschaltpunkt Durchfluss/RL-Soll",
@@ -10912,8 +10912,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Abgas Wendekammer",
       "unit": "°C",
@@ -10927,8 +10927,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Abgas Wendekammer > Abgas Min",
       "unit": "°C",
@@ -10942,8 +10942,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 0
       },
       "friendly_name": "Kessel > Kessel > Abgas Wendekammer > Abgas Max",
       "unit": "°C",
@@ -10957,8 +10957,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff",
       "unit": "%",
@@ -10972,8 +10972,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll",
       "unit": "%",
@@ -11017,8 +11017,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll > Lin y1",
       "unit": "%",
@@ -11047,8 +11047,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll > Lin y2",
       "unit": "%",
@@ -11062,8 +11062,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 100,
-        "scale_factor": 10,
-        "dec_places": 0
+        "scale_factor": 100,
+        "dec_places": 1
       },
       "friendly_name": "Kessel > Kessel > Restsauerstoff > O2 Soll > Lin y",
       "unit": "%",
@@ -11167,8 +11167,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S711 T1",
       "unit": "°C",
@@ -11182,8 +11182,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S711 T2",
       "unit": "°C",
@@ -11197,8 +11197,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S711 T3",
       "unit": "°C",
@@ -11212,8 +11212,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S500 T4",
       "unit": "°C",
@@ -11227,8 +11227,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S500 T5",
       "unit": "°C",
@@ -11242,8 +11242,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S500 T6",
       "unit": "°C",
@@ -11257,8 +11257,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T7",
       "unit": "°C",
@@ -11272,8 +11272,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T8",
       "unit": "°C",
@@ -11287,8 +11287,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T9",
       "unit": "°C",
@@ -11302,8 +11302,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T10",
       "unit": "°C",
@@ -11317,8 +11317,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T11",
       "unit": "°C",
@@ -11332,8 +11332,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S501 T12",
       "unit": "°C",
@@ -11347,7 +11347,7 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
+        "scale_factor": 1,
         "dec_places": 1
       },
       "friendly_name": "Diagnose > Eingänge > Boardtemp.",
@@ -11362,8 +11362,8 @@
       "valid_values": {
         "scaled_min_value": -100,
         "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
+        "scale_factor": 1,
+        "dec_places": 2
       },
       "friendly_name": "Diagnose > Eingänge > S703 T RL",
       "unit": "°C",
@@ -11483,7 +11483,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Eingänge > Vorlauf",
       "unit": "°C",
@@ -11513,7 +11513,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Eingänge > Vorlauf > Fixwert",
       "unit": "°C",
@@ -11918,7 +11918,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Vorlauf",
       "unit": "°C",
@@ -11933,7 +11933,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Vorlauf > Vorlauf Max",
       "unit": "°C",
@@ -11948,7 +11948,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve",
       "unit": "°C",
@@ -11978,7 +11978,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf bei -10°C",
       "unit": "°C",
@@ -11993,7 +11993,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf bei +10°C",
       "unit": "°C",
@@ -12008,7 +12008,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf Absenkung",
       "unit": "°C",
@@ -12023,7 +12023,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkurve > Vorlauf Min",
       "unit": "°C",
@@ -12128,7 +12128,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Freigabe Temperatur",
       "unit": "°C",
@@ -12143,7 +12143,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Anforderungsdifferenz",
       "unit": "°C",
@@ -12158,7 +12158,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Heizkreismischer",
       "unit": "°C",
@@ -12173,7 +12173,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Vorlauf Soll",
       "unit": "°C",
@@ -12188,7 +12188,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Anstieg um",
       "unit": "°C",
@@ -12203,7 +12203,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Maximale Temperatur",
       "unit": "°C",
@@ -12218,7 +12218,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > Absenkung um",
       "unit": "°C",
@@ -12233,7 +12233,7 @@
         "scaled_min_value": -100,
         "scaled_max_value": 200,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Heizkreis > Heizkreis > Estrich > erneute Maximaltemperatur",
       "unit": "°C",

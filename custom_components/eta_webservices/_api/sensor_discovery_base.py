@@ -12,6 +12,7 @@ from ..const import (  # noqa: TID252
     CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
     CUSTOM_UNITS,
 )
+from ..utils import parse_timeslot_value  # noqa: TID252
 from .api_client import APIClient
 from .retry import (
     failed_raw_response,
@@ -146,35 +147,9 @@ class SensorDiscoveryBase(ABC):
         else:
             return True
 
-    def _parse_timeslot_value(self, value: str) -> tuple[str, str, str | None]:
-        """Parse a timeslot value string.
-
-        Args:
-            value: String in format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"
-
-        Returns:
-            Tuple of (start_time, end_time, optional_value)
-            where optional_value is None if not present
-        """
-        # Split by " - " to separate start time from the rest
-        parts = value.split("-")
-        if len(parts) != 2:
-            return "", "", None  # Invalid format
-
-        start_time = parts[0].strip()
-
-        # Split the second part by space to get end time and optional value
-        end_parts = parts[1].strip().split()
-        end_time = end_parts[0]
-
-        # Check if there's a third value
-        optional_value = end_parts[1] if len(end_parts) > 1 else None
-
-        return start_time, end_time, optional_value
-
     def _try_parse_timeslot(self, value: str, uri: str) -> str | None:
         """Check if a string is a valid timeslot in the format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"."""
-        start_time, end_time, optional_value = self._parse_timeslot_value(value)
+        start_time, end_time, optional_value = parse_timeslot_value(value)
 
         # Validate start and end times
         if not self._is_valid_timeslot_time(

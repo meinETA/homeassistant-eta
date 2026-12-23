@@ -57,3 +57,22 @@ def get_native_unit(unit):
     if unit == CUSTOM_UNIT_UNITLESS:
         return None
     return unit
+
+
+def parse_timeslot_value(value: str) -> tuple[str, str, str | None]:
+    """Return the start, end, and optional temperature from an ETA timeslot.
+
+    Return empty times if the separator or end time is missing.
+    """
+    parts = value.split("-")
+    if len(parts) != 2:
+        return "", "", None
+
+    start_time = parts[0].strip()
+    end_parts = parts[1].split()
+    if not end_parts:
+        return "", "", None
+
+    end_time = end_parts[0]
+    temperature = end_parts[1] if len(end_parts) > 1 else None
+    return start_time, end_time, temperature
