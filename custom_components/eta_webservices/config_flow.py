@@ -37,14 +37,6 @@ from .const import (
     INSTANCE_UUID,
     INVISIBLE_UNITS,
     MAX_PARALLEL_REQUESTS,
-    OPTIONS_ACTION_DECIMAL_PLACES,
-    OPTIONS_ACTION_DELETE_LEGACY_BACKUP,
-    OPTIONS_ACTION_PARALLEL_ONLY,
-    OPTIONS_ACTION_PLANT_DATA,
-    OPTIONS_ACTION_RENAME_ENTITIES,
-    OPTIONS_ACTION_RESTORE_LEGACY_BACKUP,
-    OPTIONS_ACTION_SIDEBAR,
-    OPTIONS_UPDATE_ACTION,
     PENDING_DICT,
     PRESET,
     PRESET_RECOMMENDED,
@@ -487,55 +479,17 @@ class EtaOptionsFlowHandler(OptionsFlow):
             # Saving the options would reload the entry and cancel the discovery.
             return self.async_abort(reason="discovery_running")
 
-        if user_input is not None:
-            selected_action = user_input[OPTIONS_UPDATE_ACTION]
-            if selected_action == OPTIONS_ACTION_RENAME_ENTITIES:
-                return await self.async_step_rename_entities()
-            if selected_action == OPTIONS_ACTION_SIDEBAR:
-                return await self.async_step_sidebar()
-            if selected_action == OPTIONS_ACTION_PLANT_DATA:
-                return await self.async_step_plant_data()
-            if selected_action == OPTIONS_ACTION_DECIMAL_PLACES:
-                return await self.async_step_decimal_places()
-            if selected_action == OPTIONS_ACTION_RESTORE_LEGACY_BACKUP:
-                return await self.async_step_restore_legacy_backup()
-            if selected_action == OPTIONS_ACTION_DELETE_LEGACY_BACKUP:
-                return await self.async_step_delete_legacy_backup()
-            return await self.async_step_parallel_requests()
-
-        action_options = [OPTIONS_ACTION_PARALLEL_ONLY]
+        menu_options = ["parallel_requests", "sidebar", "plant_data"]
         if _decimal_place_candidates(current_data):
-            action_options.append(OPTIONS_ACTION_DECIMAL_PLACES)
-        action_options += [OPTIONS_ACTION_SIDEBAR, OPTIONS_ACTION_PLANT_DATA]
+            menu_options.append("decimal_places")
         # Offer the one-time v2 migration only while still on the IP-based scheme.
         if not current_data.get(CONF_NAME):
-            action_options.append(OPTIONS_ACTION_RENAME_ENTITIES)
+            menu_options.append("rename_entities")
         # Left by the legacy-mode repair, until restored or deleted.
         if await async_load_legacy_mode_backup(self.hass, self.handler):
-            action_options += [
-                OPTIONS_ACTION_RESTORE_LEGACY_BACKUP,
-                OPTIONS_ACTION_DELETE_LEGACY_BACKUP,
-            ]
+            menu_options.extend(("restore_legacy_backup", "delete_legacy_backup"))
 
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        OPTIONS_UPDATE_ACTION,
-                        default=OPTIONS_ACTION_PARALLEL_ONLY,
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=action_options,
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                            multiple=False,
-                            translation_key="options_update_action",
-                        )
-                    ),
-                }
-            ),
-            errors=self._errors,
-        )
+        return self.async_show_menu(step_id="init", menu_options=menu_options)
 
     async def async_step_decimal_places(self, user_input=None):
         """Choose writable values whose decimal places are handled (a hack)."""
