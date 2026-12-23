@@ -588,7 +588,7 @@
   .t-boiler .vals,.t-fwm .vals,.t-heating_circuit .vals,.t-external_heat .vals{flex-wrap:wrap;justify-content:center;row-gap:8px;width:100%}
   /* fresh water module: from the third value on a second row, the first row would reach into the pipes */
   .vals .br{flex-basis:100%;height:0}
-  .t-fwm .stack{max-width:100%}
+  .t-boiler .stack,.t-fwm .stack{max-width:100%}
   .stack{height:${FLOOR - 64}px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
   .icon{display:flex;align-items:flex-end;position:relative}
   .icon img{display:block;position:relative}
