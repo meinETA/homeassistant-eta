@@ -290,51 +290,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1082",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1083",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1084",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_wert_außerhalb_der_zeitfenster": {
       "url": "/79/10531/12318/0/1112",
       "valid_values": {
@@ -347,51 +302,6 @@
       "unit": "°C",
       "endpoint_type": "TEXT",
       "value": 40.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1086",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1087",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1088",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
       "is_writable": true,
       "is_invalid": false
     },
@@ -410,51 +320,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1090",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1091",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1092",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_wert_außerhalb_der_zeitfenster": {
       "url": "/79/10531/12318/0/1114",
       "valid_values": {
@@ -467,51 +332,6 @@
       "unit": "°C",
       "endpoint_type": "TEXT",
       "value": 40.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1094",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1095",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1096",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
       "is_writable": true,
       "is_invalid": false
     },
@@ -530,51 +350,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1098",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1099",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1100",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_wert_außerhalb_der_zeitfenster": {
       "url": "/79/10531/12318/0/1116",
       "valid_values": {
@@ -590,51 +365,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1102",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1103",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1104",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_wert_außerhalb_der_zeitfenster": {
       "url": "/79/10531/12318/0/1117",
       "valid_values": {
@@ -647,51 +377,6 @@
       "unit": "°C",
       "endpoint_type": "TEXT",
       "value": 40.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_1": {
-      "url": "/79/10531/12318/0/1106",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_2": {
-      "url": "/79/10531/12318/0/1107",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_3": {
-      "url": "/79/10531/12318/0/1108",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
       "is_writable": true,
       "is_invalid": false
     },
@@ -1650,51 +1335,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1082",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1083",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1084",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_wert_außerhalb_der_zeitfenster": {
       "url": "/264/10601/12235/0/1112",
       "valid_values": {
@@ -1707,51 +1347,6 @@
       "unit": "°C",
       "endpoint_type": "TEXT",
       "value": 30.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1086",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1087",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1088",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
       "is_writable": true,
       "is_invalid": false
     },
@@ -1770,51 +1365,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1090",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1091",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1092",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_wert_außerhalb_der_zeitfenster": {
       "url": "/264/10601/12235/0/1114",
       "valid_values": {
@@ -1827,51 +1377,6 @@
       "unit": "°C",
       "endpoint_type": "TEXT",
       "value": 30.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1094",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1095",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1096",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
       "is_writable": true,
       "is_invalid": false
     },
@@ -1890,51 +1395,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1098",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1099",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1100",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_wert_außerhalb_der_zeitfenster": {
       "url": "/264/10601/12235/0/1116",
       "valid_values": {
@@ -1950,51 +1410,6 @@
       "is_writable": true,
       "is_invalid": false
     },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1102",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1103",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1104",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_wert_außerhalb_der_zeitfenster": {
       "url": "/264/10601/12235/0/1117",
       "valid_values": {
@@ -2007,51 +1422,6 @@
       "unit": "°C",
       "endpoint_type": "TEXT",
       "value": 30.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_1": {
-      "url": "/264/10601/12235/0/1106",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_2": {
-      "url": "/264/10601/12235/0/1107",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
-      "is_writable": true,
-      "is_invalid": false
-    },
-    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_3": {
-      "url": "/264/10601/12235/0/1108",
-      "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
-        "scale_factor": 10,
-        "dec_places": 1
-      },
-      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
       "is_writable": true,
       "is_invalid": false
     },
@@ -5965,6 +5335,321 @@
       "is_writable": false,
       "is_invalid": false
     },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1082",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1083",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1084",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1086",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1087",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1088",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1090",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1091",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1092",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1094",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1095",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1096",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1098",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1099",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1100",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1102",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1103",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1104",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_1": {
+      "url": "/79/10531/12318/0/1106",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_2": {
+      "url": "/79/10531/12318/0/1107",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_3": {
+      "url": "/79/10531/12318/0/1108",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
+      "is_writable": true,
+      "is_invalid": false
+    },
     "eta_192_168_0_25__fwm_warmwasser_automatische_entlüftung_entlüftungszähler": {
       "url": "/79/10531/0/0/13019",
       "valid_values": null,
@@ -6087,212 +5772,317 @@
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_montag_zeitfenster_1": {
       "url": "/264/10601/12130/0/1082",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_montag_zeitfenster_2": {
       "url": "/264/10601/12130/0/1083",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_montag_zeitfenster_3": {
       "url": "/264/10601/12130/0/1084",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_dienstag_zeitfenster_1": {
       "url": "/264/10601/12130/0/1086",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_dienstag_zeitfenster_2": {
       "url": "/264/10601/12130/0/1087",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_dienstag_zeitfenster_3": {
       "url": "/264/10601/12130/0/1088",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_mittwoch_zeitfenster_1": {
       "url": "/264/10601/12130/0/1090",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_mittwoch_zeitfenster_2": {
       "url": "/264/10601/12130/0/1091",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_mittwoch_zeitfenster_3": {
       "url": "/264/10601/12130/0/1092",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_donnerstag_zeitfenster_1": {
       "url": "/264/10601/12130/0/1094",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_donnerstag_zeitfenster_2": {
       "url": "/264/10601/12130/0/1095",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_donnerstag_zeitfenster_3": {
       "url": "/264/10601/12130/0/1096",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_freitag_zeitfenster_1": {
       "url": "/264/10601/12130/0/1098",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_freitag_zeitfenster_2": {
       "url": "/264/10601/12130/0/1099",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_freitag_zeitfenster_3": {
       "url": "/264/10601/12130/0/1100",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_samstag_zeitfenster_1": {
       "url": "/264/10601/12130/0/1102",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_samstag_zeitfenster_2": {
       "url": "/264/10601/12130/0/1103",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_samstag_zeitfenster_3": {
       "url": "/264/10601/12130/0/1104",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_sonntag_zeitfenster_1": {
       "url": "/264/10601/12130/0/1106",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 24:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_sonntag_zeitfenster_2": {
       "url": "/264/10601/12130/0/1107",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_sonntag_zeitfenster_3": {
       "url": "/264/10601/12130/0/1108",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_verbraucherniveaus_verbraucher_1_(oben)": {
@@ -6313,6 +6103,321 @@
       "endpoint_type": "TEXT",
       "value": "Aus",
       "is_writable": false,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1082",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1083",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1084",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1086",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1087",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1088",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1090",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1091",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1092",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1094",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1095",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1096",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1098",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1099",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1100",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1102",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1103",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1104",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_1": {
+      "url": "/264/10601/12235/0/1106",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 1",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_2": {
+      "url": "/264/10601/12235/0/1107",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 2",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_3": {
+      "url": "/264/10601/12235/0/1108",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
+        "scale_factor": 10,
+        "dec_places": 0
+      },
+      "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 3",
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_sonstiges_ergänzung": {
@@ -7477,212 +7582,317 @@
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_montag_zeitfenster_1": {
       "url": "/264/10101/12113/0/1082",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Montag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_montag_zeitfenster_2": {
       "url": "/264/10101/12113/0/1083",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Montag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_montag_zeitfenster_3": {
       "url": "/264/10101/12113/0/1084",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Montag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_dienstag_zeitfenster_1": {
       "url": "/264/10101/12113/0/1086",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Dienstag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_dienstag_zeitfenster_2": {
       "url": "/264/10101/12113/0/1087",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Dienstag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_dienstag_zeitfenster_3": {
       "url": "/264/10101/12113/0/1088",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Dienstag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_mittwoch_zeitfenster_1": {
       "url": "/264/10101/12113/0/1090",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Mittwoch > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_mittwoch_zeitfenster_2": {
       "url": "/264/10101/12113/0/1091",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Mittwoch > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_mittwoch_zeitfenster_3": {
       "url": "/264/10101/12113/0/1092",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Mittwoch > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_donnerstag_zeitfenster_1": {
       "url": "/264/10101/12113/0/1094",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Donnerstag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_donnerstag_zeitfenster_2": {
       "url": "/264/10101/12113/0/1095",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Donnerstag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_donnerstag_zeitfenster_3": {
       "url": "/264/10101/12113/0/1096",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Donnerstag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_freitag_zeitfenster_1": {
       "url": "/264/10101/12113/0/1098",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Freitag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_freitag_zeitfenster_2": {
       "url": "/264/10101/12113/0/1099",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Freitag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_freitag_zeitfenster_3": {
       "url": "/264/10101/12113/0/1100",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Freitag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_samstag_zeitfenster_1": {
       "url": "/264/10101/12113/0/1102",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Samstag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_samstag_zeitfenster_2": {
       "url": "/264/10101/12113/0/1103",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Samstag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_samstag_zeitfenster_3": {
       "url": "/264/10101/12113/0/1104",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Samstag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_sonntag_zeitfenster_1": {
       "url": "/264/10101/12113/0/1106",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Sonntag > Zeitfenster 1",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "06:00 - 21:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_sonntag_zeitfenster_2": {
       "url": "/264/10101/12113/0/1107",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Sonntag > Zeitfenster 2",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_sonntag_zeitfenster_3": {
       "url": "/264/10101/12113/0/1108",
-      "valid_values": null,
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
       "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Sonntag > Zeitfenster 3",
-      "unit": "",
-      "endpoint_type": "TEXT",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
       "value": "00:00 - 00:00",
-      "is_writable": false,
+      "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__heizkreis_heizkreis_heizkurve_bei_niedriger_heizkurve": {
@@ -8030,45 +8240,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1082",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1083",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_montag_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1084",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Montag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -8090,45 +8300,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1086",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1087",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_dienstag_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1088",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Dienstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -8150,45 +8360,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1090",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1091",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_mittwoch_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1092",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Mittwoch > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -8210,45 +8420,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1094",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1095",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_donnerstag_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1096",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Donnerstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -8270,45 +8480,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1098",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1099",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_freitag_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1100",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Freitag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -8330,45 +8540,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1102",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1103",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_samstag_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1104",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Samstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -8390,45 +8600,45 @@
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_1_writable": {
       "url": "/79/10531/12318/0/1106",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 22:00 50",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_2_writable": {
       "url": "/79/10531/12318/0/1107",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__fwm_warmwasser_bereitschaftszeiten_sonntag_zeitfenster_3_writable": {
       "url": "/79/10531/12318/0/1108",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "FWM > Warmwasser > Bereitschaftszeiten > Sonntag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 25",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9062,6 +9272,321 @@
       "is_writable": true,
       "is_invalid": false
     },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_montag_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1082",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_montag_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1083",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_montag_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1084",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Montag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_dienstag_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1086",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_dienstag_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1087",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_dienstag_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1088",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Dienstag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_mittwoch_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1090",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_mittwoch_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1091",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_mittwoch_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1092",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Mittwoch > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_donnerstag_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1094",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_donnerstag_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1095",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_donnerstag_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1096",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Donnerstag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_freitag_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1098",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_freitag_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1099",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_freitag_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1100",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Freitag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_samstag_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1102",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_samstag_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1103",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_samstag_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1104",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Samstag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_sonntag_zeitfenster_1_writable": {
+      "url": "/264/10601/12130/0/1106",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_sonntag_zeitfenster_2_writable": {
+      "url": "/264/10601/12130/0/1107",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_ladezeiten_sonntag_zeitfenster_3_writable": {
+      "url": "/264/10601/12130/0/1108",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Puffer > Puffer > Erzeuger Kessel/Puffer > Ladezeiten > Sonntag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
     "eta_192_168_0_25__puffer_puffer_erzeuger_kessel/puffer_leistungsregelung_ladezustand_soll_writable": {
       "url": "/264/10601/12507/0/0",
       "valid_values": {
@@ -9290,45 +9815,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1082",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1083",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_montag_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1084",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Montag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9350,45 +9875,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1086",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1087",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_dienstag_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1088",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Dienstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9410,45 +9935,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1090",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1091",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_mittwoch_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1092",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Mittwoch > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9470,45 +9995,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1094",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1095",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_donnerstag_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1096",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Donnerstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9530,45 +10055,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1098",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1099",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_freitag_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1100",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Freitag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9590,45 +10115,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1102",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1103",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_samstag_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1104",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Samstag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -9650,45 +10175,45 @@
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_1_writable": {
       "url": "/264/10601/12235/0/1106",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 1",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 24:00 55",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_2_writable": {
       "url": "/264/10601/12235/0/1107",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 2",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
     "eta_192_168_0_25__puffer_puffer_warmwasserbereich_ladezeiten_sonntag_zeitfenster_3_writable": {
       "url": "/264/10601/12235/0/1108",
       "valid_values": {
-        "scaled_min_value": -100,
-        "scaled_max_value": 200,
+        "scaled_min_value": 0,
+        "scaled_max_value": 100,
         "scale_factor": 10,
-        "dec_places": 1
+        "dec_places": 0
       },
       "friendly_name": "Puffer > Puffer > Warmwasserbereich > Ladezeiten > Sonntag > Zeitfenster 3",
-      "unit": "°C",
-      "endpoint_type": "TEXT",
-      "value": 0.0,
+      "unit": "timeslot_plus_temperature",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00 0",
       "is_writable": true,
       "is_invalid": false
     },
@@ -11069,6 +11594,321 @@
       "unit": "%",
       "endpoint_type": "TEXT",
       "value": 0.0,
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_montag_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1082",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Montag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_montag_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1083",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Montag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_montag_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1084",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Montag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_dienstag_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1086",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Dienstag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_dienstag_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1087",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Dienstag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_dienstag_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1088",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Dienstag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_mittwoch_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1090",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Mittwoch > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_mittwoch_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1091",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Mittwoch > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_mittwoch_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1092",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Mittwoch > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_donnerstag_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1094",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Donnerstag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_donnerstag_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1095",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Donnerstag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_donnerstag_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1096",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Donnerstag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_freitag_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1098",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Freitag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_freitag_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1099",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Freitag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_freitag_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1100",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Freitag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_samstag_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1102",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Samstag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_samstag_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1103",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Samstag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_samstag_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1104",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Samstag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_sonntag_zeitfenster_1_writable": {
+      "url": "/264/10101/12113/0/1106",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Sonntag > Zeitfenster 1",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "06:00 - 21:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_sonntag_zeitfenster_2_writable": {
+      "url": "/264/10101/12113/0/1107",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Sonntag > Zeitfenster 2",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
+      "is_writable": true,
+      "is_invalid": false
+    },
+    "eta_192_168_0_25__heizkreis_heizkreis_heizzeiten_sonntag_zeitfenster_3_writable": {
+      "url": "/264/10101/12113/0/1108",
+      "valid_values": {
+        "scaled_min_value": 0,
+        "scaled_max_value": 96,
+        "scale_factor": 10,
+        "dec_places": 1
+      },
+      "friendly_name": "Heizkreis > Heizkreis > Heizzeiten > Sonntag > Zeitfenster 3",
+      "unit": "timeslot",
+      "endpoint_type": "TIMESLOT",
+      "value": "00:00 - 00:00",
       "is_writable": true,
       "is_invalid": false
     },

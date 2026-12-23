@@ -160,4 +160,16 @@ DEFAULT_VALID_WRITABLE_VALUES = {
         scale_factor=1,
         dec_places=0,
     ),
+    CUSTOM_UNIT_TIMESLOT: ETAValidWritableValues(
+        scaled_min_value=0,
+        scaled_max_value=96,
+        scale_factor=1,
+        dec_places=0,
+    ),
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE: ETAValidWritableValues(
+        scaled_min_value=0,
+        scaled_max_value=100,
+        scale_factor=1,
+        dec_places=0,
+    ),
 }
