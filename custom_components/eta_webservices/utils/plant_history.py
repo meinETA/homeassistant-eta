@@ -33,19 +33,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from ..analytics.const import SOURCES  # noqa: TID252
-from ..const import (  # noqa: TID252
-    FLOAT_DICT,
-    STABLE_ID,
-    SWITCHES_DICT,
-    TEXT_DICT,
-    WRITABLE_DICT,
-)
-from ..topology import (  # noqa: TID252
-    ROLES,
-    block_type_for_object,
-    discovered_ids,
-    parse_unique_id,
-)
+from ..const import FLOAT_DICT, STABLE_ID, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT  # noqa: TID252
+from ..topology import ROLES, block_type_for_object, discovered_ids, parse_unique_id  # noqa: TID252
 
 HISTORY_VERSION = 1
 HISTORY_DAYS = 2 * 365 + 16
@@ -206,9 +195,7 @@ def _read_series(
     hass: HomeAssistant, value: _Value, start: datetime, end: datetime
 ) -> tuple[dict[str, Any], int] | None:
     """Statistics of one entity and their compressed size (runs in the recorder)."""
-    from homeassistant.components.recorder.statistics import (  # noqa: PLC0415
-        statistics_during_period,
-    )
+    from homeassistant.components.recorder.statistics import statistics_during_period  # noqa: PLC0415
 
     assert value.entity_id is not None
     kinds: set[Any] = {"min", "mean", "max", "state"}
@@ -240,9 +227,7 @@ def _read_states(
     hass: HomeAssistant, entity_id: str, start: datetime
 ) -> list[list[Any]]:
     """Changes of a text entity (runs in the recorder)."""
-    from homeassistant.components.recorder.history import (  # noqa: PLC0415
-        state_changes_during_period,
-    )
+    from homeassistant.components.recorder.history import state_changes_during_period  # noqa: PLC0415
 
     states = state_changes_during_period(
         hass, start, None, entity_id, no_attributes=True
