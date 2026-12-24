@@ -41,6 +41,22 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
             endpoint_info["value"] = value
             endpoint_info["endpoint_type"] = ENDPOINT_TYPE_FORCED_NUMBER
 
+    def _check_for_timeslot(self, endpoint_info: ETAEndpoint, raw_dict: dict):
+        """Check if an endpoint is a timeslot and parse it."""
+        if (
+            endpoint_info["unit"] in ["", "°C"]
+            and (
+                ep_type := self._try_parse_timeslot(
+                    raw_dict.get("@strValue", ""), endpoint_info["url"]
+                )
+            )
+            is not None
+        ):
+            endpoint_info["value"] = raw_dict["@strValue"]
+            endpoint_info["unit"] = ep_type
+            endpoint_info["endpoint_type"] = "TIMESLOT"
+            # the valid values are set in _parse_valid_writable_values
+
     def _is_switch(self, endpoint_info: ETAEndpoint, text_offset: str) -> bool:
         """Check if endpoint is a switch (v1.1 method)."""
         if (
@@ -71,7 +87,7 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
         # that's why we have to assume sensible valid ranges for the endpoints based on their unit
         endpoint_info["valid_values"] = DEFAULT_VALID_WRITABLE_VALUES[
             endpoint_info["unit"]
-        ]
+        ].copy()
         endpoint_info["valid_values"]["dec_places"] = int(raw_dict["@decPlaces"])
         endpoint_info["valid_values"]["scale_factor"] = int(raw_dict["@scaleFactor"])
         endpoint_info["is_writable"] = True
@@ -279,6 +295,10 @@ class SensorDiscoveryV11(SensorDiscoveryBase):
                         + "_"
                         + key.lower().replace(" ", "_")
                     )
+
+                # we have to check for timeslot sensors based on the raw strValue
+                # do this check before the writable check to make sure we also add their writable variants
+                self._check_for_timeslot(endpoint_info, raw_dict)
 
                 if self._is_writable(endpoint_info):
                     _LOGGER.debug("Adding %s as writable sensor", uri)
