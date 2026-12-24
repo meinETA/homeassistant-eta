@@ -190,6 +190,9 @@
             },
             "upload_plant_data_btn": {
                 "name": "Upload Plant Data"
+            },
+            "upload_plant_history_btn": {
+                "name": "Upload Plant Data with History"
             }
         },
         "binary_sensor": {
@@ -391,6 +394,15 @@
         },
         "upload_done": {
             "message": "Thank you! The plant data of {name} was sent (upload {upload_id}). It helps us to support more ETA systems.\n\nInstance UUID and deletion code: Settings > Devices & services > ETA Heating > Configure > Plant data upload status."
+        },
+        "upload_history": {
+            "message": "History sent: {count} values, {first} to {last}."
+        },
+        "upload_history_none": {
+            "message": "Home Assistant has no history of the ETA values yet."
+        },
+        "upload_history_missing": {
+            "message": "Without history: {names}"
         },
         "discovery_varinfo_fallback": {
             "message": "The terminal reports API v1.2, but its metadata (varinfo) could not be read, so the compatibility mode was used."

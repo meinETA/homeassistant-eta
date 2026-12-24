@@ -190,6 +190,9 @@
             },
             "upload_plant_data_btn": {
                 "name": "Carica dati impianto"
+            },
+            "upload_plant_history_btn": {
+                "name": "Carica dati impianto con cronologia"
             }
         },
         "binary_sensor": {
@@ -391,6 +394,15 @@
         },
         "upload_done": {
             "message": "Grazie! I dati dell'impianto di {name} sono stati inviati (caricamento {upload_id}). Ci aiuta a supportare più sistemi ETA.\n\nUUID istanza e codice di eliminazione: Impostazioni > Dispositivi e servizi > ETA Heating > Configura > Stato caricamento dati impianto."
+        },
+        "upload_history": {
+            "message": "Cronologia inviata: {count} valori, dal {first} al {last}."
+        },
+        "upload_history_none": {
+            "message": "Home Assistant non ha ancora una cronologia dei valori ETA."
+        },
+        "upload_history_missing": {
+            "message": "Senza cronologia: {names}"
         },
         "discovery_varinfo_fallback": {
             "message": "Il terminale indica le API v1.2, ma i suoi metadati (varinfo) non sono stati letti, pertanto è stata utilizzata la modalità di compatibilità."

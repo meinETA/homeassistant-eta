@@ -33,6 +33,7 @@ async def async_setup_entry(
         EtaResendErrorEventsButton(config, hass, error_coordinator),
         EtaStoreApiResponsesButton(config, hass, config_entry),
         EtaUploadPlantDataButton(config, hass, config_entry),
+        EtaUploadPlantHistoryButton(config, hass, config_entry),
     ]
 
     async_add_entities(buttons)
@@ -111,6 +112,8 @@ class EtaUploadPlantDataButton(ButtonEntity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    _key = "upload_plant_data_btn"
+    _with_history = False
 
     def __init__(  # noqa: D107
         self,
@@ -121,9 +124,9 @@ class EtaUploadPlantDataButton(ButtonEntity):
         host = config.get(CONF_HOST, "")
         port = config.get(CONF_PORT, "")
 
-        self._attr_translation_key = "upload_plant_data_btn"
+        self._attr_translation_key = self._key
         stable = config.get(STABLE_ID) or host.replace(".", "_")
-        self._attr_unique_id = "eta_" + stable + "_upload_plant_data_btn"
+        self._attr_unique_id = "eta_" + stable + "_" + self._key
         self.entity_id = generate_entity_id(
             ENTITY_ID_FORMAT, self._attr_unique_id, hass=hass
         )
@@ -137,4 +140,13 @@ class EtaUploadPlantDataButton(ButtonEntity):
 
     async def async_press(self) -> None:
         """Upload the plant data to the backend."""
-        await async_upload_entry(self.hass, self._config_entry)
+        await async_upload_entry(
+            self.hass, self._config_entry, with_history=self._with_history
+        )
+
+
+class EtaUploadPlantHistoryButton(EtaUploadPlantDataButton):
+    """Upload the plant data together with the history of the values."""
+
+    _key = "upload_plant_history_btn"
+    _with_history = True
