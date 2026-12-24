@@ -1,0 +1,295 @@
+"""Twin boilers: pellets and log wood in one energy signature."""
+
+from datetime import date, timedelta
+import math
+import random
+from unittest.mock import patch
+
+import pytest
+
+from custom_components.eta_webservices.analytics import (
+    coordinator as coordinator_module,
+    find_sources,
+    missing_sources,
+    twin,
+)
+from custom_components.eta_webservices.analytics.coordinator import (
+    EtaAnalyticsCoordinator,
+)
+from custom_components.eta_webservices.analytics.sources import is_log_wood
+from custom_components.eta_webservices.const import CHOSEN_FLOAT_SENSORS, FLOAT_DICT
+from homeassistant.util import dt as dt_util
+
+STABLE = "keller"
+TODAY = date(2026, 12, 24)
+# the simulated house: kg pellets per day = 4 + 1.8 per degree below 16 °C, and
+# one full-load hour of the wood part gives the heat of 5.9 kg
+BASE, SLOPE, BALANCE, FACTOR = 4.0, 1.8, 16.0, 5.9
+
+
+def _uid(uri: str) -> str:
+    return f"eta_{STABLE}_" + uri.strip("/").replace("/", "_")
+
+
+KG, STOCK, OUTSIDE = (
+    _uid("/40/10401/0/0/12016"),
+    _uid("/40/10201/0/0/12015"),
+    _uid("/120/10241/0/0/12197"),
+)
+PELLET_HOURS, PELLET_POWER = _uid("/40/10401/0/0/12153"), _uid("/40/10401/12488/0/1053")
+WOOD_HOURS, WOOD_POWER = _uid("/48/10391/0/0/12153"), _uid("/48/10391/12488/0/1053")
+METER, WOOD_FLUE = _uid("/48/10391/14877/0/2273"), _uid("/48/10391/0/0/12162")
+PELLET_IGNITIONS = _uid("/40/10401/0/0/12018")
+
+
+def _house(days: int = 730, wood_share: float = 0.5, seed: int = 1):
+    """Pellets (kg), wood (full-load hours) and temperature per day.
+
+    Wood is burnt in some weeks, in bursts that fill the buffer for days.
+    """
+    rnd = random.Random(seed)
+    kg, hours, temps = {}, {}, {}
+    drift, capacity = 0.0, 50.0
+    level = capacity / 2
+    for k in range(days, 0, -1):
+        day = TODAY - timedelta(days=k)
+        drift = 0.75 * drift + rnd.gauss(0, 2.4)
+        season = math.cos(2 * math.pi * (day.timetuple().tm_yday - 20) / 365)
+        temps[day] = 9 - 10 * season + drift
+        need = BASE + SLOPE * max(0.0, BALANCE - temps[day])
+        level -= need * rnd.gauss(1, 0.08)
+        pellets = wood = 0.0
+        if random.Random(seed * 999 + k // 7).random() < wood_share:
+            while level < capacity * 0.25:
+                wood += 30.0
+                level += 30.0
+        if level < capacity * 0.25:
+            pellets = capacity * 0.25 - level
+            level += pellets
+        kg[day], hours[day] = pellets, wood / FACTOR
+    return kg, hours, temps
+
+
+def test_parts_of_a_twin_are_not_mixed() -> None:
+    """The boiler roles are those of the pellet part, the wood part has its own."""
+    ids = [
+        WOOD_HOURS, WOOD_POWER, WOOD_FLUE, METER,
+        KG, PELLET_HOURS, PELLET_IGNITIONS, OUTSIDE,
+    ]  # fmt: skip
+    assert find_sources(ids, STABLE) == {
+        "consumption_total": KG,
+        "fullload": PELLET_HOURS,
+        "ignitions": PELLET_IGNITIONS,
+        "wood_fullload": WOOD_HOURS,
+        "wood_power_max": WOOD_POWER,
+        "energy_total": METER,
+        "outside": OUTSIDE,
+    }
+    # the pellet part of a Twin is no log wood boiler, whatever is selected
+    assert not is_log_wood([WOOD_HOURS, PELLET_HOURS], STABLE)
+    assert is_log_wood([WOOD_HOURS], STABLE)
+    assert find_sources([WOOD_HOURS, WOOD_FLUE], STABLE) == {
+        "fullload": WOOD_HOURS,
+        "flue_gas": WOOD_FLUE,
+    }
+
+
+def test_missing_hours_of_the_wood_part_are_named() -> None:
+    """Without them the shared signature is not possible."""
+    conf = {
+        FLOAT_DICT: {
+            uid: {"friendly_name": f"Name {uid}"} for uid in (KG, WOOD_HOURS, OUTSIDE)
+        },
+        CHOSEN_FLOAT_SENSORS: [KG, OUTSIDE, _uid("/48/10391/0/0/12000")],
+    }
+    assert missing_sources(conf, STABLE)["missing"] == [
+        {"role": "wood_fullload", "name": f"Name {WOOD_HOURS}"}
+    ]
+    conf[CHOSEN_FLOAT_SENSORS].append(WOOD_HOURS)
+    assert missing_sources(conf, STABLE)["missing"] == []
+
+
+@pytest.mark.parametrize("wood_share", [0.1, 0.3, 0.6, 0.8])
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_factor_is_learned_from_the_house(wood_share: float, seed: int) -> None:
+    """Neither heat meter nor nominal power: found within 15 %."""
+    kg, hours, temps = _house(365, wood_share, seed)
+    found = twin.wood_factor(kg, hours, temps, {}, None)
+    assert found is not None
+    assert found.source == twin.LEARNED
+    assert found.kg_per_hour == pytest.approx(FACTOR, rel=0.15)
+
+
+def test_heat_meter_wins_when_it_makes_sense() -> None:
+    """A meter that counts both parts gives the factor exactly."""
+    kg, hours, temps = _house(365)
+    heat = {d: 3.9 * (kg[d] + FACTOR * hours[d]) for d in kg}
+    found = twin.wood_factor(kg, hours, temps, heat, 30.0)
+    assert found == twin.WoodFactor(pytest.approx(FACTOR), twin.METER)
+    # a meter that hardly counts the pellets does not measure this boiler
+    other = {d: 0.5 * kg[d] + 20 * hours[d] for d in kg}
+    found = twin.wood_factor(kg, hours, temps, other, 30.0)
+    assert found.source == twin.LEARNED
+
+
+def test_only_wood_uses_meter_or_nominal_power() -> None:
+    """Nothing to compare with: the meter, else the nominal power, else nothing."""
+    kg, hours, temps = _house(365, 1.1)
+    kg = dict.fromkeys(kg, 0.0)
+    heat = {d: 23.6 * h for d, h in hours.items()}
+    assert twin.wood_factor(kg, hours, temps, heat, 30.0) == twin.WoodFactor(
+        pytest.approx(5.9), twin.METER
+    )
+    assert twin.wood_factor(kg, hours, temps, {}, 30.0) == twin.WoodFactor(
+        6.0, twin.NOMINAL
+    )
+    assert twin.wood_factor(kg, hours, temps, {}, None) is None
+
+
+def test_pellet_shares_follow_last_year() -> None:
+    """Now as in the last 30 days, later as in the same month last year."""
+    days = [TODAY - timedelta(days=k) for k in range(365, 0, -1)]
+    kg = {d: 10.0 if d.month == 3 or (TODAY - d).days <= 30 else 0.0 for d in days}
+    wood = {d: 10.0 - kg[d] if d.month in (3, 4, 12) else 0.0 for d in days}
+    shares = twin.pellet_shares(kg, wood, TODAY, 365)
+    assert shares[0] == 1.0
+    assert shares[(date(2027, 3, 10) - TODAY).days] == 1.0
+    assert shares[(date(2027, 4, 10) - TODAY).days] == 0.0
+
+
+class FakeHistory:
+    """Counters and temperatures of the simulated house."""
+
+    def __init__(self, house, wood_from: int = 0, power=30.0, enabled=True) -> None:
+        """Hours of the wood part are recorded from the day `wood_from`."""
+        kg, hours, self.temps = house
+        self.power, self.is_enabled = power, enabled
+        self.counters = {
+            KG: self._count(kg),
+            WOOD_HOURS: self._count(
+                {d: h * 3600 for d, h in list(hours.items())[wood_from:]}
+            ),
+        }
+
+    @staticmethod
+    def _count(per_day):
+        total, out = 5000.0, {}
+        for day, used in per_day.items():
+            total += used
+            out[day] = total
+        return out
+
+    def enabled(self, unique_id):
+        """Whether the hours of the wood part are recorded."""
+        return self.is_enabled
+
+    def value(self, unique_id):
+        """Current state."""
+        if unique_id == WOOD_POWER:
+            return self.power
+        if unique_id == STOCK:
+            return 3000.0
+        counter = self.counters.get(unique_id)
+        return list(counter.values())[-1] if counter else None
+
+    def unit(self, unique_id):
+        """Unit of the state."""
+        return {WOOD_HOURS: "s"}.get(unique_id)
+
+    async def daily(self, unique_id, days, kind):
+        """Value per day."""
+        return self.temps if unique_id == OUTSIDE else self.counters.get(unique_id, {})
+
+    async def midnight_values(self, unique_id, avg_days):
+        """Last midnight, the one before and the average."""
+        values = list(self.counters.get(unique_id, {}).values())
+        return (values[-1], values[-2], 10.0) if values else (None, None, None)
+
+
+SOURCES = {
+    "consumption_total": KG,
+    "wood_fullload": WOOD_HOURS,
+    "wood_power_max": WOOD_POWER,
+    "stock": STOCK,
+    "outside": OUTSIDE,
+}
+
+
+async def _run(hass, history, sources=None):
+    coordinator = EtaAnalyticsCoordinator(hass, {}, sources or SOURCES)
+    coordinator.history = history
+    now = dt_util.as_local(dt_util.utc_from_timestamp(0)).replace(
+        year=TODAY.year, month=TODAY.month, day=TODAY.day, hour=12
+    )
+    with patch.object(coordinator_module.dt_util, "now", return_value=now):
+        data = await coordinator._async_update_data()
+        return coordinator, data, coordinator.view
+
+
+async def test_signature_of_a_twin(hass) -> None:
+    """The curve is that of the house, not of the pellets alone."""
+    house = _house()
+    coordinator, data, _ = await _run(hass, FakeHistory(house))
+
+    signature = coordinator._signature
+    assert signature.slope == pytest.approx(SLOPE, rel=0.12)
+    assert signature.balance == pytest.approx(BALANCE, abs=1.5)
+    assert signature.r2 > 0.9
+    view = coordinator.signature_view
+    assert view["unit"] == "kg"
+    assert view["twin"]["source"] == "learned"
+    assert view["twin"]["factor"] == pytest.approx(FACTOR, rel=0.15)
+    # wood saves pellets: the store lasts longer than with pellets alone
+    assert view["forecast"]["only_pellets"] < view["forecast"]["date"]
+    assert data["silo_date"].isoformat() == view["forecast"]["date"]
+
+    kg, hours, _temps = house
+    factor = coordinator.wood_factor.kg_per_hour
+    day = TODAY - timedelta(days=1)
+    row = coordinator.day_rows[-1]
+    assert row[0] == day.isoformat()
+    assert row[1] == pytest.approx(kg[day] + hours[day] * factor, abs=0.1)
+    assert row[5] == pytest.approx(hours[day] * factor, abs=0.1)
+    month = next(m for m in coordinator.month_rows if m["month"] == "2026-11")
+    assert 0 < month["wood"] < month["used"]
+    # pellets alone: what was burnt this month, without the wood
+    december = sum(v for d, v in kg.items() if (d.year, d.month) == (2026, 12))
+    assert data["used_month"] == pytest.approx(december, abs=0.2)
+
+
+async def test_wood_hours_recorded_later(hass) -> None:
+    """The pellets of the time before stay visible, without a comparison."""
+    coordinator, _, _ = await _run(hass, FakeHistory(_house(), wood_from=600))
+    assert coordinator._signature.days < 131
+    first, last = coordinator.day_rows[0], coordinator.day_rows[-1]
+    assert first[2] is None
+    assert first[5] is None
+    assert last[2] is not None
+    assert coordinator.month_rows[-3]["expected"] is not None
+    assert coordinator.month_rows[0]["expected"] is None
+
+
+async def test_no_curve_from_the_pellets_alone(hass) -> None:
+    """Wood was burnt, but nothing tells how much heat it gave: no wrong curve."""
+    coordinator, _, _ = await _run(
+        hass, FakeHistory(_house(), wood_from=700, power=None)
+    )
+    assert coordinator.wood_factor is None
+    assert coordinator.signature_view is None
+
+
+async def test_wood_hours_not_loaded_yet(hass) -> None:
+    """Right after startup: no curve of the pellets alone, the next run learns."""
+    history = FakeHistory(_house())
+    with patch.object(history, "value", return_value=None):
+        coordinator, _, _ = await _run(hass, history)
+    assert coordinator.signature_view is None
+    assert coordinator._signature_day is None
+
+
+async def test_disabled_wood_hours_do_not_block_the_pellets(hass) -> None:
+    """The signature of the pellets works like without the wood part."""
+    history = FakeHistory(_house(wood_share=0.0), enabled=False)
+    coordinator, _, _ = await _run(hass, history)
+    assert coordinator.signature_view["twin"] is None
+    assert coordinator._signature.slope == pytest.approx(SLOPE, rel=0.1)

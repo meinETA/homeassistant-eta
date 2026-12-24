@@ -164,19 +164,19 @@ def expected_temperatures(
 
 
 def days_until_empty(
-    signature: Signature, remaining: float, temperatures: list[float | None]
+    signature: Signature,
+    remaining: float,
+    temperatures: list[float | None],
+    shares: list[float] | None = None,
 ) -> int | None:
-    """Days until `remaining` is used up at the expected temperatures."""
+    """Days until `remaining` is used up at the expected temperatures.
+
+    shares: part of the consumption taken from the store on each coming day (a
+    Twin burns log wood as well); without it the store covers everything.
+    """
     if remaining <= 0:
         return 0
-    left = remaining
-    for k, t in enumerate(temperatures):
-        if t is None:
-            return None
-        left -= max(signature.predict(t), 0.0)
-        if left <= 0:
-            return k + 1
-    return None
+    return _days_scaled(signature, remaining, temperatures, 1.0, shares)
 
 
 # below this share of the remaining amount the band does not shrink: the model
@@ -185,7 +185,10 @@ MODEL_ERROR = 0.1
 
 
 def days_range(
-    signature: Signature, remaining: float, temperatures: list[float | None]
+    signature: Signature,
+    remaining: float,
+    temperatures: list[float | None],
+    shares: list[float] | None = None,
 ) -> tuple[int, int] | None:
     """Earliest and latest day `remaining` is used up (about 90 % of the cases).
 
@@ -193,13 +196,13 @@ def days_range(
     the band grows with the square root of the days; on top comes the error of
     the model itself.
     """
-    days = days_until_empty(signature, remaining, temperatures)
+    days = days_until_empty(signature, remaining, temperatures, shares)
     if not days or remaining <= 0:
         return None
     rel = MODEL_ERROR + 1.64 * signature.sd * math.sqrt(days) / remaining
     rel = min(rel, 0.5)
-    early = _days_scaled(signature, remaining, temperatures, 1 + rel)
-    late = _days_scaled(signature, remaining, temperatures, 1 - rel)
+    early = _days_scaled(signature, remaining, temperatures, 1 + rel, shares)
+    late = _days_scaled(signature, remaining, temperatures, 1 - rel, shares)
     if early is None:
         return None
     return early, late if late is not None else len(temperatures)
@@ -210,12 +213,13 @@ def _days_scaled(
     remaining: float,
     temperatures: list[float | None],
     factor: float,
+    shares: list[float] | None = None,
 ) -> int | None:
     left = remaining
     for k, t in enumerate(temperatures):
         if t is None:
             return None
-        left -= max(signature.predict(t), 0.0) * factor
+        left -= max(signature.predict(t), 0.0) * factor * (shares[k] if shares else 1.0)
         if left <= 0:
             return k + 1
     return None

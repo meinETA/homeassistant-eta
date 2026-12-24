@@ -64,3 +64,11 @@ WOOD_EFFICIENCY = 0.9
 WOOD_TYPE_DATA = f"{DOMAIN}_wood_type"
 # log wood boiler (its pellet unit makes a Twin, which has a pellet counter)
 LOG_WOOD_OBJECT = "10391"
+TWIN_PELLET_OBJECT = "10401"
+# roles of the log wood part of a Twin -> role of the block they come from; all
+# other boiler roles come from the pellet part. The heat meter counts both parts.
+TWIN_WOOD_ROLES = {
+    "wood_fullload": "fullload",
+    "wood_power_max": "power_max",
+    "energy_total": "energy_total",
+}

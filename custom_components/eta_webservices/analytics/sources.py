@@ -13,7 +13,14 @@ from ..topology import (  # noqa: TID252
     discovered_ids,
     parse_unique_id,
 )
-from .const import CONSUMPTION_ROLES, KG_ROLES, LOG_WOOD_OBJECT, SOURCES
+from .const import (
+    CONSUMPTION_ROLES,
+    KG_ROLES,
+    LOG_WOOD_OBJECT,
+    SOURCES,
+    TWIN_PELLET_OBJECT,
+    TWIN_WOOD_ROLES,
+)
 
 _MENU_WORDS = {
     "de": {"Kessel", "Puffer", "Heizkreis", "Warmwasser", "Eingänge", "Ausgänge", "Zählerstände", "Vorrat", "Sonstiges"},
@@ -32,10 +39,20 @@ def terminal_language(friendly_names: list[str]) -> str:
 
 
 def find_sources(unique_ids: list[str], stable: str) -> dict[str, str]:
-    """Return role -> unique_id of the inputs among the selected values."""
+    """Return role -> unique_id of the inputs among the selected values.
+
+    A Twin has two boiler blocks: the boiler roles are those of the pellet part,
+    the log wood part gives the "wood_*" roles.
+    """
     blocks, plant = build_blocks([(uid, uid, None) for uid in unique_ids], stable)
     found: dict[str, str] = {}
+    twin = {TWIN_PELLET_OBJECT, LOG_WOOD_OBJECT} <= {block.object for block in blocks}
     for block in blocks:
+        if twin and block.object == LOG_WOOD_OBJECT:
+            for role, own in TWIN_WOOD_ROLES.items():
+                if own in block.roles:
+                    found[role] = block.roles[own]
+            continue
         for role in SOURCES.get(block.type, ()):
             if role in block.roles and role not in found:
                 found[role] = block.roles[role]
@@ -87,6 +104,18 @@ def missing_sources(conf: dict, stable: str) -> dict[str, Any]:
         role = next((r for r in CONSUMPTION_ROLES if r in available), None)
         if role:
             missing.append({"role": role, "name": names.get(available[role], "")})
+    # a Twin needs the hours of its log wood part for the shared signature
+    if (
+        "consumption_total" in selected
+        and "wood_fullload" in available
+        and "wood_fullload" not in selected
+    ):
+        missing.append(
+            {
+                "role": "wood_fullload",
+                "name": names.get(available["wood_fullload"], ""),
+            }
+        )
     if not outside_candidates(chosen, stable):
         candidates = outside_candidates(found, stable)
         if candidates:
@@ -102,10 +131,11 @@ def missing_sources(conf: dict, stable: str) -> dict[str, Any]:
 
 def is_log_wood(unique_ids: list[str], stable: str) -> bool:
     """A log wood boiler without a fuel counter in kg (no Twin pellet unit)."""
-    has_boiler = any(
-        (parsed := parse_unique_id(uid, stable)) is not None
-        and parsed[1] == LOG_WOOD_OBJECT
+    objects = {
+        parsed[1]
         for uid in unique_ids
-    )
+        if (parsed := parse_unique_id(uid, stable)) is not None
+    }
+    has_boiler = LOG_WOOD_OBJECT in objects and TWIN_PELLET_OBJECT not in objects
     sources = find_sources(unique_ids, stable)
     return has_boiler and not any(role in sources for role in KG_ROLES)

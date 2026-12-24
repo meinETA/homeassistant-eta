@@ -4,6 +4,15 @@
 
 const LABELS = {
   de: {
+    r_wood_fullload: "Volllaststunden Stückholz",
+    u_pellets: "Pellets",
+    u_wood: "Stückholz als Pellets",
+    st_only: "nur mit Pellets",
+    tw_head: "Stückholz",
+    tw_meter: "Pellets je Volllaststunde, aus dem Wärmemengenzähler",
+    tw_learned: "Pellets je Volllaststunde, aus dem Verlauf gelernt",
+    tw_nominal: "Pellets je Volllaststunde, aus der Nennleistung geschätzt",
+    tw_help: "<b>Twin (Pellets und Stückholz):</b> Eine gemeinsame Kennlinie für das Haus. Der Verbrauch ist die Summe aus gemessenen Pellets und Stückholz, umgerechnet in die Pelletsmenge mit derselben Wärme.<br><br>Wie viel eine Volllaststunde Stückholz ersetzt, kommt aus dem Wärmemengenzähler oder wird aus dem Verlauf gelernt: Bei gleicher Außentemperatur braucht das Haus gleich viel Wärme, egal womit geheizt wird. Bis genug Daten vorliegen, gilt ein Richtwert aus der Nennleistung.<br><br>Jeder Punkt ist ein Mittel über 7 Tage, da Stückholz in Schüben brennt und der Puffer die Wärme auf die folgenden Tage verteilt.",
     st_balance: "Heizgrenze",
     st_store: "Lager reicht bis",
     st_recent: "letzte 30 Tage",
@@ -126,6 +135,15 @@ const LABELS = {
     k_none: "Die Kesselwerte erscheinen nach dem ersten vollständigen Tag.",
   },
   en: {
+    r_wood_fullload: "Full-load hours log wood",
+    u_pellets: "Pellets",
+    u_wood: "Log wood as pellets",
+    st_only: "with pellets only",
+    tw_head: "Log wood",
+    tw_meter: "Pellets per full-load hour, from the heat meter",
+    tw_learned: "Pellets per full-load hour, learned from the history",
+    tw_nominal: "Pellets per full-load hour, estimated from the nominal power",
+    tw_help: "<b>Twin (pellets and log wood):</b> One shared curve for the house. The consumption is the sum of the measured pellets and the log wood, converted to the amount of pellets with the same heat.<br><br>How much one full-load hour of log wood replaces comes from the heat meter or is learned from the history: at the same outside temperature the house needs the same heat, whichever fuel is burnt. Until there is enough data, a guide value from the nominal power is used.<br><br>Every point is a mean over 7 days, because log wood burns in bursts and the buffer spreads the heat over the following days.",
     st_balance: "Heating limit",
     st_store: "Store lasts until",
     st_recent: "last 30 days",
@@ -248,6 +266,15 @@ const LABELS = {
     k_none: "The boiler values appear after the first complete day.",
   },
   it: {
+    r_wood_fullload: "Ore a pieno carico legna",
+    u_pellets: "Pellet",
+    u_wood: "Legna come pellet",
+    st_only: "solo con pellet",
+    tw_head: "Legna",
+    tw_meter: "Pellet per ora a pieno carico, dal contatore di calore",
+    tw_learned: "Pellet per ora a pieno carico, appreso dallo storico",
+    tw_nominal: "Pellet per ora a pieno carico, stimato dalla potenza nominale",
+    tw_help: "<b>Twin (pellet e legna):</b> Un'unica curva per la casa. Il consumo è la somma dei pellet misurati e della legna, convertita nella quantità di pellet con lo stesso calore.<br><br>Quanto sostituisce un'ora a pieno carico di legna viene dal contatore di calore o si apprende dallo storico: alla stessa temperatura esterna la casa richiede lo stesso calore, qualunque sia il combustibile. Finché non ci sono abbastanza dati vale un valore indicativo dalla potenza nominale.<br><br>Ogni punto è una media su 7 giorni, perché la legna brucia a intervalli e il puffer distribuisce il calore sui giorni successivi.",
     st_balance: "Limite di riscaldamento",
     st_store: "Deposito basta fino al",
     st_recent: "ultimi 30 giorni",
@@ -423,8 +450,8 @@ const CSS = `
   .stmsg.sm{margin:40px auto;font-size:20px}
   .stmsg.left{text-align:left}.stmsg ul{margin:14px 0;padding-left:28px}.stmsg li{margin:6px 0}.stmsg b{color:#ffc400;font-weight:600}
   .stnote{font-size:16px;color:#aaa;max-width:980px}
-  .stc .bar{fill:#ffc400}.stc .bar.part{fill:#ffc400;opacity:.45}.stc .ref{stroke:#ff7a1a;stroke-width:5;stroke-linecap:round}
-  .stlg .lb{border-radius:3px;background:#ffc400}
+  .stc .bar{fill:#ffc400}.stc .bar.part{fill:#ffc400;opacity:.45}.stc .bar.wood{fill:#a5673f}.stc .ref{stroke:#ff7a1a;stroke-width:5;stroke-linecap:round}
+  .stlg .lb{border-radius:3px;background:#ffc400}.stlg .lb.wd{background:#a5673f}
   .stc .pv{fill:none;stroke:#5aa9ff;stroke-width:3;stroke-dasharray:9 6;stroke-linejoin:round}
   .stc .pvd{fill:#5aa9ff;stroke:#111;stroke-width:1.5}
   .useh{display:flex;align-items:center;gap:14px;margin-bottom:4px}
@@ -642,8 +669,11 @@ const METHODS = {
       for (let y = 0; y <= max; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${axisFmt(y)}</text>`;
       bars.forEach((b, i) => {
         const x = L + i * bw;
+        const wood = Math.min(b.wood || 0, b.v || 0);
         if (b.v === 0) g += `<rect x="${x + bw * 0.18}" y="${Y(0) - 4}" width="${bw * 0.64}" height="4" rx="2" class="zero" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(0)}${b.tip || ""}`)}"></rect>`;
-        else if (b.v != null) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v)}" width="${bw * 0.64}" height="${Y(0) - Y(b.v)}" rx="5" class="${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
+        else if (b.v != null) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v - wood)}" width="${bw * 0.64}" height="${Y(0) - Y(b.v - wood)}" rx="${wood ? 0 : 5}" class="${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
+        // Twin: the converted log wood on top of the pellets
+        if (wood) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v)}" width="${bw * 0.64}" height="${Y(0) - Y(wood)}" rx="0" class="wood ${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
         if (b.ref != null) g += `<line x1="${x + bw * 0.1}" x2="${x + bw * 0.9}" y1="${Y(b.ref)}" y2="${Y(b.ref)}" class="ref"/>`;
         g += `<text x="${x + bw / 2}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${b.label}</text>`;
       });
@@ -880,6 +910,17 @@ const METHODS = {
       });
     },
 
+    // Twin: how a consumption is made up, for the tooltip
+    _mix(fmt, u) {
+      return (used, wood) => (wood ? ` (${this._t("u_pellets")} ${fmt(used - wood)} ${u}, ${this._t("u_wood")} ${fmt(wood)} ${u})` : "");
+    },
+
+    _usedLegend(d, dim) {
+      return d.twin
+        ? `<span><i class="lb${dim}"></i>${this._t("u_pellets")} (${d.unit})</span><span><i class="lb wd${dim}"></i>${this._t("u_wood")} (${d.unit})</span>`
+        : `<span><i class="lb${dim}"></i>${this._t("u_used")} (${d.unit})</span>`;
+    },
+
     _useHtml(d) {
       const u = d.unit;
       const months = d.months || [];
@@ -899,14 +940,15 @@ const METHODS = {
       const span = (m) => this._date(`${m.month}-15`, { month: "short", year: "numeric" });
       const ynav = pages > 1 ? `<div class="mnav"><button data-ym="1"${off < pages - 1 ? "" : " disabled"}>‹</button><span>${span(win[0])} – ${span(win[win.length - 1])}</span><button data-ym="-1"${off > 0 ? "" : " disabled"}>›</button></div>` : "";
       const fmt = (v) => this._num(v, 0);
+      const mix = this._mix(fmt, u);
       const chart = this._bars(win.map((m) => {
         const full = m.days >= 28;
         const temp = m.temp != null ? ` · Ø ${this._num(m.temp, 1)} °C` : "";
         const usual = m.expected ? ` · ${this._t("u_usual_tip")}: ${fmt(m.expected)} ${u}` : "";
         const wood = d.kwh_per_rm ? ` · ≈ ${this._num(m.used / d.kwh_per_rm, 1)} rm` : "";
-        return { label: this._date(`${m.month}-15`, { month: "short" }), v: m.used, ref: m.expected, prev: m.prev_used, unit: u, cls: full ? "bar" : "bar part", tip: ` ${u}${wood}${temp}${usual}${full ? "" : ` · ${this._t("u_partial")}`}` };
+        return { label: this._date(`${m.month}-15`, { month: "short" }), v: m.used, ref: m.expected, prev: m.prev_used, unit: u, wood: m.wood, cls: full ? "bar" : "bar part", tip: ` ${u}${mix(m.used, m.wood)}${wood}${temp}${usual}${full ? "" : ` · ${this._t("u_partial")}`}` };
       }), fmt, 1000, 550 + this._extra());
-      const legend = `<div class="stlg"><span><i class="lb"></i>${this._t("u_used")} (${u})</span>${win.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${win.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
+      const legend = `<div class="stlg">${this._usedLegend(d, "")}${win.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${win.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       // does the consumption fit the outside temperature of the month?
       const rows = win.filter((m) => m.expected && m.days >= 28).slice(-6).reverse().map((m) => {
         const pct = Math.round((m.used / m.expected - 1) * 100);
@@ -928,6 +970,7 @@ const METHODS = {
       const n = new Date(y, m, 0).getDate();
       const byDay = Object.fromEntries(rows.filter((r) => r[0].startsWith(month)).map((r) => [Number(r[0].slice(8)), r]));
       const fmt = (v) => this._num(v, u === "kg" ? 1 : 0);
+      const mix = this._mix(fmt, u);
       // mean of the last 7 calendar days (the boiler may fire only every second day)
       const useBy = Object.fromEntries(rows.filter((r) => r[1] != null).map((r) => [r[0], r[1]]));
       const refBy = Object.fromEntries(rows.filter((r) => r[2] != null).map((r) => [r[0], r[2]]));
@@ -947,14 +990,14 @@ const METHODS = {
         const temp = r && r[3] != null ? ` · Ø ${this._num(r[3], 1)} °C` : "";
         const exp = r && r[2] != null ? ` · ${this._t("u_usual_tip")}: ${fmt(r[2])} ${u}` : "";
         const ign = r && r[4] != null ? ` · ${this._num(r[4], 0)} ${this._t("d_ign")}` : "";
-        bars.push({ label: k % 2 || n < 20 ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
-          tipLabel: this._date(iso, { weekday: "short", day: "numeric", month: "long" }), tip: ` ${u}${temp}${exp}${ign}` });
+        bars.push({ label: k % 2 || n < 20 ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, wood: r ? r[5] : null, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
+          tipLabel: this._date(iso, { weekday: "short", day: "numeric", month: "long" }), tip: ` ${u}${r ? mix(r[1], r[5]) : ""}${temp}${exp}${ign}` });
       }
       const chart = this._bars(bars, fmt, 1000, 510 + this._extra(), (v) => this._num(v, 0));
       const title = this._date(`${month}-15`, { month: "long", year: "numeric" });
       const nav = `<div class="mnav"><button data-mm="-1"${at > 0 ? "" : " disabled"}>‹</button><span>${title}</span><button data-mm="1"${at < monthsAvail.length - 1 ? "" : " disabled"}>›</button></div>`;
       const has = (i) => rows.some((r) => r[0].startsWith(month) && r[i] != null);
-      const legend = `<div class="stlg"><span><i class="lb dim"></i>${this._t("u_used")} (${u})</span><span><i class="la"></i>${this._t("u_avg7")}</span>${has(2) ? `<span><i class="lr7"></i>${this._t("u_ref7")}</span>` : ""}</div>`;
+      const legend = `<div class="stlg">${this._usedLegend(d, " dim")}<span><i class="la"></i>${this._t("u_avg7")}</span>${has(2) ? `<span><i class="lr7"></i>${this._t("u_ref7")}</span>` : ""}</div>`;
       // the month in numbers
       const inMonth = Object.values(byDay);
       const vals = (i) => inMonth.map((r) => r[i]).filter((v) => v != null);
@@ -1094,7 +1137,8 @@ const METHODS = {
       const tile = (h, v, txt) => `<div class="stt"><div class="h">${h}</div><div class="v">${v}</div>${txt ? `<div class="x">${txt}</div>` : ""}</div>`;
       const f = d.forecast;
       const store = f ? `<div class="stt fc"><div class="h">${this._t("st_store")}</div><div class="v">${date(f.date)}</div>${f.early && f.late
-        ? `<div class="x">${this._t("st_between")} ${date(f.early)} ${this._t("st_and")} ${date(f.late)}</div>` : ""}</div>` : "";
+        ? `<div class="x">${this._t("st_between")} ${date(f.early)} ${this._t("st_and")} ${date(f.late)}</div>` : ""}${f.only_pellets ? `<div class="x">${this._t("st_only")}: ${date(f.only_pellets)}</div>` : ""}</div>` : "";
+      const tw = d.twin;
       // forecast across, the four values in two columns (fits the 860 px canvas)
       return `<div class="stc">${svg}${legend}</div><div class="sts">
         ${store}
@@ -1103,8 +1147,9 @@ const METHODS = {
         ${tile(this._t("st_slope"), `+${num(d.slope, u === "kg" ? 2 : 1)} ${u}`, this._t("st_slope_txt"))}
         ${tile(this._t("st_base"), `${num(d.base, 1)} ${u}/d`, this._t("st_base_txt"))}
         ${tile(this._t("st_fit"), `${num(d.r2 * 100, 0)} %`, this._t("st_fit_txt"))}
+        ${tw ? tile(this._t("tw_head"), `${num(tw.factor, 1)} kg/h`, this._t(`tw_${tw.source}`)) : ""}
         </div>
-        ${this._help("sig", `<div class="hgrid"><div class="hfig">${this._sigFigure()}</div><div>${this._t("st_what")}<br><br>${this._t("st_tiles")}${d.estimated ? `<br><br>${this._t("st_estimated")}` : ""}</div></div>`)}
+        ${this._help("sig", `<div class="hgrid"><div class="hfig">${this._sigFigure()}</div><div>${this._t("st_what")}<br><br>${this._t("st_tiles")}${d.estimated ? `<br><br>${this._t("st_estimated")}` : ""}${tw ? `<br><br>${this._t("tw_help")}` : ""}</div></div>`)}
       </div>`;
     },
 };
