@@ -60,9 +60,23 @@
         "step": {
             "init": {
                 "title": "Opzioni",
-                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).\n\n**Aggiorna impostazioni API e polling**: modifica il limite di richieste e l'intervallo di aggiornamento.\n\n**Cifre decimali dei valori scrivibili**: forza le cifre decimali per alcuni sensori; mostrata solo se sono abilitate entità scrivibili.\n\n**ETA nella barra laterale**: scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia.\n\n**Stato caricamento dati impianto**: mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati.\n\n**Ripristina / elimina backup modalità legacy**: mostrato solo dopo che la riparazione ha disattivato la modalità API legacy; ripristina o elimina la configurazione precedente.",
-                "data": {
-                    "options_update_action": "Azione"
+                "description": "Scegli quali valori ETA diventano entità, e cerca nuovi valori sul terminale, nell'**editor delle entità**: il pulsante elenco nella scheda impianto della barra laterale, oppure una voce dedicata nella barra laterale (solo amministratori; entrambi in **ETA nella barra laterale**).",
+                "menu_options": {
+                    "parallel_requests": "Aggiorna impostazioni API e polling",
+                    "decimal_places": "Cifre decimali dei valori scrivibili",
+                    "rename_entities": "Migra allo schema basato sul nome (v2)",
+                    "sidebar": "ETA nella barra laterale",
+                    "plant_data": "Stato caricamento dati impianto",
+                    "restore_legacy_backup": "Ripristina backup modalità legacy",
+                    "delete_legacy_backup": "Elimina backup modalità legacy"
+                },
+                "menu_option_descriptions": {
+                    "parallel_requests": "Modifica il limite di richieste e l'intervallo di aggiornamento",
+                    "decimal_places": "Forza le cifre decimali per alcuni sensori",
+                    "sidebar": "Scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia",
+                    "plant_data": "Mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati",
+                    "restore_legacy_backup": "Ripristina la configurazione precedente all'aggiornamento della modalità legacy",
+                    "delete_legacy_backup": "Elimina il backup della configurazione precedente all'aggiornamento della modalità legacy"
                 }
             },
             "rename_entities": {
@@ -312,17 +326,6 @@
         }
     },
     "selector": {
-        "options_update_action": {
-            "options": {
-                "update_parallel_requests": "Aggiorna impostazioni API e polling",
-                "decimal_places": "Cifre decimali dei valori scrivibili",
-                "rename_entities_to_named_scheme": "Migra allo schema basato sul nome (v2)",
-                "sidebar_panel": "ETA nella barra laterale",
-                "plant_data_upload": "Stato caricamento dati impianto",
-                "restore_legacy_mode_backup": "Ripristina backup modalità legacy",
-                "delete_legacy_mode_backup": "Elimina backup modalità legacy"
-            }
-        },
         "preset": {
             "options": {
                 "recommended": "Consigliate",

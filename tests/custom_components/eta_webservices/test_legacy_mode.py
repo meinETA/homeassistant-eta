@@ -12,9 +12,6 @@ from custom_components.eta_webservices.const import (
     DOMAIN,
     FORCE_LEGACY_MODE,
     MAX_PARALLEL_REQUESTS,
-    OPTIONS_ACTION_DELETE_LEGACY_BACKUP,
-    OPTIONS_ACTION_RESTORE_LEGACY_BACKUP,
-    OPTIONS_UPDATE_ACTION,
     UPDATE_INTERVAL,
 )
 from custom_components.eta_webservices.repairs import (
@@ -67,6 +64,7 @@ def _options_flow(hass: HomeAssistant, entry: MockConfigEntry) -> EtaOptionsFlow
     flow = EtaOptionsFlowHandler()
     flow.hass = hass
     flow.handler = entry.entry_id
+    flow.flow_id = "options_flow"
     flow.async_abort = Mock(side_effect=lambda reason: f"aborted:{reason}")
     flow.async_show_form = Mock(return_value="form")
     flow.async_create_entry = Mock(return_value="entry_result")
@@ -245,40 +243,14 @@ async def test_options_offer_backup_actions_only_with_backup(hass: HomeAssistant
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {**DATA}
     flow = _options_flow(hass, entry)
 
-    def actions():
-        schema = flow.async_show_form.call_args.kwargs["data_schema"].schema
-        return schema[next(iter(schema))].config["options"]
+    backup_actions = {"restore_legacy_backup", "delete_legacy_backup"}
 
-    await flow.async_step_init()
-    assert OPTIONS_ACTION_RESTORE_LEGACY_BACKUP not in actions()
-    assert OPTIONS_ACTION_DELETE_LEGACY_BACKUP not in actions()
+    result = await flow.async_step_init()
+    assert backup_actions.isdisjoint(result["menu_options"])
 
     await async_disable_legacy_mode(hass, entry)
-    await flow.async_step_init()
-    assert actions()[-2:] == [
-        OPTIONS_ACTION_RESTORE_LEGACY_BACKUP,
-        OPTIONS_ACTION_DELETE_LEGACY_BACKUP,
-    ]
-
-
-@pytest.mark.parametrize(
-    ("action", "step"),
-    [
-        (OPTIONS_ACTION_RESTORE_LEGACY_BACKUP, "async_step_restore_legacy_backup"),
-        (OPTIONS_ACTION_DELETE_LEGACY_BACKUP, "async_step_delete_legacy_backup"),
-    ],
-)
-async def test_options_route_backup_actions(hass: HomeAssistant, action, step):
-    """Both actions lead to their step."""
-    entry = _entry(hass)
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {**DATA}
-    flow = _options_flow(hass, entry)
-
-    with patch.object(EtaOptionsFlowHandler, step, return_value="next") as target:
-        result = await flow.async_step_init({OPTIONS_UPDATE_ACTION: action})
-
-    assert result == "next"
-    target.assert_awaited_once()
+    result = await flow.async_step_init()
+    assert backup_actions.issubset(result["menu_options"])
 
 
 async def test_options_restore(hass: HomeAssistant):
