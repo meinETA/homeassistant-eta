@@ -9,6 +9,7 @@ import pytest
 from custom_components.eta_webservices.topology import (
     block_type_for_object,
     build_blocks,
+    card_entities,
     is_role_uri,
     parse_unique_id,
     unselected_roles,
@@ -489,6 +490,37 @@ def test_unused_charge_key_is_no_role():
     assert blocks[0].entities == ["switch.zone", "sensor.charge"]
     unselected_roles(blocks, set(conf["SWITCHES_DICT"]), STABLE, unused)
     assert blocks[0].unselected == {"load": "0/0/13025"}
+
+
+def _probe_values(way: int) -> dict[str, str]:
+    """Values of a changeover unit; ETA lists all 8 probes, unused ones as "xxx"."""
+    locks = ("12262", "12263", "12264", "12539", "12879", "12880", "12881", "12882")
+    return {
+        "14059": "Position 6" if way == 8 else "xxx",
+        "12136": "xxx" if way == 8 else "Position 2",
+        "13986": f"{way}-fach",
+        **{
+            param: "Frei" if number <= way else "xxx"
+            for number, param in enumerate(locks, 1)
+        },
+    }
+
+
+@pytest.mark.parametrize(("way", "active"), [(3, "12136"), (4, "12136"), (8, "14059")])
+def test_suction_probes(way: int, active: str) -> None:
+    """The store knows its active probe, the type of the unit and its own probes only."""
+    values = _probe_values(way)
+    unused = unused_load_uris(_charge_conf("10211", values))
+    rows = [_row(f"/120/10211/0/0/{param}", f"sensor.p_{param}") for param in values]
+    blocks, plant = build_blocks(rows, STABLE, unused)
+    roles = blocks[0].roles
+    assert roles["probe"] == f"sensor.p_{active}"
+    assert roles["probe_type"] == "sensor.p_13986"
+    assert {role for role in roles if role.startswith("probe_lock_")} == {
+        f"probe_lock_{number}" for number in range(1, way + 1)
+    }
+    # only the active probe is read fast, the rest changes by hand
+    assert card_entities(blocks, plant, {}) == {f"sensor.p_{active}"}
 
 
 def test_pool_block():

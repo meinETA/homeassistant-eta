@@ -10,6 +10,7 @@ Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch
 - **Werte von Hand zuordnen:** fehlt ein Wert dann noch oder ist er falsch, in den Karteneinstellungen die richtige Entität je Wert wählen (aus einer Liste oder per eingefügter Entity-ID), Anlagenteile umbenennen, ausblenden oder hinzufügen. **Alles zurücksetzen** kehrt zur automatischen Erkennung zurück.
 - **Live-Werte:** Werte der Karte werden alle 10 Sekunden gelesen (siehe [schnellere Aktualisierung](getting-started/options.md#schnellere-aktualisierung)).
 - **Aschebox:** Füllstand als Balken über dem Kessel (orange ab 80 %, rot ab 100 %, wenn ETA zum Leeren auffordert) und im Reiter Bedienung mit dem voraussichtlichen Datum.
+- **Saugsonden:** ein Pelletslager mit Umschalteinheit (3, 4 oder 8 Sonden) wird mit seinen Sonden gezeichnet, die aktive gelb und gesperrte rot, wie am ETAtouch. Dafür müssen die Werte *Umschalteinheit*, *Typ der Umschalteinheit* und *Position 1*, *Position 2*, … im Entitäten-Editor ausgewählt sein; sie gehören zu den empfohlenen Werten.
 - **Heizstab:** ein elektrischer Heizstab im Puffer (z. B. für PV-Überschuss) lässt sich in den Karteneinstellungen als Anlagenteil **Heizstab** hinzufügen, auch mit Werten anderer Integrationen (Entity-ID einfügen). Er erscheint im Reiter Bedienung und leuchtet, solange seine Leistung über 0 W liegt.
 - **Karteneinstellungen:** Anlage (wenn mehrere eingerichtet sind), Name, Sprache und ein Symbol je Anlagenteil (z. B. das genaue Kesselmodell).
 
