@@ -204,6 +204,9 @@
             },
             "upload_plant_data_btn": {
                 "name": "Anlagendaten hochladen"
+            },
+            "upload_plant_history_btn": {
+                "name": "Anlagendaten mit Verlauf hochladen"
             }
         },
         "binary_sensor": {
@@ -394,6 +397,15 @@
         },
         "upload_done": {
             "message": "Danke! Die Anlagendaten von {name} wurden gesendet (Upload {upload_id}). Das hilft uns, weitere ETA-Anlagen zu unterstützen.\n\nInstanz-UUID und Löschcode: Einstellungen > Geräte & Dienste > ETA Heating > Konfigurieren > Status der hochgeladenen Anlagendaten."
+        },
+        "upload_history": {
+            "message": "Verlauf gesendet: {count} Werte, {first} bis {last}."
+        },
+        "upload_history_none": {
+            "message": "Home Assistant hat noch keinen Verlauf der ETA-Werte."
+        },
+        "upload_history_missing": {
+            "message": "Ohne Verlauf: {names}"
         },
         "discovery_varinfo_fallback": {
             "message": "Das Gerät meldet API v1.2, aber seine Metadaten (varinfo) konnten nicht gelesen werden, daher wurde der Kompatibilitätsmodus verwendet."
