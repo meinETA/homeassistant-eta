@@ -17,6 +17,8 @@ and loaded only there, on demand; the panel gets its url in the panel config.
         -> {}
     eta_webservices/entity_selection/save   {entry_id, selection, read_only}
         -> {changed}
+    eta_webservices/entity_values/read      {entry_id, uris}
+        -> {entry_id, results: [{uri, value, unit, fetched_at} | {uri, error, message}]}
 
 The tree opens at once with the stored values. The subscription refreshes them
 in the background if they are outdated (values.py) and sends the new ones; if
@@ -24,8 +26,12 @@ they are current, its first event carries the stored values. It also sends the
 events of a rediscovery (rediscovery.py); "finished" comes once the entry is
 loaded again with the new data.
 
+entity_values/read reads a few values of the menu tree once, selected as
+entities or not, and changes nothing (value_read.py).
+
 All are admin only. Errors: not_found, not_loaded, discovery_running,
-rediscovery_running (rediscover and save), tree_unavailable (entity_tree only).
+rediscovery_running (rediscover and save), tree_unavailable (entity_tree and
+entity_values/read).
 """
 
 from __future__ import annotations
@@ -45,7 +51,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from ..const import BACKGROUND_DISCOVERY, DOMAIN, READ_ONLY  # noqa: TID252
 from ..utils.issues import RENAME_RESELECT_ISSUE_PREFIX  # noqa: TID252
-from .menu_tree import async_ensure_menu_tree, async_load_menu_tree
+from .menu_tree import async_ensure_menu_tree, async_load_menu_tree, tree_uris
 from .rediscovery import (
     async_start_rediscovery,
     rediscovery_progress,
@@ -59,6 +65,7 @@ from .selection import (
     editor_payload,
     selection_revision,
 )
+from .value_read import MAX_READ_URIS, async_read_values_once
 from .values import (
     async_start_value_refresh,
     display_values,
@@ -102,6 +109,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_entity_values_subscribe)
     websocket_api.async_register_command(hass, ws_entity_rediscover)
     websocket_api.async_register_command(hass, ws_entity_selection_save)
+    websocket_api.async_register_command(hass, ws_entity_values_read)
 
 
 def _loaded_entry(
@@ -307,3 +315,35 @@ async def ws_entity_selection_save(
         # the update listener reloads the entry
         hass.config_entries.async_update_entry(entry, options=options)
     connection.send_result(msg["id"], {"changed": changed})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/entity_values/read",
+        vol.Required("entry_id"): str,
+        vol.Required("uris"): vol.All([str], vol.Length(min=1, max=MAX_READ_URIS)),
+    }
+)
+@websocket_api.async_response
+async def ws_entity_values_read(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Read values of the menu tree once, fresh from the terminal."""
+    loaded = _loaded_entry(hass, connection, msg)
+    if loaded is None:
+        return
+    entry, runtime = loaded
+    # only the stored tree: reading the whole menu is not what this is for
+    stored = await async_load_menu_tree(hass, entry.entry_id)
+    if stored is None:
+        connection.send_error(
+            msg["id"], ERR_TREE_UNAVAILABLE, "The menu of the terminal is unavailable"
+        )
+        return
+    results = await async_read_values_once(
+        hass, runtime, tree_uris(stored["tree"]), msg["uris"]
+    )
+    connection.send_result(msg["id"], {"entry_id": entry.entry_id, "results": results})
