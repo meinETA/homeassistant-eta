@@ -13,6 +13,8 @@ from custom_components.eta_webservices.const import (
     CHOSEN_SWITCHES,
     CHOSEN_TEXT_SENSORS,
     CHOSEN_WRITABLE_SENSORS,
+    CUSTOM_UNIT_TIMESLOT,
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
     DOMAIN,
     FLOAT_DICT,
     PAUSE_COORDINATORS_START_TIMESTAMP,
@@ -47,6 +49,7 @@ from custom_components.eta_webservices.entity_editor.websocket import (
 )
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 DICTS = (FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT, PENDING_DICT)
@@ -560,10 +563,111 @@ async def test_rediscovery_without_changes_announces_at_once(
     assert running_when_finished == [False]
 
 
+@pytest.mark.parametrize(
+    ("prior_unit", "prior_value"),
+    [
+        pytest.param("°C", 21.0, id="reclassified"),
+        pytest.param(
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE, "06:00 - 08:00 21", id="unchanged"
+        ),
+    ],
+)
+async def test_rediscovery_removes_stale_timeslot_numbers(
+    hass: HomeAssistant, entry, prior_unit, prior_value
+):
+    """Only freshly discovered writable timeslots lose their old number entries."""
+    slot_id = "slot_writable"
+    unread_id = "unread_writable"
+    number_id = "temperature_writable"
+    other_id = "other_writable"
+    writable = {
+        slot_id: _ep("/slot", prior_value, prior_unit),
+        unread_id: _ep("/unread", "06:00 - 08:00", CUSTOM_UNIT_TIMESLOT),
+        number_id: _ep("/temperature", 45.0, "°C"),
+        other_id: _ep("/other", "06:00 - 08:00", CUSTOM_UNIT_TIMESLOT),
+    }
+    floats = dict(entry.data[FLOAT_DICT])
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            UPDATE_INTERVAL: 60,
+            **_data(
+                **{
+                    FLOAT_DICT: floats,
+                    CHOSEN_FLOAT_SENSORS: entry.data[CHOSEN_FLOAT_SENSORS],
+                    WRITABLE_DICT: writable,
+                    CHOSEN_WRITABLE_SENSORS: [slot_id, unread_id, number_id],
+                }
+            ),
+        },
+    )
+    other_entry = MockConfigEntry(domain=DOMAIN)
+    other_entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    stale = registry.async_get_or_create("number", DOMAIN, slot_id, config_entry=entry)
+    replacement = registry.async_get_or_create(
+        "sensor", DOMAIN, slot_id, config_entry=entry
+    )
+    unread = registry.async_get_or_create(
+        "number", DOMAIN, unread_id, config_entry=entry
+    )
+    ordinary = registry.async_get_or_create(
+        "number", DOMAIN, number_id, config_entry=entry
+    )
+    other = registry.async_get_or_create(
+        "number", DOMAIN, other_id, config_entry=other_entry
+    )
+    result = _result(
+        **{
+            FLOAT_DICT: floats,
+            WRITABLE_DICT: {
+                slot_id: _ep(
+                    "/slot", "06:00 - 08:00 21", CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
+                ),
+                number_id: writable[number_id],
+                other_id: writable[other_id],
+            },
+        }
+    )
+    result.unread_uris = {"/unread"}
+
+    with (
+        patch(DISCOVER, AsyncMock(return_value=result)),
+        patch(RAW_START, AsyncMock()) as raw_start,
+    ):
+        assert async_start_rediscovery(hass, entry, hass.data[DOMAIN][entry.entry_id])
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert registry.async_get(stale.entity_id) is None
+    for kept in (replacement, unread, ordinary, other):
+        assert registry.async_get(kept.entity_id) is not None
+    assert entry.options[CHOSEN_WRITABLE_SENSORS] == [slot_id, unread_id, number_id]
+    assert (
+        entry.options[WRITABLE_DICT][slot_id]["unit"]
+        == CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
+    )
+    if prior_unit == CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE:
+        raw_start.assert_awaited_once()
+    else:
+        raw_start.assert_not_awaited()
+
+
 async def test_rediscovery_failed(hass: HomeAssistant, entry):
     """A failed discovery keeps everything as it was."""
     events = _events(hass, entry)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            WRITABLE_DICT: {
+                "slot": _ep("/slot", "06:00 - 08:00", CUSTOM_UNIT_TIMESLOT)
+            },
+            CHOSEN_WRITABLE_SENSORS: ["slot"],
+        },
+    )
     options = dict(entry.options)
+    registry = er.async_get(hass)
+    stale = registry.async_get_or_create("number", DOMAIN, "slot", config_entry=entry)
 
     with (
         patch(DISCOVER, AsyncMock(side_effect=OSError("offline"))),
@@ -582,6 +686,7 @@ async def test_rediscovery_failed(hass: HomeAssistant, entry):
     }
     assert events[-1] == {"rediscovery": "failed"}
     assert dict(entry.options) == options
+    assert registry.async_get(stale.entity_id) is not None
     assert not rediscovery_running(hass, entry.entry_id)
     async_announce_result(hass, entry)
     assert events[-1] == {"rediscovery": "failed"}

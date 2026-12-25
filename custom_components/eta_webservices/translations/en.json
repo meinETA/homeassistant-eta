@@ -60,9 +60,23 @@
         "step": {
             "init": {
                 "title": "Options",
-                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).\n\n**Update API & polling settings**: the request limit and update interval are changed.\n\n**Decimal places of writable values**: override the number of decimal places for some sensors, only shown if writable entities are enabled.\n\n**ETA in the sidebar**: plant card and entity editor as their own sidebar entries, no dashboard needed.\n\n**Plant data upload status**: shows your instance UUID and the deletion code for uploaded plant data.\n\n**Restore / delete legacy-mode backup**: only shown after the legacy API mode was switched off by the repair; puts back or deletes the configuration from before.",
-                "data": {
-                    "options_update_action": "Action"
+                "description": "Choose which ETA values become entities, and search the terminal for new values, in the **entity editor**: the list button in the plant card in the sidebar, or its own sidebar entry (admins only; both under **ETA in the sidebar**).",
+                "menu_options": {
+                    "parallel_requests": "Update API & polling settings",
+                    "decimal_places": "Decimal places of writable values",
+                    "rename_entities": "Migrate to the name-based scheme (v2)",
+                    "sidebar": "ETA in the sidebar",
+                    "plant_data": "Plant data upload status",
+                    "restore_legacy_backup": "Restore legacy-mode backup",
+                    "delete_legacy_backup": "Delete legacy-mode backup"
+                },
+                "menu_option_descriptions": {
+                    "parallel_requests": "Change the request limit and update interval",
+                    "decimal_places": "Override the number of decimal places for some sensors",
+                    "sidebar": "Show the plant card and entity editor as their own sidebar entries, no dashboard needed",
+                    "plant_data": "Shows your instance UUID and the deletion code for uploaded plant data",
+                    "restore_legacy_backup": "Restore the configuration from before the legacy mode update",
+                    "delete_legacy_backup": "Delete the backup of the configuration from before the legacy mode update"
                 }
             },
             "rename_entities": {
@@ -315,17 +329,6 @@
         }
     },
     "selector": {
-        "options_update_action": {
-            "options": {
-                "update_parallel_requests": "Update API & polling settings",
-                "decimal_places": "Decimal places of writable values",
-                "rename_entities_to_named_scheme": "Migrate to the name-based scheme (v2)",
-                "sidebar_panel": "ETA in the sidebar",
-                "plant_data_upload": "Plant data upload status",
-                "restore_legacy_mode_backup": "Restore legacy-mode backup",
-                "delete_legacy_mode_backup": "Delete legacy-mode backup"
-            }
-        },
         "preset": {
             "options": {
                 "recommended": "Recommended",

@@ -44,7 +44,7 @@ from .const import (
 )
 from .coordinator import ETAErrorUpdateCoordinator, ETASensorUpdateCoordinator
 from .entity import EtaCoordinatedSensorEntity, EtaErrorEntity
-from .utils import get_native_unit
+from .utils import get_native_unit, parse_timeslot_value
 from .utils.instance_uuid import EtaInstanceUUIDSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -459,7 +459,7 @@ class EtaTimeslotSensor(SensorEntity, EtaCoordinatedSensorEntity[str]):
             )
 
         raw_value = None
-        if temperature:
+        if temperature is not None:
             raw_value = round(temperature, self.valid_values["dec_places"])
             raw_value *= self.valid_values["scale_factor"]
             raw_value = round(raw_value, 0)
@@ -493,32 +493,6 @@ class EtaTimeslotSensor(SensorEntity, EtaCoordinatedSensorEntity[str]):
             )
         await self.coordinator.async_refresh()
 
-    def _parse_timeslot_value(self, value: str) -> tuple[str, str, str | None]:
-        """Parse a timeslot value string.
-
-        Args:
-            value: String in format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"
-
-        Returns:
-            Tuple of (start_time, end_time, optional_value)
-            where optional_value is None if not present
-        """
-        # Split by " - " to separate start time from the rest
-        parts = value.split("-")
-        if len(parts) != 2:
-            return "", "", None  # Invalid format
-
-        start_time = parts[0].strip()
-
-        # Split the second part by space to get end time and optional value
-        end_parts = parts[1].strip().split()
-        end_time = end_parts[0]
-
-        # Check if there's a third value
-        optional_value = end_parts[1] if len(end_parts) > 1 else None
-
-        return start_time, end_time, optional_value
-
     def handle_data_updates(self, data: str | None) -> None:  # noqa: D102
         if data is None:
             _LOGGER.info(
@@ -528,7 +502,7 @@ class EtaTimeslotSensor(SensorEntity, EtaCoordinatedSensorEntity[str]):
             self._attr_native_value = None
             return
 
-        start_time, end_time, temperature = self._parse_timeslot_value(str(data))
+        start_time, end_time, temperature = parse_timeslot_value(str(data))
 
         if start_time == "" or end_time == "":
             self._attr_native_value = str(data)
