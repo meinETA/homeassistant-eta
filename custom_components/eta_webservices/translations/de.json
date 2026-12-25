@@ -60,9 +60,23 @@
         "step": {
             "init": {
                 "title": "Optionen",
-                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche in der Anlagenkarte der Seitenleiste oder ein eigener Seitenleisten-Eintrag (nur Admins; beides unter **ETA in der Seitenleiste**).\n\n**API- & Aktualisierungseinstellungen ändern**: Anfrage-Limit und Aktualisierungsintervall werden angepasst.\n\n**Dezimalstellen schreibbarer Werte**: Dezimalstellen für schreibbare Entitäten ändern, wird nur angezeigt wenn schreibbare Entitäten ausgewählt sind.\n\n**ETA in der Seitenleiste**: Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst.\n\n**Status der hochgeladenen Anlagendaten**: zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten.\n\n**Legacy-Modus-Sicherung wiederherstellen / löschen**: wird nur angezeigt, nachdem der Legacy-API-Modus durch die Reparatur ausgeschaltet wurde; stellt die vorherige Konfiguration wieder her oder löscht sie.",
-                "data": {
-                    "options_update_action": "Aktion"
+                "description": "Welche ETA-Werte zu Entitäten werden, wählst du im **Entitäten-Editor**, dort kannst du das Terminal auch nach neuen Werten durchsuchen: die Listen-Schaltfläche in der Anlagenkarte der Seitenleiste oder ein eigener Seitenleisten-Eintrag (nur Admins; beides unter **ETA in der Seitenleiste**).",
+                "menu_options": {
+                    "parallel_requests": "API- & Aktualisierungseinstellungen ändern",
+                    "decimal_places": "Dezimalstellen schreibbarer Werte",
+                    "rename_entities": "Auf das namensbasierte Schema migrieren (v2)",
+                    "sidebar": "ETA in der Seitenleiste",
+                    "plant_data": "Status der hochgeladenen Anlagendaten",
+                    "restore_legacy_backup": "Legacy-Modus-Sicherung wiederherstellen",
+                    "delete_legacy_backup": "Legacy-Modus-Sicherung löschen"
+                },
+                "menu_option_descriptions": {
+                    "parallel_requests": "Anfrage-Limit und Aktualisierungsintervall anpassen",
+                    "decimal_places": "Dezimalstellen für schreibbare Entitäten ändern",
+                    "sidebar": "Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst",
+                    "plant_data": "Zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten an",
+                    "restore_legacy_backup": "Stellt die vorherige Konfiguration wieder her",
+                    "delete_legacy_backup": "Löscht die Sicherung der vorherigen Konfiguration"
                 }
             },
             "rename_entities": {
@@ -190,6 +204,9 @@
             },
             "upload_plant_data_btn": {
                 "name": "Anlagendaten hochladen"
+            },
+            "upload_plant_history_btn": {
+                "name": "Anlagendaten mit Verlauf hochladen"
             }
         },
         "binary_sensor": {
@@ -312,17 +329,6 @@
         }
     },
     "selector": {
-        "options_update_action": {
-            "options": {
-                "update_parallel_requests": "API- & Aktualisierungseinstellungen ändern",
-                "decimal_places": "Dezimalstellen schreibbarer Werte",
-                "rename_entities_to_named_scheme": "Auf das namensbasierte Schema migrieren (v2)",
-                "sidebar_panel": "ETA in der Seitenleiste",
-                "plant_data_upload": "Status der hochgeladenen Anlagendaten",
-                "restore_legacy_mode_backup": "Legacy-Modus-Sicherung wiederherstellen",
-                "delete_legacy_mode_backup": "Legacy-Modus-Sicherung löschen"
-            }
-        },
         "preset": {
             "options": {
                 "recommended": "Empfohlen",
@@ -391,6 +397,15 @@
         },
         "upload_done": {
             "message": "Danke! Die Anlagendaten von {name} wurden gesendet (Upload {upload_id}). Das hilft uns, weitere ETA-Anlagen zu unterstützen.\n\nInstanz-UUID und Löschcode: Einstellungen > Geräte & Dienste > ETA Heating > Konfigurieren > Status der hochgeladenen Anlagendaten."
+        },
+        "upload_history": {
+            "message": "Verlauf gesendet: {count} Werte, {first} bis {last}."
+        },
+        "upload_history_none": {
+            "message": "Home Assistant hat noch keinen Verlauf der ETA-Werte."
+        },
+        "upload_history_missing": {
+            "message": "Ohne Verlauf: {names}"
         },
         "discovery_varinfo_fallback": {
             "message": "Das Gerät meldet API v1.2, aber seine Metadaten (varinfo) konnten nicht gelesen werden, daher wurde der Kompatibilitätsmodus verwendet."

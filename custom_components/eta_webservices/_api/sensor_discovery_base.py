@@ -4,9 +4,15 @@ from abc import ABC, abstractmethod
 import asyncio
 from collections.abc import Awaitable, Callable
 import logging
+import re
 from typing import TypeVar
 
-from ..const import CUSTOM_UNITS  # noqa: TID252
+from ..const import (  # noqa: TID252
+    CUSTOM_UNIT_TIMESLOT,
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+    CUSTOM_UNITS,
+)
+from ..utils import parse_timeslot_value  # noqa: TID252
 from .api_client import APIClient
 from .retry import (
     failed_raw_response,
@@ -119,6 +125,51 @@ class SensorDiscoveryBase(ABC):
         # all custom units are text sensors right now
         return endpoint_info["unit"] in CUSTOM_UNITS or (
             endpoint_info["unit"] == "" and endpoint_info["endpoint_type"] == "TEXT"
+        )
+
+    def _is_valid_timeslot_time(self, time: str) -> bool:
+        """Check if a string is a valid time in the format "HH:MM" (0:00 - 24:00)."""
+        if time == "":
+            return False
+
+        regex = "^((([01]?[0-9]|2[0-3]):[0-5][0-9])|24:00)$"
+        p = re.compile(regex)
+        m = re.search(p, time)
+
+        return m is not None
+
+    def _is_number(self, input: str) -> bool:
+        """Check if a string can be parsed as a number."""
+        try:
+            float(input.replace(",", "."))
+        except ValueError:
+            return False
+        else:
+            return True
+
+    def _try_parse_timeslot(self, value: str, uri: str) -> str | None:
+        """Check if a string is a valid timeslot in the format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"."""
+        start_time, end_time, optional_value = parse_timeslot_value(value)
+
+        # Validate start and end times
+        if not self._is_valid_timeslot_time(
+            start_time
+        ) or not self._is_valid_timeslot_time(end_time):
+            return None
+
+        # If there's an optional value, check if it's numeric
+        if optional_value is not None and not self._is_number(optional_value):
+            _LOGGER.warning(
+                "Invalid optional number in timeslot for %s: Expected number, got %s",
+                uri,
+                optional_value,
+            )
+            return None
+
+        return (
+            CUSTOM_UNIT_TIMESLOT
+            if optional_value is None
+            else CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
         )
 
     def _get_friendly_name(self, key: str) -> str:

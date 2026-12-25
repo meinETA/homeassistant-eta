@@ -872,6 +872,75 @@ async def test_get_all_sensors_v11_distinguishes_sensor_types():
     assert text_endpoint["value"] == "Standby"
 
 
+async def test_get_all_sensors_v11_keeps_individual_timeslot_metadata():
+    """Each timeslot takes its precision and scale from its own response."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "eta", 8080)
+    first_uri = "/120/10101/12113/0/1082"
+    second_uri = "/120/10101/12113/0/1083"
+    responses = {
+        f"/user/var/{first_uri}": (
+            '<eta><value unit="°C" strValue="06:00 - 08:00 21,5" '
+            'scaleFactor="10" decPlaces="1" advTextOffset="0">215</value></eta>'
+        ),
+        f"/user/var/{second_uri}": (
+            '<eta><value unit="°C" strValue="08:00 - 10:00 22" '
+            'scaleFactor="1" decPlaces="0" advTextOffset="0">22</value></eta>'
+        ),
+    }
+    api._http.get_text = AsyncMock(side_effect=responses.__getitem__)
+    api._http.get_sensors_dict = AsyncMock(
+        return_value={"_HK_First": [first_uri], "_HK_Second": [second_uri]}
+    )
+    texts, writables = {}, {}
+
+    await api.get_all_sensors(True, {}, {}, texts, writables, {})
+
+    assert {endpoint["unit"] for endpoint in texts.values()} == {
+        CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
+    }
+    metadata = {
+        endpoint["url"]: endpoint["valid_values"] for endpoint in writables.values()
+    }
+    assert {
+        uri: (values["scale_factor"], values["dec_places"])
+        for uri, values in metadata.items()
+    } == {first_uri: (10, 1), second_uri: (1, 0)}
+
+    responses[f"/user/var/{second_uri}"] = (
+        '<eta><value unit="°C" strValue="08:00 - 10:00 22,00" '
+        'scaleFactor="100" decPlaces="2" advTextOffset="0">2200</value></eta>'
+    )
+    api._http.get_sensors_dict.return_value = {"_HK_Second": [second_uri]}
+    later_writables = {}
+
+    await api.get_all_sensors(True, {}, {}, {}, later_writables, {})
+
+    (later_endpoint,) = later_writables.values()
+    assert later_endpoint["valid_values"]["scale_factor"] == 100
+    assert later_endpoint["valid_values"]["dec_places"] == 2
+    assert metadata[second_uri]["scale_factor"] == 1
+    assert metadata[second_uri]["dec_places"] == 0
+
+
+@pytest.mark.parametrize("value", ["-", "06:00 -"])
+async def test_get_all_sensors_v11_keeps_incomplete_timeslots_as_text(value):
+    """Values without an end time still go through ordinary classification."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "eta", 8080)
+    uri = "/120/10101/12113/0/1082"
+    api._http.get_sensors_dict = AsyncMock(return_value={"_HK_Status": [uri]})
+    api._http.get_text = AsyncMock(
+        return_value=f'<eta><value unit="" strValue="{value}" advTextOffset="0"/></eta>'
+    )
+    texts, writables = {}, {}
+
+    await api.get_all_sensors(True, {}, {}, texts, writables, {})
+
+    (endpoint,) = texts.values()
+    assert endpoint["unit"] == ""
+    assert endpoint["value"] == value
+    assert not writables
+
+
 @pytest.mark.parametrize(
     ("unit", "raw_value", "scale_factor", "dec_places_attr", "endpoint_type"),
     [
@@ -2961,6 +3030,14 @@ def test_try_parse_timeslot_optional_value(value, expected_unit, caplog):
         for record in caplog.records
     )
     assert has_warning == (expected_unit is None)
+
+
+@pytest.mark.parametrize("value", ["-", "06:00 -"])
+def test_try_parse_timeslot_without_end_time(value):
+    """V1.2 timeslot detection rejects incomplete ranges."""
+    discovery = SensorDiscoveryV12(APIClient(AsyncMock(spec=ClientSession), "h", 1))
+
+    assert discovery._try_parse_timeslot(value, "/120/10101/0/0/1") is None
 
 
 def _raw_response(text: str):

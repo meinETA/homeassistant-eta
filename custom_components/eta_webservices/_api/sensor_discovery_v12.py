@@ -84,7 +84,7 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
         )
 
     def _is_valid_time(self, time: str) -> bool:
-        """Check if a string is a valid time in the format "HH:MM"."""
+        """Check if a string is a valid time in the format "HH:MM" (00:00 - 23:59)."""
         if time == "":
             return False
 
@@ -102,77 +102,6 @@ class SensorDiscoveryV12(SensorDiscoveryBase):
             return False
         else:
             return True
-
-    def _is_valid_timeslot_time(self, time: str) -> bool:
-        """Check if a string is a valid time in the format "HH:MM"."""
-        if time == "":
-            return False
-
-        regex = "^((([01]?[0-9]|2[0-3]):[0-5][0-9])|24:00)$"
-        p = re.compile(regex)
-        m = re.search(p, time)
-
-        return m is not None
-
-    def _is_number(self, input: str) -> bool:
-        """Check if a string can be parsed as a number."""
-        try:
-            float(input.replace(",", "."))
-        except ValueError:
-            return False
-        else:
-            return True
-
-    def _parse_timeslot_value(self, value: str) -> tuple[str, str, str | None]:
-        """Parse a timeslot value string.
-
-        Args:
-            value: String in format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"
-
-        Returns:
-            Tuple of (start_time, end_time, optional_value)
-            where optional_value is None if not present
-        """
-        # Split by " - " to separate start time from the rest
-        parts = value.split("-")
-        if len(parts) != 2:
-            return "", "", None  # Invalid format
-
-        start_time = parts[0].strip()
-
-        # Split the second part by space to get end time and optional value
-        end_parts = parts[1].strip().split()
-        end_time = end_parts[0]
-
-        # Check if there's a third value
-        optional_value = end_parts[1] if len(end_parts) > 1 else None
-
-        return start_time, end_time, optional_value
-
-    def _try_parse_timeslot(self, value: str, uri: str) -> str | None:
-        """Check if a string is a valid timeslot in the format "HH:MM - HH:MM" or "HH:MM - HH:MM <number>"."""
-        start_time, end_time, optional_value = self._parse_timeslot_value(value)
-
-        # Validate start and end times
-        if not self._is_valid_timeslot_time(
-            start_time
-        ) or not self._is_valid_timeslot_time(end_time):
-            return None
-
-        # If there's an optional value, check if it's numeric
-        if optional_value is not None and not self._is_number(optional_value):
-            _LOGGER.warning(
-                "Invalid optional number in timeslot for %s: Expected number, got %s",
-                uri,
-                optional_value,
-            )
-            return None
-
-        return (
-            CUSTOM_UNIT_TIMESLOT
-            if optional_value is None
-            else CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE
-        )
 
     def _parse_unit(
         self, varinfo_data, var_data_entry: tuple[float | str, str, dict], uri: str

@@ -7,7 +7,9 @@ the server against floods.
 
 Besides the raw API answers, the sealed file carries the config entry (selected
 entities, options; without the terminal address and the name the user gave), so
-problems with the setup can be reproduced, and the short deletion code.
+problems with the setup can be reproduced, and the short deletion code. The
+button "Upload plant data with history" adds the history of the values, see
+utils/plant_history.py.
 
 Every config entry gets a random upload token on its first upload. The server
 binds it to the instance UUID, so nobody else can overwrite the plant data of
@@ -42,6 +44,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, INSTANCE_UUID, RENAME_PENDING_FROM, STABLE_ID
 from .seal import seal
+from .utils.plant_history import async_collect_history
 from .utils.raw_data import async_get_raw_data
 
 UPLOAD_URL = "https://upload.meineta.net"
@@ -215,9 +218,12 @@ async def _async_upload(
     }
 
 
-async def async_upload_entry(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
+async def async_upload_entry(
+    hass: HomeAssistant, entry: ConfigEntry, with_history: bool = False
+) -> dict[str, Any]:
     """Upload the stored raw data of an entry and tell the user (button "Upload Plant Data").
 
+    :param with_history: also send the history of the values (own button)
     :return: {"upload_id", "status"}
     :raises HomeAssistantError: no data or UUID yet, or the upload failed
     """
@@ -230,8 +236,20 @@ async def async_upload_entry(hass: HomeAssistant, entry: ConfigEntry) -> dict[st
             translation_key="upload_not_ready",
             translation_placeholders={"name": entry.title},
         )
+    summary = None
+    if with_history:
+        # reading takes a while: a second press must not start it again
+        running: set[str] = hass.data.setdefault(_RUNNING_KEY, set())
+        if entry.entry_id in running:
+            raise _error("upload_running")
+        running.add(entry.entry_id)
+        try:
+            history, summary = await async_collect_history(hass, entry)
+        finally:
+            running.discard(entry.entry_id)
+        data = {**data, "history": history}
     result = await async_upload_plant_file(hass, entry, data)
-    await async_notify_uploaded(hass, entry, str(data[INSTANCE_UUID]), result)
+    await async_notify_uploaded(hass, entry, str(data[INSTANCE_UUID]), result, summary)
     return result
 
 
@@ -243,6 +261,9 @@ _FALLBACK_TEXTS = {
         "Instance UUID and deletion code: Settings > Devices & services > "
         "ETA Heating > Configure > Plant data upload."
     ),
+    "upload_history": "History sent: {count} values, {first} to {last}.",
+    "upload_history_none": "Home Assistant has no history of the ETA values yet.",
+    "upload_history_missing": "Without history: {names}",
 }
 
 
@@ -252,15 +273,21 @@ def upload_notification_id(entry_id: str) -> str:
 
 
 async def async_notify_uploaded(
-    hass: HomeAssistant, entry: ConfigEntry, instance_uuid: str, result: dict[str, Any]
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    instance_uuid: str,
+    result: dict[str, Any],
+    history: dict[str, Any] | None = None,
 ) -> None:
-    """Tell the user that the upload worked."""
+    """Tell the user that the upload worked, and which history was sent."""
     texts = await translation.async_get_translations(
         hass, hass.config.language, "exceptions", {DOMAIN}
     )
     values = {
         "name": entry.title,
         "upload_id": result["upload_id"],
+        **(history or {}),
+        "names": ", ".join((history or {}).get("missing", [])),
     }
 
     def text(key: str) -> str:
@@ -272,9 +299,16 @@ async def async_notify_uploaded(
         except (KeyError, IndexError, ValueError):
             return _FALLBACK_TEXTS[key].format(**values)
 
+    message = [text("upload_done")]
+    if history is not None:
+        message.append(
+            text("upload_history" if history["count"] else "upload_history_none")
+        )
+        if history["missing"]:
+            message.append(text("upload_history_missing"))
     persistent_notification.async_create(
         hass,
-        text("upload_done"),
+        "\n\n".join(message),
         title=text("upload_done_title"),
         notification_id=upload_notification_id(entry.entry_id),
     )
