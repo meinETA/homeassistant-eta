@@ -159,9 +159,11 @@ def is_role_uri(uri: str) -> bool:
 
 
 def unused_load_uris(conf: Mapping[str, Any]) -> set[str]:
-    """Return the uris of charge keys ("load" roles) without a function on this plant.
+    """Return the uris of optional role values without a function on this plant.
 
-    ETA reports "xxx" for a key that is not active. A PufferFlex (10601) lists
+    These are charge keys ("load" roles) and the values of the suction probes: a
+    store lists all 8 probes, also with a 3-way or 4-way changeover unit.
+    ETA reports "xxx" for a key or probe that is not active. A PufferFlex (10601) lists
     "Warmwasser sofort laden" as "Aus" even without a hot water zone; only the
     target temperature of the key (14257) tells whether the zone exists.
     """
@@ -178,7 +180,7 @@ def unused_load_uris(conf: Mapping[str, Any]) -> set[str]:
         node, obj, *address = match.groups()
         block_type = block_type_for_object(obj) or ""
         role, _ = _ROLE_INDEX.get(block_type, {}).get("/".join(address), ("", 0))
-        if not role.startswith("load"):
+        if not role.startswith(("load", "probe")):
             continue
         target = values.get(f"/{node}/{obj}/0/0/14257", "xxx")
         if value == "xxx" or (
@@ -282,12 +284,14 @@ def _stable(entry: ConfigEntry) -> str:
 
 
 # roles the card uses for calculations only, they change rarely or never;
-# heating time slots ("slot_*") are refreshed right after a write anyway
+# heating time slots ("slot_*") are refreshed right after a write anyway, and
+# suction probes ("probe_lock_*") are locked by hand at the terminal
 SLOW_ROLES = frozenset(
     {
         "ash_limit",
         "stock_max",
         "stock_warn",
+        "probe_type",
         "consumption_total",
         "energy_total",
         "power_max",
@@ -359,7 +363,7 @@ def card_entities(
         result.update(
             entity_id
             for role, entity_id in roles.items()
-            if role not in SLOW_ROLES and not role.startswith("slot_")
+            if role not in SLOW_ROLES and not role.startswith(("slot_", "probe_lock_"))
         )
     result.update(apply(plant, overrides.get("plant")).values())
     return result

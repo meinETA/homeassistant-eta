@@ -9,13 +9,17 @@ the full error list from the coordinator rather than a value keyed by entity —
 "missing key → None" pattern does not apply to them.
 """
 
-from unittest.mock import MagicMock, patch
+from datetime import time
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 from custom_components.eta_webservices.binary_sensor import EtaBinarySensor
 from custom_components.eta_webservices.const import (
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
     CUSTOM_UNIT_TIMESLOT,
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
 )
 from custom_components.eta_webservices.number import EtaWritableNumberSensor
 from custom_components.eta_webservices.sensor import (
@@ -27,6 +31,7 @@ from custom_components.eta_webservices.switch import EtaSwitch
 from custom_components.eta_webservices.time import EtaTime
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 
 # ---------------------------------------------------------------------------
 # Shared constants
@@ -233,6 +238,92 @@ def test_eta_timeslot_sensor_preserves_value_when_data_empty(hass: HomeAssistant
     assert entity._attr_native_value is not None
 
     _assert_preserves_native_value_when_data_empty(entity, coordinator)
+
+
+@pytest.mark.parametrize("value", ["-", "06:00 -"])
+def test_eta_timeslot_sensor_displays_incomplete_value(hass: HomeAssistant, value):
+    """An incomplete range is displayed as received."""
+    coordinator = _make_sensor_coordinator(value)
+    with patch("custom_components.eta_webservices.entity.async_get_clientsession"):
+        entity = EtaTimeslotSensor(
+            _make_config(),
+            hass,
+            _UNIQUE_ID,
+            _make_float_endpoint(unit=CUSTOM_UNIT_TIMESLOT),
+            coordinator,
+            should_activate_service=False,
+        )
+
+    assert entity.native_value == value
+
+
+@pytest.mark.parametrize(
+    ("unit", "temperature", "minimum", "expected_payload"),
+    [
+        pytest.param(
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            0,
+            0,
+            {"begin": 24, "end": 32, "value": 0},
+            id="zero-temperature",
+        ),
+        pytest.param(
+            CUSTOM_UNIT_TIMESLOT,
+            None,
+            0,
+            {"begin": 24, "end": 32},
+            id="time-only",
+        ),
+        pytest.param(
+            CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+            0,
+            5,
+            None,
+            id="zero-out-of-range",
+        ),
+    ],
+)
+async def test_eta_timeslot_sensor_write_payload(
+    hass: HomeAssistant,
+    unit,
+    temperature,
+    minimum,
+    expected_payload,
+):
+    """An explicit zero is validated and written like any other temperature."""
+    coordinator = _make_sensor_coordinator("06:00 - 08:00")
+    coordinator.async_refresh = AsyncMock()
+    endpoint = _make_writable_endpoint(unit=unit)
+    endpoint["valid_values"]["scaled_min_value"] = minimum
+    response = MagicMock(text=AsyncMock(return_value="<eta><success/></eta>"))
+    with (
+        patch("custom_components.eta_webservices.entity.async_get_clientsession"),
+        patch(
+            "custom_components.eta_webservices._api.api_client.APIClient.post_request",
+            AsyncMock(return_value=response),
+        ) as post,
+    ):
+        entity = EtaTimeslotSensor(
+            _make_config(),
+            hass,
+            _UNIQUE_ID,
+            endpoint,
+            coordinator,
+            should_activate_service=True,
+        )
+        if expected_payload is None:
+            with pytest.raises(
+                HomeAssistantError, match="Temperature value out of bounds"
+            ):
+                await entity.async_update_timeslot_service(
+                    time(6), time(8), temperature
+                )
+            post.assert_not_awaited()
+            coordinator.async_refresh.assert_not_awaited()
+        else:
+            await entity.async_update_timeslot_service(time(6), time(8), temperature)
+            post.assert_awaited_once_with(f"/user/var/{_URL}", expected_payload)
+            coordinator.async_refresh.assert_awaited_once()
 
 
 # ---------------------------------------------------------------------------

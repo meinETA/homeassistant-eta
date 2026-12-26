@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, PropertyMock, patch
 
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.eta_webservices.config_flow import (
     EtaFlowHandler,
@@ -28,12 +29,7 @@ from custom_components.eta_webservices.const import (
     FORCE_LEGACY_MODE,
     INSTANCE_UUID,
     MAX_PARALLEL_REQUESTS,
-    OPTIONS_ACTION_DECIMAL_PLACES,
-    OPTIONS_ACTION_PARALLEL_ONLY,
-    OPTIONS_ACTION_PLANT_DATA,
-    OPTIONS_ACTION_RENAME_ENTITIES,
-    OPTIONS_ACTION_SIDEBAR,
-    OPTIONS_UPDATE_ACTION,
+    PANEL_DATA,
     PENDING_DICT,
     READ_ONLY,
     RENAME_PENDING_FROM,
@@ -48,7 +44,9 @@ from custom_components.eta_webservices.entity_editor.selection import (
 )
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
+from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import translation
 from homeassistant.util import dt as dt_util
 
 NAMED_ENTRY_DATA = {
@@ -109,6 +107,7 @@ def _make_flow(runtime_config=None):
     flow = EtaOptionsFlowHandler()
     flow.hass = MagicMock()
     flow.handler = "entry_1"
+    flow.flow_id = "options_flow"
     if runtime_config is not None:
         flow._get_runtime_config = Mock(return_value=runtime_config)
     flow.async_abort = Mock(side_effect=lambda reason: f"aborted:{reason}")
@@ -143,11 +142,6 @@ def _writable_config(**overrides):
             **overrides,
         }
     )
-
-
-def _actions(flow):
-    schema = flow.async_show_form.call_args.kwargs["data_schema"].schema
-    return schema[next(iter(schema))].config["options"]
 
 
 # ---------------------------------------------------------------------------
@@ -292,16 +286,14 @@ async def test_user_aborts_before_connecting_for_duplicate_entry(
 
 @pytest.mark.asyncio
 async def test_init_offers_remaining_actions():
-    """The entity selection and rediscovery are gone (entity editor)."""
+    """A named entry without writable values or a backup gets the default menu."""
     flow = _make_flow(_make_runtime_config())
 
-    assert await flow.async_step_init() == "form"
+    result = await flow.async_step_init()
 
-    assert _actions(flow) == [
-        OPTIONS_ACTION_PARALLEL_ONLY,
-        OPTIONS_ACTION_SIDEBAR,
-        OPTIONS_ACTION_PLANT_DATA,
-    ]
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "init"
+    assert result["menu_options"] == ["parallel_requests", "sidebar", "plant_data"]
 
 
 @pytest.mark.asyncio
@@ -309,14 +301,9 @@ async def test_init_offers_decimal_places_with_candidates():
     """Chosen writable values with a number unit add the decimal-places action."""
     flow = _make_flow(_writable_config())
 
-    await flow.async_step_init()
+    result = await flow.async_step_init()
 
-    assert _actions(flow) == [
-        OPTIONS_ACTION_PARALLEL_ONLY,
-        OPTIONS_ACTION_DECIMAL_PLACES,
-        OPTIONS_ACTION_SIDEBAR,
-        OPTIONS_ACTION_PLANT_DATA,
-    ]
+    assert "decimal_places" in result["menu_options"]
 
 
 @pytest.mark.asyncio
@@ -326,9 +313,51 @@ async def test_init_offers_rename_for_unnamed_entries():
     config.pop(CONF_NAME)
     flow = _make_flow(config)
 
-    await flow.async_step_init()
+    result = await flow.async_step_init()
 
-    assert _actions(flow)[-1] == OPTIONS_ACTION_RENAME_ENTITIES
+    assert "rename_entities" in result["menu_options"]
+
+
+@pytest.mark.parametrize(
+    "step_id",
+    [
+        "parallel_requests",
+        "sidebar",
+        "plant_data",
+        "decimal_places",
+        "rename_entities",
+        "restore_legacy_backup",
+        "delete_legacy_backup",
+    ],
+)
+async def test_options_menu_opens_each_step(
+    hass: HomeAssistant, enable_custom_integrations, no_legacy_mode_backup, step_id
+):
+    """Each translated menu choice opens its form through Home Assistant."""
+    entry = MockConfigEntry(domain=DOMAIN, data=LEGACY_ENTRY_DATA)
+    entry.add_to_hass(hass)
+    config = _writable_config()
+    config.pop(CONF_NAME)
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = config
+    hass.data[PANEL_DATA] = {}
+    no_legacy_mode_backup.return_value = {"created_at": "2026-12-05T08:30:12+00:00"}
+
+    with patch("homeassistant.config_entries.async_process_deps_reqs", AsyncMock()):
+        menu = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert menu["type"] is FlowResultType.MENU
+    assert isinstance(menu["menu_options"], list)
+    texts = await translation.async_get_translations(hass, "en", "options", {DOMAIN})
+    translation_prefix = f"component.{DOMAIN}.options.step.init"
+    assert texts[f"{translation_prefix}.menu_options.{step_id}"]
+    if step_id != "rename_entities":
+        assert texts[f"{translation_prefix}.menu_option_descriptions.{step_id}"]
+
+    result = await hass.config_entries.options.async_configure(
+        menu["flow_id"], {"next_step_id": step_id}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == step_id
 
 
 def test_decimal_place_candidates():
@@ -349,28 +378,6 @@ def test_decimal_place_candidates():
         _decimal_place_candidates({WRITABLE_DICT: [], CHOSEN_WRITABLE_SENSORS: ["x"]})
         == []
     )
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("action", "step"),
-    [
-        (OPTIONS_ACTION_PARALLEL_ONLY, "async_step_parallel_requests"),
-        (OPTIONS_ACTION_DECIMAL_PLACES, "async_step_decimal_places"),
-        (OPTIONS_ACTION_SIDEBAR, "async_step_sidebar"),
-        (OPTIONS_ACTION_PLANT_DATA, "async_step_plant_data"),
-        (OPTIONS_ACTION_RENAME_ENTITIES, "async_step_rename_entities"),
-    ],
-)
-async def test_init_routes_actions(action, step):
-    """Every action leads to its step."""
-    flow = _make_flow(_writable_config())
-
-    with patch.object(EtaOptionsFlowHandler, step, return_value="next") as target:
-        result = await flow.async_step_init({OPTIONS_UPDATE_ACTION: action})
-
-    assert result == "next"
-    target.assert_awaited_once()
 
 
 @pytest.mark.asyncio

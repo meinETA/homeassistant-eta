@@ -24,9 +24,10 @@
   // selectable icons per block type: [label, file, aspect w/h]
   const STORE_CHOICES = [
       ["Pelletslager", "Austragungen_Befuellungen/Pelletslager/Pelletslager.webp", 1557 / 1096],
-      ["Saugsystem 3-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/3fach.webp", 300 / 300],
-      ["Saugsystem 4-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/4fach.webp", 300 / 300],
-      ["Saugsystem 8-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/8fach.webp", 300 / 300],
+      // drawn by storeSvg(), the names are kept for icon choices saved earlier
+      ["Saugsystem 3-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/3fach.webp", 300 / 185],
+      ["Saugsystem 4-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/4fach.webp", 300 / 185],
+      ["Saugsystem 8-fach", "Austragungen_Befuellungen/Pellets_Umschalteinheit/8fach.webp", 300 / 185],
       ["Hackgut Rührwerk", "Austragungen_Befuellungen/Hack_Austragung/Ruehrwerk.webp", 1200 / 1200],
       ["Hackgut Schnecke", "Austragungen_Befuellungen/Hack_Austragung/Schnecke.webp", 300 / 300],
       ["Rührer", "Austragungen_Befuellungen/Ruehrer/Ruehrer.webp", 300 / 300],
@@ -87,9 +88,6 @@
   };
   // visible bounds of each icon (fractions of the image), from the PNG alpha
   const BBOX = {
-    "Austragungen_Befuellungen/Pellets_Umschalteinheit/3fach.webp": [0.000,0.060,1.000,0.950],
-    "Austragungen_Befuellungen/Pellets_Umschalteinheit/4fach.webp": [0.000,0.060,1.000,0.950],
-    "Austragungen_Befuellungen/Pellets_Umschalteinheit/8fach.webp": [0.000,0.060,1.000,0.950],
     "Austragungen_Befuellungen/Hack_Austragung/Schnecke.webp": [0.007,0.023,0.980,0.993],
     "Austragungen_Befuellungen/Ruehrer/Ruehrer.webp": [0.000,0.080,1.000,0.910],
     "Austragungen_Befuellungen/Pendelschnecke/Grundbild_1er.webp": [0.150,0.160,0.850,0.847],
@@ -504,8 +502,12 @@
     const dup = (b) => {
       if (!b.manual) return false;
       const mine = Object.values(b.roles).filter((e) => e && e !== "-");
-      return mine.length > 0 && blocks.some((x) => !x.manual && x.type === b.type
-        && mine.every((e) => (topo.blocks.find((t) => t.id === x.id) || { entities: [] }).entities.includes(e)));
+      return mine.length > 0 && blocks.some((x) => {
+        const found = !x.manual && x.type === b.type && topo.blocks.find((t) => t.id === x.id);
+        if (!found || !mine.every((e) => found.entities.includes(e))) return false;
+        // a buffer with only some of the sensors is a tank of its own (several tanks on one ETA buffer)
+        return b.type !== "buffer" || bufferSensors(found.roles).every((r) => mine.includes(found.roles[r]));
+      });
     };
     const dups = new Set(blocks.filter(dup).map((b) => b.id));
     // order picked by hand (like on the ETA terminal); parts not in the list keep their place at the end
@@ -586,7 +588,7 @@
   .t-boiler .vals,.t-fwm .vals,.t-heating_circuit .vals,.t-external_heat .vals{flex-wrap:wrap;justify-content:center;row-gap:8px;width:100%}
   /* fresh water module: from the third value on a second row, the first row would reach into the pipes */
   .vals .br{flex-basis:100%;height:0}
-  .t-fwm .stack{max-width:100%}
+  .t-boiler .stack,.t-fwm .stack{max-width:100%}
   .stack{height:${FLOOR - 64}px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
   .icon{display:flex;align-items:flex-end;position:relative}
   .icon img{display:block;position:relative}
@@ -700,7 +702,63 @@
 
   // icons ship with the integration (served by card.py under /eta_webservices_static)
   const ICON_BASE = "/eta_webservices_static/icons";
-  const iconSrc = (file) => `${ICON_BASE}/${file}?r=${ICON_REV}`;
+  // Pellet store with a suction probe changeover unit, drawn like on the ETAtouch: every probe with
+  // its number, the active one yellow, locked ones red. Too many combinations for picture files.
+  // Narrow columns get a taller store with larger numbers and probes.
+  const PROBES = /Pellets_Umschalteinheit\/(\d)fach\.webp$/;
+  const PROBE_LOCKED = /^(gesperrt|locked|blocked|bloccat|bloqu|verrouill)/i;
+  const STORE_H = 185;
+  const STORE_TALL = 320;
+  const STORE_HEAP = "M13.0 211.4C15.6 210.5 23.8 208.5 28.4 206.3C33.0 204.1 36.3 200.2 40.8 198.0C45.2 195.7 50.0 195.3 55.1 192.6C60.3 189.9 66.1 184.6 71.6 181.6C77.1 178.5 83.6 176.6 88.0 174.1C92.5 171.6 93.9 170.9 98.3 166.7C102.8 162.4 108.9 153.8 114.8 148.8C120.6 143.8 126.1 140.6 133.3 136.9C140.5 133.1 150.4 127.4 157.9 126.4C165.5 125.4 172.3 128.4 178.5 130.9C184.7 133.4 189.5 138.7 195.0 141.3C200.4 144.0 205.2 145.5 211.4 146.7C217.6 147.9 225.1 146.9 232.0 148.8C238.8 150.6 243.3 152.8 252.5 157.7C261.7 162.7 281.3 175.1 287.1 178.6V270H13z";
+  const storeSvg = (n, active, locked, tall) => {
+    const few = n <= 4;
+    const w = few ? (tall ? 40 : 25) : tall ? 27 : 22, bh = tall ? w : 25;
+    const step = few ? 248 / n : 260 / n;
+    const font = tall ? (few ? 32 : 26) : 15;
+    const H0 = tall ? STORE_TALL : STORE_H;
+    const floor = 85 + H0, k = (floor - 102) / 168;
+    const text = 105 + font, top = text + 3, by = floor - 7 - bh, mid = (top + by) / 2 - 4, u = w / 25;
+    const probes = Array.from({ length: n }, (_, i) => {
+      const x = 150 + (i - (n - 1) / 2) * step, no = i + 1;
+      const kind = locked.includes(no) ? "r" : no === active ? "y" : "g";
+      const c = { r: "#e3151b", y: "#ffc400", g: "#8f8f8f" }[kind];
+      const pw = (few ? 4.6 : 4) * (tall ? 1.4 : 1);
+      const glow = kind === "g" ? "" : `<rect x="${x - w / 2 - 1}" y="${by - 1}" width="${w + 2}" height="${bh + 2}" rx="5" fill="${c}" opacity=".75" filter="url(#b)"/>`;
+      const head = kind === "r"
+        ? `<path d="M${x - 5 * u} ${by + bh / 2 - 5 * u}l${10 * u} ${10 * u}m0 ${-10 * u}l${-10 * u} ${10 * u}" stroke="#f3262c" stroke-width="${3.6 * u}"/>`
+        : `<rect x="${x - 3.4 * u}" y="${by + 1.2}" width="${6.8 * u}" height="${bh - 2.4}" fill="url(#c)"/><path d="M${x - 4.6 * u} ${by + 1.4}v${bh - 2.8}M${x + 4.6 * u} ${by + 1.4}v${bh - 2.8}" stroke="url(#m)" stroke-width="${2.3 * u}"/>`;
+      return `<text x="${x}" y="${text}" font-size="${font}" fill="${kind === "g" ? "#a2a2a2" : c}" text-anchor="middle" font-family="Eurostile,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${no}</text>
+        <rect x="${x - pw / 2}" y="${top}" width="${pw}" height="${by - top}" fill="url(#${kind})"/><rect x="${x - pw / 2}" y="${top}" width="${pw}" height="${by - top}" fill="url(#l)"/>
+        ${kind === "r" ? `<path d="M${x - 8} ${mid}l16-9v7l-16 9z" fill="#2b2b2b"/><path d="M${x - 8} ${mid}l16-9m-16 16l16-9" stroke="${c}" stroke-width="2.2"/>` : ""}
+        ${glow}<rect x="${x - w / 2}" y="${by}" width="${w}" height="${bh}" rx="4" fill="url(#k)" stroke="${c}" stroke-width="${kind === "g" ? 0.9 : 1.4}"/>${head}`;
+    }).join("");
+    // vertical gradients: along the hoses in drawing units, else within the shape
+    const lg = (id, ...stops) => `<linearGradient id="${id}" x1="0" x2="0" ${/[gyr]/.test(id)
+      ? `gradientUnits="userSpaceOnUse" y1="${top}" y2="${by}"` : 'y1="0" y2="1"'}>${stops.map(([o, c, a = 1]) =>
+      `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+    const hatch = (id, s, a, b) => `<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${s}" height="${s}" fill="${a}"/><rect width="${s / 2}" height="${s}" fill="${b}"/></pattern>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${H0 * 4}" viewBox="0 100 300 ${H0}"><defs>
+      ${lg("k", [0, "#3c3c3c"], [0.5, "#2c2c2c"], [0.52, "#1f1f1f"], [1, "#171717"])}${lg("m", [0, "#c9c9c9"], [1, "#7d7d7d"])}
+      ${lg("g", [0, "#8e8e8e", 0], [0.12, "#8e8e8e"], [1, "#9a9a9a"])}${lg("y", [0, "#ffc400", 0.2], [0.14, "#ffc400"], [1, "#ffd000"])}${lg("r", [0, "#e3151b", 0.2], [0.14, "#d8161c"], [1, "#e3151b"])}
+      ${hatch("d", 2.8, "#1f1f1f", "#444")}${hatch("e", 2, "#191919", "#1f1f1f")}${hatch("c", 1.8, "#1c1c1c", "#3f3f3f")}
+      <pattern id="l" width="6" height="2" patternUnits="userSpaceOnUse"><rect width="6" height=".7" fill="#000" opacity=".22"/></pattern>
+      <radialGradient id="v" cx=".5" cy=".5" r=".62"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
+      <filter id="b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="n" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="4"/>
+        <feColorMatrix values=".17 .17 0 0 .04 .17 .17 0 0 .04 .17 .17 0 0 .04 0 0 0 0 1" result="t"/><feGaussianBlur in="SourceGraphic" stdDeviation=".7" result="s"/><feComposite in="t" in2="s" operator="in"/></filter>
+      <filter id="u" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="2" seed="9"/>
+        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.62"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+      <path d="M0 102H300V${100 + H0}H0z" fill="url(#d)"/><rect x="12" y="102" width="276" height="${floor - 100}" fill="#0c0c0c"/><rect x="13" y="102" width="274" height="${floor - 102}" fill="url(#e)"/>
+      <g transform="matrix(1 0 0 ${k} 0 ${102 * (1 - k)})"><path d="${STORE_HEAP}" filter="url(#n)"/><path d="${STORE_HEAP}" filter="url(#u)" opacity=".35"/></g>
+      <rect x="13" y="102" width="274" height="${floor - 102}" fill="url(#v)"/>
+      ${probes}
+      <path d="M13 102V${floor}H287V102" fill="none" stroke="#e2ad00" stroke-width="1.5"/><path d="M0 101.5H300" stroke="#ffc61a" stroke-width="2.6"/></svg>`;
+  };
+  const storeSrc = (n, active = 0, locked = [], tall = false) => `data:image/svg+xml,${encodeURIComponent(storeSvg(n, active, locked, tall))}`;
+  const iconSrc = (file) => {
+    const m = PROBES.exec(file);
+    return m ? storeSrc(+m[1]) : `${ICON_BASE}/${file}?r=${ICON_REV}`;
+  };
   // icon choices saved by earlier versions used .png names
   const webp = (file) => (file ? String(file).replace(/\.png$/, ".webp") : file);
 
@@ -881,9 +939,14 @@
         }
         // buffer whose hot water zone has a sensor (not "xxx") and no own hot water tank: combi tank
         if (b.type === "buffer" && this._valid(b.roles.hot_water) && !blocks.some((x) => ["dhw", "fwm"].includes(x.type))) [file, aspect] = ["FUBs/PufferFlex/Kombi.webp", 300 / 300];
+        // changeover unit for suction probes: the store with its 3, 4 or 8 probes
+        const probes = b.type === "silo" && this._probeCount(b);
+        if (probes) [file, aspect] = [`Austragungen_Befuellungen/Pellets_Umschalteinheit/${probes}fach.webp`, 300 / STORE_H];
         const pick = webp((this._config.icons || {})[b.id]);
         const choice = pick && (ICON_CHOICES[b.type] || []).find((c) => c[1] === pick);
         if (pick) { file = pick; aspect = choice ? choice[2] : aspect; }
+        const tall = PROBES.test(file) && colW < 200;
+        if (tall) aspect = 300 / STORE_TALL;
         const bx = BBOX[file] || [0, 0, 1, 1];
         // same visible device height per type, independent of the image margins
         // other heat sources are drawn like a small boiler, not like a module
@@ -903,7 +966,7 @@
         const sink = (1 - bx[3]) * h; // transparent margin below the device
         const y0 = FLOOR - h + sink;
         return {
-          b, file, bx, body, cx, w, h, x0, y0, sink, dx: dx || 0, left: x0 + bx[0] * w, right: x0 + bx[2] * w,
+          b, file, tall, bx, body, cx, w, h, x0, y0, sink, dx: dx || 0, left: x0 + bx[0] * w, right: x0 + bx[2] * w,
           bodyRight: x0 + body[1] * w,
           shift: BODY[file] ? x0 + (body[0] + body[1]) / 2 * w - cx : 0,
           top: y0 + bx[1] * h, bottom: y0 + bx[3] * h, anchors: ANCHORS[file],
@@ -956,7 +1019,7 @@
         const mv = g.shift ? ` style="transform:translateX(${g.shift}px)"` : "";
         html += `<div class="blk t-${b.type}" data-b="${b.id}" style="left:${g.cx - colW / 2}px;width:${colW}px">
           <div class="stack">${this._boilerRows(b, b === firstBoiler)}<div class="vals"${mv}>${vals}</div>
-          <div class="icon" style="margin-bottom:${-g.sink}px${g.dx ? `;transform:translateX(${g.dx}px)` : ""}"><div class="shadow" style="bottom:${g.sink - 12}px"></div><img data-type="${b.type}"${/^Kessel\/Brenner\/.*_ein\.webp$/.test(g.file) ? ` data-onoff="${g.file}"` : ""}${b.type === "heating_circuit" ? ` data-file="${g.file}"` : ""} src="${iconSrc(g.file)}" style="width:${g.w}px">${tank}</div></div>
+          <div class="icon" style="margin-bottom:${-g.sink}px${g.dx ? `;transform:translateX(${g.dx}px)` : ""}"><div class="shadow" style="bottom:${g.sink - 12}px"></div><img data-type="${b.type}"${/^Kessel\/Brenner\/.*_ein\.webp$/.test(g.file) ? ` data-onoff="${g.file}"` : ""}${b.type === "heating_circuit" ? ` data-file="${g.file}"` : ""} src="${this._probeSrc(g) || iconSrc(g.file)}" style="width:${g.w}px">${tank}</div></div>
           <div class="name"${mv}>${this._name(b)}</div>
           ${b.partner && b.partner.roles.status && b.roles.status
             ? `<div class="chips"${mv}><div class="chip" data-chip="${b.roles.status}" data-pre="${this._t("pellets")}"></div><div class="chip" data-chip="${b.partner.roles.status}" data-pre="${this._t("wood")}"></div></div>`
@@ -1383,6 +1446,26 @@
         return units.includes(st.attributes.unit_of_measurement) && !e.endsWith("_writable");
       }).sort((x, y) => units.indexOf(this._hass.states[x].attributes.unit_of_measurement)
         - units.indexOf(this._hass.states[y].attributes.unit_of_measurement)).slice(0, 2);
+    }
+
+    // probes of the changeover unit: its type ("4-fach"), else the highest probe that can be locked;
+    // 0 for a store without a unit (or with none of these values selected)
+    _probeCount(b) {
+      const known = (n) => ([3, 4, 8].includes(n) ? n : 0);
+      const type = this._valid(b.roles.probe_type) && /\d/.exec(this._hass.states[b.roles.probe_type].state);
+      return known(type ? +type[0] : 0)
+        || known(Math.max(0, ...Object.keys(b.roles).filter((r) => /^probe_lock_\d$/.test(r)).map((r) => +r.slice(-1))));
+    }
+
+    // picture of a store with suction probes in its current state, null for all other parts
+    _probeSrc(g) {
+      const m = PROBES.exec(g.file);
+      if (!m) return null;
+      const text = (role) => (this._valid(g.b.roles[role]) ? String(this._hass.states[g.b.roles[role]].state) : "");
+      // only "Position 2" is an active probe, not "Vor 2" (moving) or "Spülposition 2" (rinsing)
+      const at = /^pos\D*(\d)$/i.exec(text("probe"));
+      const locked = Array.from({ length: +m[1] }, (_, i) => i + 1).filter((n) => PROBE_LOCKED.test(text(`probe_lock_${n}`)));
+      return storeSrc(+m[1], at ? +at[1] : 0, locked, g.tall);
     }
 
     _roleLabel(type, role) {
@@ -2007,6 +2090,12 @@
         const file = active(b) ? on : on.replace(/_ein\.webp$/, "_aus.webp");
         if (!img.src.includes(file)) img.src = iconSrc(file);
       });
+      // suction probes: active and locked ones
+      root.querySelectorAll("img[data-type=silo]").forEach((img) => {
+        const g = this._geo.find((x) => x.b.id === img.closest(".blk").dataset.b);
+        const src = g && this._probeSrc(g);
+        if (src && img.getAttribute("src") !== src) img.src = src;
+      });
       // radiator / underfloor heating: the "off" picture while the circuit does not run
       root.querySelectorAll("img[data-type=heating_circuit]").forEach((img) => {
         const b = this._blocks.find((x) => x.id === img.closest(".blk").dataset.b);
@@ -2028,6 +2117,8 @@
   const EDIT_TEXTS = {
     de: {
       settings: "Einstellungen", entities: "Entitäten", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
+      settings_loading: "Anlageneinstellungen werden geladen …",
+      settings_error: "Anlageneinstellungen konnten nicht geladen werden.", retry: "Erneut versuchen",
       order: "Reihenfolge", order_text: "Reihenfolge der Anlagenteile von links nach rechts, z. B. wie am ETA-Terminal.", up: "nach links", down: "nach rechts", order_reset: "Automatisch",
       auto: "Automatisch", plant: "Anlage", language: "Sprache", lang_auto: "Automatisch (HA)", title: "Name der Anlage", snow: "Winter-Theme",
       store: "Lager", no_icons: "Keine Anlagenteile mit Icon-Auswahl erkannt.", loading: "Anlage wird geladen …",
@@ -2037,6 +2128,8 @@
     },
     en: {
       settings: "Settings", entities: "Entities", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
+      settings_loading: "Loading plant settings …",
+      settings_error: "Could not load plant settings.", retry: "Retry",
       order: "Order", order_text: "Order of the plant parts from left to right, e.g. as on the ETA terminal.", up: "move left", down: "move right", order_reset: "Automatic",
       auto: "Automatic", plant: "Plant", language: "Language", lang_auto: "Automatic (HA)", title: "Plant name", snow: "Winter theme",
       store: "Store", no_icons: "No plant parts with an icon choice detected.", loading: "Loading plant …",
@@ -2046,6 +2139,8 @@
     },
     it: {
       settings: "Impostazioni", entities: "Entità", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
+      settings_loading: "Caricamento delle impostazioni dell’impianto …",
+      settings_error: "Impossibile caricare le impostazioni dell’impianto.", retry: "Riprova",
       order: "Ordine", order_text: "Ordine dei componenti da sinistra a destra, ad es. come sul terminale ETA.", up: "sposta a sinistra", down: "sposta a destra", order_reset: "Automatico",
       auto: "Automatico", plant: "Impianto", language: "Lingua", lang_auto: "Automatica (HA)", title: "Nome impianto", snow: "Tema invernale",
       store: "Deposito", no_icons: "Nessun componente con selezione icona rilevato.", loading: "Caricamento impianto …",
@@ -2528,15 +2623,74 @@
       this._init();
     }
 
-    async _init() {
-      if (this._started || !this._hass || !this._panel) return;
-      this._started = true;
-      this._entry = this._panel.config.entry_id;
-      let stored = {};
+    connectedCallback() {
+      this._init();
+    }
+
+    disconnectedCallback() {
+      this._stopLoadingSettings();
+    }
+
+    _init() {
+      if (this._cfg || !this.isConnected || !this._hass || !this._panel) return;
+      const connection = this._hass.connection;
+      const entry = this._panel.config.entry_id;
+      if (this._settingsLoad?.connection === connection && this._settingsLoad.entry === entry) return;
+      this._stopLoadingSettings();
+      if (!this.shadowRoot) this._renderShell();
+      const load = { connection, entry, onReady: () => this._loadSettings(load) };
+      this._settingsLoad = load;
+      connection.addEventListener("ready", load.onReady);
+      this._loadSettings(load);
+    }
+
+    _stopLoadingSettings() {
+      const load = this._settingsLoad;
+      if (!load) return;
+      load.connection.removeEventListener("ready", load.onReady);
+      this._settingsLoad = null;
+    }
+
+    async _loadSettings(load) {
+      if (this._settingsLoad !== load) return;
+      if (load.pending) {
+        // Home Assistant can reconnect before the previous read has settled.
+        load.retry = true;
+        return;
+      }
+      this._showSettingsStatus(load);
+      if (!load.connection.connected) return;
+      load.pending = true;
+      load.retry = false;
+      let stored;
       try {
-        stored = await this._hass.callWS({ type: "eta_webservices/panel_config", entry_id: this._entry });
-      } catch (err) { /* no settings yet */ }
+        stored = await this._hass.callWS({ type: "eta_webservices/panel_config", entry_id: load.entry });
+        if (!stored || typeof stored !== "object" || Array.isArray(stored)) {
+          throw new Error("Expected a panel configuration object");
+        }
+      } catch {
+        if (this._settingsLoad !== load) return;
+        load.pending = false;
+        if (load.retry && load.connection.connected) this._loadSettings(load);
+        else this._showSettingsStatus(load, load.connection.connected);
+        return;
+      }
+      if (this._settingsLoad !== load) return;
+      this._entry = load.entry;
       this._cfg = { ...stored, entry: this._entry };
+      this._stopLoadingSettings();
+      this._mountPanel();
+    }
+
+    _showSettingsStatus(load, failed = false) {
+      const T = this._texts();
+      const body = this.shadowRoot.querySelector(".body");
+      body.innerHTML = `<div class="status"><p role="status">${failed ? T.settings_error : T.settings_loading}</p>
+        ${failed ? `<button class="retry" type="button">${T.retry}</button>` : ""}</div>`;
+      body.querySelector(".retry")?.addEventListener("click", () => this._loadSettings(load));
+    }
+
+    _renderShell() {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>
         :host{display:block;min-height:100vh;background:var(--primary-background-color,#111)}
@@ -2546,12 +2700,13 @@
         .gear:hover{background:rgba(127,127,127,.2)}
         .gear[hidden]{display:none}
         .body{padding:0 12px 12px}
+        .status{padding:0 8px}
         .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
         .dlg>div{background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#ddd);border-radius:16px;
           padding:20px 24px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box}
         .dlg h2{margin:0 0 8px;font-size:20px}
         .act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-        .act button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
+        .act button,.status button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
         .act .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
         .act .reset{background:#c62828;border-color:transparent;color:#fff}
         .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
@@ -2560,16 +2715,21 @@
         .body.full{height:calc(100vh - 60px);display:flex;flex-direction:column;box-sizing:border-box}
         .body.full eta-entity-editor{flex:1;min-height:0}
       </style>
-      <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span>${this._hass.user && this._hass.user.is_admin && this._panel.config.mode !== "entities"
-        ? `${this._panel.config.editor_js_url ? `<button class="gear entities" title="${this._texts().entities}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg></button>` : ""}<button class="gear settings" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>` : ""}</div>
+      <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span></div>
       <div class="body"></div>`;
       this._menu = this.shadowRoot.querySelector("ha-menu-button");
       this._menu.hass = this._hass;
       this._menu.narrow = this._narrow;
-      // own sidebar entry of the entity editor: the editor full screen instead of the card
+    }
+
+    _mountPanel() {
+      this.shadowRoot.querySelector(".body").replaceChildren();
       if (this._panel.config.mode === "entities") {
         this._mountEditor();
         return;
+      }
+      if (this._hass.user?.is_admin) {
+        this.shadowRoot.querySelector(".bar").insertAdjacentHTML("beforeend", `${this._panel.config.editor_js_url ? `<button class="gear entities" title="${this._texts().entities}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg></button>` : ""}<button class="gear settings" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>`);
       }
       this._createCard();
       const gear = this.shadowRoot.querySelector(".settings");
@@ -2674,6 +2834,7 @@
     }
 
     _openSettings() {
+      if (!this._cfg) return;
       const saved = this._cfg;
       const T = this._texts();
       let draft = { ...saved };

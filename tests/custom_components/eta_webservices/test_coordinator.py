@@ -7,7 +7,7 @@ from xml.parsers.expat import ExpatError
 from aiohttp import ClientError, ClientSession
 import pytest
 
-from custom_components.eta_webservices.api import ValueBatch
+from custom_components.eta_webservices.api import ValueBatch, ValueRequest
 from custom_components.eta_webservices.const import (
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
@@ -15,6 +15,9 @@ from custom_components.eta_webservices.const import (
     CHOSEN_TEXT_SENSORS,
     CHOSEN_WRITABLE_SENSORS,
     COORDINATOR_WARNING_INTERVAL,
+    CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
+    CUSTOM_UNIT_TIMESLOT,
+    CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
     DEFAULT_UPDATE_INTERVAL,
     FLOAT_DICT,
     LAST_COORDINATOR_WARNING_TIMESTAMP,
@@ -28,6 +31,7 @@ from custom_components.eta_webservices.const import (
 )
 from custom_components.eta_webservices.coordinator import (
     ETAErrorUpdateCoordinator,
+    ETAFastUpdateCoordinator,
     ETAPendingNodeCoordinator,
     ETASensorUpdateCoordinator,
     ETAWritableUpdateCoordinator,
@@ -256,6 +260,87 @@ async def test_sensor_coordinator_warns_again_after_warning_interval(
 
 
 # -- ETAWritableUpdateCoordinator -------------------------------------------
+
+
+@pytest.mark.parametrize("text_selected", [False, True])
+async def test_writable_timeslots_are_polled_by_sensor_coordinator(
+    mock_hass, mock_client_session, fake_read_values, text_selected
+):
+    """Regular and fast polling read each selected timeslot as a string once."""
+    timeslot_uri = "/120/1/0/0/1"
+    heated_timeslot_uri = "/120/1/0/0/2"
+    number_uri = "/120/1/0/0/3"
+    time_uri = "/120/1/0/0/4"
+    text_endpoints = {
+        "timeslot": {"url": timeslot_uri, "unit": CUSTOM_UNIT_TIMESLOT},
+        "heated_timeslot": {
+            "url": heated_timeslot_uri,
+            "unit": CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
+        },
+    }
+    writable_endpoints = {
+        **{f"{name}_writable": endpoint for name, endpoint in text_endpoints.items()},
+        "number_writable": {"url": number_uri, "unit": "°C"},
+        "time_writable": {"url": time_uri, "unit": CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT},
+    }
+    config = {
+        **_interval_config(),
+        TEXT_DICT: text_endpoints,
+        CHOSEN_TEXT_SENSORS: list(text_endpoints) if text_selected else [],
+        WRITABLE_DICT: writable_endpoints,
+        CHOSEN_WRITABLE_SENSORS: list(writable_endpoints),
+    }
+    sensor = ETASensorUpdateCoordinator(mock_hass, config)
+    writable = ETAWritableUpdateCoordinator(mock_hass, config)
+    entry = MagicMock(spec=ConfigEntry)
+    entry.pref_disable_polling = True
+    fast = ETAFastUpdateCoordinator(mock_hass, config, entry, sensor, writable)
+
+    sensor_values = {
+        timeslot_uri: "06:00 - 08:00",
+        heated_timeslot_uri: "06:00 - 08:00 21",
+    }
+    writable_values = {number_uri: 23.0, time_uri: "07:00"}
+    values = {**sensor_values, **writable_values}
+    client = MagicMock()
+    client.read_values = fake_read_values(values)
+    sensor_requests = {
+        ("value", uri): ValueRequest(uri, force_string_handling=True)
+        for uri in sensor_values
+    }
+    writable_requests = {
+        ("writable", uri): ValueRequest(uri) for uri in writable_values
+    }
+
+    with (
+        patch(
+            "custom_components.eta_webservices.coordinator.EtaAPI", return_value=client
+        ),
+        patch(
+            "custom_components.eta_webservices.coordinator.async_fast_uris",
+            return_value=(set(values), 0),
+        ),
+    ):
+        await sensor.async_refresh()
+        assert client.read_values.await_args.args[0] == sensor_requests
+        assert sensor.data == sensor_values
+
+        await writable.async_refresh()
+        assert client.read_values.await_args.args[0] == writable_requests
+        assert writable.data == writable_values
+
+        sensor_values[timeslot_uri] = "07:00 - 09:00"
+        sensor_values[heated_timeslot_uri] = "07:00 - 09:00 22"
+        writable_values[number_uri] = 24.0
+        writable_values[time_uri] = "08:00"
+        values.update(sensor_values)
+        values.update(writable_values)
+        await fast.async_refresh()
+
+    assert client.read_values.await_args.args[0] == sensor_requests | writable_requests
+    assert fast.data == 4
+    assert sensor.data == sensor_values
+    assert writable.data == writable_values
 
 
 def _make_writable_coordinator(mock_hass, update_interval=_INTERVAL):
