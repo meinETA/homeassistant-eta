@@ -130,10 +130,11 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._hours: dict[date, float] = {}
         self._hours_day: date | None = None
         # boiler insights (refreshed daily)
-        self._boiler_day: date | None = None
+        self._boiler_day: tuple[date, bool] | None = None
+        self._boiler_sensors: dict[str, float | None] = {}
         self.boiler_view: dict[str, Any] | None = None
         # Twin: the same for the log wood part
-        self._wood_day: date | None = None
+        self._wood_day: tuple[date, bool] | None = None
         self.wood_view: dict[str, Any] | None = None
 
     # --- every run -------------------------------------------------------
@@ -245,24 +246,73 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     ) -> dict[str, Any]:
         """Boiler insights: utilisation, combustion while firing, service counters."""
         if self.history.unit(self.sources.get("fullload")) is not None:
-            if self._boiler_day != today:
-                self._boiler_day = today
-                self.boiler_view = await self._boiler_view(today, "", self._ignitions)
+            # again once the counters for the estimate are loaded
+            per_hour = self._kg_per_hour(values)
+            if self._boiler_day != (key := (today, per_hour is not None)):
+                self._boiler_day = key
+                self.boiler_view = await self._boiler_view(
+                    today, "", self._ignitions, await self._pellet_estimate(per_hour)
+                )
             self._service_hours(self.boiler_view, "", values)
         # Twin: the log wood part has its own counters
         if self.history.unit(self.sources.get("wood_fullload")) is not None:
-            if self._wood_day != today:
-                self._wood_day = today
+            if self._wood_day != (key := (today, self.wood_factor is not None)):
+                self._wood_day = key
                 starts = await self._daily_counter("wood_ignitions", HISTORY_DAYS)
-                self.wood_view = await self._boiler_view(today, "wood_", starts)
+                self.wood_view = await self._boiler_view(
+                    today, "wood_", starts, await self._wood_estimate()
+                )
                 hours = await self._daily_counter("wood_fullload", AVG_DAYS + 2)
                 self.wood_view |= _starts(starts, hours, today)
             self._service_hours(self.wood_view, "wood_", values)
-        view = self.boiler_view or {}
+        return self._boiler_sensors
+
+    def _kg_per_hour(self, values: dict[str, float]) -> float | None:
+        """Pellets per full-load hour, from the two counters since commissioning."""
+        kg, count = values.get("consumption_total"), values.get("fullload")
+        if not kg or not count:
+            return None
+        hours = count * _HOURS.get(self.history.unit(self.sources["fullload"]) or "", 1)
+        return kg / hours if hours >= MIN_COUNTED_HOURS else None
+
+    async def _pellet_estimate(self, per_hour: float | None) -> dict[datetime, float]:
+        """Full-load hours per hour from the pellets used."""
+        if per_hour is None:
+            return {}
+        rows = await self.history.hourly(
+            self.sources.get("consumption_total"), BOILER_DAYS
+        )
         return {
-            "boiler_load": view.get("load"),
-            "flue_operating": view.get("flue"),
-            "o2_operating": view.get("o2"),
+            at: min(kg / per_hour, 1.0) for at, kg in boiler.increments(rows).items()
+        }
+
+    async def _wood_estimate(self) -> dict[datetime, float]:
+        """Twin: full-load hours of the log wood per hour from the heat meter."""
+        factor = self.wood_factor
+        if factor is None or not factor.kwh_per_kg:
+            return {}
+        heat, kg = [
+            boiler.increments(
+                await self.history.hourly(self.sources.get(role), BOILER_DAYS)
+            )
+            for role in ("energy_total", "consumption_total")
+        ]
+        return boiler.wood_estimate(heat, kg, factor.kwh_per_kg, factor.kg_per_hour)
+
+    async def _heat(self) -> tuple[dict[date, float], dict[date, float]]:
+        """Heat per day (kWh) of the heat meter, and the log wood's part of it."""
+        unique_id = self.sources.get("energy_total")
+        if self.history.unit(unique_id) != "kWh":
+            return {}, {}
+        meter = await self.history.daily(unique_id, BOILER_DAYS, "state")
+        heat = daily_consumption(sorted(meter.items()))
+        per_kg = self.wood_factor.kwh_per_kg if self.wood_factor else None
+        if not per_kg:
+            return heat, {}
+        return heat, {
+            day: max(kwh - self._daily[day] * per_kg, 0.0)
+            for day, kwh in heat.items()
+            if day in self._daily
         }
 
     async def _daily_counter(self, role: str, days: int) -> dict[date, float]:
@@ -288,13 +338,21 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return out
 
     async def _boiler_view(
-        self, today: date, part: str, ignitions: dict[date, float]
+        self,
+        today: date,
+        part: str,
+        ignitions: dict[date, float],
+        estimate: dict[datetime, float],
     ) -> dict[str, Any]:
         """Insights of the boiler, or of one part of a Twin ("wood_"), for the day."""
         unique_id = self.sources[f"{part}fullload"]
         per_unit = _HOURS.get(self.history.unit(unique_id) or "", 1.0)
         rows = await self.history.hourly(unique_id, BOILER_DAYS)
-        load = boiler.hourly_load(rows, per_unit)
+        measured = boiler.hourly_load(rows, per_unit)
+        # hours without a record: estimated from the other counters
+        estimated = boiler.fill_gaps(rows, per_unit, measured, estimate)
+        load = measured | estimated
+        heat, heat_wood = await self._heat()
         flue = await self._hourly_mean("flue_gas", part)
         o2 = await self._hourly_mean("oxygen", part)
         # the electricity meter is not split up: shown with the first part only
@@ -312,14 +370,40 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         recent = [at for at in load if (today - at.date()).days <= 30]
         year_ago = [at for at in load if 365 <= (today - at.date()).days <= 395]
         first = min(load).date() if load else None
+        year = [at for at in load if (today - at.date()).days < 365]
+        before = [
+            at for at in year if at in estimated and (not rows or at <= rows[0][0])
+        ]
+        if not part:  # the sensors take only what was measured
+            fired = [at for at in measured if (today - at.date()).days <= 30]
+            self._boiler_sensors = {
+                "boiler_load": _mean_load(measured, fired),
+                "flue_operating": _weighted(flue, measured, fired),
+                "o2_operating": _weighted(o2, measured, fired),
+            }
         return {
-            "months": boiler.months(load, flue, o2, ignitions, electric)[-25:],
+            "months": boiler.months(
+                load, flue, o2, ignitions, electric, heat, heat_wood, estimated
+            )[-25:],
+            "load_estimated": not boiler.mostly_measured(recent, estimated),
+            "year_estimated": not boiler.mostly_measured(year, estimated)
+            and bool(before),
+            "year_heat": round(
+                sum(v for d, v in heat.items() if (today - d).days <= 365), 0
+            )
+            if heat
+            else None,
+            "heat_since": min(heat).isoformat()
+            if heat and (today - min(heat)).days < 360
+            else None,
             "load": _mean_load(load, recent),
             "flue": _weighted(flue, load, recent),
             "flue_prev": _weighted(flue, load, year_ago),
             "o2": _weighted(o2, load, recent),
             "year_hours": round(
-                boiler.counted_hours(rows, per_unit, today - timedelta(days=365)), 0
+                boiler.counted_hours(rows, per_unit, today - timedelta(days=365))
+                + sum(estimated[at] for at in before),
+                0,
             )
             if load
             else None,
@@ -710,6 +794,9 @@ def _weighted(
             den += share
     return round(num / den, 1) if den >= 1 else None
 
+
+# full-load hours needed to tell the pellets per hour
+MIN_COUNTED_HOURS = 50
 
 # unit of the full-load counter -> hours
 _HOURS = {"s": 1 / 3600, "min": 1 / 60, "h": 1.0, "d": 24.0}

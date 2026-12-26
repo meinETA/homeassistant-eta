@@ -8,12 +8,17 @@ those hours (weighted by the full-load share), so stand-by hours do not count.
 
 from __future__ import annotations
 
+from collections.abc import Container
 from datetime import date, datetime
 from itertools import pairwise
 from typing import Any
 
 # an hour counts as burner operation from 6 minutes of full-load equivalent
 OPERATING = 0.1
+# a day counts as a burning day from this many full-load hours
+BURNING_DAY = 0.5
+# months with more estimated hours than this share are marked
+ESTIMATED_SHARE = 0.1
 
 
 def hourly_load(
@@ -26,6 +31,75 @@ def hourly_load(
             continue  # gap or counter reset
         out[at] = min((value - prev) * hours_per_unit, 1.0)
     return out
+
+
+def increments(rows: list[tuple[datetime, float]]) -> dict[datetime, float]:
+    """What a counter counted in each hour, without gaps and resets."""
+    return {
+        at: value - prev
+        for (prev_at, prev), (at, value) in pairwise(rows)
+        if (at - prev_at).total_seconds() == 3600 and value >= prev
+    }
+
+
+def wood_estimate(
+    heat: dict[datetime, float],
+    kg: dict[datetime, float],
+    kwh_per_kg: float,
+    kg_per_hour: float,
+) -> dict[datetime, float]:
+    """Twin: full-load hours of the log wood from what the heat meter adds.
+
+    Heat reaches the meter later than the pellets are counted, so the sum is
+    taken per day and only its course from the single hours.
+    """
+    days: dict[date, dict[datetime, float]] = {}
+    for at in heat.keys() & kg.keys():
+        days.setdefault(at.date(), {})[at] = heat[at] / kwh_per_kg - kg[at]
+    out: dict[datetime, float] = {}
+    for hours in days.values():
+        burnt = max(sum(hours.values()), 0.0)
+        positive = sum(v for v in hours.values() if v > 0)
+        for at, v in hours.items():
+            share = max(v, 0.0) * burnt / positive if positive else 0.0
+            out[at] = min(share / kg_per_hour, 1.0)
+    return out
+
+
+def fill_gaps(
+    rows: list[tuple[datetime, float]],
+    hours_per_unit: float,
+    load: dict[datetime, float],
+    estimate: dict[datetime, float],
+) -> dict[datetime, float]:
+    """Estimated full-load hours for the hours without a record.
+
+    The counter goes on while it is not recorded: within a gap the estimate is
+    scaled to what the counter says afterwards.
+    """
+    out = {at: v for at, v in estimate.items() if at not in load}
+    missing = sorted(out)
+    i = 0
+    for (prev_at, prev), (at, value) in pairwise(rows):
+        if at in load:
+            continue
+        while i < len(missing) and missing[i] <= prev_at:
+            i += 1
+        first = i
+        while i < len(missing) and missing[i] <= at:
+            i += 1
+        gap = missing[first:i]
+        total = sum(out[k] for k in gap)
+        if total and value >= prev:
+            scale = (value - prev) * hours_per_unit / total
+            for k in gap:
+                out[k] = min(out[k] * scale, 1.0)
+    return out
+
+
+def mostly_measured(hours: list[datetime], estimated: Container[datetime]) -> bool:
+    """Whether only a small part of the hours is estimated."""
+    return sum(1 for at in hours if at in estimated) <= ESTIMATED_SHARE * len(hours)
 
 
 def counted_hours(
@@ -55,6 +129,9 @@ def months(
     o2: dict[datetime, float],
     ignitions: dict[date, float],
     electric: dict[date, float],
+    heat: dict[date, float] | None = None,
+    heat_wood: dict[date, float] | None = None,
+    estimated: Container[datetime] = (),
 ) -> list[dict[str, Any]]:
     """Per month: utilisation, flue gas and O2 while firing, starts per day, power.
 
@@ -76,11 +153,19 @@ def months(
                 "igd": 0,
                 "el": 0.0,
                 "eld": 0,
+                "est": 0,
+                "burn": 0,
+                "q": 0.0,
+                "qw": 0.0,
+                "qd": 0,
             },
         )
 
+    per_day: dict[date, float] = {}
     for at, share in load.items():
         m = month(at.strftime("%Y-%m"))
+        per_day[at.date()] = per_day.get(at.date(), 0.0) + share
+        m["est"] += at in estimated
         m["h"] += 1
         m["fl"] += share
         if share >= OPERATING:
@@ -98,6 +183,13 @@ def months(
         m = month(day.strftime("%Y-%m"))
         m["el"] += kwh
         m["eld"] += 1
+    for day, hours in per_day.items():
+        month(day.strftime("%Y-%m"))["burn"] += hours >= BURNING_DAY
+    for day, kwh in (heat or {}).items():
+        m = month(day.strftime("%Y-%m"))
+        m["q"] += kwh
+        m["qw"] += (heat_wood or {}).get(day, 0.0)
+        m["qd"] += 1
     out = []
     for key in _calendar(list(acc)):
         m = month(key)
@@ -110,6 +202,10 @@ def months(
                 "o2": round(m["o2"] / m["o2w"], 1) if m["o2w"] >= 1 else None,
                 "ignitions": round(m["ig"] / m["igd"], 1) if m["igd"] else None,
                 "electric": round(m["el"], 1) if m["eld"] else None,
+                "burn_days": m["burn"] if m["h"] else None,
+                "heat": round(m["q"], 0) if m["qd"] else None,
+                "heat_wood": round(m["qw"], 0) if m["qd"] and heat_wood else None,
+                "estimated": m["est"] > ESTIMATED_SHARE * m["h"],
             }
         )
     return out

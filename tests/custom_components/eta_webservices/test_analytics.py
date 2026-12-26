@@ -409,3 +409,40 @@ def test_month_sum_resets_and_pellet_energy() -> None:
         s.key for s in _specs_for(find_sources([_uid("/264/10891/0/0/12016")], STABLE))
     }
     assert "pellet_energy" in keys
+
+
+async def test_boiler_hours_estimated_from_the_pellets(hass) -> None:
+    """Full-load hours enabled late: the months before come from the pellets."""
+    from custom_components.eta_webservices.analytics.coordinator import (
+        EtaAnalyticsCoordinator,
+    )
+
+    today = date(2026, 12, 13)
+    start = datetime(2026, 12, 13) - timedelta(days=20)
+
+    class FakeHistory:
+        def unit(self, unique_id):
+            return {"fl": "h", "kg": "kg"}.get(unique_id)
+
+        async def hourly(self, unique_id, count, kind="max"):
+            hours = [start + timedelta(hours=k) for k in range(480)]
+            if unique_id == "kg":  # 1 kg an hour, 5 kg per full-load hour
+                return [(at, 1000.0 + k) for k, at in enumerate(hours)]
+            return [(at, 300.0) for at in hours[-24:]] if unique_id == "fl" else []
+
+        async def daily(self, unique_id, count, kind):
+            return {}
+
+    coordinator = EtaAnalyticsCoordinator(
+        hass, {}, {"fullload": "fl", "consumption_total": "kg"}
+    )
+    coordinator.history = FakeHistory()
+    values = {"fullload": 300.0, "consumption_total": 1500.0}
+    out = await coordinator._boiler_values(today, values)
+    view = coordinator.boiler_view
+    assert view["load"] == pytest.approx(19, abs=0.5)
+    assert (view["load_estimated"], view["year_estimated"]) == (True, True)
+    assert view["year_hours"] == pytest.approx(91, abs=1)
+    assert view["months"][0]["estimated"] is True
+    # the sensor shows only what was measured
+    assert out["boiler_load"] == 0

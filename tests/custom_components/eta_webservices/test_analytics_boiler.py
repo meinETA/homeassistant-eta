@@ -2,6 +2,8 @@
 
 from datetime import date, datetime, timedelta
 
+import pytest
+
 from custom_components.eta_webservices.analytics import boiler
 
 T0 = datetime(2026, 12, 1, 0, 0)
@@ -39,6 +41,10 @@ def test_months_weight_flue_gas_by_load_and_skip_standby() -> None:
             "o2": None,
             "ignitions": None,
             "electric": None,
+            "burn_days": 1,
+            "heat": None,
+            "heat_wood": None,
+            "estimated": False,
         }
     ]
     load = {T0 + timedelta(hours=k): 0.5 for k in range(4)}
@@ -81,3 +87,41 @@ def test_months_without_records_keep_their_place() -> None:
     assert [m["month"] for m in rows] == ["2025-11", "2025-12", "2026-01", "2026-02"]
     assert [m["load"] for m in rows] == [50.0, None, None, 50.0]
     assert boiler.months({}, {}, {}, {}, {}) == []
+
+
+def test_gaps_are_filled_up_to_the_counter() -> None:
+    """The estimate gives the course, the counter after the gap the sum."""
+    at = [datetime(2026, 1, 1) + timedelta(hours=k) for k in range(8)]
+    # recorded at 2 and 3, then again at 6: one full-load hour in between
+    rows = [(at[2], 10.0), (at[3], 10.5), (at[6], 11.5), (at[7], 11.5)]
+    load = boiler.hourly_load(rows, 1.0)
+    estimate = dict.fromkeys(at, 0.0) | {at[1]: 0.4, at[3]: 0.9, at[4]: 0.5, at[5]: 0.3}
+    filled = boiler.fill_gaps(rows, 1.0, load, estimate)
+    assert filled[at[1]] == 0.4  # before the first record: as estimated
+    assert at[3] not in filled  # measured
+    assert filled[at[4]] == pytest.approx(0.625)
+    assert filled[at[5]] == pytest.approx(0.375)
+    assert boiler.fill_gaps([], 1.0, {}, estimate) == estimate
+
+
+def test_wood_hours_from_the_heat_meter() -> None:
+    """Heat beyond the pellets is log wood; late heat of the pellets is not."""
+    at = [datetime(2026, 1, 1) + timedelta(hours=k) for k in range(4)]
+    kg = dict(zip(at, [5.0, 0.0, 0.0, 0.0], strict=True))
+    late = dict(zip(at, [0.0, 20.0, 0.0, 0.0], strict=True))
+    assert sum(boiler.wood_estimate(late, kg, 4.0, 10.0).values()) == 0
+    more = dict(zip(at, [0.0, 20.0, 20.0, 0.0], strict=True))
+    assert sum(boiler.wood_estimate(more, kg, 4.0, 10.0).values()) == pytest.approx(0.5)
+
+
+def test_months_mark_estimates_and_split_the_heat() -> None:
+    """A month with more than a few estimated hours is marked."""
+    load = {datetime(2026, 1, 1, h): 0.1 for h in range(20)}
+    heat, wood = {date(2026, 1, 1): 30.0}, {date(2026, 1, 1): 10.0}
+    hours = sorted(load)
+    (row,) = boiler.months(load, {}, {}, {}, {}, heat, wood, set(hours[:2]))
+    assert (row["burn_days"], row["heat"], row["heat_wood"]) == (1, 30.0, 10.0)
+    assert row["estimated"] is False
+    (row,) = boiler.months(load, {}, {}, {}, {}, heat, {}, set(hours[:3]))
+    assert row["estimated"] is True
+    assert row["heat_wood"] is None
