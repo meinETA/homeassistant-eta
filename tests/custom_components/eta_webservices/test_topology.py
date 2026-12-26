@@ -31,11 +31,14 @@ def test_block_type_for_object() -> None:
     assert block_type_for_object("10561") == "boiler"
     assert block_type_for_object("10211") == "silo"
     assert block_type_for_object("10311") == "external_demand"
+    assert block_type_for_object("10312") == "external_demand"
+    assert block_type_for_object("10222") == "solar"
     assert block_type_for_object("10601") == "buffer"
     assert block_type_for_object("10101") == "heating_circuit"
     assert block_type_for_object("10103") == "heating_circuit"
     assert block_type_for_object("10111") == "dhw"
     assert block_type_for_object("10531") == "fwm"
+    assert block_type_for_object("10231") == "fwm"
     assert block_type_for_object("99999") is None
 
 
@@ -540,6 +543,59 @@ def test_pool_block():
         "pump": "sensor.primary_pump",
         "switch": "switch.pool",
     }
+
+
+def test_older_fresh_water_module():
+    """Fresh water module 10231 has one pump and no flow rate, only a flow switch."""
+    display = [
+        _row("/120/10231/0/0/12291", "sensor.hot_water_display"),
+        _row("/120/10231/0/0/12292", "sensor.return_display"),
+        _row("/120/10231/0/0/12295", "sensor.pump_display"),
+        _row("/120/10231/0/0/19409", "sensor.status"),
+        _row("/120/10231/0/0/12294", "sensor.flow_switch"),
+    ]
+    blocks, _ = build_blocks(display, STABLE)
+    assert blocks[0].type == "fwm"
+    assert blocks[0].roles == {
+        "hot_water": "sensor.hot_water_display",
+        "primary_return": "sensor.return_display",
+        "pump": "sensor.pump_display",
+        "status": "sensor.status",
+    }
+    blocks, _ = build_blocks(
+        [*display, _row("/120/10231/0/11147/0", "sensor.pump")], STABLE
+    )
+    assert blocks[0].roles["pump"] == "sensor.pump"
+
+
+@pytest.mark.parametrize(
+    ("obj", "address", "preferred"),
+    [
+        ("10211", "0_0_12058", "0_0_19417"),
+        ("10111", "0_0_12129", "0_0_19406"),
+        ("10221", "0_0_19408", "0_0_12183"),
+        ("10291", "0_0_12386", "0_0_19414"),
+        ("10311", "0_0_12416", "0_0_19416"),
+    ],
+)
+def test_status_of_older_terminals(obj, address, preferred):
+    """Terminals without the usual status address provide it at another one."""
+    old = (f"eta_{STABLE}_120_{obj}_{address}", "sensor.old", None)
+    new = (f"eta_{STABLE}_120_{obj}_{preferred}", "sensor.new", None)
+    blocks, _ = build_blocks([old], STABLE)
+    assert blocks[0].roles == {"status": "sensor.old"}
+    blocks, _ = build_blocks([old, new], STABLE)
+    assert blocks[0].roles == {"status": "sensor.new"}
+
+
+def test_heat_meter_without_digital_prefix():
+    """Heat meters of the older kind have their values under 14135."""
+    rows = [
+        (f"eta_{STABLE}_120_10541_14135_0_2287", "sensor.power", None),
+        (f"eta_{STABLE}_120_10541_14135_0_2273", "sensor.energy", None),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].roles == {"power": "sensor.power", "energy": "sensor.energy"}
 
 
 def test_fwm_pumps_and_display_addresses():
