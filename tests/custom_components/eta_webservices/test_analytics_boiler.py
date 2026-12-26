@@ -43,7 +43,7 @@ def test_months_weight_flue_gas_by_load_and_skip_standby() -> None:
             "electric": None,
             "burn_days": 1,
             "heat": None,
-            "heat_wood": None,
+            "share": None,
             "estimated": False,
         }
     ]
@@ -117,11 +117,28 @@ def test_wood_hours_from_the_heat_meter() -> None:
 def test_months_mark_estimates_and_split_the_heat() -> None:
     """A month with more than a few estimated hours is marked."""
     load = {datetime(2026, 1, 1, h): 0.1 for h in range(20)}
-    heat, wood = {date(2026, 1, 1): 30.0}, {date(2026, 1, 1): 10.0}
+    heat, total = {date(2026, 1, 1): 30.0}, {date(2026, 1, 1): 40.0}
     hours = sorted(load)
-    (row,) = boiler.months(load, {}, {}, {}, {}, heat, wood, set(hours[:2]))
-    assert (row["burn_days"], row["heat"], row["heat_wood"]) == (1, 30.0, 10.0)
+    (row,) = boiler.months(load, {}, {}, {}, {}, heat, total, set(hours[:2]))
+    assert (row["burn_days"], row["heat"], row["share"]) == (1, 30.0, 75.0)
     assert row["estimated"] is False
     (row,) = boiler.months(load, {}, {}, {}, {}, heat, {}, set(hours[:3]))
     assert row["estimated"] is True
-    assert row["heat_wood"] is None
+    assert row["share"] is None
+
+
+def test_heat_figures_of_the_last_year() -> None:
+    """Share of the wood, pellets saved and heat per burning day."""
+    today = date(2026, 12, 13)
+    days = [today - timedelta(days=k) for k in range(1, 401)]
+    heat = dict.fromkeys(days, 30.0)
+    total = dict.fromkeys(days, 40.0)
+    hours = {d: 3.0 if k % 2 else 0.0 for k, d in enumerate(days)}
+    found = boiler.heat_figures(heat, total, hours, 4.0, today)
+    assert found["year_heat"] == 30 * 365
+    assert found["year_share"] == 75
+    assert found["saved_kg"] == round(30 * 365 / 4)
+    assert found["year_burn_days"] == 182
+    assert found["heat_per_day"] == pytest.approx(60, abs=1)
+    assert found["heat_since"] is None
+    assert boiler.heat_figures({}, {}, hours, None, today) == {"year_heat": None}

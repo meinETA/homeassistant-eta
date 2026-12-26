@@ -130,7 +130,7 @@ def months(
     ignitions: dict[date, float],
     electric: dict[date, float],
     heat: dict[date, float] | None = None,
-    heat_wood: dict[date, float] | None = None,
+    heat_total: dict[date, float] | None = None,
     estimated: Container[datetime] = (),
 ) -> list[dict[str, Any]]:
     """Per month: utilisation, flue gas and O2 while firing, starts per day, power.
@@ -156,15 +156,13 @@ def months(
                 "est": 0,
                 "burn": 0,
                 "q": 0.0,
-                "qw": 0.0,
+                "qt": 0.0,
                 "qd": 0,
             },
         )
 
-    per_day: dict[date, float] = {}
     for at, share in load.items():
         m = month(at.strftime("%Y-%m"))
-        per_day[at.date()] = per_day.get(at.date(), 0.0) + share
         m["est"] += at in estimated
         m["h"] += 1
         m["fl"] += share
@@ -183,12 +181,12 @@ def months(
         m = month(day.strftime("%Y-%m"))
         m["el"] += kwh
         m["eld"] += 1
-    for day, hours in per_day.items():
+    for day, hours in daily_hours(load).items():
         month(day.strftime("%Y-%m"))["burn"] += hours >= BURNING_DAY
     for day, kwh in (heat or {}).items():
         m = month(day.strftime("%Y-%m"))
         m["q"] += kwh
-        m["qw"] += (heat_wood or {}).get(day, 0.0)
+        m["qt"] += (heat_total or {}).get(day, 0.0)
         m["qd"] += 1
     out = []
     for key in _calendar(list(acc)):
@@ -204,11 +202,52 @@ def months(
                 "electric": round(m["el"], 1) if m["eld"] else None,
                 "burn_days": m["burn"] if m["h"] else None,
                 "heat": round(m["q"], 0) if m["qd"] else None,
-                "heat_wood": round(m["qw"], 0) if m["qd"] and heat_wood else None,
+                # Twin: part of the heat of both boilers (%)
+                "share": round(100 * m["q"] / m["qt"], 0) if m["qt"] > 0 else None,
                 "estimated": m["est"] > ESTIMATED_SHARE * m["h"],
             }
         )
     return out
+
+
+def daily_hours(load: dict[datetime, float]) -> dict[date, float]:
+    """Full-load hours per day."""
+    out: dict[date, float] = {}
+    for at, share in load.items():
+        out[at.date()] = out.get(at.date(), 0.0) + share
+    return out
+
+
+def heat_figures(
+    heat: dict[date, float],
+    total: dict[date, float],
+    hours: dict[date, float],
+    kwh_per_kg: float | None,
+    today: date,
+) -> dict[str, Any]:
+    """Heat of the last twelve months: share of a Twin, pellets saved, per fire."""
+
+    def last_year(series: dict[date, float]) -> dict[date, float]:
+        return {d: v for d, v in series.items() if (today - d).days <= 365}
+
+    heat, total = last_year(heat), last_year(total)
+    if not heat:
+        return {"year_heat": None}
+    both = sum(total.values())
+    burning = [d for d in heat if hours.get(d, 0.0) >= BURNING_DAY]
+    first = min(heat)
+    return {
+        "year_heat": round(sum(heat.values()), 0),
+        "heat_since": first.isoformat() if (today - first).days < 360 else None,
+        "year_share": round(100 * sum(heat.values()) / both, 0) if both else None,
+        "saved_kg": round(sum(heat.values()) / kwh_per_kg, 0) if kwh_per_kg else None,
+        "year_burn_days": len(burning),
+        "heat_per_day": round(
+            sum(v for d, v in heat.items() if d in hours) / len(burning), 0
+        )
+        if burning
+        else None,
+    }
 
 
 def last_reset(daily_min: dict[date, float]) -> date | None:

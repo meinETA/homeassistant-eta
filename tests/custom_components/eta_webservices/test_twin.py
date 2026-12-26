@@ -451,3 +451,27 @@ async def test_esh_twin_uses_the_heat_meter(hass) -> None:
     assert coordinator.wood_factor.source == "meter"
     assert coordinator._signature.slope == pytest.approx(SLOPE, rel=0.12)
     assert coordinator._signature.r2 > 0.9
+
+
+async def test_heat_of_a_twin_is_split(hass) -> None:
+    """Each part shows its own heat, together it is that of the meter."""
+
+    class Metered(FakeHistory):
+        def unit(self, unique_id):
+            return {METER: "kWh", WOOD_HOURS: "s", PELLET_HOURS: "s"}.get(unique_id)
+
+    kg, hours, temps = _house()
+    history = Metered((kg, hours, temps))
+    heat = {d: 3.0 * (kg[d] + FACTOR * hours[d]) for d in kg}
+    history.counters[METER] = history._count(heat)
+    sources = SOURCES | {"energy_total": METER, "fullload": PELLET_HOURS}
+    coordinator, _, view = await _run(hass, history, sources)
+    pellets, wood = coordinator.boiler_view, coordinator.wood_view
+    assert (pellets["wood"], wood["wood"]) == (False, True)
+    year = sum(v for d, v in heat.items() if (TODAY - d).days <= 365)
+    assert pellets["year_heat"] + wood["year_heat"] == pytest.approx(year, abs=2)
+    assert pellets["year_share"] + wood["year_share"] == pytest.approx(100, abs=1)
+    assert wood["saved_kg"] == pytest.approx(
+        sum(h * FACTOR for d, h in hours.items() if (TODAY - d).days <= 365), rel=0.05
+    )
+    assert "pellet_price" in view()

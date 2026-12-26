@@ -363,6 +363,9 @@ async def test_boiler_hours_name_their_period(hass, days: int, since) -> None:
         def unit(self, unique_id):
             return "h" if unique_id else None
 
+        def value(self, unique_id):
+            return None
+
         async def hourly(self, unique_id, count, kind="max"):
             if unique_id != "fl":
                 return []
@@ -424,6 +427,9 @@ async def test_boiler_hours_estimated_from_the_pellets(hass) -> None:
         def unit(self, unique_id):
             return {"fl": "h", "kg": "kg"}.get(unique_id)
 
+        def value(self, unique_id):
+            return None
+
         async def hourly(self, unique_id, count, kind="max"):
             hours = [start + timedelta(hours=k) for k in range(480)]
             if unique_id == "kg":  # 1 kg an hour, 5 kg per full-load hour
@@ -446,3 +452,56 @@ async def test_boiler_hours_estimated_from_the_pellets(hass) -> None:
     assert view["months"][0]["estimated"] is True
     # the sensor shows only what was measured
     assert out["boiler_load"] == 0
+
+
+@pytest.mark.parametrize(
+    ("block", "metered", "wood", "heat"),
+    [
+        ("10561", False, False, 1200),
+        ("10391", False, True, 1200),
+        ("10921", True, True, 950),
+    ],
+)
+async def test_heat_of_boilers_without_pellets(
+    hass, block: str, metered: bool, wood: bool, heat: float
+) -> None:
+    """Wood chips and log wood: heat meter, else full-load hours x power."""
+    from custom_components.eta_webservices.analytics.coordinator import (
+        EtaAnalyticsCoordinator,
+    )
+
+    today = date(2026, 12, 13)
+    start = datetime(2026, 12, 3)
+    hours, meter = f"eta_k_24_{block}_0_0_12153", "meter"
+
+    class FakeHistory:
+        def unit(self, unique_id):
+            return {hours: "h", meter: "kWh"}.get(unique_id)
+
+        def value(self, unique_id):
+            return 30.0 if unique_id == "power" else None
+
+        async def hourly(self, unique_id, count, kind="max"):
+            if unique_id != hours:  # 4 full-load hours a day
+                return []
+            return [
+                (start + timedelta(hours=k), k // 24 * 4 + min(k % 24, 4))
+                for k in range(241)
+            ]
+
+        async def daily(self, unique_id, count, kind):
+            if unique_id != meter:
+                return {}
+            return {start.date() + timedelta(days=k): 95.0 * k for k in range(11)}
+
+    sources = {"fullload": hours, "power_max": "power"}
+    if metered:
+        sources["energy_total"] = meter
+    coordinator = EtaAnalyticsCoordinator(hass, {}, sources)
+    coordinator.history = FakeHistory()
+    await coordinator._boiler_values(today, {"power_max": 30.0})
+    view = coordinator.boiler_view
+    assert view["wood"] is wood
+    assert view["heat_calculated"] is not metered
+    assert view["year_heat"] == pytest.approx(heat, abs=1)
+    assert view["year_share"] is None

@@ -104,6 +104,17 @@ const LABELS = {
     k_heat: "Wärme",
     k_burn_days: "Brenntage",
     kt_heat: "Wärme laut Wärmezähler je Monat (kWh)",
+    kt_heat_calc: "Wärme je Monat (kWh), berechnet",
+    kt_heat_pellets: "Wärme aus Pellets je Monat (kWh), berechnet",
+    kt_heat_wood: "Wärme aus Stückholz je Monat (kWh), berechnet",
+    k_share: "Holzanteil",
+    kt_share: "Anteil des Stückholzes an der Wärme je Monat (%)",
+    k_heat_wood_t: "Wärme aus Stückholz",
+    k_heat_pellets_t: "Wärme aus Pellets",
+    k_saved: "≈ {kg} kg Pellets gespart",
+    k_per_day_t: "Wärme je Brenntag",
+    k_burnt: "{n} Brenntage in 12 Monaten",
+    k_burnt_since: "{n} Brenntage",
     kt_burn_days: "Tage mit Brennerbetrieb je Monat",
     k_heat_t: "Wärme",
     k_heat_y: "in 12 Monaten",
@@ -130,7 +141,7 @@ const LABELS = {
     k_since: "seit",
     k_fullload_since: "Volllaststunden",
     k_fullload_h: "Volllaststunden",
-    k_help: "<b>Auslastung:</b> Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.<br><br><b>Abgastemperatur und Restsauerstoff:</b> Mittelwerte nur über Stunden mit Brennerbetrieb, gewichtet mit dem Volllastanteil der Stunde; Stillstand zählt nicht. Liegt die Abgastemperatur bei vergleichbarer Auslastung höher als im Vorjahr, gibt der Wärmetauscher durch Belag weniger Wärme ab; eine Reinigung senkt Abgastemperatur und Abgasverlust. Der Restsauerstoff zeigt den Luftüberschuss der Verbrennung, die Lambdasonde regelt ihn lastabhängig.<br><br><b>Wartung und Reinigung:</b> Volllaststunden seit dem letzten Zurücksetzen der Zähler am Kessel; ein Datum erscheint, wenn das Zurücksetzen in der Historie liegt.<br><br><b>Brenntage:</b> Tage mit mindestens einer halben Volllaststunde.<br><br><b>Wärme:</b> Zählerstand des Wärmezählers je Monat; bei einem Twin beide Kesselteile zusammen, der Anteil des Stückholzes ist berechnet.<br><br><b>Geschätzt:</b> Für Zeiten ohne aufgezeichnete Volllaststunden werden sie aus dem Pelletsverbrauch berechnet, beim Stückholz eines Twins aus dem Wärmezähler.<br><br><b>Hilfsstrom:</b> elektrische Energie des Kessels für Gebläse, Austragung, Zündung und Regelung.<br><br><b>Volllaststunden gesamt:</b> Zählerstand des Kessels seit Inbetriebnahme. Eine Volllaststunde entspricht einer Stunde Betrieb mit Nennleistung; zwei Stunden mit halber Leistung zählen ebenfalls als eine Volllaststunde. Die Anzeige in Tagen ist die Summe geteilt durch 24.<br><br><b>Volllaststunden je Zündung:</b> Volllaststunden geteilt durch die Zündungen, also die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.",
+    k_help: "<b>Auslastung:</b> Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.<br><br><b>Abgastemperatur und Restsauerstoff:</b> Mittelwerte nur über Stunden mit Brennerbetrieb, gewichtet mit dem Volllastanteil der Stunde; Stillstand zählt nicht. Liegt die Abgastemperatur bei vergleichbarer Auslastung höher als im Vorjahr, gibt der Wärmetauscher durch Belag weniger Wärme ab; eine Reinigung senkt Abgastemperatur und Abgasverlust. Der Restsauerstoff zeigt den Luftüberschuss der Verbrennung, die Lambdasonde regelt ihn lastabhängig.<br><br><b>Wartung und Reinigung:</b> Volllaststunden seit dem letzten Zurücksetzen der Zähler am Kessel; ein Datum erscheint, wenn das Zurücksetzen in der Historie liegt.<br><br><b>Brenntage:</b> Tage mit mindestens einer halben Volllaststunde.<br><br><b>Wärme:</b> vom Wärmezähler, ohne Wärmezähler aus Volllaststunden und Nennleistung berechnet. Bei einem Twin misst er beide Kesselteile zusammen; der Anteil der Pellets wird aus ihrem Verbrauch berechnet, der Rest ist Stückholz. Holzanteil und gesparte Pellets folgen daraus.<br><br><b>Geschätzt:</b> Für Zeiten ohne aufgezeichnete Volllaststunden werden sie aus dem Pelletsverbrauch berechnet, beim Stückholz eines Twins aus dem Wärmezähler.<br><br><b>Hilfsstrom:</b> elektrische Energie des Kessels für Gebläse, Austragung, Zündung und Regelung.<br><br><b>Volllaststunden gesamt:</b> Zählerstand des Kessels seit Inbetriebnahme. Eine Volllaststunde entspricht einer Stunde Betrieb mit Nennleistung; zwei Stunden mit halber Leistung zählen ebenfalls als eine Volllaststunde. Die Anzeige in Tagen ist die Summe geteilt durch 24.<br><br><b>Volllaststunden je Zündung:</b> Volllaststunden geteilt durch die Zündungen, also die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.",
     u_avg7: "Ø 7 Tage (gleitend)",
     u_fire_days: "Brennertage",
     u_fire_txt: "Ø {v} je Brennertag",
@@ -242,6 +253,17 @@ const LABELS = {
     k_heat: "Heat",
     k_burn_days: "Burning days",
     kt_heat: "Heat per month from the heat meter (kWh)",
+    kt_heat_calc: "Heat per month (kWh), calculated",
+    kt_heat_pellets: "Heat from pellets per month (kWh), calculated",
+    kt_heat_wood: "Heat from log wood per month (kWh), calculated",
+    k_share: "Wood share",
+    kt_share: "Share of the log wood in the heat per month (%)",
+    k_heat_wood_t: "Heat from log wood",
+    k_heat_pellets_t: "Heat from pellets",
+    k_saved: "≈ {kg} kg of pellets saved",
+    k_per_day_t: "Heat per burning day",
+    k_burnt: "{n} burning days in 12 months",
+    k_burnt_since: "{n} burning days",
     kt_burn_days: "Days with burner operation per month",
     k_heat_t: "Heat",
     k_heat_y: "in 12 months",
@@ -268,7 +290,7 @@ const LABELS = {
     k_since: "since",
     k_fullload_since: "full-load hours",
     k_fullload_h: "full-load hours",
-    k_help: "<b>Utilisation:</b> full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.<br><br><b>Flue gas temperature and residual oxygen:</b> means over hours with burner operation only, weighted by the full-load share of the hour; stand-by does not count. If the flue gas temperature is higher than last year at comparable utilisation, deposits reduce the heat transfer of the heat exchanger; cleaning lowers flue gas temperature and flue gas loss. Residual oxygen shows the excess air of the combustion, controlled by the lambda probe depending on the load.<br><br><b>Service and cleaning:</b> full-load hours since the counters were last reset at the boiler; a date appears when the reset lies within the history.<br><br><b>Burning days:</b> days with at least half a full-load hour.<br><br><b>Heat:</b> what the heat meter counted per month; for a Twin both boiler parts together, the share of the log wood is calculated.<br><br><b>Estimated:</b> for times without recorded full-load hours they are calculated from the pellet consumption, for the log wood of a Twin from the heat meter.<br><br><b>Auxiliary power:</b> electrical energy of the boiler for fans, feed system, ignition and control.<br><br><b>Full-load hours in total:</b> counter of the boiler since commissioning. One full-load hour equals one hour of operation at nominal power; two hours at half power also count as one full-load hour. The value in days is the total divided by 24.<br><br><b>Full-load hours per ignition:</b> full-load hours divided by the ignitions, i.e. the mean operating time per burn phase converted to nominal power.",
+    k_help: "<b>Utilisation:</b> full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.<br><br><b>Flue gas temperature and residual oxygen:</b> means over hours with burner operation only, weighted by the full-load share of the hour; stand-by does not count. If the flue gas temperature is higher than last year at comparable utilisation, deposits reduce the heat transfer of the heat exchanger; cleaning lowers flue gas temperature and flue gas loss. Residual oxygen shows the excess air of the combustion, controlled by the lambda probe depending on the load.<br><br><b>Service and cleaning:</b> full-load hours since the counters were last reset at the boiler; a date appears when the reset lies within the history.<br><br><b>Burning days:</b> days with at least half a full-load hour.<br><br><b>Heat:</b> from the heat meter, without one calculated from full-load hours and nominal power. For a Twin it measures both boiler parts together; the part of the pellets is calculated from their consumption, the rest is log wood. Wood share and saved pellets follow from it.<br><br><b>Estimated:</b> for times without recorded full-load hours they are calculated from the pellet consumption, for the log wood of a Twin from the heat meter.<br><br><b>Auxiliary power:</b> electrical energy of the boiler for fans, feed system, ignition and control.<br><br><b>Full-load hours in total:</b> counter of the boiler since commissioning. One full-load hour equals one hour of operation at nominal power; two hours at half power also count as one full-load hour. The value in days is the total divided by 24.<br><br><b>Full-load hours per ignition:</b> full-load hours divided by the ignitions, i.e. the mean operating time per burn phase converted to nominal power.",
     u_avg7: "7-day average (moving)",
     u_fire_days: "Burner days",
     u_fire_txt: "avg. {v} per burner day",
@@ -380,6 +402,17 @@ const LABELS = {
     k_heat: "Calore",
     k_burn_days: "Giorni di combustione",
     kt_heat: "Calore per mese dal contatore di calore (kWh)",
+    kt_heat_calc: "Calore per mese (kWh), calcolato",
+    kt_heat_pellets: "Calore da pellet per mese (kWh), calcolato",
+    kt_heat_wood: "Calore da legna per mese (kWh), calcolato",
+    k_share: "Quota legna",
+    kt_share: "Quota della legna sul calore per mese (%)",
+    k_heat_wood_t: "Calore da legna",
+    k_heat_pellets_t: "Calore da pellet",
+    k_saved: "≈ {kg} kg di pellet risparmiati",
+    k_per_day_t: "Calore per giorno di combustione",
+    k_burnt: "{n} giorni di combustione in 12 mesi",
+    k_burnt_since: "{n} giorni di combustione",
     kt_burn_days: "Giorni con bruciatore in funzione per mese",
     k_heat_t: "Calore",
     k_heat_y: "in 12 mesi",
@@ -406,7 +439,7 @@ const LABELS = {
     k_since: "dal",
     k_fullload_since: "ore a pieno carico",
     k_fullload_h: "ore a pieno carico",
-    k_help: "<b>Utilizzo:</b> ore a pieno carico per ora del periodo, cioè la potenza media rispetto alla potenza nominale. Se resta bassa anche in inverno, la caldaia è dimensionata in abbondanza rispetto al fabbisogno; lunghe fasi di combustione con un volume di accumulo sufficiente compensano.<br><br><b>Temperatura fumi e ossigeno residuo:</b> medie solo sulle ore con bruciatore in funzione, ponderate con la quota di pieno carico dell'ora; il fermo non conta. Se la temperatura fumi è più alta dell'anno precedente a parità di utilizzo, i depositi riducono lo scambio termico; la pulizia abbassa temperatura e perdita dei fumi. L'ossigeno residuo indica l'eccesso d'aria della combustione, regolato dalla sonda lambda in base al carico.<br><br><b>Manutenzione e pulizia:</b> ore a pieno carico dall'ultimo azzeramento dei contatori in caldaia; la data compare se l'azzeramento rientra nella cronologia.<br><br><b>Giorni di combustione:</b> giorni con almeno mezz'ora a pieno carico.<br><br><b>Calore:</b> valore del contatore di calore per mese; per un Twin entrambe le parti della caldaia insieme, la quota della legna è calcolata.<br><br><b>Stimato:</b> per i periodi senza ore a pieno carico registrate, queste sono calcolate dal consumo di pellet, per la legna di un Twin dal contatore di calore.<br><br><b>Energia ausiliaria:</b> energia elettrica della caldaia per ventilatori, alimentazione, accensione e regolazione.<br><br><b>Ore a pieno carico totali:</b> contatore della caldaia dalla messa in servizio. Un'ora a pieno carico corrisponde a un'ora di funzionamento alla potenza nominale; anche due ore a metà potenza contano come un'ora a pieno carico. Il valore in giorni è il totale diviso per 24.<br><br><b>Ore a pieno carico per accensione:</b> ore a pieno carico divise per le accensioni, cioè la durata media di funzionamento per fase di combustione riportata alla potenza nominale.",
+    k_help: "<b>Utilizzo:</b> ore a pieno carico per ora del periodo, cioè la potenza media rispetto alla potenza nominale. Se resta bassa anche in inverno, la caldaia è dimensionata in abbondanza rispetto al fabbisogno; lunghe fasi di combustione con un volume di accumulo sufficiente compensano.<br><br><b>Temperatura fumi e ossigeno residuo:</b> medie solo sulle ore con bruciatore in funzione, ponderate con la quota di pieno carico dell'ora; il fermo non conta. Se la temperatura fumi è più alta dell'anno precedente a parità di utilizzo, i depositi riducono lo scambio termico; la pulizia abbassa temperatura e perdita dei fumi. L'ossigeno residuo indica l'eccesso d'aria della combustione, regolato dalla sonda lambda in base al carico.<br><br><b>Manutenzione e pulizia:</b> ore a pieno carico dall'ultimo azzeramento dei contatori in caldaia; la data compare se l'azzeramento rientra nella cronologia.<br><br><b>Giorni di combustione:</b> giorni con almeno mezz'ora a pieno carico.<br><br><b>Calore:</b> dal contatore di calore, altrimenti calcolato da ore a pieno carico e potenza nominale. In un Twin misura entrambe le parti della caldaia insieme; la quota dei pellet è calcolata dal loro consumo, il resto è legna. Quota legna e pellet risparmiati ne derivano.<br><br><b>Stimato:</b> per i periodi senza ore a pieno carico registrate, queste sono calcolate dal consumo di pellet, per la legna di un Twin dal contatore di calore.<br><br><b>Energia ausiliaria:</b> energia elettrica della caldaia per ventilatori, alimentazione, accensione e regolazione.<br><br><b>Ore a pieno carico totali:</b> contatore della caldaia dalla messa in servizio. Un'ora a pieno carico corrisponde a un'ora di funzionamento alla potenza nominale; anche due ore a metà potenza contano come un'ora a pieno carico. Il valore in giorni è il totale diviso per 24.<br><br><b>Ore a pieno carico per accensione:</b> ore a pieno carico divise per le accensioni, cioè la durata media di funzionamento per fase di combustione riportata alla potenza nominale.",
     u_avg7: "media 7 giorni (mobile)",
     u_fire_days: "Giorni di funzionamento",
     u_fire_txt: "media {v} per giorno di funzionamento",
@@ -1104,10 +1137,12 @@ const METHODS = {
       const parts = part ? `<div class="seg">${["pellets", "wood"].map((p) => `<button data-bp="${p}" class="${p === part ? "act" : ""}">${this._t(p === "wood" ? "tw_head" : "u_pellets")}</button>`).join("")}</div>` : "";
       const collecting = `${parts ? `<div class="useh">${parts}</div>` : ""}<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("k_none")}</div>`;
       if (!b || !b.months || !b.months.length) return collecting;
-      const metrics = [
-        ["load", "%", true, 1], ["burn_days", "", true, 0], ["heat", "kWh", true, 0], ["flue", "°C", false, 0], ["o2", "%", false, 1],
-        ["ignitions", "", true, 1], ["electric", "kWh", true, 1],
-      ].filter(([k]) => b.months.some((m) => m[k] != null));
+      // stoked by hand it matters what the wood brings, an automatic boiler shall run evenly
+      const all = {
+        load: ["load", "%", true, 1], burn_days: ["burn_days", "", true, 0], heat: ["heat", "kWh", true, 0], share: ["share", "%", true, 0],
+        flue: ["flue", "°C", false, 0], o2: ["o2", "%", false, 1], ignitions: ["ignitions", "", true, 1], electric: ["electric", "kWh", true, 1],
+      };
+      const metrics = (b.wood ? ["heat", "share", "burn_days", "flue", "o2", "electric"] : ["load", "ignitions", "flue", "o2", "heat", "electric"]).map((k) => all[k]).filter(([k]) => b.months.some((m) => m[k] != null));
       if (!metrics.length) return collecting;
       const cur = metrics.find(([k]) => k === this._boilerMetric) || metrics[0];
       const [key, unit, zero, dec] = cur;
@@ -1124,29 +1159,36 @@ const METHODS = {
         prev: (byMonth[prevKey(m.month)] || {})[key],
         // flue gas and oxygen are measured, but weighted with the full-load hours
         est: m.estimated && ["load", "burn_days", "flue", "o2"].includes(key) && m[key] != null,
-        wood: key === "heat" ? m.heat_wood : null,
-        tip: `${key === "load" && m.hours != null ? ` · ${this._num(m.hours, 0)} ${this._t("k_fullload_h")}` : ""}${key === "heat" && m.heat_wood ? ` · ${this._t("tw_head")} ${this._num(m.heat_wood, 0)} kWh` : ""}`,
+        wood: key === "heat" && b.wood ? m.heat : null,
+        tip: `${key === "load" && m.hours != null ? ` · ${this._num(m.hours, 0)} ${this._t("k_fullload_h")}` : ""}`,
       }));
       points.forEach((p) => { if (p.est) p.tip += ` · ${this._t("k_est")}`; });
       const chart = key === "heat"
         ? this._bars(points, fmt, 1000, 560 + this._extra(), (v) => this._num(v, 0), unit)
         : this._lines(points, fmt, 1000, 560 + this._extra(), zero, unit);
-      const split = points.some((p) => p.wood);
-      const legend = `<div class="stlg"><span><i class="${key === "heat" ? "lb" : "lk"}"></i>${this._t(`kt_${key}`)}${split ? `: ${this._t("u_pellets")}` : ""}</span>${split ? `<span><i class="lb wd"></i>${this._t("tw_head")}</span>` : ""}${points.some((p) => p.est) ? `<span><i class="le"></i>${this._t("k_est")}</span>` : ""}${points.some((p) => p.prev != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
+      const title = key !== "heat" ? key : part ? `heat_${part}` : b.heat_calculated ? "heat_calc" : "heat";
+      const legend = `<div class="stlg"><span><i class="${key === "heat" ? `lb${b.wood ? " wd" : ""}` : "lk"}"></i>${this._t(`kt_${title}`)}</span>${points.some((p) => p.est) ? `<span><i class="le"></i>${this._t("k_est")}</span>` : ""}${points.some((p) => p.prev != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       const tile = (h, v, x) => `<div class="stt"><div class="h">${h}</div><div class="v">${v}</div>${x ? `<div class="x">${x}</div>` : ""}</div>`;
       const day = (iso) => this._date(iso, { day: "numeric", month: "long", year: "numeric" });
       const diff = b.flue != null && b.flue_prev != null ? Math.round(b.flue - b.flue_prev) : null;
-      const tiles = [
-        b.fullload_total != null ? tile(this._t("k_total"), `${this._num(b.fullload_total / 24, 0)} ${this._t("k_days")}`, `${this._num(b.fullload_total, 0)} h`) : "",
-        b.load != null ? tile(this._t("k_load_t"), `${b.load_estimated ? "≈ " : ""}${this._num(b.load, 1)} %`, b.year_hours != null ? `${b.year_estimated ? "≈ " : ""}${this._num(b.year_hours, 0)} ${b.hours_since ? `${this._t("k_fullload_h")} ${this._t("k_since")} ${day(b.hours_since)}` : this._t("k_year_h")}` : this._t("k_30d")) : "",
-        b.flue != null ? tile(this._t("k_flue_t"), `${this._num(b.flue, 0)} °C`, diff != null ? this._t("k_vs_prev").replace("{d}", `${diff > 0 ? "+" : ""}${diff}`) : this._t("k_30d")) : "",
-        b.o2 != null ? tile(this._t("k_o2_t"), `${this._num(b.o2, 1)} %`, this._t("k_30d")) : "",
-        b.ignitions != null ? tile(this._t("d_avg"), this._num(b.ignitions, 1), b.per_ignition != null ? `${this._num(b.per_ignition, 1)} ${this._t("k_per_ign")}` : "") : "",
-        b.maint_hours != null ? tile(this._t("k_maint"), `${this._num(b.maint_hours, 0)} h`, [b.maint_since ? `${this._t("k_since")} ${day(b.maint_since)}` : this._t("k_fullload_since"), b.maint_used != null ? `${this._num(b.maint_used, 0)} kg` : ""].filter(Boolean).join(" · ")) : "",
-        b.clean_hours != null ? tile(this._t("k_clean"), `${this._num(b.clean_hours, 0)} h`, b.clean_since ? `${this._t("k_since")} ${day(b.clean_since)}` : this._t("k_fullload_since")) : "",
-        b.electric != null ? tile(this._t("k_el_t"), `${this._num(b.electric, 0)} kWh`, this._t("k_30d")) : "",
-        b.year_heat != null ? tile(this._t("k_heat_t"), `${this._num(b.year_heat, 0)} kWh`, b.heat_since ? `${this._t("k_since")} ${day(b.heat_since)}` : this._t("k_heat_y")) : "",
-      ].filter(Boolean).slice(0, 8).join("");  // more do not fit next to the chart
+      const calc = b.heat_calculated ? "≈ " : "";
+      const kg = b.saved_kg;
+      const tile1 = {
+        total: b.fullload_total != null ? tile(this._t("k_total"), `${this._num(b.fullload_total / 24, 0)} ${this._t("k_days")}`, `${this._num(b.fullload_total, 0)} h`) : "",
+        load: b.load != null ? tile(this._t("k_load_t"), `${b.load_estimated ? "≈ " : ""}${this._num(b.load, 1)} %`, b.year_hours != null ? `${b.year_estimated ? "≈ " : ""}${this._num(b.year_hours, 0)} ${b.hours_since ? `${this._t("k_fullload_h")} ${this._t("k_since")} ${day(b.hours_since)}` : this._t("k_year_h")}` : this._t("k_30d")) : "",
+        flue: b.flue != null ? tile(this._t("k_flue_t"), `${this._num(b.flue, 0)} °C`, diff != null ? this._t("k_vs_prev").replace("{d}", `${diff > 0 ? "+" : ""}${diff}`) : this._t("k_30d")) : "",
+        o2: b.o2 != null ? tile(this._t("k_o2_t"), `${this._num(b.o2, 1)} %`, this._t("k_30d")) : "",
+        ignitions: b.ignitions != null ? tile(this._t("d_avg"), this._num(b.ignitions, 1), b.per_ignition != null ? `${this._num(b.per_ignition, 1)} ${this._t("k_per_ign")}` : "") : "",
+        maint: b.maint_hours != null ? tile(this._t("k_maint"), `${this._num(b.maint_hours, 0)} h`, [b.maint_since ? `${this._t("k_since")} ${day(b.maint_since)}` : this._t("k_fullload_since"), b.maint_used != null ? `${this._num(b.maint_used, 0)} kg` : ""].filter(Boolean).join(" · ")) : "",
+        clean: b.clean_hours != null ? tile(this._t("k_clean"), `${this._num(b.clean_hours, 0)} h`, b.clean_since ? `${this._t("k_since")} ${day(b.clean_since)}` : this._t("k_fullload_since")) : "",
+        electric: b.electric != null ? tile(this._t("k_el_t"), `${this._num(b.electric, 0)} kWh`, this._t("k_30d")) : "",
+        heat: b.year_heat != null ? tile(this._t(part ? `k_heat_${part}_t` : "k_heat_t"), `${calc}${this._num(b.year_heat, 0)} kWh`, b.heat_since ? `${this._t("k_since")} ${day(b.heat_since)}` : this._t("k_heat_y")) : "",
+        share: b.year_share != null ? tile(this._t("k_share"), `≈ ${this._num(b.year_share, 0)} %`, kg ? `${this._t("k_saved").replace("{kg}", this._num(Math.round(kg / 10) * 10, 0))}${d.pellet_price ? ` · ${this._money0(kg * d.pellet_price, d.currency)}` : ""}` : "") : "",
+        fire: b.heat_per_day != null ? tile(this._t("k_per_day_t"), `${calc}${this._num(b.heat_per_day, 0)} kWh`, this._t(b.heat_since ? "k_burnt_since" : "k_burnt").replace("{n}", b.year_burn_days)) : "",
+      };
+      // at most eight fit next to the chart
+      const tiles = (b.wood ? ["heat", "share", "fire", "flue", "o2", "total", "maint", "clean", "electric"]
+        : ["total", "load", "flue", "o2", "ignitions", "maint", "clean", "electric", "heat"]).map((k) => tile1[k]).filter(Boolean).slice(0, 8).join("");
       const help = this._helpBody("boiler", this._t("k_help"));
       return `<div class="stc">${parts || seg ? `<div class="useh">${parts}${seg}</div>` : ""}${chart}${legend}</div><div class="sts"><div class="ctiles">${tiles}</div>${help}</div>`;
     },

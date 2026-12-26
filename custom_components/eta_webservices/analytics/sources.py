@@ -44,6 +44,11 @@ def _twin_wood(objects: set[str]) -> set[str]:
     return {wood for pellets, wood in TWIN_PAIRS.items() if {pellets, wood} <= objects}
 
 
+def is_wood_value(unique_id: str | None) -> bool:
+    """Whether a value belongs to a boiler stoked by hand (log wood)."""
+    return any(f"_{number}_" in (unique_id or "") for number in LOG_WOOD_OBJECTS)
+
+
 def is_esh(unique_id: str | None) -> bool:
     """Whether a value belongs to an eSH boiler."""
     return f"_{ESH_OBJECT}_" in (unique_id or "")
