@@ -1024,7 +1024,8 @@ const METHODS = {
       const L = 110, R = 20, T = 24, B = 70;
       const all = points.flatMap((p) => [p.v, p.prev]).filter((v) => v != null);
       if (!all.length) return "";
-      const lo = Math.min(...all), hi = Math.max(...all);
+      // nothing but zeros: the axis still needs a height
+      const lo = Math.min(...all), hi = Math.max(...all) || (zero ? 1 : 0);
       const span = Math.max(hi - (zero ? 0 : lo), 1e-6);
       const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => span / s <= 6) || 1000;
       const min = zero ? 0 : Math.floor(lo / step) * step - step;
@@ -1082,7 +1083,7 @@ const METHODS = {
       const diff = b.flue != null && b.flue_prev != null ? Math.round(b.flue - b.flue_prev) : null;
       const tiles = [
         b.fullload_total != null ? tile(this._t("k_total"), `${this._num(b.fullload_total / 24, 0)} ${this._t("k_days")}`, `${this._num(b.fullload_total, 0)} h`) : "",
-        b.load != null ? tile(this._t("k_load_t"), `${this._num(b.load, 1)} %`, b.year_hours != null ? `${this._num(b.year_hours, 0)} ${this._t("k_year_h")}` : this._t("k_30d")) : "",
+        b.load != null ? tile(this._t("k_load_t"), `${this._num(b.load, 1)} %`, b.year_hours != null ? `${this._num(b.year_hours, 0)} ${b.hours_since ? `${this._t("k_fullload_h")} ${this._t("k_since")} ${day(b.hours_since)}` : this._t("k_year_h")}` : this._t("k_30d")) : "",
         b.flue != null ? tile(this._t("k_flue_t"), `${this._num(b.flue, 0)} °C`, diff != null ? this._t("k_vs_prev").replace("{d}", `${diff > 0 ? "+" : ""}${diff}`) : this._t("k_30d")) : "",
         b.o2 != null ? tile(this._t("k_o2_t"), `${this._num(b.o2, 1)} %`, this._t("k_30d")) : "",
         b.ignitions != null ? tile(this._t("d_avg"), this._num(b.ignitions, 1), b.per_ignition != null ? `${this._num(b.per_ignition, 1)} ${this._t("k_per_ign")}` : "") : "",

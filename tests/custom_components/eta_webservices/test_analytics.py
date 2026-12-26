@@ -1,6 +1,8 @@
 """Tests for the computed values (ash box, pellet consumption, forecasts)."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+
+import pytest
 
 from custom_components.eta_webservices.analytics import (
     compute,
@@ -332,6 +334,48 @@ async def test_ignition_values_today_average_and_per_ignition(hass) -> None:
     assert out["ignitions_yesterday"] == 5.0
     assert out["ignitions_avg"] == 5.0
     assert out["fullload_per_ignition"] == 2.0
+
+    # the full-load hours are recorded since three days only
+    class LateHours(FakeHistory):
+        async def daily(self, unique_id, count, kind):
+            counter = await super().daily(unique_id, count, kind)
+            return counter if unique_id == "ign" else dict(list(counter.items())[-4:])
+
+    coordinator = EtaAnalyticsCoordinator(
+        hass, {}, {"ignitions": "ign", "fullload": "fl"}
+    )
+    coordinator.history = LateHours()
+    out = await coordinator._ignition_values(today, {"ignitions": 178.0})
+    assert out["fullload_per_ignition"] == 2.0
+
+
+@pytest.mark.parametrize(("days", "since"), [(20, "2026-11-23"), (400, None)])
+async def test_boiler_hours_name_their_period(hass, days: int, since) -> None:
+    """Recorded for less than a year: no claim about twelve months."""
+    from custom_components.eta_webservices.analytics.coordinator import (
+        EtaAnalyticsCoordinator,
+    )
+
+    today = date(2026, 12, 13)
+    start = datetime(2026, 12, 13) - timedelta(days=days)
+
+    class FakeHistory:
+        def unit(self, unique_id):
+            return "h" if unique_id else None
+
+        async def hourly(self, unique_id, count, kind="max"):
+            if unique_id != "fl":
+                return []
+            return [(start + timedelta(hours=k), 100.0) for k in range(24 * days)]
+
+        async def daily(self, unique_id, count, kind):
+            return {}
+
+    coordinator = EtaAnalyticsCoordinator(hass, {}, {"fullload": "fl"})
+    coordinator.history = FakeHistory()
+    await coordinator._boiler_values(today, {"fullload": 100.0})
+    assert coordinator.boiler_view["hours_since"] == since
+    assert coordinator.boiler_view["year_hours"] == 0
 
 
 async def test_heat_series_without_outside_temperature(hass) -> None:

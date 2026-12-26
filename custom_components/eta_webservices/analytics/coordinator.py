@@ -238,14 +238,15 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         ]
         out["ignitions_avg"] = sum(recent) / len(recent) if recent else None
         # full-load hours per ignition: long burns mean few starts per heat
-        hours = await self._fullload_hours(today)
-        if hours is not None and recent and sum(recent) > 0:
-            used = sum(
-                hours.get(d, 0.0)
-                for d in self._ignitions
-                if today - timedelta(days=AVG_DAYS) <= d < today
-            )
-            out["fullload_per_ignition"] = used / sum(recent)
+        # (only days on which both counters were recorded)
+        hours = await self._fullload_hours(today) or {}
+        both = [
+            d
+            for d in self._ignitions
+            if d in hours and today - timedelta(days=AVG_DAYS) <= d < today
+        ]
+        if starts := sum(self._ignitions[d] for d in both):
+            out["fullload_per_ignition"] = sum(hours[d] for d in both) / starts
         return out
 
     async def _boiler_values(
@@ -298,6 +299,10 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     0,
                 )
                 if load
+                else None,
+                # recorded for less than a year: the first day
+                "hours_since": first.isoformat()
+                if load and (today - (first := min(load).date())).days < 360
                 else None,
                 "electric": round(
                     sum(v for d, v in electric.items() if (today - d).days <= 30), 1
