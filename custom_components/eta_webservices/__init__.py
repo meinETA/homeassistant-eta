@@ -74,6 +74,7 @@ from .panel import (
     async_update_panel,
 )
 from .recommended import async_check_recommended
+from .report import async_setup_report
 from .services import async_setup_services
 from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
@@ -261,6 +262,7 @@ async def async_setup(hass: core.HomeAssistant, config: ConfigType) -> bool:
     integration = await async_get_integration(hass, DOMAIN)
     await async_setup_card(hass, str(integration.version))
     await async_setup_entity_editor(hass, str(integration.version))
+    async_setup_report(hass)
     await async_setup_panels(hass)
     async_ensure_fast_label(hass)
     await async_setup_services(hass)

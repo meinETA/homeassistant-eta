@@ -9,7 +9,7 @@ Besides the raw API answers, the sealed file carries the config entry (selected
 entities, options; without the terminal address and the name the user gave), so
 problems with the setup can be reproduced, and the short deletion code. The
 button "Upload plant data with history" adds the history of the values, see
-utils/plant_history.py.
+utils/plant_history.py. A problem report (report.py) adds the text of the user.
 
 Every config entry gets a random upload token on its first upload. The server
 binds it to the instance UUID, so nobody else can overwrite the plant data of
@@ -219,11 +219,15 @@ async def _async_upload(
 
 
 async def async_upload_entry(
-    hass: HomeAssistant, entry: ConfigEntry, with_history: bool = False
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    with_history: bool = False,
+    report: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Upload the stored raw data of an entry and tell the user (button "Upload Plant Data").
 
     :param with_history: also send the history of the values (own button)
+    :param report: problem described by the user, {text, email} (report.py)
     :return: {"upload_id", "status"}
     :raises HomeAssistantError: no data or UUID yet, or the upload failed
     """
@@ -248,6 +252,8 @@ async def async_upload_entry(
         finally:
             running.discard(entry.entry_id)
         data = {**data, "history": history}
+    if report:
+        data = {**data, "report": report}
     result = await async_upload_plant_file(hass, entry, data)
     await async_notify_uploaded(hass, entry, str(data[INSTANCE_UUID]), result, summary)
     return result

@@ -44,7 +44,7 @@
  *
  * The search matches the menu path as well as the displayed value and unit (e.g. "kg").
  *
- * Events: "editor-ready", "editor-closed" (cancel), "editor-saved" (detail: {selection, read_only, result}).
+ * Events: "editor-report" (the page opens the problem report), "editor-ready", "editor-closed" (cancel), "editor-saved" (detail: {selection, read_only, result}).
  */
 (() => {
   const TEXTS = {
@@ -104,6 +104,7 @@
       values_at: "Values from:",
       values_refreshing: "Refreshing values …",
       values_failed: "Values could not be refreshed",
+      report: "Report a problem",
       rediscover: "Rediscover",
       rediscover_tip: "Search the ETA terminal for entities again",
       rediscover_dirty: "Save or discard your changes first",
@@ -181,6 +182,7 @@
       values_at: "Werte vom:",
       values_refreshing: "Werte werden aktualisiert …",
       values_failed: "Werte konnten nicht aktualisiert werden",
+      report: "Problem melden",
       rediscover: "Neu suchen",
       rediscover_tip: "Das ETA-Terminal erneut nach Entitäten durchsuchen",
       rediscover_dirty: "Bitte zuerst speichern oder die Änderungen verwerfen",
@@ -258,6 +260,7 @@
       values_at: "Valori del:",
       values_refreshing: "Aggiornamento valori …",
       values_failed: "Impossibile aggiornare i valori",
+      report: "Segnala un problema",
       rediscover: "Rileva di nuovo",
       rediscover_tip: "Cerca di nuovo le entità sul terminale ETA",
       rediscover_dirty: "Prima salva o annulla le modifiche",
@@ -489,7 +492,7 @@
       const code = err && err.code;
       const msg = T.errors[code] || `${T.errors.other} ${esc((err && err.message) || err)}`;
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-        <div class="head"><h2>${T.title}</h2></div>
+        <div class="head"><div class="titlebar"><h2>${T.title}</h2>${code === "not_found" ? "" : `<button class="report" data-report>${T.report}</button>`}</div></div>
         <div class="error" role="alert">${msg}</div>
         <div class="tree"></div>
         <div class="foot"><span class="sp"></span>
@@ -497,6 +500,7 @@
           <button class="save close">${T.close}</button></div>`;
       const retry = this.shadowRoot.querySelector(".retry");
       if (retry) retry.addEventListener("click", () => this._load());
+      this._wireReport();
       this.shadowRoot.querySelector(".close").addEventListener("click", () =>
         this.dispatchEvent(new CustomEvent("editor-closed", { bubbles: true, composed: true })));
     }
@@ -802,6 +806,7 @@
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
         <div class="head">
           <div class="titlebar"><h2>${T.title}</h2>
+            <button class="report" data-report>${T.report}</button>
             <label class="ro-sw" title="${esc(T.read_only_hint)}"><input type="checkbox" class="ro-cb"${this._readOnly ? " checked" : ""}>${ICON_LOCK}${T.read_only_short}</label></div>
           ${this._staleCount ? `<div class="stale" role="alert">${esc(T.stale(this._staleCount))}</div>` : ""}
           <p class="intro">${T.intro}</p>
@@ -897,8 +902,15 @@
       });
       root.querySelector(".save").addEventListener("click", () => this._save());
       root.querySelector("[data-rediscover]").addEventListener("click", () => this._rediscover());
+      this._wireReport();
       root.querySelector(".tree").addEventListener("click", (e) => this._onTreeClick(e));
       this._update();
+    }
+
+    // the window is part of the card file, which also opens it from its settings
+    _wireReport() {
+      const link = this.shadowRoot.querySelector("[data-report]");
+      if (link) link.addEventListener("click", () => this.dispatchEvent(new CustomEvent("editor-report")));
     }
 
     _onTreeClick(e) {
@@ -1077,6 +1089,11 @@
     .head{padding:0 0 8px;border-bottom:1px solid var(--divider-color,#3a3a3a)}
     h2{margin:0 0 4px;font-size:20px;font-weight:500}
     .intro{margin:0 0 12px;color:var(--secondary-text-color,#9b9b9b);font-size:13px}
+    .report{padding:5px 12px;border:1px solid #ffc400;border-radius:8px;background:#ffc400;color:#1a1a1a;font-size:13px}
+    /* a problem can be reported during a rediscovery too */
+    .head.locked{pointer-events:auto;opacity:1}
+    .head.locked>:not(.titlebar),.head.locked .ro-sw{pointer-events:none;opacity:.5}
+    @media (max-width:600px){.titlebar{flex-wrap:wrap;gap:8px}}
     .titlebar{display:flex;align-items:center;gap:12px;margin:0 0 4px}.titlebar h2{margin:0;flex:1}
     .ro-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--secondary-text-color,#9b9b9b);cursor:pointer}
     .ro-sw svg{width:15px;height:15px}
