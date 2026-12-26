@@ -401,3 +401,53 @@ async def test_no_second_boiler_without_a_twin(hass) -> None:
     sources = {"consumption_total": KG, "outside": OUTSIDE}
     _coordinator, _, view = await _run(hass, FakeHistory(_house()), sources)
     assert view()["boiler_wood"] is None
+
+
+ESH_HOURS, ESH_METER = _uid("/272/10921/0/0/12153"), _uid("/272/10921/14877/0/2273")
+ESH_POWER = _uid("/272/10921/0/0/14943")
+BURNER_KG, BURNER_HOURS = _uid("/264/10891/0/0/12016"), _uid("/264/10891/0/0/12153")
+BURNER_POWER = _uid("/264/10891/0/0/14943")
+
+
+@pytest.mark.parametrize("turned", [False, True])
+def test_esh_with_and_without_its_pellet_unit(turned: bool) -> None:
+    """The eSH is a log wood boiler, with the pellet unit a Twin."""
+    ids = [ESH_HOURS, ESH_METER, ESH_POWER]
+    assert is_log_wood(ids, STABLE)
+    assert find_sources(ids, STABLE) == {
+        "fullload": ESH_HOURS,
+        "energy_total": ESH_METER,
+        "el_energy": ESH_POWER,
+    }
+    ids += [BURNER_KG, BURNER_HOURS, BURNER_POWER]
+    ids = ids[::-1] if turned else ids
+    assert not is_log_wood(ids, STABLE)
+    assert find_sources(ids, STABLE) == {
+        "consumption_total": BURNER_KG,
+        "fullload": BURNER_HOURS,
+        "el_energy": BURNER_POWER,
+        "wood_fullload": ESH_HOURS,
+        "wood_el_energy": ESH_POWER,
+        "energy_total": ESH_METER,
+    }
+    # the same pellet unit alone is a pellet boiler
+    assert "wood_fullload" not in find_sources([BURNER_KG, BURNER_HOURS], STABLE)
+
+
+async def test_esh_twin_uses_the_heat_meter(hass) -> None:
+    """Its full-load hours do not follow the heat, the signature still fits."""
+    kg, hours, temps = _house()
+    rnd = random.Random(3)
+    history = FakeHistory(
+        (kg, {d: h * rnd.uniform(0.2, 1) for d, h in hours.items()}, temps)
+    )
+    history.counters[ESH_HOURS] = history.counters.pop(WOOD_HOURS)
+    history.counters[ESH_METER] = history._count(
+        {d: 4.0 * (kg[d] + FACTOR * hours[d]) for d in kg}
+    )
+    sources = SOURCES | {"wood_fullload": ESH_HOURS, "energy_total": ESH_METER}
+    del sources["wood_power_max"]
+    coordinator, _, _ = await _run(hass, history, sources)
+    assert coordinator.wood_factor.source == "meter"
+    assert coordinator._signature.slope == pytest.approx(SLOPE, rel=0.12)
+    assert coordinator._signature.r2 > 0.9

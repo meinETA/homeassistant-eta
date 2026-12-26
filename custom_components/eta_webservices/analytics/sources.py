@@ -15,10 +15,11 @@ from ..topology import (  # noqa: TID252
 )
 from .const import (
     CONSUMPTION_ROLES,
+    ESH_OBJECT,
     KG_ROLES,
-    LOG_WOOD_OBJECT,
+    LOG_WOOD_OBJECTS,
     SOURCES,
-    TWIN_PELLET_OBJECT,
+    TWIN_PAIRS,
     TWIN_WOOD_ROLES,
 )
 
@@ -38,6 +39,16 @@ def terminal_language(friendly_names: list[str]) -> str:
     return "de" if hits["de"] > hits["en"] else "en"
 
 
+def _twin_wood(objects: set[str]) -> set[str]:
+    """Log wood boilers that have their pellet unit in the plant as well."""
+    return {wood for pellets, wood in TWIN_PAIRS.items() if {pellets, wood} <= objects}
+
+
+def is_esh(unique_id: str | None) -> bool:
+    """Whether a value belongs to an eSH boiler."""
+    return f"_{ESH_OBJECT}_" in (unique_id or "")
+
+
 def find_sources(unique_ids: list[str], stable: str) -> dict[str, str]:
     """Return role -> unique_id of the inputs among the selected values.
 
@@ -46,9 +57,9 @@ def find_sources(unique_ids: list[str], stable: str) -> dict[str, str]:
     """
     blocks, plant = build_blocks([(uid, uid, None) for uid in unique_ids], stable)
     found: dict[str, str] = {}
-    twin = {TWIN_PELLET_OBJECT, LOG_WOOD_OBJECT} <= {block.object for block in blocks}
+    twin_wood = _twin_wood({block.object for block in blocks})
     for block in blocks:
-        if twin and block.object == LOG_WOOD_OBJECT:
+        if block.object in twin_wood:
             for role, own in TWIN_WOOD_ROLES.items():
                 if own in block.roles:
                     found[role] = block.roles[own]
@@ -136,6 +147,6 @@ def is_log_wood(unique_ids: list[str], stable: str) -> bool:
         for uid in unique_ids
         if (parsed := parse_unique_id(uid, stable)) is not None
     }
-    has_boiler = LOG_WOOD_OBJECT in objects and TWIN_PELLET_OBJECT not in objects
+    has_boiler = bool((objects & LOG_WOOD_OBJECTS) - _twin_wood(objects))
     sources = find_sources(unique_ids, stable)
     return has_boiler and not any(role in sources for role in KG_ROLES)

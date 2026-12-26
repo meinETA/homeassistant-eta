@@ -64,9 +64,11 @@ WOOD_DEFAULT = "mixed"
 WOOD_EFFICIENCY = 0.9
 # entry_id -> chosen wood type (select entity "Holzart")
 WOOD_TYPE_DATA = f"{DOMAIN}_wood_type"
-# log wood boiler (its pellet unit makes a Twin, which has a pellet counter)
-LOG_WOOD_OBJECT = "10391"
-TWIN_PELLET_OBJECT = "10401"
+# log wood boilers: SH and eSH
+ESH_OBJECT = "10921"
+LOG_WOOD_OBJECTS = frozenset({"10391", ESH_OBJECT})
+# a pellet unit makes them a Twin, which has a pellet counter: pellets -> log wood
+TWIN_PAIRS = {"10401": "10391", "10891": ESH_OBJECT}
 # roles of the log wood part of a Twin -> role of the block they come from; all
 # other boiler roles come from the pellet part. The heat meter counts both parts.
 TWIN_WOOD_ROLES = {
@@ -79,4 +81,5 @@ TWIN_WOOD_ROLES = {
     "wood_maint_used": "maint_used",
     "wood_flue_gas": "flue_gas",
     "wood_oxygen": "oxygen",
+    "wood_el_energy": "el_energy",
 }

@@ -168,6 +168,22 @@ def wood_factor(
     return WoodFactor(nominal, NOMINAL) if nominal else None
 
 
+def wood_from_heat(
+    kg: dict[date, float], hours: dict[date, float], heat: dict[date, float]
+) -> tuple[WoodFactor, dict[date, float]] | None:
+    """Log wood as kg of pellets from the heat meter alone: factor and days.
+
+    For boilers whose full-load hours do not follow the heat (eSH).
+    """
+    _, per_kg = meter_factor(kg, hours, heat) or (None, PELLET_HEAT_KWH_PER_KG)
+    wood = {d: max(heat[d] / per_kg - kg[d], 0.0) for d in heat.keys() & kg.keys()}
+    burnt = sum(h for d, h in hours.items() if d in wood)
+    if not burnt or not any(wood.values()):
+        return None
+    per_hour = sum(w for d, w in wood.items() if d in hours) / burnt
+    return WoodFactor(per_hour, METER, per_kg), wood
+
+
 def wood_as_pellets(
     kg: dict[date, float],
     hours: dict[date, float],

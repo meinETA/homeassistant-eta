@@ -37,6 +37,7 @@ from .delivery_store import DeliveryStore
 from .forecast import compute, daily_consumption
 from .history import History
 from .signature import Signature, expected_temperatures, fit
+from .sources import is_esh
 
 _LOGGER = logging.getLogger(__name__)
 # first search for deliveries: the whole history; afterwards only the last days
@@ -355,9 +356,8 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         heat, heat_wood = await self._heat()
         flue = await self._hourly_mean("flue_gas", part)
         o2 = await self._hourly_mean("oxygen", part)
-        # the electricity meter is not split up: shown with the first part only
         meter = await self.history.daily(
-            None if part else self.sources.get("el_energy"), BOILER_DAYS, "state"
+            self.sources.get(f"{part}el_energy"), BOILER_DAYS, "state"
         )
         electric = daily_consumption(sorted(meter.items()))
         since = {}
@@ -615,6 +615,12 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         def last_year(series: dict[date, float]) -> dict[date, float]:
             return {day: value for day, value in series.items() if day >= start}
 
+        if is_esh(unique_id) and (
+            found := twin.wood_from_heat(kg, hours, heat)
+        ):  # its full-load hours do not tell the heat
+            self.wood_factor, self._wood_kg = found
+            self._series = {d: used + self._wood_kg.get(d, 0) for d, used in kg.items()}
+            return
         self.wood_factor = twin.wood_factor(
             last_year(kg),
             last_year(hours),
