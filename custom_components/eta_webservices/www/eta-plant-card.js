@@ -2113,6 +2113,152 @@
   // Target of the "report plant" button.
   const REPORT_REPO = "meinETA/homeassistant-eta";
 
+  // window "report a problem", see report.py
+  const REPORT_TEXTS = {
+    de: {
+      title: "Problem melden", placeholder: "Was fehlt oder stimmt nicht?",
+      sent: "Deine Beschreibung wird zusammen mit den Anlagendaten und den Einstellungen der Integration verschlüsselt an das Entwicklerteam gesendet.",
+      answer: "Ich möchte eine Antwort vom Entwicklerteam", email: "Deine E-Mail-Adresse", email_note: "Wird nur für die Antwort verwendet.",
+      email_invalid: "Für eine Antwort brauchen wir eine gültige E-Mail-Adresse.",
+      history: "Bei Fragen zur Auswertung (Analytics) bitte mit Verlauf senden. Er enthält die bisherigen Messwerte deiner Anlage.",
+      send: "Mit Anlagendaten senden", send_history: "Mit Anlagendaten und Verlauf senden", cancel: "Abbrechen", sending: "Wird gesendet …",
+      done: "Danke für deine Meldung!", done_text: "Sie ist bei uns angekommen und wir kümmern uns darum.", done_answer: "Unsere Antwort bekommst du per E-Mail.",
+      close: "Fertig",
+      errors: {
+        upload_rate_limited: "Nicht gesendet: Es ist nur ein Upload alle zehn Minuten möglich. Bitte versuche es etwas später noch einmal.",
+        upload_running: "Nicht gesendet: Es läuft gerade ein anderer Upload. Bitte warte einen Moment.",
+        upload_not_ready: "Nicht gesendet: Die Anlagendaten werden noch gesammelt. Bitte versuche es in ein paar Minuten noch einmal.",
+        other: "Nicht gesendet. Bitte versuche es später noch einmal.",
+      },
+    },
+    en: {
+      title: "Report a problem", placeholder: "What is missing or wrong?",
+      sent: "Your description is sent encrypted to the developer team, together with the plant data and the settings of the integration.",
+      answer: "I would like an answer from the developer team", email: "Your email address", email_note: "Only used for the answer.",
+      email_invalid: "For an answer we need a valid email address.",
+      history: "For anything about the analytics, please send it with history. It contains the past readings of your plant.",
+      send: "Send with plant data", send_history: "Send with plant data and history", cancel: "Cancel", sending: "Sending …",
+      done: "Thank you for your report!", done_text: "It has arrived and we will take care of it.", done_answer: "You will get our answer by email.",
+      close: "Done",
+      errors: {
+        upload_rate_limited: "Not sent: only one upload every ten minutes is possible. Please try again a little later.",
+        upload_running: "Not sent: another upload is running. Please wait a moment.",
+        upload_not_ready: "Not sent: the plant data is still being collected. Please try again in a few minutes.",
+        other: "Not sent. Please try again later.",
+      },
+    },
+    it: {
+      title: "Segnala un problema", placeholder: "Cosa manca o non è corretto?",
+      sent: "La tua descrizione viene inviata in forma cifrata al team di sviluppo, insieme ai dati dell'impianto e alle impostazioni dell'integrazione.",
+      answer: "Desidero una risposta dal team di sviluppo", email: "Il tuo indirizzo e-mail", email_note: "Usato solo per la risposta.",
+      email_invalid: "Per una risposta serve un indirizzo e-mail valido.",
+      history: "Per domande sull'analisi (Analytics) invia anche lo storico. Contiene i valori misurati finora del tuo impianto.",
+      send: "Invia con i dati dell'impianto", send_history: "Invia con dati e storico", cancel: "Annulla", sending: "Invio in corso …",
+      done: "Grazie per la segnalazione!", done_text: "L'abbiamo ricevuta e ce ne occuperemo.", done_answer: "Riceverai la nostra risposta via e-mail.",
+      close: "Fine",
+      errors: {
+        upload_rate_limited: "Non inviato: è possibile un solo caricamento ogni dieci minuti. Riprova un po' più tardi.",
+        upload_running: "Non inviato: è in corso un altro caricamento. Attendi un momento.",
+        upload_not_ready: "Non inviato: i dati dell'impianto sono ancora in fase di raccolta. Riprova tra qualche minuto.",
+        other: "Non inviato. Riprova più tardi.",
+      },
+    },
+  };
+
+  // One text field and two buttons. The text stays in the field if sending fails.
+  // root: shadow root to open it in; a modal dialog lies above everything else there.
+  function openReport(root, hass, entryId, lang) {
+    const T = REPORT_TEXTS[langOf(lang)];
+    const dlg = document.createElement("dialog");
+    dlg.className = "eta-report";
+    dlg.innerHTML = `<style>
+        .eta-report{padding:0;border:0;border-radius:12px;background:none;width:min(480px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);
+          color:var(--primary-text-color,#e1e1e1);font:14px/1.45 var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif)}
+        .eta-report::backdrop{background:rgba(0,0,0,.55)}
+        .eta-report .in{padding:20px;border-radius:12px;background:var(--card-background-color,#1c1c1c)}
+        .eta-report h2{margin:0 0 12px;font-size:20px;font-weight:500}
+        .eta-report p{margin:0 0 12px;font-size:13px;color:var(--secondary-text-color,#9b9b9b)}
+        /* 16px: phones zoom into smaller fields */
+        .eta-report textarea,.eta-report input[type=email]{display:block;width:100%;height:46px;box-sizing:border-box;margin:0 0 12px;padding:10px 12px;resize:vertical;font-family:inherit;font-size:16px;line-height:1.4;
+          border-radius:8px;border:1px solid var(--divider-color,#3a3a3a);background:var(--secondary-background-color,#2a2a2a);color:inherit}
+        .eta-report textarea{height:120px}
+        .eta-report label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 8px;font-size:15px;cursor:pointer}
+        .eta-report label input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--primary-color,#03a9f4)}
+        .eta-report .mail p{margin-top:-6px}
+        .eta-report input:focus,.eta-report textarea:focus{outline:0;border-color:var(--primary-color,#03a9f4)}
+        .eta-report .err{color:var(--error-color,#e53935)}
+        .eta-report .bt{display:flex;flex-direction:column;gap:8px}
+        .eta-report button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#3a3a3a);background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}
+        .eta-report button.main{background:var(--primary-color,#03a9f4);border-color:transparent;color:var(--text-primary-color,#fff)}
+        .eta-report button.plain{border-color:transparent;color:var(--secondary-text-color,#9b9b9b)}
+        .eta-report button:disabled{opacity:.45;cursor:default}
+        .eta-report [hidden]{display:none}
+      </style>
+      <div class="in"><h2>${T.title}</h2>
+        <textarea maxlength="4000" placeholder="${esc(T.placeholder)}" aria-label="${esc(T.placeholder)}"></textarea>
+        <label><input type="checkbox">${T.answer}</label>
+        <div class="mail" hidden><input type="email" required maxlength="254" autocomplete="email" placeholder="${esc(T.email)}" aria-label="${esc(T.email)}"><p>${T.email_note}</p></div>
+        <p>${T.sent}</p><p>${T.history}</p>
+        <p class="err" role="alert" hidden></p>
+        <div class="bt"><button class="main" data-send="">${T.send}</button><button data-send="1">${T.send_history}</button><button class="plain" data-close>${T.cancel}</button></div>
+      </div>`;
+    const field = dlg.querySelector("textarea");
+    const answer = dlg.querySelector("[type=checkbox]");
+    const mail = dlg.querySelector("[type=email]");
+    const error = dlg.querySelector(".err");
+    const buttons = [...dlg.querySelectorAll("[data-send]")];
+    let busy = false;
+    const update = () => {
+      buttons.forEach((b) => { b.disabled = busy || !field.value.trim(); });
+      field.disabled = answer.disabled = mail.disabled = busy;
+    };
+    const finish = () => {
+      dlg.querySelector(".in").innerHTML = `<h2>${T.done}</h2><p>${T.done_text}${answer.checked ? ` ${T.done_answer}` : ""}</p>
+        <div class="bt"><button class="main" data-close>${T.close}</button></div>`;
+    };
+    const send = async (button) => {
+      if (answer.checked && !mail.checkValidity()) {
+        error.textContent = T.email_invalid;
+        error.hidden = false;
+        mail.focus();
+        return;
+      }
+      const label = button.textContent;
+      busy = true;
+      error.hidden = true;
+      button.textContent = T.sending;
+      update();
+      try {
+        await hass.callWS({ type: "eta_webservices/report", entry_id: entryId, text: field.value.trim(), email: answer.checked ? mail.value.trim() : "", history: !!button.dataset.send });
+        finish();
+      } catch (err) {
+        busy = false;
+        button.textContent = label;
+        // the browser accepts a few addresses that the integration does not
+        error.textContent = err && err.code === "invalid_format" ? T.email_invalid : T.errors[err && err.code] || T.errors.other;
+        error.hidden = false;
+        update();
+      }
+    };
+    field.addEventListener("input", update);
+    answer.addEventListener("change", () => {
+      dlg.querySelector(".mail").hidden = !answer.checked;
+      error.hidden = true;
+      if (answer.checked) mail.focus();
+    });
+    buttons.forEach((b) => b.addEventListener("click", () => send(b)));
+    // no closing by a click beside the window: the text would be lost
+    dlg.addEventListener("click", (ev) => { if (ev.target.closest("[data-close]")) dlg.close(); });
+    // keys must not reach the page (shortcuts of Home Assistant, Escape of the dialog below)
+    dlg.addEventListener("keydown", (ev) => ev.stopPropagation());
+    dlg.addEventListener("close", () => dlg.remove());
+    update();
+    root.appendChild(dlg);
+    dlg.showModal();
+    field.focus();
+    return dlg;
+  }
+
   // texts of the card settings
   const EDIT_TEXTS = {
     de: {
@@ -2123,7 +2269,7 @@
       auto: "Automatisch", plant: "Anlage", language: "Sprache", lang_auto: "Automatisch (HA)", title: "Name der Anlage", snow: "Winter-Theme",
       store: "Lager", no_icons: "Keine Anlagenteile mit Icon-Auswahl erkannt.", loading: "Anlage wird geladen …",
       report: "Anlage melden",
-      report_text: "Wird deine Anlage nicht richtig dargestellt? Drücke zuerst „Anlagendaten hochladen“ am ETA-Gerät: Die Anlagendaten gehen verschlüsselt an die Entwickler der Integration. „GitHub-Issue öffnen“ öffnet dann ein Formular, in dem deine Instanz-UUID schon eingetragen ist. Das Issue ist öffentlich sichtbar: achte auf dem Screenshot auf persönliche Namen.",
+      report_text: "Wird deine Anlage nicht richtig dargestellt? Mit „Problem melden“ beschreibst du es kurz, die Anlagendaten gehen verschlüsselt mit an die Entwickler der Integration. „GitHub-Issue öffnen“ öffnet danach auf Wunsch ein Formular, in dem deine Instanz-UUID schon eingetragen ist. Das Issue ist öffentlich sichtbar: achte auf dem Screenshot auf persönliche Namen.",
       open_issue: "GitHub-Issue öffnen",
     },
     en: {
@@ -2134,7 +2280,7 @@
       auto: "Automatic", plant: "Plant", language: "Language", lang_auto: "Automatic (HA)", title: "Plant name", snow: "Winter theme",
       store: "Store", no_icons: "No plant parts with an icon choice detected.", loading: "Loading plant …",
       report: "Report plant",
-      report_text: "Is your plant not shown correctly? First press \u201cUpload Plant Data\u201d on the ETA device: the plant data goes encrypted to the developers of the integration. \u201cOpen GitHub issue\u201d then opens a form with your instance UUID filled in. The issue is public: check the screenshot for personal names.",
+      report_text: "Is your plant not shown correctly? Describe it with \u201cReport a problem\u201d: the plant data goes encrypted to the developers of the integration along with it. \u201cOpen GitHub issue\u201d then opens, if you like, a form with your instance UUID filled in. The issue is public: check the screenshot for personal names.",
       open_issue: "Open GitHub issue",
     },
     it: {
@@ -2145,7 +2291,7 @@
       auto: "Automatico", plant: "Impianto", language: "Lingua", lang_auto: "Automatica (HA)", title: "Nome impianto", snow: "Tema invernale",
       store: "Deposito", no_icons: "Nessun componente con selezione icona rilevato.", loading: "Caricamento impianto …",
       report: "Segnala impianto",
-      report_text: "Il tuo impianto non viene visualizzato correttamente? Premi prima «Carica dati impianto» sul dispositivo ETA: i dati dell'impianto vengono inviati in forma cifrata agli sviluppatori dell'integrazione. «Apri segnalazione GitHub» apre poi un modulo con il tuo UUID istanza già inserito. La segnalazione è pubblica: controlla che lo screenshot non contenga nomi personali.",
+      report_text: "Il tuo impianto non viene visualizzato correttamente? Descrivilo con «Segnala un problema»: i dati dell'impianto vengono inviati insieme, in forma cifrata, agli sviluppatori dell'integrazione. «Apri segnalazione GitHub» apre poi, se vuoi, un modulo con il tuo UUID istanza già inserito. La segnalazione è pubblica: controlla che lo screenshot non contenga nomi personali.",
       open_issue: "Apri segnalazione GitHub",
     },
   };
@@ -2238,6 +2384,7 @@
         .vals .ft button,.vals .add button{padding:5px 10px;cursor:pointer}
         .vals .add{display:flex;gap:8px;align-items:center;margin-top:10px}
         .vals .danger{background:#c62828;color:#fff;border:1px solid #c62828;border-radius:4px}
+        #rep{background:#ffc400;color:#1a1a1a;border:1px solid #ffc400;border-radius:4px}
         /* on/off switch */
         label.tog{display:flex;flex-direction:row;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;margin:6px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--divider-color,#444)}
         label.tog input{position:absolute;opacity:0;width:0;height:0}
@@ -2313,6 +2460,8 @@
         this._emit(cfg);
       }));
       if (this._topo) this._wireValues();
+      const rep = this.shadowRoot.getElementById("rep");
+      if (rep) rep.addEventListener("click", () => openReport(this.shadowRoot, this._hass, this._topo.entry_id, lg));
       this.shadowRoot.getElementById("gh").addEventListener("click", () => {
         // only the instance UUID goes into the public issue, the plant data comes via the upload
         const uuid = (this._topo && this._topo.instance_uuid) || "";
@@ -2430,7 +2579,7 @@
         ${items}
         <div class="add">${tx(lg, "Anlagenteil hinzufügen:", "Add plant part:", "Aggiungi componente:")} <select id="addtype">${types}</select>
           <button id="addbtn">${tx(lg, "Hinzufügen", "Add", "Aggiungi")}</button></div>
-        ${this.fixedEntry ? "" : `<div class="ft"><span></span><button id="resetall" class="danger">${tx(lg, "Alles zurücksetzen", "Reset everything", "Ripristina tutto")}</button></div>`}</div>`;
+        ${this.fixedEntry ? "" : `<div class="ft">${this._topo && this._hass && this._hass.user && this._hass.user.is_admin ? `<button id="rep">${REPORT_TEXTS[lg].title}</button>` : "<span></span>"}<button id="resetall" class="danger">${tx(lg, "Alles zurücksetzen", "Reset everything", "Ripristina tutto")}</button></div>`}</div>`;
     }
 
     _blockBody(b) {
@@ -2705,10 +2854,12 @@
         .dlg>div{background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#ddd);border-radius:16px;
           padding:20px 24px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box}
         .dlg h2{margin:0 0 8px;font-size:20px}
-        .act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+        .act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
         .act button,.status button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
+        .act button{padding:8px 12px;font-size:14px}
         .act .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
         .act .reset{background:#c62828;border-color:transparent;color:#fff}
+        .act .rep{background:#ffc400;border-color:transparent;color:#1a1a1a}
         .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
         .dlg.wide eta-entity-editor{flex:1;min-height:0}
         @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
@@ -2770,6 +2921,7 @@
       if (this._cfg && this._cfg.language) editor.language = this._cfg.language;
       editor.hass = this._hass;
       editor.addEventListener("editor-closed", () => this._mountEditor());
+      editor.addEventListener("editor-report", () => this._openReport());
       editor.addEventListener("editor-saved", (ev) => {
         const result = ev.detail && ev.detail.result;
         if (result && result.changed) this._refreshAfterReload(() => this._mountEditor());
@@ -2800,6 +2952,7 @@
       dlg.firstChild.appendChild(editor);
       const close = () => { dlg.remove(); this._entitiesOpen = false; };
       editor.addEventListener("editor-closed", close);
+      editor.addEventListener("editor-report", () => this._openReport());
       editor.addEventListener("editor-saved", (ev) => {
         close();
         const result = ev.detail && ev.detail.result;
@@ -2827,10 +2980,19 @@
       done();
     }
 
-    // settings texts in the card language (panel setting, else Home Assistant)
-    _texts() {
+    // problem report, asked for by the entity editor and the settings
+    _openReport() {
+      openReport(this.shadowRoot, this._hass, this._entry, this._lang());
+    }
+
+    // card language (panel setting, else Home Assistant)
+    _lang() {
       const h = this._hass || {};
-      return EDIT_TEXTS[langOf((this._cfg && this._cfg.language) || (h.locale && h.locale.language) || h.language)];
+      return langOf((this._cfg && this._cfg.language) || (h.locale && h.locale.language) || h.language);
+    }
+
+    _texts() {
+      return EDIT_TEXTS[this._lang()];
     }
 
     _openSettings() {
@@ -2841,7 +3003,7 @@
       const dlg = document.createElement("div");
       dlg.className = "dlg";
       dlg.innerHTML = `<div><h2>${T.settings}</h2><div class="ed"></div>
-        <div class="act"><button class="reset">${T.reset_all}</button><span class="sp"></span><button class="cancel">${T.cancel}</button><button class="save">${T.save}</button></div></div>`;
+        <div class="act"><button class="reset">${T.reset_all}</button>${this._hass.user && this._hass.user.is_admin ? `<button class="rep">${REPORT_TEXTS[this._lang()].title}</button>` : ""}<span class="sp"></span><button class="cancel">${T.cancel}</button><button class="save">${T.save}</button></div></div>`;
       this._editor = document.createElement("eta-plant-card-editor");
       this._editor.fixedEntry = true;
       this._editor.setConfig(draft);
@@ -2855,6 +3017,8 @@
       const close = () => { dlg.remove(); this._editor = null; };
       dlg.querySelector(".cancel").addEventListener("click", () => { this._card.setConfig(saved); close(); });
       dlg.querySelector(".reset").addEventListener("click", () => this._editor.resetValues());
+      const rep = dlg.querySelector(".rep");
+      if (rep) rep.addEventListener("click", () => this._openReport());
       dlg.querySelector(".save").addEventListener("click", async () => {
         const { entry, ...config } = draft;
         await this._hass.callWS({ type: "eta_webservices/panel_config/save", entry_id: this._entry, config });

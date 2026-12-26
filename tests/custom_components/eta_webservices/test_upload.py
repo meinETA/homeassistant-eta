@@ -293,3 +293,17 @@ async def test_upload_entry_uploads_and_notifies():
     assert result == {"upload_id": "U-1", "status": "stored"}
     notify.assert_awaited_once()
     assert notify.await_args.args[2] == UUID
+
+
+async def test_report_is_sent_sealed_with_the_plant_data():
+    """The text of a problem report is part of the file, without one there is none."""
+    send = AsyncMock(return_value={"upload_id": "U-1", "status": "stored"})
+    with (
+        patch.object(upload, "async_get_raw_data", AsyncMock(return_value=DATA)),
+        patch.object(upload, "async_upload_plant_file", send),
+        patch.object(upload, "async_notify_uploaded", AsyncMock()),
+    ):
+        await upload.async_upload_entry(_hass(), _entry(), report={"text": "x"})
+        await upload.async_upload_entry(_hass(), _entry())
+    assert send.await_args_list[0].args[2] == {**DATA, "report": {"text": "x"}}
+    assert send.await_args_list[1].args[2] == DATA
