@@ -36,6 +36,7 @@ def test_block_type_for_object() -> None:
     assert block_type_for_object("10103") == "heating_circuit"
     assert block_type_for_object("10111") == "dhw"
     assert block_type_for_object("10531") == "fwm"
+    assert block_type_for_object("10231") == "fwm"
     assert block_type_for_object("99999") is None
 
 
@@ -540,6 +541,29 @@ def test_pool_block():
         "pump": "sensor.primary_pump",
         "switch": "switch.pool",
     }
+
+
+def test_older_fresh_water_module():
+    """Fresh water module 10231 has one pump and no flow rate, only a flow switch."""
+    display = [
+        _row("/120/10231/0/0/12291", "sensor.hot_water_display"),
+        _row("/120/10231/0/0/12292", "sensor.return_display"),
+        _row("/120/10231/0/0/12295", "sensor.pump_display"),
+        _row("/120/10231/0/0/19409", "sensor.status"),
+        _row("/120/10231/0/0/12294", "sensor.flow_switch"),
+    ]
+    blocks, _ = build_blocks(display, STABLE)
+    assert blocks[0].type == "fwm"
+    assert blocks[0].roles == {
+        "hot_water": "sensor.hot_water_display",
+        "primary_return": "sensor.return_display",
+        "pump": "sensor.pump_display",
+        "status": "sensor.status",
+    }
+    blocks, _ = build_blocks(
+        [*display, _row("/120/10231/0/11147/0", "sensor.pump")], STABLE
+    )
+    assert blocks[0].roles["pump"] == "sensor.pump"
 
 
 def test_fwm_pumps_and_display_addresses():
