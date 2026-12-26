@@ -73,4 +73,10 @@ TWIN_WOOD_ROLES = {
     "wood_fullload": "fullload",
     "wood_power_max": "power_max",
     "energy_total": "energy_total",
+    "wood_ignitions": "ignitions",
+    "wood_maint_hours": "maint_hours",
+    "wood_clean_hours": "clean_hours",
+    "wood_maint_used": "maint_used",
+    "wood_flue_gas": "flue_gas",
+    "wood_oxygen": "oxygen",
 }

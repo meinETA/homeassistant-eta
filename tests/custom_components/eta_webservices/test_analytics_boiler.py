@@ -59,3 +59,25 @@ def test_last_reset_finds_the_latest_service() -> None:
     counter |= {date(2026, 1, 6) + timedelta(days=k): 2.0 + k for k in range(5)}
     assert boiler.last_reset(counter) == date(2026, 1, 6)
     assert boiler.last_reset({date(2026, 1, 1): 1.0, date(2026, 1, 2): 2.0}) is None
+
+
+def test_counted_hours_include_the_time_without_records() -> None:
+    """The entity was disabled for a while: the counter went on."""
+    rows = [
+        (datetime(2026, 1, 1), 100.0),
+        (datetime(2026, 2, 1), 150.0),
+        (datetime(2026, 9, 1), 400.0),
+        (datetime(2026, 9, 2), 10.0),  # set back
+        (datetime(2026, 9, 3), 15.0),
+    ]
+    assert boiler.counted_hours(rows, 1.0, date(2026, 1, 15)) == 305.0
+    assert boiler.counted_hours(rows, 1.0, date(2026, 3, 1)) == 255.0
+
+
+def test_months_without_records_keep_their_place() -> None:
+    """November and February are not neighbours in the chart."""
+    load = {datetime(2025, 11, 5, 1): 0.5, datetime(2026, 2, 5, 1): 0.5}
+    rows = boiler.months(load, {}, {}, {}, {})
+    assert [m["month"] for m in rows] == ["2025-11", "2025-12", "2026-01", "2026-02"]
+    assert [m["load"] for m in rows] == [50.0, None, None, 50.0]
+    assert boiler.months({}, {}, {}, {}, {}) == []

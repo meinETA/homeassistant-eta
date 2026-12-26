@@ -28,6 +28,27 @@ def hourly_load(
     return out
 
 
+def counted_hours(
+    rows: list[tuple[datetime, float]], hours_per_unit: float, since: date
+) -> float:
+    """Full-load hours counted since a day, also while nothing was recorded."""
+    return sum(
+        (value - prev) * hours_per_unit
+        for (_, prev), (at, value) in pairwise(rows)
+        if at.date() > since and value >= prev
+    )
+
+
+def _calendar(keys: list[str]) -> list[str]:
+    """All months ("YYYY-MM") from the first to the last one."""
+    if not keys:
+        return []
+    (y0, m0), (y1, m1) = (map(int, key.split("-")) for key in (min(keys), max(keys)))
+    return [
+        f"{k // 12}-{k % 12 + 1:02d}" for k in range(y0 * 12 + m0 - 1, y1 * 12 + m1)
+    ]
+
+
 def months(
     load: dict[datetime, float],
     flue: dict[datetime, float],
@@ -35,7 +56,10 @@ def months(
     ignitions: dict[date, float],
     electric: dict[date, float],
 ) -> list[dict[str, Any]]:
-    """Per month: utilisation, flue gas and O2 while firing, starts per day, power."""
+    """Per month: utilisation, flue gas and O2 while firing, starts per day, power.
+
+    Months without any record in between stay in the list, without values.
+    """
     acc: dict[str, dict[str, float]] = {}
 
     def month(key: str) -> dict[str, float]:
@@ -75,8 +99,8 @@ def months(
         m["el"] += kwh
         m["eld"] += 1
     out = []
-    for key in sorted(acc):
-        m = acc[key]
+    for key in _calendar(list(acc)):
+        m = month(key)
         out.append(
             {
                 "month": key,

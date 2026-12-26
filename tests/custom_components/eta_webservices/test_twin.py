@@ -83,6 +83,7 @@ def test_parts_of_a_twin_are_not_mixed() -> None:
         "wood_fullload": WOOD_HOURS,
         "wood_power_max": WOOD_POWER,
         "energy_total": METER,
+        "wood_flue_gas": WOOD_FLUE,
         "outside": OUTSIDE,
     }
     # the pellet part of a Twin is no log wood boiler, whatever is selected
@@ -218,6 +219,10 @@ class FakeHistory:
         """Value per day."""
         return self.temps if unique_id == OUTSIDE else self.counters.get(unique_id, {})
 
+    async def hourly(self, unique_id, days, kind="max"):
+        """No hourly values."""
+        return []
+
     async def midnight_values(self, unique_id, avg_days):
         """Last midnight, the one before and the average."""
         values = list(self.counters.get(unique_id, {}).values())
@@ -345,3 +350,54 @@ async def test_disabled_wood_hours_do_not_block_the_pellets(hass) -> None:
     coordinator, _, _ = await _run(hass, history)
     assert coordinator.signature_view["twin"] is None
     assert coordinator._signature.slope == pytest.approx(SLOPE, rel=0.1)
+
+
+async def test_boiler_view_of_both_parts(hass) -> None:
+    """Pellets and log wood show their own counters, with the shared flue gas."""
+    wood_starts, pellet_flue = _uid("/48/10391/0/0/12018"), _uid("/40/10401/0/0/12162")
+    start = dt_util.start_of_local_day(TODAY - timedelta(days=10))
+
+    class Hourly(FakeHistory):
+        def unit(self, unique_id):
+            return "s" if unique_id in (PELLET_HOURS, WOOD_HOURS) else None
+
+        async def hourly(self, unique_id, days, kind="max"):
+            # the wood part burns 6 h a day at full load, the pellets one hour
+            burn = {WOOD_HOURS: 6, PELLET_HOURS: 1}.get(unique_id)
+            if unique_id == pellet_flue:
+                return [
+                    (start + timedelta(hours=k), 180.0 if 1 <= k % 24 <= 6 else 50.0)
+                    for k in range(240)
+                ]
+            total, out = 0.0, []
+            for k in range(240 if burn else 0):
+                total += 3600 if 1 <= k % 24 <= burn else 0
+                out.append((start + timedelta(hours=k), total))
+            return out
+
+    history = Hourly(_house())
+    days = [TODAY - timedelta(days=k) for k in range(15, 0, -1)]
+    history.counters[wood_starts] = {d: 100.0 + 2 * i for i, d in enumerate(days)}
+    history.counters[WOOD_HOURS] = {d: 21600.0 * i for i, d in enumerate(days)}
+    sources = SOURCES | {
+        "fullload": PELLET_HOURS,
+        "flue_gas": pellet_flue,
+        "wood_ignitions": wood_starts,
+    }
+    coordinator, data, _ = await _run(hass, history, sources)
+    pellets, wood = coordinator.boiler_view, coordinator.wood_view
+    assert pellets["load"] == pytest.approx(100 / 24, abs=0.1)
+    assert wood["load"] == pytest.approx(600 / 24, abs=0.2)
+    assert wood["flue"] == 180.0
+    assert (wood["ignitions"], wood["per_ignition"]) == (2.0, 3.0)
+    assert wood["fullload_total"] == 84.0
+    # the sensors stay those of the pellet part
+    assert data["boiler_load"] == pellets["load"]
+    assert coordinator.view()["boiler_wood"] is wood
+
+
+async def test_no_second_boiler_without_a_twin(hass) -> None:
+    """Other boilers get no switch."""
+    sources = {"consumption_total": KG, "outside": OUTSIDE}
+    _coordinator, _, view = await _run(hass, FakeHistory(_house()), sources)
+    assert view()["boiler_wood"] is None

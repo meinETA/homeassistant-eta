@@ -539,7 +539,7 @@ const METHODS = {
       if (d && ((d.boiler && d.boiler.months && d.boiler.months.length) || d.has_boiler)) views.push("boiler");
       if (d && d.deliveries) views.push("deliv");
       const view = views.includes(this._statsView) ? this._statsView : views[0];
-      const body = view === "sig" ? (d && d.signature ? this._statsHtml(d.signature) : this._statusHtml(d && d.status)) : view === "cost" ? this._costHtml(d) : view === "deliv" ? this._delivHtml(d) : view === "boiler" ? this._boilerHtml(d.boiler) : this._useHtml(d);
+      const body = view === "sig" ? (d && d.signature ? this._statsHtml(d.signature) : this._statusHtml(d && d.status)) : view === "cost" ? this._costHtml(d) : view === "deliv" ? this._delivHtml(d) : view === "boiler" ? this._boilerHtml(d) : this._useHtml(d);
       // one "?" per view, at the right end of the view buttons
       const help = body.includes('data-hb="') ? `<button class="hq hnav" data-help="view" title="${this._t("h_label")}">?</button>` : "";
       const tabs = views.length > 1 ? views.map((v) => `<button data-v="${v}" class="${v === view ? "act" : ""}">${this._t(`sv_${v}`)}</button>`).join("") : "";
@@ -551,6 +551,10 @@ const METHODS = {
         this._renderStats(box);
       }));
       if (view === "deliv") this._bindCost(box);
+      box.querySelectorAll("[data-bp]").forEach((b) => b.addEventListener("click", () => {
+        this._boilerPart = b.dataset.bp;
+        this._renderStats(box);
+      }));
       box.querySelectorAll("[data-bm]").forEach((b) => b.addEventListener("click", () => {
         this._boilerMetric = b.dataset.bm;
         this._renderStats(box);
@@ -1054,8 +1058,12 @@ const METHODS = {
     },
 
     // boiler insights: one value per month, the current figures as tiles
-    _boilerHtml(b) {
-      const collecting = `<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("k_none")}</div>`;
+    _boilerHtml(d) {
+      // Twin: pellets and log wood have their own counters
+      const part = d.boiler_wood ? (this._boilerPart || (d.boiler ? "pellets" : "wood")) : null;
+      const b = part === "wood" ? d.boiler_wood : d.boiler;
+      const parts = part ? `<div class="seg">${["pellets", "wood"].map((p) => `<button data-bp="${p}" class="${p === part ? "act" : ""}">${this._t(p === "wood" ? "tw_head" : "u_pellets")}</button>`).join("")}</div>` : "";
+      const collecting = `${parts ? `<div class="useh">${parts}</div>` : ""}<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("k_none")}</div>`;
       if (!b || !b.months || !b.months.length) return collecting;
       const metrics = [
         ["load", "%", true, 1], ["flue", "°C", false, 0], ["o2", "%", false, 1],
@@ -1092,7 +1100,7 @@ const METHODS = {
         b.electric != null ? tile(this._t("k_el_t"), `${this._num(b.electric, 0)} kWh`, this._t("k_30d")) : "",
       ].join("");
       const help = this._helpBody("boiler", this._t("k_help"));
-      return `<div class="stc">${seg ? `<div class="useh">${seg}</div>` : ""}${chart}${legend}</div><div class="sts"><div class="ctiles">${tiles}</div>${help}</div>`;
+      return `<div class="stc">${parts || seg ? `<div class="useh">${parts}${seg}</div>` : ""}${chart}${legend}</div><div class="sts"><div class="ctiles">${tiles}</div>${help}</div>`;
     },
 
     _statsHtml(d) {

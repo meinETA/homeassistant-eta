@@ -132,6 +132,9 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # boiler insights (refreshed daily)
         self._boiler_day: date | None = None
         self.boiler_view: dict[str, Any] | None = None
+        # Twin: the same for the log wood part
+        self._wood_day: date | None = None
+        self.wood_view: dict[str, Any] | None = None
 
     # --- every run -------------------------------------------------------
 
@@ -231,107 +234,129 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             else None,
             "ignitions_yesterday": self._ignitions.get(today - timedelta(days=1)),
         }
-        recent = [
-            self._ignitions[d]
-            for d in sorted(self._ignitions)
-            if today - timedelta(days=AVG_DAYS) <= d < today
-        ]
-        out["ignitions_avg"] = sum(recent) / len(recent) if recent else None
-        # full-load hours per ignition: long burns mean few starts per heat
-        # (only days on which both counters were recorded)
-        hours = await self._fullload_hours(today) or {}
-        both = [
-            d
-            for d in self._ignitions
-            if d in hours and today - timedelta(days=AVG_DAYS) <= d < today
-        ]
-        if starts := sum(self._ignitions[d] for d in both):
-            out["fullload_per_ignition"] = sum(hours[d] for d in both) / starts
+        found = _starts(self._ignitions, await self._fullload_hours(today) or {}, today)
+        out["ignitions_avg"] = found["ignitions"]
+        if found["per_ignition"] is not None:
+            out["fullload_per_ignition"] = found["per_ignition"]
         return out
 
     async def _boiler_values(
         self, today: date, values: dict[str, float]
     ) -> dict[str, Any]:
         """Boiler insights: utilisation, combustion while firing, service counters."""
-        unique_id = self.sources.get("fullload")
-        unit = self.history.unit(unique_id)
-        if not unique_id or unit is None:
-            return {}
-        if self._boiler_day != today:
-            self._boiler_day = today
-            per_unit = _HOURS.get(unit, 1.0)
-            load = boiler.hourly_load(
-                await self.history.hourly(unique_id, BOILER_DAYS), per_unit
-            )
-            flue = dict(
-                await self.history.hourly(
-                    self.sources.get("flue_gas"), BOILER_DAYS, "mean"
-                )
-            )
-            o2 = dict(
-                await self.history.hourly(
-                    self.sources.get("oxygen"), BOILER_DAYS, "mean"
-                )
-            )
-            meter = await self.history.daily(
-                self.sources.get("el_energy"), BOILER_DAYS, "state"
-            )
-            electric = daily_consumption(sorted(meter.items()))
-            since = {}
-            for role in ("maint_hours", "clean_hours"):
-                # the daily minimum drops on the very day of the reset
-                counter = await self.history.daily(
-                    self.sources.get(role), HISTORY_DAYS, "min"
-                )
-                since[role] = boiler.last_reset(counter)
-            recent = [at for at in load if (today - at.date()).days <= 30]
-            year_ago = [at for at in load if 365 <= (today - at.date()).days <= 395]
-            self.boiler_view = {
-                "months": boiler.months(load, flue, o2, self._ignitions, electric)[
-                    -25:
-                ],
-                "load": _mean_load(load, recent),
-                "flue": _weighted(flue, load, recent),
-                "flue_prev": _weighted(flue, load, year_ago),
-                "o2": _weighted(o2, load, recent),
-                "year_hours": round(
-                    sum(v for at, v in load.items() if (today - at.date()).days < 365),
-                    0,
-                )
-                if load
-                else None,
-                # recorded for less than a year: the first day
-                "hours_since": first.isoformat()
-                if load and (today - (first := min(load).date())).days < 360
-                else None,
-                "electric": round(
-                    sum(v for d, v in electric.items() if (today - d).days <= 30), 1
-                )
-                if electric
-                else None,
-                "maint_since": since["maint_hours"].isoformat()
-                if since["maint_hours"]
-                else None,
-                "clean_since": since["clean_hours"].isoformat()
-                if since["clean_hours"]
-                else None,
-            }
+        if self.history.unit(self.sources.get("fullload")) is not None:
+            if self._boiler_day != today:
+                self._boiler_day = today
+                self.boiler_view = await self._boiler_view(today, "", self._ignitions)
+            self._service_hours(self.boiler_view, "", values)
+        # Twin: the log wood part has its own counters
+        if self.history.unit(self.sources.get("wood_fullload")) is not None:
+            if self._wood_day != today:
+                self._wood_day = today
+                starts = await self._daily_counter("wood_ignitions", HISTORY_DAYS)
+                self.wood_view = await self._boiler_view(today, "wood_", starts)
+                hours = await self._daily_counter("wood_fullload", AVG_DAYS + 2)
+                self.wood_view |= _starts(starts, hours, today)
+            self._service_hours(self.wood_view, "wood_", values)
         view = self.boiler_view or {}
-
-        def hours(role: str) -> float | None:
-            value = values.get(role)
-            factor = _HOURS.get(self.history.unit(self.sources.get(role)) or "h", 1.0)
-            return round(value * factor, 1) if value is not None else None
-
-        view["fullload_total"] = hours("fullload")
-        view["maint_hours"] = hours("maint_hours")
-        view["clean_hours"] = hours("clean_hours")
-        view["maint_used"] = values.get("maint_used")
         return {
             "boiler_load": view.get("load"),
             "flue_operating": view.get("flue"),
             "o2_operating": view.get("o2"),
         }
+
+    async def _daily_counter(self, role: str, days: int) -> dict[date, float]:
+        """What a counter counted per day; full-load counters in hours."""
+        unique_id = self.sources.get(role)
+        counter = await self.history.daily(unique_id, days, "max")
+        factor = _HOURS.get(self.history.unit(unique_id) or "", 1.0)
+        return {
+            d: v * factor for d, v in daily_consumption(sorted(counter.items())).items()
+        }
+
+    async def _hourly_mean(self, role: str, part: str) -> dict[datetime, float]:
+        """Hourly means of a flue gas value.
+
+        Both parts of a Twin show the same sensor: the log wood part also uses
+        what the pellet part recorded.
+        """
+        out: dict[datetime, float] = {}
+        for key in dict.fromkeys((role, part + role)):
+            out |= dict(
+                await self.history.hourly(self.sources.get(key), BOILER_DAYS, "mean")
+            )
+        return out
+
+    async def _boiler_view(
+        self, today: date, part: str, ignitions: dict[date, float]
+    ) -> dict[str, Any]:
+        """Insights of the boiler, or of one part of a Twin ("wood_"), for the day."""
+        unique_id = self.sources[f"{part}fullload"]
+        per_unit = _HOURS.get(self.history.unit(unique_id) or "", 1.0)
+        rows = await self.history.hourly(unique_id, BOILER_DAYS)
+        load = boiler.hourly_load(rows, per_unit)
+        flue = await self._hourly_mean("flue_gas", part)
+        o2 = await self._hourly_mean("oxygen", part)
+        # the electricity meter is not split up: shown with the first part only
+        meter = await self.history.daily(
+            None if part else self.sources.get("el_energy"), BOILER_DAYS, "state"
+        )
+        electric = daily_consumption(sorted(meter.items()))
+        since = {}
+        for role in ("maint_hours", "clean_hours"):
+            # the daily minimum drops on the very day of the reset
+            counter = await self.history.daily(
+                self.sources.get(part + role), HISTORY_DAYS, "min"
+            )
+            since[role] = boiler.last_reset(counter)
+        recent = [at for at in load if (today - at.date()).days <= 30]
+        year_ago = [at for at in load if 365 <= (today - at.date()).days <= 395]
+        first = min(load).date() if load else None
+        return {
+            "months": boiler.months(load, flue, o2, ignitions, electric)[-25:],
+            "load": _mean_load(load, recent),
+            "flue": _weighted(flue, load, recent),
+            "flue_prev": _weighted(flue, load, year_ago),
+            "o2": _weighted(o2, load, recent),
+            "year_hours": round(
+                boiler.counted_hours(rows, per_unit, today - timedelta(days=365)), 0
+            )
+            if load
+            else None,
+            # recorded for less than a year: the first day
+            "hours_since": first.isoformat()
+            if first and (today - first).days < 360
+            else None,
+            "electric": round(
+                sum(v for d, v in electric.items() if (today - d).days <= 30), 1
+            )
+            if electric
+            else None,
+            "maint_since": since["maint_hours"].isoformat()
+            if since["maint_hours"]
+            else None,
+            "clean_since": since["clean_hours"].isoformat()
+            if since["clean_hours"]
+            else None,
+        }
+
+    def _service_hours(
+        self, view: dict[str, Any] | None, part: str, values: dict[str, float]
+    ) -> None:
+        """Current counters of the boiler (h), refreshed on every run."""
+        if view is None:
+            return
+
+        def hours(role: str) -> float | None:
+            value = values.get(part + role)
+            unit = self.history.unit(self.sources.get(part + role))
+            factor = _HOURS.get(unit or "h", 1.0)
+            return round(value * factor, 1) if value is not None else None
+
+        view["fullload_total"] = hours("fullload")
+        view["maint_hours"] = hours("maint_hours")
+        view["clean_hours"] = hours("clean_hours")
+        view["maint_used"] = values.get(f"{part}maint_used")
 
     async def _fullload_hours(self, today: date) -> dict[date, float] | None:
         """Full-load hours per day (h), cached for the day."""
@@ -623,7 +648,7 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "days": self.day_rows,
             # views shown before there is data ("collecting data")
             "has_use": self.signature_source is not None,
-            "has_boiler": "fullload" in self.sources,
+            "has_boiler": "fullload" in self.sources or "wood_fullload" in self.sources,
             "boiler": self.boiler_view
             | {
                 "ignitions": (self.data or {}).get("ignitions_avg"),
@@ -631,6 +656,8 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             }
             if self.boiler_view
             else None,
+            # Twin: the log wood part, for the switch in the boiler view
+            "boiler_wood": self.wood_view,
             # costs and deliveries need a fuel counter in kg (not log wood)
             "deliveries": [
                 d.as_dict() | {"price_per_kg": d.price_per_kg}
@@ -645,6 +672,25 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "kwh_per_rm": round(self.wood_kwh_per_rm(), 1) if self.wood else None,
             "costs_estimated": bool(self.costs and self.costs.estimated),
         }
+
+
+def _starts(
+    ignitions: dict[date, float], hours: dict[date, float], today: date
+) -> dict[str, float | None]:
+    """Ignitions per day and full-load hours per ignition of the last days.
+
+    Long burns mean few starts per heat; only days on which both counters were
+    recorded count for the hours.
+    """
+    recent = [d for d in ignitions if today - timedelta(days=AVG_DAYS) <= d < today]
+    both = [d for d in recent if d in hours]
+    starts = sum(ignitions[d] for d in both)
+    return {
+        "ignitions": sum(ignitions[d] for d in recent) / len(recent)
+        if recent
+        else None,
+        "per_ignition": sum(hours[d] for d in both) / starts if starts else None,
+    }
 
 
 def _mean_load(load: dict[datetime, float], hours: list[datetime]) -> float | None:
