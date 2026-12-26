@@ -15,6 +15,8 @@ AVG_DAYS = 14
 # seasonal forecast: needs most of the last year as daily consumption
 SEASON_MIN_DAYS = 300
 HORIZON_DAYS = 3 * 365
+# a Twin burning mostly log wood empties the pellet store over many years
+TWIN_HORIZON_DAYS = 10 * 365
 # daily consumption is read for two years: the second is the comparison in the card
 HISTORY_DAYS = 2 * 365 + 16
 # the energy signature learns from the last year

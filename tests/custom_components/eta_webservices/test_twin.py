@@ -125,11 +125,29 @@ def test_heat_meter_wins_when_it_makes_sense() -> None:
     kg, hours, temps = _house(365)
     heat = {d: 3.9 * (kg[d] + FACTOR * hours[d]) for d in kg}
     found = twin.wood_factor(kg, hours, temps, heat, 30.0)
-    assert found == twin.WoodFactor(pytest.approx(FACTOR), twin.METER)
+    assert found == twin.WoodFactor(
+        pytest.approx(FACTOR), twin.METER, pytest.approx(3.9)
+    )
     # a meter that hardly counts the pellets does not measure this boiler
     other = {d: 0.5 * kg[d] + 20 * hours[d] for d in kg}
     found = twin.wood_factor(kg, hours, temps, other, 30.0)
     assert found.source == twin.LEARNED
+
+
+@pytest.mark.parametrize("per_kg", [2.9, 3.9, 4.8])
+def test_heat_meter_fills_days_without_hours(per_kg: float) -> None:
+    """The entity of the hours was disabled for months: the meter knows the wood."""
+    kg, hours, temps = _house(365)
+    heat = {d: per_kg * (kg[d] + FACTOR * hours[d]) for d in kg}
+    gap = sorted(hours)[60:240]
+    known = {d: h for d, h in hours.items() if d not in gap}
+    found = twin.wood_factor(kg, known, temps, heat, 30.0)
+    assert found.source == twin.METER
+    wood = twin.wood_as_pellets(kg, known, heat, found)
+    assert wood == pytest.approx({d: h * FACTOR for d, h in hours.items()}, abs=0.01)
+    # without the meter these days stay unknown
+    learned = twin.WoodFactor(FACTOR, twin.LEARNED)
+    assert twin.wood_as_pellets(kg, known, heat, learned).keys() == known.keys()
 
 
 def test_only_wood_uses_meter_or_nominal_power() -> None:
@@ -138,7 +156,7 @@ def test_only_wood_uses_meter_or_nominal_power() -> None:
     kg = dict.fromkeys(kg, 0.0)
     heat = {d: 23.6 * h for d, h in hours.items()}
     assert twin.wood_factor(kg, hours, temps, heat, 30.0) == twin.WoodFactor(
-        pytest.approx(5.9), twin.METER
+        pytest.approx(5.9), twin.METER, twin.PELLET_HEAT_KWH_PER_KG
     )
     assert twin.wood_factor(kg, hours, temps, {}, 30.0) == twin.WoodFactor(
         6.0, twin.NOMINAL
@@ -267,6 +285,40 @@ async def test_wood_hours_recorded_later(hass) -> None:
     assert last[2] is not None
     assert coordinator.month_rows[-3]["expected"] is not None
     assert coordinator.month_rows[0]["expected"] is None
+
+
+async def test_heat_meter_gives_the_whole_year(hass) -> None:
+    """Hours recorded for four months only: with the meter the curve has all days."""
+    kg, hours, temps = _house()
+    history = FakeHistory((kg, hours, temps), wood_from=600)
+    history.counters[METER] = history._count(
+        {d: 3.0 * (kg[d] + FACTOR * hours[d]) for d in kg}
+    )
+    coordinator, _, _ = await _run(hass, history, SOURCES | {"energy_total": METER})
+    assert coordinator.signature_view["twin"]["source"] == "meter"
+    assert coordinator._signature.days > 350
+    assert coordinator._signature.slope == pytest.approx(SLOPE, rel=0.1)
+    assert coordinator._signature.base == pytest.approx(BASE, rel=0.3)
+    assert coordinator.month_rows[-12]["expected"] is not None
+
+
+async def test_store_of_a_twin_lasts_for_years(hass) -> None:
+    """Mostly wood: no jump to the mean of the last days after three years."""
+    coordinator, data, _ = await _run(hass, FakeHistory(_house(wood_share=0.9)))
+    forecast = coordinator.signature_view["forecast"]
+    assert 3 * 365 < forecast["days"] < 10 * 365
+    assert forecast["only_pellets"] < forecast["early"] < forecast["date"]
+    assert data["method"] == "signature"
+    assert data["silo_date"].isoformat() == forecast["date"]
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3, 4])
+async def test_first_winter_does_not_expect_too_much(hass, seed: int) -> None:
+    """Recorded since autumn, no warm days yet: the past use is met."""
+    house = _house(seed=seed)
+    coordinator, _, _ = await _run(hass, FakeHistory(house, wood_from=660))
+    rows = [r for r in coordinator.day_rows if r[2] is not None]
+    assert sum(r[2] for r in rows) == pytest.approx(sum(r[1] for r in rows), rel=0.15)
 
 
 async def test_no_curve_from_the_pellets_alone(hass) -> None:

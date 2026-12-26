@@ -25,6 +25,7 @@ from .const import (
     KG_ROLES,
     PELLET_KWH_PER_KG,
     SIGNATURE_DAYS,
+    TWIN_HORIZON_DAYS,
     UPDATE_MINUTES,
     WOOD_DEFAULT,
     WOOD_EFFICIENCY,
@@ -442,8 +443,9 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._signature = fit(days, today)
         self._temps = temps
         self._points = views.signature_points(days) if self._signature else []
+        horizon = TWIN_HORIZON_DAYS if self._wood_kg else HORIZON_DAYS
         self._temps_ahead = (
-            expected_temperatures(temps, today, HORIZON_DAYS)
+            expected_temperatures(temps, today, horizon)
             if self._signature and temps
             else None
         )
@@ -452,7 +454,7 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 {d: used for d, used in self._daily.items() if d in self._wood_kg},
                 self._wood_kg,
                 today,
-                HORIZON_DAYS,
+                horizon,
             )
             if self._wood_kg
             else None
@@ -492,8 +494,9 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             for day, used in daily_consumption(sorted(counter.items())).items()
         }
         meter = await self.history.daily(
-            self.sources.get("energy_total"), SIGNATURE_DAYS, "state"
+            self.sources.get("energy_total"), HISTORY_DAYS, "state"
         )
+        heat = daily_consumption(sorted(meter.items()))
 
         def last_year(series: dict[date, float]) -> dict[date, float]:
             return {day: value for day, value in series.items() if day >= start}
@@ -502,7 +505,7 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             last_year(kg),
             last_year(hours),
             temps,
-            daily_consumption(sorted(meter.items())),
+            last_year(heat),
             self.history.value(power := self.sources.get("wood_power_max")),
         )
         if not any(hours.values()):
@@ -512,8 +515,7 @@ class EtaAnalyticsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self.history.enabled(power):  # not loaded yet: next run
                 self._signature_day = None
             return
-        factor = self.wood_factor.kg_per_hour
-        self._wood_kg = {d: h * factor for d, h in hours.items() if d in kg}
+        self._wood_kg = twin.wood_as_pellets(kg, hours, heat, self.wood_factor)
         self._series = {d: used + self._wood_kg.get(d, 0.0) for d, used in kg.items()}
 
     def _twin_view(self) -> dict[str, Any] | None:

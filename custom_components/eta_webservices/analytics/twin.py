@@ -34,7 +34,7 @@ PELLET_HEAT_KWH_PER_KG = 4.0
 # hours x nominal power is more than the heat meters count: kWh per kg replaced
 NOMINAL_KWH_PER_KG = 5.0
 # a heat meter that says otherwise does not measure (only) this boiler
-METER_KWH_PER_KG = (3.0, 5.5)
+METER_KWH_PER_KG = (2.5, 5.5)
 # kg per full-load hour that make sense: absolute, and relative to the nominal power
 FACTOR_RANGE = (1.0, 40.0)
 METER_RANGE = (0.3, 2.0)
@@ -49,6 +49,8 @@ class WoodFactor:
 
     kg_per_hour: float
     source: str
+    # heat meter: what it counts per kg of pellets
+    kwh_per_kg: float | None = None
 
 
 def window_means(
@@ -113,8 +115,8 @@ def learn_factor(
 
 def meter_factor(
     kg: dict[date, float], hours: dict[date, float], heat: dict[date, float]
-) -> float | None:
-    """The factor from a heat meter that counts both parts (kWh per day)."""
+) -> tuple[float, float] | None:
+    """Factor and kWh per kg from a heat meter that counts both parts (kWh per day)."""
     rows = [
         r for r in window_means((kg, hours, heat), FACTOR_WINDOW).values() if r[2] > 0
     ]
@@ -123,7 +125,9 @@ def meter_factor(
     if not any(r[0] for r in rows):  # only wood: the pellets' heat is typical
         burnt = sum(r[1] for r in rows)
         heat_sum = sum(r[2] for r in rows)
-        return heat_sum / burnt / PELLET_HEAT_KWH_PER_KG if burnt else None
+        if not burnt:
+            return None
+        return heat_sum / burnt / PELLET_HEAT_KWH_PER_KG, PELLET_HEAT_KWH_PER_KG
     if not _enough(kg, hours):
         return None
     skk = sum(r[0] * r[0] for r in rows)
@@ -137,7 +141,7 @@ def meter_factor(
     per_kg = (shh * skq - skh * shq) / det
     per_hour = (skk * shq - skh * skq) / det
     low, high = METER_KWH_PER_KG
-    return per_hour / per_kg if low <= per_kg <= high else None
+    return (per_hour / per_kg, per_kg) if low <= per_kg <= high else None
 
 
 def wood_factor(
@@ -149,9 +153,10 @@ def wood_factor(
 ) -> WoodFactor | None:
     """Best known factor: heat meter, learned from the house, nominal power (kW)."""
     nominal = power / NOMINAL_KWH_PER_KG if power else None
+    metered, per_kg = meter_factor(kg, hours, heat) or (None, None)
 
     for source, factor, (low, high) in (
-        (METER, meter_factor(kg, hours, heat), METER_RANGE),
+        (METER, metered, METER_RANGE),
         (LEARNED, learn_factor(kg, hours, temps), LEARNED_RANGE),
     ):
         if (
@@ -159,8 +164,26 @@ def wood_factor(
             and FACTOR_RANGE[0] <= factor <= FACTOR_RANGE[1]
             and (nominal is None or low <= factor / nominal <= high)
         ):
-            return WoodFactor(factor, source)
+            return WoodFactor(factor, source, per_kg if source == METER else None)
     return WoodFactor(nominal, NOMINAL) if nominal else None
+
+
+def wood_as_pellets(
+    kg: dict[date, float],
+    hours: dict[date, float],
+    heat: dict[date, float],
+    factor: WoodFactor,
+) -> dict[date, float]:
+    """Log wood per day as kg of pellets.
+
+    Days without the full-load hours (recorded later, entity disabled for a
+    while) take what the heat meter counted beyond the pellets.
+    """
+    out = {d: h * factor.kg_per_hour for d, h in hours.items() if d in kg}
+    if factor.kwh_per_kg:
+        for day in (heat.keys() & kg.keys()) - out.keys():
+            out[day] = max(heat[day] / factor.kwh_per_kg - kg[day], 0.0)
+    return out
 
 
 def signature_days(
