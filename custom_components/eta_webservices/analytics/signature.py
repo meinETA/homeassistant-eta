@@ -19,6 +19,8 @@ import math
 
 # candidate balance points (°C)
 BALANCE_MIN, BALANCE_MAX, BALANCE_STEP = 8.0, 22.0, 0.5
+# taken when the days fit several balance points equally well (relative error)
+BALANCE_USUAL, SAME_ERROR = 15.0, 1e-6
 # a day counts half after this many days
 HALF_LIFE_DAYS = 90
 # at least this many days in total and below the balance point
@@ -65,10 +67,26 @@ def _weighted_line(
     return a, b, sse
 
 
+def _line_from_zero(
+    xs: list[float], ys: list[float], ws: list[float]
+) -> tuple[float, float, float] | None:
+    """Weighted least squares y = b * x; returns (0, b, sse)."""
+    sxx = sum(w * x * x for w, x in zip(ws, xs, strict=True))
+    if sxx <= 0:
+        return None
+    b = sum(w * x * y for w, x, y in zip(ws, xs, ys, strict=True)) / sxx
+    sse = sum(w * (y - b * x) ** 2 for w, x, y in zip(ws, xs, ys, strict=True))
+    return 0.0, b, sse
+
+
 def _best_fit(
     points: list[tuple[float, float, float]],
 ) -> tuple[float, float, float] | None:
-    """(base, slope, balance) with the smallest weighted error."""
+    """(base, slope, balance) with the smallest weighted error.
+
+    The base load is never negative. Without warm days every balance point above
+    the warmest day describes the same line: then the most usual one is taken.
+    """
     best: tuple[float, float, float, float] | None = None
     ts = [t for t, _, _ in points]
     ys = [y for _, y, _ in points]
@@ -76,11 +94,20 @@ def _best_fit(
     steps = round((BALANCE_MAX - BALANCE_MIN) / BALANCE_STEP)
     for i in range(steps + 1):
         balance = BALANCE_MIN + i * BALANCE_STEP
-        line = _weighted_line([max(0.0, balance - t) for t in ts], ys, ws)
+        xs = [max(0.0, balance - t) for t in ts]
+        line = _weighted_line(xs, ys, ws)
+        if line is not None and line[0] < 0:
+            line = _line_from_zero(xs, ys, ws)
         if line is None:
             continue
         a, b, sse = line
-        if best is None or sse < best[0]:
+        if best is None or sse < best[0] * (1 - SAME_ERROR):
+            better = True
+        else:
+            better = sse <= best[0] * (1 + SAME_ERROR) and abs(
+                balance - BALANCE_USUAL
+            ) < abs(best[3] - BALANCE_USUAL)
+        if better:
             best = (sse, a, b, balance)
     return best[1:] if best else None
 
@@ -125,7 +152,7 @@ def fit(days: dict[date, tuple[float, float]], today: date) -> Signature | None:
     if r2 < MIN_R2:
         return None
     return Signature(
-        base=max(base, 0.0),
+        base=base,
         slope=slope,
         balance=balance,
         r2=r2,
