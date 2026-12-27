@@ -1,6 +1,7 @@
 /* ETA Heating – plant overview card (prototype). */
 (() => {
   const W = 1600;
+  const PHONE_W = 600; // below this screen width: list instead of the drawing
   const H = 860;
   const FLOOR = 610;
   // bump when icon files change, so browsers do not keep stale images
@@ -698,7 +699,44 @@
   .dlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
   .dlg .bt button{padding:8px 16px;border-radius:8px;border:1px solid #555;background:#2a2a2a;color:#eee;cursor:pointer;font-size:15px}
   .dlg .bt .ok{background:#ffc400;color:#1a1a1a;border-color:#ffc400;font-weight:700}
-  .dlg .msg{margin-top:10px;font-size:13px;color:#ffb3b3}.dlg .hint{font-size:13px;color:#aaa;margin-top:10px}`;
+  .dlg .msg{margin-top:10px;font-size:13px;color:#ffb3b3}.dlg .hint{font-size:13px;color:#aaa;margin-top:10px}
+  /* phone held upright (see _isPhone): normal page flow, nothing is scaled */
+  .phone .cv{position:static;width:auto;height:auto;transform:none;contain:none;display:flex;flex-direction:column}
+  .phone .pg,.phone .tiles,.phone .hdr{position:static}
+  .phone .hdr{order:-1;height:auto;flex-wrap:wrap;gap:8px 12px;padding:10px 12px}
+  .phone .hdr h1{font-size:20px;gap:8px;min-width:0;overflow-wrap:anywhere}.phone .beta{font-size:11px;padding:2px 6px}
+  .phone .hdr .m{font-size:15px}.phone .tabs{order:1;flex:0 0 100%}
+  .phone .tabs button{flex:1;min-width:0;font-size:14px;padding:9px 4px}
+  .phone .empty{position:static;padding:40px 20px;font-size:18px}
+  .phone .list{position:relative;padding:12px 10px 6px 26px}
+  .phone .list::before{content:"";position:absolute;left:11px;top:44px;bottom:46px;width:4px;border-radius:2px;background:#444}
+  .phone .list.on::before{background:linear-gradient(#ff3b1f,#ff7a1f)}
+  .phone .blk{position:relative;top:auto;flex-direction:row;align-items:center;gap:12px;margin-bottom:8px;padding:10px 12px;
+    background:#1d1d1d;border:1px solid #333;border-radius:14px}
+  .phone .blk.on{border-color:#5a4a14}
+  .phone .blk::before{content:"";position:absolute;left:-12px;top:50%;width:11px;height:4px;margin-top:-2px;background:#444}
+  .phone .blk.on::before{background:#ff5a1f}
+  .phone .icbox{flex:0 0 84px;display:flex;justify-content:center}
+  .phone .icon{display:block}.phone .icon .full{position:absolute}.phone .icon img{width:100%;height:100%}
+  .phone .tank .pill{font-size:14px;padding:1px 6px;border-radius:6px}.phone .tank .pill u{font-size:12px;margin-left:1px}
+  .phone .tapv{margin-bottom:4px}.phone .tapv .pill{font-size:12px;padding:1px 4px}
+  .phone .info{flex:1;min-width:0}.phone .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+  .phone .name{flex:1 1 auto;margin:0;max-width:100%;font-size:17px;text-align:left;overflow-wrap:anywhere}
+  .phone .chip{margin:0;max-width:100%;box-sizing:border-box;font-size:13px;padding:3px 9px;border-radius:7px}
+  .phone .list .vals{padding:0;margin-top:7px;gap:6px;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;width:auto}
+  .phone .list .vals .br{display:none}.phone .pill{font-size:16px;padding:3px 8px;border-radius:8px}.phone .pill u{font-size:14px;margin-left:2px}
+  .phone .rows{margin:9px 0 0;align-items:stretch}.phone .ashbar{width:auto;flex:1}.phone .ashrow{font-size:14px}
+  .phone .tiles{display:block;padding:12px 10px 4px}.phone .rohint{margin:0 0 10px;font-size:14px}
+  .phone .tile{width:auto;margin-bottom:10px;padding:14px}.phone .th{gap:12px}.phone .th img{width:72px;height:66px}
+  .phone .tn{font-size:18px;white-space:normal;overflow-wrap:anywhere}.phone .th .chip{margin-top:6px}
+  .phone .tg{font-size:17px;gap:6px}.phone .tg b{width:62px}.phone .tg.on b:after{left:30px}
+  .phone .tile .pill{font-size:17px}.phone .md{font-size:14px;padding:10px 4px}.phone .modes{gap:8px}
+  .phone .ash{font-size:15px}.phone .ash .tx{white-space:normal}.phone .sh .info b{font-size:21px}
+  .phone .stw{position:relative;inset:auto;display:block;padding:12px 10px}.phone .stmsg{margin:24px 6px;font-size:16px}
+  .phone .tank{padding:16px 0 9px}
+  @media (max-width:${PHONE_W - 1}px){.dlg .in{padding:16px 14px}.dlg .sl{gap:6px;white-space:nowrap}
+    .dlg .sl input[type=time]{flex:1;min-width:0;box-sizing:border-box}.dlg .sl input[type=number]{width:52px;box-sizing:border-box}
+    .dlg input[type=time]::-webkit-calendar-picker-indicator{display:none}}`;
 
   // icons ship with the integration (served by card.py under /eta_webservices_static)
   const ICON_BASE = "/eta_webservices_static/icons";
@@ -803,6 +841,12 @@
       return 8;
     }
 
+    // phone held upright: a list instead of the drawing. The width of the screen decides, not that
+    // of the card: a narrow dashboard column on a large screen keeps the drawing.
+    _isPhone() {
+      return window.innerWidth < PHONE_W;
+    }
+
     set hass(hass) {
       this._hass = hass;
       if (!this._topo && !this._loading) this._load();
@@ -904,10 +948,80 @@
       return LABELS[this._lang()][key] || LABELS.en[key] || key;
     }
 
+    // values of a part above its picture, and the sensors inside a buffer; colW: room for them
+    _partValues(g, colW) {
+      const b = g.b;
+      const plant = this._topo.plant || {};
+      const picked = (this._config.top || {})[b.id];
+      let shown = (picked ? topChoices(b.type).filter((r) => picked.includes(r)) : TOP_VALUES[b.type] || [])
+        .filter((r) => b.roles[r]).map((r) => b.roles[r]);
+      // more temperatures next to the main one: a short label tells them apart
+      const lbl = {};
+      for (const r of LABELLED) if (b.roles[r]) lbl[b.roles[r]] = this._t(`lbl_${r}`);
+      // buffer sensors top to bottom: all numbered sensors if present, else top / middle / bottom
+      const numbered = bufferSensors(b.roles);
+      const inner = numbered.length ? numbered : ["top", "middle", "bottom"].filter((r) => b.roles[r]);
+      const hasInner = b.type === "buffer" && inner.length > 0;
+      // main value found on the terminal but not selected in the integration: placeholder with a hint
+      // the buffer's hot water zone often has no sensor: no hint for it, only for the charge
+      const main = b.type === "buffer" ? "charge" : (TOP_VALUES[b.type] || [])[0];
+      const ghost = main && !b.roles[main] && (b.unselected || {})[main] ? main : null;
+      const auto = !shown.length && !hasInner && !ghost;
+      if (auto) shown = this._autoValues(b); // no known roles: pick measurements
+      if (b.type === "silo" && plant.silo_days) shown.push(plant.silo_days); // forecast: pellets last approx. n days
+      // narrow columns: fewer value boxes; boilers, fresh water modules, heating circuits and other heat
+      // sources keep theirs and wrap into a second row
+      const KEEP = { boiler: 6, fwm: 3, heating_circuit: 3, external_heat: 5 };
+      shown = shown.slice(0, (!auto && KEEP[b.type]) || Math.max(1, Math.floor(colW / 110)));
+      // combi tank: the hot water temperature stands over the tap, not in the row above
+      const tapAt = TAP[g.file];
+      const tapE = b.type === "buffer" && tapAt && b.roles.hot_water;
+      if (tapE) shown = shown.filter((e) => e !== b.roles.hot_water);
+      const ghostUnit = ((EDIT_ROLES[b.type] || []).find((r) => r[0] === ghost) || [])[3] === "temp" ? " °C" : "";
+      const vals = (ghost ? `<div class="pill ghost" data-hint="${esc(this._roleLabel(b.type, ghost))}: ${this._t("not_selected")}">?${ghostUnit}</div>` : "")
+        + shown.map((e, i) => `${b.type === "fwm" && i === 2 ? '<i class="br"></i>' : ""}<div class="pill" data-e="${e}"${lbl[e] ? ` data-lbl="${esc(lbl[e])}"` : ""}></div>`).join("");
+      const tank = b.type === "buffer"
+        ? `<div class="tank${inner.length > 4 ? " many" : ""}" style="left:${g.body[0] * 100}%;right:${(1 - g.body[1]) * 100}%">${inner
+            .map((r) => `<div class="pill" data-e="${b.roles[r]}"></div>`).join("")}</div>`
+          + (tapE ? `<div class="tapv" style="left:${tapAt[0] * 100}%;bottom:${(1 - tapAt[1]) * 100}%"><div class="pill" data-e="${b.roles.hot_water}"></div></div>` : "")
+        : "";
+      return { vals, tank };
+    }
+
+    // list for a phone: the parts of the drawing from top to bottom, in the same order and with
+    // the same pictures; the line on the left lights up where heat flows
+    _listHtml() {
+      const icons = this._config.icons || {};
+      const sources = this._geo.filter((g) => ["boiler", "solar"].includes(g.b.type) || isHeat(g.b, icons)).map((g) => g.b.id).join(",");
+      const firstBoiler = this._blocks.find((x) => x.type === "boiler");
+      const rows = this._geo.map((g) => {
+        const b = g.b;
+        const { vals, tank } = this._partValues(g, W);
+        const inside = (tank.match(/data-e=/g) || []).length;
+        // visible part of the picture (without its transparent margins) fitted into the box
+        const [x0, y0, x1, y1] = g.bx;
+        const maxH = b.type === "buffer" ? Math.max(116, inside * 28) : ["heating_circuit", "fwm", "solar", "pool"].includes(b.type) ? 56 : 78;
+        const h = Math.min(maxH / (y1 - y0), 84 / ((x1 - x0) * (g.w / g.h)));
+        const w = h * (g.w / g.h);
+        const name = this._name(b);
+        const chips = b.partner && b.partner.roles.status && b.roles.status
+          ? `<div class="chip" data-chip="${b.roles.status}" data-pre="${this._t("pellets")}"></div><div class="chip" data-chip="${b.partner.roles.status}" data-pre="${this._t("wood")}"></div>`
+          : b.roles.status ? `<div class="chip" data-chip="${b.roles.status}"></div>` : "";
+        return `<div class="blk t-${b.type}" data-b="${b.id}" data-flow="${b.type === "buffer" ? sources : b.id}">
+            <div class="icbox"><div class="icon" style="width:${(x1 - x0) * w}px;height:${(y1 - y0) * h}px"><div class="full" style="left:${-x0 * w}px;top:${-y0 * h}px;width:${w}px;height:${h}px">
+              <img data-type="${b.type}"${/^Kessel\/Brenner\/.*_ein\.webp$/.test(g.file) ? ` data-onoff="${g.file}"` : ""} data-file="${g.file}" src="${this._probeSrc(g) || iconSrc(g.file)}" alt="">${tank}</div></div></div>
+            <div class="info"><div class="top"><div class="name">${name}</div>${chips}</div>
+              ${vals ? `<div class="vals">${vals}</div>` : ""}${this._boilerRows(b, b === firstBoiler)}</div>
+          </div>`;
+      });
+      return `<div class="list" data-flow="${this._blocks.map((b) => b.id).join(",")}">${rows.join("")}</div>`;
+    }
+
     _build() {
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       const root = this.shadowRoot;
-      root.innerHTML = `<style>${css}</style><ha-card><div class="box"><div class="cv"></div></div></ha-card>`;
+      this._phone = this._isPhone();
+      root.innerHTML = `<style>${css}</style><ha-card${this._phone ? ' class="phone"' : ""}><div class="box"><div class="cv"></div></div></ha-card>`;
       const cv = root.querySelector(".cv");
       if (!this._topo) {
         cv.innerHTML = `<div class="empty">ETA: ${this._error || "keine Anlage gefunden"}</div>`;
@@ -945,7 +1059,7 @@
         const pick = webp((this._config.icons || {})[b.id]);
         const choice = pick && (ICON_CHOICES[b.type] || []).find((c) => c[1] === pick);
         if (pick) { file = pick; aspect = choice ? choice[2] : aspect; }
-        const tall = PROBES.test(file) && colW < 200;
+        const tall = !this._phone && PROBES.test(file) && colW < 200;
         if (tall) aspect = 300 / STORE_TALL;
         const bx = BBOX[file] || [0, 0, 1, 1];
         // same visible device height per type, independent of the image margins
@@ -972,49 +1086,16 @@
           top: y0 + bx[1] * h, bottom: y0 + bx[3] * h, anchors: ANCHORS[file],
         };
       });
-      this._roomForHoses();
+      if (!this._phone) this._roomForHoses();
 
-      const plant = this._topo.plant || {};
       const firstBoiler = blocks.find((x) => x.type === "boiler");
-      let html = `<div class="pg plant"><div class="floor"></div>${this._pipes()}`;
+      let html = `<div class="pg plant">${this._phone ? this._listHtml() : `<div class="floor"></div>${this._pipes()}`}`;
       // first discovery still running: no parts yet, say so instead of "nothing detected"
       if (!blocks.length) html += `<div class="empty">${this._setupPending()
         ? `${this._t("setup")}<span class="dots"><i>.</i><i>.</i><i>.</i></span>` : this._t("no_blocks")}</div>`;
-      for (const g of this._geo) {
+      for (const g of this._phone ? [] : this._geo) {
         const b = g.b;
-        const picked = (this._config.top || {})[b.id];
-        let shown = (picked ? topChoices(b.type).filter((r) => picked.includes(r)) : TOP_VALUES[b.type] || [])
-          .filter((r) => b.roles[r]).map((r) => b.roles[r]);
-        // more temperatures next to the main one: a short label tells them apart
-        const lbl = {};
-        for (const r of LABELLED) if (b.roles[r]) lbl[b.roles[r]] = this._t(`lbl_${r}`);
-        // buffer sensors top to bottom: all numbered sensors if present, else top / middle / bottom
-        const numbered = bufferSensors(b.roles);
-        const inner = numbered.length ? numbered : ["top", "middle", "bottom"].filter((r) => b.roles[r]);
-        const hasInner = b.type === "buffer" && inner.length > 0;
-        // main value found on the terminal but not selected in the integration: placeholder with a hint
-        // the buffer's hot water zone often has no sensor: no hint for it, only for the charge
-        const main = b.type === "buffer" ? "charge" : (TOP_VALUES[b.type] || [])[0];
-        const ghost = main && !b.roles[main] && (b.unselected || {})[main] ? main : null;
-        const auto = !shown.length && !hasInner && !ghost;
-        if (auto) shown = this._autoValues(b); // no known roles: pick measurements
-        if (b.type === "silo" && plant.silo_days) shown.push(plant.silo_days); // forecast: pellets last approx. n days
-        // narrow columns: fewer value boxes; boilers, fresh water modules, heating circuits and other heat
-        // sources keep theirs and wrap into a second row
-        const KEEP = { boiler: 6, fwm: 3, heating_circuit: 3, external_heat: 5 };
-        shown = shown.slice(0, (!auto && KEEP[b.type]) || Math.max(1, Math.floor(colW / 110)));
-        // combi tank: the hot water temperature stands over the tap, not in the row above
-        const tapAt = TAP[g.file];
-        const tapE = b.type === "buffer" && tapAt && b.roles.hot_water;
-        if (tapE) shown = shown.filter((e) => e !== b.roles.hot_water);
-        const ghostUnit = ((EDIT_ROLES[b.type] || []).find((r) => r[0] === ghost) || [])[3] === "temp" ? " °C" : "";
-        const vals = (ghost ? `<div class="pill ghost" data-hint="${esc(this._roleLabel(b.type, ghost))}: ${this._t("not_selected")}">?${ghostUnit}</div>` : "")
-          + shown.map((e, i) => `${b.type === "fwm" && i === 2 ? '<i class="br"></i>' : ""}<div class="pill" data-e="${e}"${lbl[e] ? ` data-lbl="${esc(lbl[e])}"` : ""}></div>`).join("");
-        const tank = b.type === "buffer"
-          ? `<div class="tank${inner.length > 4 ? " many" : ""}" style="left:${g.body[0] * 100}%;right:${(1 - g.body[1]) * 100}%">${inner
-              .map((r) => `<div class="pill" data-e="${b.roles[r]}"></div>`).join("")}</div>`
-            + (tapE ? `<div class="tapv" style="left:${tapAt[0] * 100}%;bottom:${(1 - tapAt[1]) * 100}%"><div class="pill" data-e="${b.roles.hot_water}"></div></div>` : "")
-          : "";
+        const { vals, tank } = this._partValues(g, colW);
         // values, name and status stand over the tank body
         const mv = g.shift ? ` style="transform:translateX(${g.shift}px)"` : "";
         html += `<div class="blk t-${b.type}" data-b="${b.id}" style="left:${g.cx - colW / 2}px;width:${colW}px">
@@ -1036,7 +1117,7 @@
       html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}${ro ? " ro" : ""}">${ctlHtml || ""}</div>`;
       html += `<div class="pg stats ${tab === "stats" ? "" : "hide"}"><div class="stw"></div></div>`;
       html = html.replace('<div class="pg plant">', `<div class="pg plant ${tab === "plant" ? "" : "hide"}">`);
-      html += `<div class="hdr"><h1>${esc(this._config.title || this._topo.title || "ETA")}<span class="beta">BETA</span></h1>
+      html += `<div class="hdr"><h1>${esc(this._config.title || this._topo.title || "ETA")}${this._phone ? '<span class="beta">BETA</span>' : ""}</h1>
         ${tabs.length > 1 ? `<div class="tabs">${tabs.map((x) => `<button data-tab="${x}" class="${tab === x ? "act" : ""}">${this._t(x === "ctl" ? (ro ? "tab_ops" : "tab_ctl") : `tab_${x}`)}</button>`).join("")}</div>` : ""}
         <span class="m" id="outside"></span></div>`;
       cv.innerHTML = html;
@@ -1786,6 +1867,9 @@
       const box = this.shadowRoot && this.shadowRoot.querySelector(".box");
       const cv = this.shadowRoot && this.shadowRoot.querySelector(".cv");
       if (!box || !cv) return;
+      // turned the phone, or resized the window: the other layout
+      if (this._built && this._phone !== this._isPhone()) { this._build(); return; }
+      if (this._phone) return;
       const sw = box.clientWidth / W;
       if (!sw) { requestAnimationFrame(() => this._fit()); return; }
       // never taller than the visible area below the card top (panel / full screen view),
@@ -1866,7 +1950,7 @@
     // the store's values must not cover the pellet hoses: move them left as far as
     // needed, but not past the left edge of the card
     _valsOffHoses() {
-      const vals = this._hoseLeft && this.shadowRoot.querySelector(".blk.t-silo .vals");
+      const vals = !this._phone && this._hoseLeft && this.shadowRoot.querySelector(".blk.t-silo .vals");
       const cv = this.shadowRoot.querySelector(".cv");
       if (!vals || !cv) return;
       vals.style.transform = "";
@@ -1882,7 +1966,7 @@
 
     // winter effect: snow on the plant page; on unless switched off (card setting snow: "off")
     _snowSync() {
-      const on = this._config.snow !== "off";
+      const on = this._config.snow !== "off" && !this._phone;
       const host = this.shadowRoot && this.shadowRoot.querySelector(".pg.plant");
       if (host) host.classList.toggle("winter", on);
       if (!on || !host) {
@@ -2693,7 +2777,9 @@
     _renderShell() {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>
-        :host{display:block;min-height:100vh;background:var(--primary-background-color,#111)}
+        /* phone app: keep clear of the status bar and the home indicator */
+        :host{--top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));display:block;min-height:100vh;box-sizing:border-box;
+          padding:var(--top) 0 var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));background:var(--primary-background-color,#111)}
         .bar{display:flex;align-items:center;height:48px;padding:0 8px}
         .sp{flex:1}
         .gear{background:none;border:0;color:var(--primary-text-color,#ddd);cursor:pointer;padding:8px;line-height:0;border-radius:50%}
@@ -2712,7 +2798,7 @@
         .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
         .dlg.wide eta-entity-editor{flex:1;min-height:0}
         @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
-        .body.full{height:calc(100vh - 60px);display:flex;flex-direction:column;box-sizing:border-box}
+        .body.full{height:calc(100vh - 60px - var(--top));display:flex;flex-direction:column;box-sizing:border-box}
         .body.full eta-entity-editor{flex:1;min-height:0}
       </style>
       <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span></div>
