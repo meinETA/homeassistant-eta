@@ -36,6 +36,7 @@ def test_block_type_for_object() -> None:
     assert block_type_for_object("10601") == "buffer"
     assert block_type_for_object("10101") == "heating_circuit"
     assert block_type_for_object("10103") == "heating_circuit"
+    assert block_type_for_object("10481") == "heating_circuit"  # room heat load
     assert block_type_for_object("10111") == "dhw"
     assert block_type_for_object("10531") == "fwm"
     assert block_type_for_object("10231") == "fwm"
@@ -593,6 +594,7 @@ def test_older_fresh_water_module():
         ("10211", "0_0_12058", "0_0_19417"),
         ("10111", "0_0_12129", "0_0_19406"),
         ("10221", "0_0_19408", "0_0_12183"),
+        ("10251", "0_0_12207", "0_0_19403"),
         ("10291", "0_0_12386", "0_0_19414"),
         ("10311", "0_0_12416", "0_0_19416"),
     ],

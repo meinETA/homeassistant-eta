@@ -29,6 +29,7 @@
     "10911": "diagnostics",
     "10961": "pv",
     "1010*": "heating_circuit",
+    "1048*": "heating_circuit",
     "1011*": "dhw",
     "1025*": "buffer"
   },
@@ -99,6 +100,7 @@
       ["0/0/13434", "hot_water"],
       ["0/0/12208", "status"],
       ["0/0/19403", "status"],
+      ["0/0/12207", "status"],
       ["0/0/13025", "load"],
       ["0/0/13026", "load_status"],
       ["0/0/12134", "load_dhw"]
