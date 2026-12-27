@@ -229,6 +229,23 @@ def test_boiler_power_prefers_measured_then_target():
     assert blocks[0].roles["power"] == "sensor.measured"
 
 
+@pytest.mark.parametrize(
+    ("obj", "address", "preferred", "role"),
+    [
+        ("10391", "0_0_12204", "0_0_12077", "power"),
+        ("10111", "0_11131_0", "0_0_12274", "pump"),
+    ],
+)
+def test_values_of_older_terminals(obj, address, preferred, role):
+    """Requested boiler power and charging pump at the address of older terminals."""
+    old = (f"eta_{STABLE}_120_{obj}_{address}", "sensor.old", None)
+    new = (f"eta_{STABLE}_120_{obj}_{preferred}", "sensor.new", None)
+    blocks, _ = build_blocks([old], STABLE)
+    assert blocks[0].roles == {role: "sensor.old"}
+    blocks, _ = build_blocks([old, new], STABLE)
+    assert blocks[0].roles == {role: "sensor.new"}
+
+
 def test_buffer_with_four_sensors():
     """All numbered buffer sensors get a sensor_<n> role in top-down order."""
     rows = [
@@ -635,6 +652,7 @@ def test_older_fresh_water_module():
         ("10251", "0_0_12207", "0_0_19403"),
         ("10291", "0_0_12386", "0_0_19414"),
         ("10311", "0_0_12416", "0_0_19416"),
+        ("10481", "0_0_19432", "0_0_12090"),
     ],
 )
 def test_status_of_older_terminals(obj, address, preferred):
