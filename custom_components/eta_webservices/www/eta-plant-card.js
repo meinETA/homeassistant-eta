@@ -2778,8 +2778,10 @@
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>
         /* phone app: keep clear of the status bar and the home indicator */
-        :host{--top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));display:block;min-height:100vh;box-sizing:border-box;
-          padding:var(--top) 0 var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));background:var(--primary-background-color,#111)}
+        :host{--top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));
+          --panel-height:100vh;display:block;min-height:var(--panel-height);box-sizing:border-box;
+          padding:var(--top) 0 var(--bottom);background:var(--primary-background-color,#111)}
+        @supports (height:100dvh){:host{--panel-height:100dvh}}
         .bar{display:flex;align-items:center;height:48px;padding:0 8px}
         .sp{flex:1}
         .gear{background:none;border:0;color:var(--primary-text-color,#ddd);cursor:pointer;padding:8px;line-height:0;border-radius:50%}
@@ -2787,18 +2789,19 @@
         .gear[hidden]{display:none}
         .body{padding:0 12px 12px}
         .status{padding:0 8px}
-        .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
+        /* Size dialogs against the fixed overlay, which shrinks with visible browser bars. */
+        .dlg{position:fixed;inset:0;padding:var(--top) 0 var(--bottom);background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
         .dlg>div{background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#ddd);border-radius:16px;
-          padding:20px 24px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box}
+          padding:20px 24px;width:min(560px,calc(100vw - 32px));max-height:calc(100% - 48px);overflow:auto;box-sizing:border-box}
         .dlg h2{margin:0 0 8px;font-size:20px}
         .act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
         .act button,.status button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
         .act .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
         .act .reset{background:#c62828;border-color:transparent;color:#fff}
-        .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
+        .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100% - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
         .dlg.wide eta-entity-editor{flex:1;min-height:0}
-        @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
-        .body.full{height:calc(100vh - 60px - var(--top));display:flex;flex-direction:column;box-sizing:border-box}
+        @media (max-width:600px){.dlg.wide>div{width:100vw;height:100%;border-radius:0;padding:12px}}
+        .body.full{height:calc(var(--panel-height) - 60px - var(--top) - var(--bottom));display:flex;flex-direction:column;box-sizing:border-box}
         .body.full eta-entity-editor{flex:1;min-height:0}
       </style>
       <div class="bar"><ha-menu-button></ha-menu-button><span class="sp"></span></div>
