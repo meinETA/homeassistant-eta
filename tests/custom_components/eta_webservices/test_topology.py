@@ -136,6 +136,23 @@ def test_heating_circuit_control_roles():
     }
 
 
+def test_hot_water_charging_times() -> None:
+    """A hot water tank has its charging times; the writable sensor wins."""
+    rows = [
+        _row("/120/10111/12130/0/1082", "sensor.ww_mon_1"),
+        (f"eta_{STABLE}_120_10111_12130_0_1082_writable", "sensor.ww_mon_1_w", None),
+        _row("/120/10111/12130/0/1108", "sensor.ww_sun_3"),
+        _row("/120/10111/12130/0/1111", "sensor.ww_mon_setback"),
+    ]
+    for order in (rows, rows[::-1]):
+        blocks, _ = build_blocks(order, STABLE)
+        assert blocks[0].type == "dhw"
+        assert blocks[0].roles == {
+            "slot_0_0": "sensor.ww_mon_1_w",
+            "slot_6_2": "sensor.ww_sun_3",
+        }
+
+
 def test_temperature_slider_prefers_writable_twin():
     """The temperature slider is a role; its writable number twin wins."""
     rows = [
@@ -423,6 +440,8 @@ def test_is_role_uri() -> None:
     assert is_role_uri("/40/10021/0/11109/0")  # boiler temperature
     assert is_role_uri("/120/10251/0/11330/0")  # buffer sensor 4
     assert is_role_uri("/120/10101/12113/0/1086")  # heating time Tuesday, slot 1
+    assert is_role_uri("/120/10111/12130/0/1086")  # charging time Tuesday, slot 1
+    assert not is_role_uri("/120/10251/12130/0/1086")  # buffer: not on the card
     assert not is_role_uri("/40/10021/0/0/99999")  # boiler, no role
     assert not is_role_uri("/40/99999/0/11109/0")  # unknown object
     assert not is_role_uri("/40/10021")  # function block

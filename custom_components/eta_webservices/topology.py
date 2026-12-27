@@ -67,12 +67,14 @@ ROLES: dict[str, list[tuple[str, str]]] = {
     block_type: [(address, role) for address, role in pairs]
     for block_type, pairs in _RULES["roles"].items()
 }
-# Heating times: weekday d (0 = Monday) has three time slots at 1082 + 4 * d + n.
-ROLES["heating_circuit"] += [
-    (f"12113/0/{1082 + 4 * day + slot}", f"slot_{day}_{slot}")
-    for day in range(7)
-    for slot in range(3)
-]
+# Heating times of a circuit and charging times of a hot water tank: weekday d
+# (0 = Monday) has three time slots at 1082 + 4 * d + n.
+for _block_type, _menu in (("heating_circuit", "12113"), ("dhw", "12130")):
+    ROLES[_block_type] += [
+        (f"{_menu}/0/{1082 + 4 * day + slot}", f"slot_{day}_{slot}")
+        for day in range(7)
+        for slot in range(3)
+    ]
 _ROLE_INDEX: dict[str, dict[str, tuple[str, int]]] = {
     block_type: {address: (role, prio) for prio, (address, role) in enumerate(pairs)}
     for block_type, pairs in ROLES.items()
