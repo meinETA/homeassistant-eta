@@ -13,7 +13,9 @@ from custom_components.eta_webservices.analytics import (
     outside_candidates,
     terminal_language,
 )
+from custom_components.eta_webservices.analytics.history import History
 from custom_components.eta_webservices.analytics.signature import Signature
+from homeassistant.util import dt as dt_util
 
 STABLE = "keller"
 
@@ -505,3 +507,24 @@ async def test_heat_of_boilers_without_pellets(
     assert view["heat_calculated"] is not metered
     assert view["year_heat"] == pytest.approx(heat, abs=1)
     assert view["year_share"] is None
+
+
+async def test_daily_leaves_out_the_running_day(hass) -> None:
+    """The recorder also returns today's row, which would count today twice."""
+    midnight = dt_util.start_of_local_day()
+
+    class Recorded(History):
+        def entity_id(self, unique_id):
+            return "sensor.consumption"
+
+        async def stats(self, entity_id, start, end, period="hour", kind="max"):
+            return [
+                {"start": (midnight - timedelta(days=k)).timestamp(), kind: 100.0 - k}
+                for k in (2, 1, 0)
+            ]
+
+    today = midnight.date()
+    assert await Recorded(hass).daily("consumption", 2, "max") == {
+        today - timedelta(days=2): 98.0,
+        today - timedelta(days=1): 99.0,
+    }
