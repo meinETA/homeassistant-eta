@@ -158,6 +158,23 @@ def test_hot_water_charging_times() -> None:
         }
 
 
+def test_fresh_water_availability_times() -> None:
+    """A fresh water module has availability times with temperatures."""
+    prefix = f"eta_{STABLE}_79_10531_12318_0"
+    rows = [
+        (f"{prefix}_1082_writable", "sensor.mon_1", None),
+        (f"{prefix}_1108", "sensor.sun_3", None),
+        (f"{prefix}_1111_writable", "number.mon_setback", None),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].type == "fwm"
+    assert blocks[0].roles == {
+        "slot_0_0": "sensor.mon_1",
+        "slot_6_2": "sensor.sun_3",
+        "setback_0": "number.mon_setback",
+    }
+
+
 def test_setback_temperature_only_with_target_temperature() -> None:
     """ETA reports "xxx" when the time slots have no target temperature."""
     uris = {"/120/10101/12113/0/1111": "xxx", "/120/10111/12130/0/1111": "35"}

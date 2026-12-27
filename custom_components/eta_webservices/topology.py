@@ -67,10 +67,14 @@ ROLES: dict[str, list[tuple[str, str]]] = {
     block_type: [(address, role) for address, role in pairs]
     for block_type, pairs in _RULES["roles"].items()
 }
-# Heating times of a circuit and charging times of a hot water tank: weekday d
-# (0 = Monday) has three time slots at 1082 + 4 * d + n and, if these have a target
+# Heating times of a circuit, charging times of a hot water tank and availability
+# times of a fresh water module: weekday d (0 = Monday) has three time slots at 1082 + 4 * d + n and, if these have a target
 # temperature, the setback temperature outside of them at 1111 + d (else "xxx").
-for _block_type, _menu in (("heating_circuit", "12113"), ("dhw", "12130")):
+for _block_type, _menu in (
+    ("heating_circuit", "12113"),
+    ("dhw", "12130"),
+    ("fwm", "12318"),
+):
     ROLES[_block_type] += [
         (f"{_menu}/0/{1082 + 4 * day + slot}", f"slot_{day}_{slot}")
         for day in range(7)

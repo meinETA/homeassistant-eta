@@ -251,7 +251,7 @@
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
       load: "Sofort laden", load_dhw: "WW laden", ask_load: "jetzt laden? Dafür kann der Kessel starten.",
       no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
-      times: "Heizzeiten", times_dhw: "Ladezeiten", setback_t: "Absenktemperatur", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
+      times: "Heizzeiten", times_dhw: "Ladezeiten", times_fwm: "Bereitschaftszeiten", setback_t: "Absenktemperatur", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
       apply: "Übernehmen für", only_day: "nur diesen Tag", workdays: "Mo–Fr", weekend: "Sa–So", all_days: "alle Tage",
       save: "Speichern", cancel: "Abbrechen", saving: "Wird geschrieben …", ro: "Nur lesbar. Zum Bearbeiten im Entitäten-Editor (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) bei den Zeitfenstern „Schreibbar“ auswählen.",
       bad_slot: "Ungültiges Zeitfenster: Beginn muss vor dem Ende liegen.",
@@ -277,7 +277,7 @@
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
       load: "Charge now", load_dhw: "Charge DHW", ask_load: "charge now? The boiler may start for this.",
       no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
-      times: "Heating times", times_dhw: "Charging times", setback_t: "Setback temperature", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
+      times: "Heating times", times_dhw: "Charging times", times_fwm: "Availability times", setback_t: "Setback temperature", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
       apply: "Apply to", only_day: "this day only", workdays: "Mon–Fri", weekend: "Sat–Sun", all_days: "all days",
       save: "Save", cancel: "Cancel", saving: "Writing …", ro: "Read only. To edit them, select \u201cWritable\u201d for the time slots in the entity editor (list button in the ETA sidebar panel, admins only).",
       bad_slot: "Invalid time slot: start must be before end.",
@@ -303,7 +303,7 @@
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
       load: "Carica subito", load_dhw: "Carica ACS", ask_load: "caricare subito? La caldaia potrebbe avviarsi.",
       no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
-      times: "Fasce orarie", times_dhw: "Fasce di carica", setback_t: "Temperatura ridotta", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
+      times: "Fasce orarie", times_dhw: "Fasce di carica", times_fwm: "Periodi di disponibilità", setback_t: "Temperatura ridotta", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
       apply: "Applica a", only_day: "solo questo giorno", workdays: "Lun–Ven", weekend: "Sab–Dom", all_days: "tutti i giorni",
       save: "Salva", cancel: "Annulla", saving: "Salvataggio …", ro: "Sola lettura. Per modificarle, seleziona «Scrivibile» per le fasce orarie nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori).",
       bad_slot: "Fascia oraria non valida: l'inizio deve precedere la fine.",
@@ -1214,7 +1214,7 @@
     _controlHtml() {
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
-      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || b.roles.load || b.roles.load_dhw || (b.type === "dhw" && b.roles.slot_0_0) || (b.roles.shift && !b.roles.room));
+      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || b.roles.load || b.roles.load_dhw || (["dhw", "fwm"].includes(b.type) && b.roles.slot_0_0) || (b.roles.shift && !b.roles.room));
       const plant = this._topo.plant || {};
       const side = this._topo.blocks.filter((b) => SIDE_ICONS[b.type]);
       const epHtml = side.map((b) => {
@@ -1383,7 +1383,7 @@
         const lim = (sb && this._hass.states[sb].attributes) || {};
         const low = sb ? `<div class="sl sb">${t("setback_t")} <input type="number" data-sb min="${lim.min ?? ""}" max="${lim.max ?? ""}" step="${lim.step ?? "any"}"
           value="${this._hass.states[sb].state}" ${sb.startsWith("number.") ? "" : "disabled"}> °C</div>` : "";
-        dlg.innerHTML = `<div class="in"><h2>${t(b.type === "dhw" ? "times_dhw" : "times")} – ${this._name(b)}</h2>
+        dlg.innerHTML = `<div class="in"><h2>${t({ dhw: "times_dhw", fwm: "times_fwm" }[b.type] || "times")} – ${this._name(b)}</h2>
           <div class="dy">${t("days").map((d, i) => `<button data-d="${i}" class="${i === day ? "act" : ""}">${d}</button>`).join("")}</div>
           ${rows}${low}
           ${writable ? `<div class="ap">${t("apply")} <select id="ap">
