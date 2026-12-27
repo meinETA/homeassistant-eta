@@ -110,7 +110,13 @@ class History:
         rows = await self.stats(
             entity_id, midnight - timedelta(days=days), midnight, "day", kind
         )
-        return {_local(row["start"]).date(): row[kind] for row in rows}
+        # the recorder rounds the end up to a full day: leave out the running one
+        today = midnight.date()
+        return {
+            day: row[kind]
+            for row in rows
+            if (day := _local(row["start"]).date()) < today
+        }
 
     async def hourly(
         self, unique_id: str | None, days: int, kind: str = "max"
