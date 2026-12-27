@@ -3,6 +3,8 @@
 from datetime import date, timedelta
 import random
 
+import pytest
+
 from custom_components.eta_webservices.analytics.signature import (
     Signature,
     days_range,
@@ -46,6 +48,38 @@ def test_fit_with_noise_and_outliers() -> None:
     assert abs(sig.slope - 1.4) < 0.15
     assert 13.5 <= sig.balance <= 16.5
     assert sig.r2 > 0.8
+
+
+def test_no_negative_base_load_without_warm_days() -> None:
+    """Recorded in winter only: the curve must not promise too much consumption."""
+    rnd = random.Random(5)
+    today = date(2026, 2, 1)
+    days = {}
+    for k in range(60, 0, -1):
+        t = rnd.uniform(-8, 10)
+        days[today - timedelta(days=k)] = (t, 5 + 2.0 * (14 - t) + rnd.gauss(0, 1))
+    found = fit(days, today)
+    assert found is not None
+    assert found.base >= 0
+    # every balance point above 10 degrees fits: the most usual one is taken
+    assert found.balance == 15.0
+    mean = sum(used for _t, used in days.values()) / len(days)
+    assert sum(found.predict(t) for t, _used in days.values()) / len(
+        days
+    ) == pytest.approx(mean, rel=0.03)
+
+
+def test_base_load_of_zero_is_fitted() -> None:
+    """Less than nothing at the balance point: the line starts at zero there."""
+    today = date(2026, 2, 1)
+    days = {
+        today - timedelta(days=k): (t := k % 20 - 8.0, max(0.0, 2.0 * (9 - t)))
+        for k in range(60, 0, -1)
+    }
+    found = fit(days, today)
+    assert found is not None
+    assert (found.base, found.balance) == (pytest.approx(0, abs=0.01), 9.0)
+    assert found.slope == pytest.approx(2.0, rel=0.01)
 
 
 def test_fit_needs_enough_heating_days() -> None:
