@@ -144,6 +144,8 @@ def test_hot_water_charging_times() -> None:
         (f"eta_{STABLE}_120_10111_12130_0_1082_writable", "sensor.ww_mon_1_w", None),
         _row("/120/10111/12130/0/1108", "sensor.ww_sun_3"),
         _row("/120/10111/12130/0/1111", "sensor.ww_mon_setback"),
+        (f"eta_{STABLE}_120_10111_12130_0_1111_writable", "number.ww_mon_set", None),
+        _row("/120/10111/12130/0/1117", "sensor.ww_sun_setback"),
     ]
     for order in (rows, rows[::-1]):
         blocks, _ = build_blocks(order, STABLE)
@@ -151,7 +153,26 @@ def test_hot_water_charging_times() -> None:
         assert blocks[0].roles == {
             "slot_0_0": "sensor.ww_mon_1_w",
             "slot_6_2": "sensor.ww_sun_3",
+            "setback_0": "number.ww_mon_set",
+            "setback_6": "sensor.ww_sun_setback",
         }
+
+
+def test_setback_temperature_only_with_target_temperature() -> None:
+    """ETA reports "xxx" when the time slots have no target temperature."""
+    uris = {"/120/10101/12113/0/1111": "xxx", "/120/10111/12130/0/1111": "35"}
+    conf = {
+        "FLOAT_DICT": {uri: {"url": uri, "value": value} for uri, value in uris.items()}
+    }
+    unused = unused_load_uris(conf)
+    assert unused == {"/120/10101/12113/0/1111"}
+    blocks, _ = build_blocks(
+        [_row(uri, f"sensor.t{n}") for n, uri in enumerate(uris)], STABLE, unused
+    )
+    assert {b.type: b.roles for b in blocks} == {
+        "heating_circuit": {},
+        "dhw": {"setback_0": "sensor.t1"},
+    }
 
 
 def test_temperature_slider_prefers_writable_twin():
