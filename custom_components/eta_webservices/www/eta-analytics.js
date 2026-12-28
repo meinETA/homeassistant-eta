@@ -791,12 +791,12 @@ const METHODS = {
 
     // size of a chart: on a phone smaller and less wide, so its text stays readable there
     _chartSize(h) {
-      return this._phone ? [560, 430] : [1000, h + this._extra()];
+      return this._small ? [560, 430] : [1000, h + this._extra()];
     },
 
     // labels of the x axis that fit: counted from the right, the latest one always shows
     _labelFits(i, n) {
-      return !this._phone || (n - 1 - i) % Math.ceil(n / 8) === 0;
+      return !this._small || (n - 1 - i) % Math.ceil(n / 8) === 0;
     },
 
     // whole amounts for chart axes ("250 €")
@@ -819,7 +819,7 @@ const METHODS = {
     // bars per month (SVG); bars: [{label, v, ref, prev, cls}]: optional reference mark
     // (expected from weather) and last year as a line
     _bars(bars, fmt, W = 1000, Hh = 560, axisFmt = fmt, axisUnit = "") {
-      const L = this._phone ? 74 : 110, R = 20, T = 24, B = this._phone ? 48 : 70;
+      const L = this._small ? 74 : 110, R = 20, T = 24, B = this._small ? 48 : 70;
       const maxRaw = Math.max(1, ...bars.map((b) => Math.max(b.v || 0, b.ref || 0, b.prev || 0, b.avg || 0, b.refAvg || 0)));
       const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((s) => maxRaw / s <= 6) || 50000;
       const max = Math.ceil(maxRaw / step) * step;
@@ -1092,7 +1092,7 @@ const METHODS = {
       const seg = days.length ? `<div class="seg"><button data-um="month" class="${mode === "month" ? "act" : ""}">${this._t("u_months")}</button><button data-um="day" class="${mode === "day" ? "act" : ""}">${this._t("u_days")}</button></div>` : "";
       if (mode === "day") return this._useDaysHtml(d, seg);
       // twelve months at a time (six on a phone); the arrows page back by as many
-      const per = this._phone ? 6 : 12;
+      const per = this._small ? 6 : 12;
       const all = months;
       const pages = Math.max(1, Math.ceil(all.length / per));
       const off = Math.min(this._useYearOff || 0, pages - 1);
@@ -1155,7 +1155,7 @@ const METHODS = {
         const temp = r && r[3] != null ? ` · Ø ${this._num(r[3], 1)} °C` : "";
         const exp = r && r[2] != null ? ` · ${this._t("u_usual_tip")}: ${fmt(r[2])} ${u}` : "";
         const ign = r && r[4] != null ? ` · ${this._num(r[4], 0)} ${this._t("d_ign")}` : "";
-        bars.push({ days: true, label: (this._phone ? k === 1 || k % 5 === 0 : k % 2 || n < 20) ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, wood: r ? r[5] : null, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
+        bars.push({ days: true, label: (this._small ? k === 1 || k % 5 === 0 : k % 2 || n < 20) ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, wood: r ? r[5] : null, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
           tipLabel: this._date(iso, { weekday: "short", day: "numeric", month: "long" }), tip: ` ${u}${r ? mix(r[1], r[5]) : ""}${temp}${exp}${ign}` });
       }
       const chart = this._bars(bars, fmt, ...this._chartSize(510), (v) => this._num(v, 0), u);
@@ -1186,7 +1186,7 @@ const METHODS = {
 
     // line per month (SVG) with last year dashed; points: [{label, v, prev, tip}]
     _lines(points, fmt, W, Hh, zero, axisUnit = "") {
-      const L = this._phone ? 74 : 110, R = 20, T = 24, B = this._phone ? 48 : 70;
+      const L = this._small ? 74 : 110, R = 20, T = 24, B = this._small ? 48 : 70;
       const all = points.flatMap((p) => [p.v, p.prev]).filter((v) => v != null);
       if (!all.length) return "";
       // nothing but zeros: the axis still needs a height
@@ -1300,7 +1300,7 @@ const METHODS = {
       const u = d.unit;
       // chart area in canvas pixels
       const [CW, CH] = this._chartSize(610);
-      const L = this._phone ? 80 : 90, R = 30, T = 30, B = 80;
+      const L = this._small ? 80 : 90, R = 30, T = 30, B = 80;
       const ts = d.points.map((p) => p[1]);
       const ys = d.points.map((p) => p[2]);
       const xmin = Math.floor(Math.min(...ts, d.balance - 20) / 5) * 5;
@@ -1327,7 +1327,7 @@ const METHODS = {
       const dots = old.map((p) => dot(p, 5, "po")).join("") + recent.map((p) => dot(p, 7, "pr")).join("");
       const line = `<polyline class="cl" points="${X(xmin)},${Y(curve(xmin))} ${X(d.balance)},${Y(d.base)} ${X(xmax)},${Y(d.base)}"/>`;
       const bal = `<line x1="${X(d.balance)}" x2="${X(d.balance)}" y1="${T}" y2="${CH - B}" class="bl"/>`
-        + `<text x="${X(d.balance) + (this._phone ? -10 : 10)}" y="${T + 26}" class="bt"${this._phone ? ' text-anchor="end"' : ""}>${this._t("st_balance")} ${num(d.balance, 1)} °C</text>`;
+        + `<text x="${X(d.balance) + (this._small ? -10 : 10)}" y="${T + 26}" class="bt"${this._small ? ' text-anchor="end"' : ""}>${this._t("st_balance")} ${num(d.balance, 1)} °C</text>`;
       const svg = `<svg data-free viewBox="0 0 ${CW} ${CH}" width="${CW}" height="${CH}">${g}${dots}${line}${bal}
         <text x="${(L + CW - R) / 2}" y="${CH - 14}" class="al" text-anchor="middle">${this._t("st_x")}</text>
         <text x="22" y="${(T + CH - B) / 2}" class="al" text-anchor="middle" transform="rotate(-90 22 ${(T + CH - B) / 2})">${u} ${this._t("st_y")}</text></svg>`;

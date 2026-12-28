@@ -2,6 +2,7 @@
 (() => {
   const W = 1600;
   const PHONE_W = 600; // below this screen width: list instead of the drawing
+  const TABLET_W = 1024; // tablets held upright, up to this screen width: the list as well
   const H = 860;
   const FLOOR = 610;
   // bump when icon files change, so browsers do not keep stale images
@@ -734,6 +735,8 @@
   .phone .ash{font-size:15px}.phone .ash .tx{white-space:normal}.phone .sh .info b{font-size:21px}
   .phone .stw{position:relative;inset:auto;display:block;padding:12px 10px}.phone .stmsg{margin:24px 6px;font-size:16px}
   .phone .tank{padding:16px 0 9px}
+  .wide .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:12px}
+  .wide .tile{margin:0}.wide .rohint{grid-column:1/-1;margin:0}
   @media (max-width:${PHONE_W - 1}px){.dlg .in{padding:16px 14px}.dlg .sl{gap:6px;white-space:nowrap}
     .dlg .sl input[type=time]{flex:1;min-width:0;box-sizing:border-box}.dlg .sl input[type=number]{width:52px;box-sizing:border-box}
     .dlg input[type=time]::-webkit-calendar-picker-indicator{display:none}}`;
@@ -841,10 +844,16 @@
       return 8;
     }
 
-    // phone held upright: a list instead of the drawing. The width of the screen decides, not that
+    // phone or tablet held upright: a list instead of the drawing. The width of the screen decides, not that
     // of the card: a narrow dashboard column on a large screen keeps the drawing.
     _isPhone() {
-      return window.innerWidth < PHONE_W;
+      const w = window.innerWidth;
+      // only a new width counts: the on-screen keyboard makes an upright tablet look turned
+      if (this._screenW !== w) {
+        this._screenW = w;
+        this._upright = w < PHONE_W || (w <= TABLET_W && window.innerHeight > w && matchMedia("(pointer:coarse)").matches);
+      }
+      return this._upright;
     }
 
     set hass(hass) {
@@ -1021,6 +1030,7 @@
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       const root = this.shadowRoot;
       this._phone = this._isPhone();
+      this._small = this._phone && window.innerWidth < PHONE_W; // charts, _fit() looks at the card itself
       root.innerHTML = `<style>${css}</style><ha-card${this._phone ? ' class="phone"' : ""}><div class="box"><div class="cv"></div></div></ha-card>`;
       const cv = root.querySelector(".cv");
       if (!this._topo) {
@@ -1869,7 +1879,18 @@
       if (!box || !cv) return;
       // turned the phone, or resized the window: the other layout
       if (this._built && this._phone !== this._isPhone()) { this._build(); return; }
-      if (this._phone) return;
+      if (this._phone) {
+        // tablet: two tiles side by side, charts with the full level of detail
+        const wide = box.clientWidth ? box.clientWidth >= PHONE_W : !!this._wide;
+        const changed = this._small !== !wide;
+        this._wide = wide;
+        this._small = !wide;
+        this._ch = H;
+        box.parentElement.classList.toggle("wide", wide);
+        if (changed && this._tab === "stats" && this._stats && this._renderStats) this._renderStats(cv.querySelector(".pg.stats .stw"));
+        return;
+      }
+      this._small = false;
       const sw = box.clientWidth / W;
       if (!sw) { requestAnimationFrame(() => this._fit()); return; }
       // never taller than the visible area below the card top (panel / full screen view),
