@@ -672,15 +672,19 @@
   .sh button{width:47px;height:47px;flex:none;padding:0;line-height:0;cursor:pointer;color:#f2b62b;box-sizing:border-box;
     border:2px solid #f2b62b;border-radius:7px;background:linear-gradient(#3a3a3a,#000);box-shadow:0 0 2px rgba(242,182,43,.6)}
   .sh button:disabled{opacity:.35;cursor:default}
-  .ts{position:relative;margin-top:18px;height:46px;cursor:pointer}
-  .ts .bar{position:absolute;left:0;right:0;top:0;height:22px;border-radius:6px;background:#3a3a3a;overflow:hidden;
+  .ts{position:relative;margin-top:18px;height:52px;cursor:pointer}
+  .ts .bar{position:absolute;left:0;right:0;top:0;height:28px;border-radius:6px;background:#3a3a3a;overflow:hidden;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
   .ts .w{position:absolute;top:0;bottom:0;background:linear-gradient(#ffd31a,#ffb800)}
   .ts .bar::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 1px,transparent 1px 25%) left bottom/100% 11px no-repeat,
-      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px calc(100% / 24)) left bottom/100% 6px no-repeat}
-  .ts .now{z-index:1;position:absolute;top:-6px;height:34px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 4px #000}
-  .ts .ax{position:absolute;left:0;right:0;top:26px;font-size:14px;color:#aaa}
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 1px,transparent 1px 25%) left bottom/100% 9px no-repeat,
+      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px calc(100% / 24)) left bottom/100% 5px no-repeat}
+  .ts .w,.ts .lo{container-type:inline-size}
+  .ts .lo{position:absolute;top:0;bottom:0;color:#ddd}
+  .ts .bar b{position:absolute;top:2px;transform:translateX(-50%);font-size:17px;line-height:20px;color:inherit}.ts .w b{color:#222}
+  @container (max-width:31px){.ts .bar b{display:none}}
+  .ts .now{z-index:1;position:absolute;top:-6px;height:40px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 4px #000}
+  .ts .ax{position:absolute;left:0;right:0;top:32px;font-size:14px;color:#aaa}
   .ts .ax span{position:absolute;transform:translateX(-50%)}
   .ts .ax span:first-child{transform:none}.ts .ax span:last-child{transform:translateX(-100%)}
   .dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
@@ -2060,9 +2064,27 @@
       root.querySelectorAll(".ts").forEach((el) => {
         const b = this._blocks.find((x) => x.id === el.dataset.ts);
         if (!b) return;
-        const ranges = [0, 1, 2].map((n) => this._slot(b.roles[`slot_${day}_${n}`])).filter(Boolean);
         const pos = ((now.getHours() * 60 + now.getMinutes()) / 1440) * 100;
-        const html = ranges.map(([a, z]) => `<div class="w" style="left:${a / 14.4}%;width:${(z - a) / 14.4}%"></div>`).join("")
+        const slots = [0, 1, 2].map((n) => b.roles[`slot_${day}_${n}`]).filter((e) => this._slot(e))
+          .map((e) => [...this._slot(e), this._slotVal(e).t]).sort((x, y) => x[0] - y[0]);
+        const sb = b.roles[`setback_${day}`];
+        const low = sb && this._valid(sb) ? Number(this._hass.states[sb].state) : null;
+        const part = (cls, a, z, v) => {
+          // number in the middle, or in the longer half if the line of the current time would cross it
+          const at = pos * 14.4;
+          let mid = (a + z) / 2;
+          if (Math.abs(mid - at) < 100) mid = mid >= at ? (Math.max(a, at) + z) / 2 : (a + Math.min(z, at)) / 2;
+          return `<div class="${cls}" style="left:${a / 14.4}%;width:${(z - a) / 14.4}%">${
+            v ? `<b style="left:${((mid - a) / (z - a) * 100).toFixed(1)}%">${v.toLocaleString(this._lang(), { maximumFractionDigits: 1 })}°</b>` : ""}</div>`;
+        };
+        // setback temperature in the gaps between the slots
+        let end = 0;
+        const gaps = low ? [...slots, [1440, 1440]].map(([a, z]) => {
+          const gap = a > end ? part("lo", end, a, low) : "";
+          end = Math.max(end, z);
+          return gap;
+        }) : [];
+        const html = gaps.join("") + slots.map((x) => part("w", ...x)).join("")
           + `<div class="now" style="left:${pos.toFixed(1)}%"></div>`;
         const bar = el.querySelector(".bar");
         if (bar._v !== html) { bar.innerHTML = html; bar._v = html; }
