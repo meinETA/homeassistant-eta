@@ -396,7 +396,7 @@
             "message": "ETA: plant data uploaded"
         },
         "upload_done": {
-            "message": "Thank you! The plant data of {name} was sent (upload {upload_id}). It helps us to support more ETA systems.\n\nInstance UUID and deletion code: Settings > Devices & services > ETA Heating > Configure > Plant data upload status."
+            "message": "Thank you! The plant data of {name} was sent (upload {upload_id}). It helps us to support more ETA systems.\n\nInstance UUID and deletion code: Settings > Devices & services > ETA Heating > Configure > Plant data upload status.\n\nIf you have a specific problem, please don't hesitate to open a [GitHub issue]({issues_url})"
         },
         "upload_history": {
             "message": "History sent: {count} values, {first} to {last}."
