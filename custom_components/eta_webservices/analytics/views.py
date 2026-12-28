@@ -37,8 +37,13 @@ def signature_view(
     stock: float | None,
     temperatures: list[float | None] | None,
     today: date,
+    shares: list[float] | None = None,
 ) -> dict[str, Any] | None:
-    """Points, curve and store forecast (with band) of the energy signature tab."""
+    """Points, curve and store forecast (with band) of the energy signature tab.
+
+    shares (Twin): part of the pellets on each coming day; the forecast then also
+    says how long the store lasts without any log wood ("only_pellets").
+    """
     if signature is None:
         return None
     view: dict[str, Any] = {
@@ -52,8 +57,8 @@ def signature_view(
         "points": points,
     }
     if unit == "kg" and stock is not None and temperatures:
-        days = days_until_empty(signature, max(stock, 0.0), temperatures)
-        band = days_range(signature, max(stock, 0.0), temperatures)
+        days = days_until_empty(signature, max(stock, 0.0), temperatures, shares)
+        band = days_range(signature, max(stock, 0.0), temperatures, shares)
         if days is not None:
             view["forecast"] = {
                 "remaining": stock,
@@ -64,6 +69,12 @@ def signature_view(
                 else None,
                 "late": (today + timedelta(days=band[1])).isoformat() if band else None,
             }
+        if shares and "forecast" in view:
+            alone = days_until_empty(signature, max(stock, 0.0), temperatures)
+            if alone is not None:
+                view["forecast"]["only_pellets"] = (
+                    today + timedelta(days=alone)
+                ).isoformat()
     return view
 
 
@@ -73,8 +84,11 @@ def months(
     temps: dict[date, float],
     cost_daily: dict[date, float],
     count: int = 12,
+    wood: dict[date, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Consumption, consumption by the signature, temperature and costs per month.
+
+    wood: part of the consumption that is converted log wood (Twin).
 
     Each month also carries last year's consumption and costs (complete months).
     """
@@ -89,16 +103,21 @@ def months(
                 "expected": 0.0,
                 "days": 0,
                 "with_temp": 0,
+                "with_expected": 0,
                 "temp": 0.0,
                 "cost": None,
+                "wood": 0.0,
             },
         )
         m["used"] += used
+        m["wood"] += (wood or {}).get(day, 0.0)
         m["days"] += 1
         if day in temps:
             m["temp"] += temps[day]
             m["with_temp"] += 1
-            if signature is not None:
+            # a Twin's curve includes the wood: no comparison without its hours
+            if signature is not None and (not wood or day in wood):
+                m["with_expected"] += 1
                 m["expected"] += max(signature.predict(temps[day]), 0.0)
         if day in cost_daily:
             m["cost"] = (m["cost"] or 0.0) + cost_daily[day]
@@ -107,7 +126,7 @@ def months(
         # by the signature only for months with (nearly) all days known
         expected = (
             m["expected"]
-            if signature is not None and m["with_temp"] >= 0.9 * m["days"]
+            if signature is not None and m["with_expected"] >= 0.9 * m["days"]
             else None
         )
         year, month = m["month"].split("-")
@@ -129,6 +148,7 @@ def months(
                 if full and prev["cost"] is not None
                 else None,
             }
+            | ({"wood": round(m["wood"], 1)} if wood else {})
         )
     return result[-count:]
 
@@ -244,10 +264,12 @@ def days(
     temps: dict[date, float],
     ignitions: dict[date, float],
     today: date,
+    wood: dict[date, float] | None = None,
 ) -> list[list[Any]]:
     """Every full day with a value: [day, use, expected, temperature, ignitions].
 
-    Compact rows for the daily bars of the consumption view (two years).
+    Compact rows for the daily bars of the consumption view (two years). For a
+    Twin the part of the use that is converted log wood follows as sixth value.
     """
     rows: list[list[Any]] = []
     for day in sorted(set(used) | set(ignitions)):
@@ -256,7 +278,7 @@ def days(
         temp = temps.get(day)
         expected = (
             signature.predict(temp)
-            if signature is not None and temp is not None
+            if signature is not None and temp is not None and (not wood or day in wood)
             else None
         )
         rows.append(
@@ -266,6 +288,7 @@ def days(
                 _round(expected),
                 round(temp, 1) if temp is not None else None,
                 ignitions.get(day),
+                *([_round(wood.get(day))] if wood else []),
             ]
         )
     return rows

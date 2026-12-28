@@ -4,6 +4,15 @@
 
 const LABELS = {
   de: {
+    r_wood_fullload: "Volllaststunden Stückholz",
+    u_pellets: "Pellets",
+    u_wood: "Stückholz als Pellets",
+    st_only: "nur mit Pellets",
+    tw_head: "Stückholz",
+    tw_meter: "Pellets je Volllaststunde, aus dem Wärmemengenzähler",
+    tw_learned: "Pellets je Volllaststunde, aus dem Verlauf gelernt",
+    tw_nominal: "Pellets je Volllaststunde, aus der Nennleistung geschätzt",
+    tw_help: "<b>Twin (Pellets und Stückholz):</b> Eine gemeinsame Kennlinie für das Haus. Der Verbrauch ist die Summe aus gemessenen Pellets und Stückholz, umgerechnet in die Pelletsmenge mit derselben Wärme.<br><br>Wie viel eine Volllaststunde Stückholz ersetzt, kommt aus dem Wärmemengenzähler oder wird aus dem Verlauf gelernt: Bei gleicher Außentemperatur braucht das Haus gleich viel Wärme, egal womit geheizt wird. Bis genug Daten vorliegen, gilt ein Richtwert aus der Nennleistung.<br><br>Jeder Punkt ist ein Mittel über 7 Tage, da Stückholz in Schüben brennt und der Puffer die Wärme auf die folgenden Tage verteilt.",
     st_balance: "Heizgrenze",
     st_store: "Lager reicht bis",
     st_recent: "letzte 30 Tage",
@@ -92,6 +101,24 @@ const LABELS = {
     u_in_month: "im Monat",
     sv_boiler: "Kessel",
     k_load: "Auslastung",
+    k_heat: "Wärme",
+    k_burn_days: "Brenntage",
+    kt_heat: "Wärme laut Wärmezähler je Monat (kWh)",
+    kt_heat_calc: "Wärme je Monat (kWh), berechnet",
+    kt_heat_pellets: "Wärme aus Pellets je Monat (kWh), berechnet",
+    kt_heat_wood: "Wärme aus Stückholz je Monat (kWh), berechnet",
+    k_share: "Holzanteil",
+    kt_share: "Anteil des Stückholzes an der Wärme je Monat (%)",
+    k_heat_wood_t: "Wärme aus Stückholz",
+    k_heat_pellets_t: "Wärme aus Pellets",
+    k_saved: "≈ {kg} kg Pellets gespart",
+    k_per_day_t: "Wärme je Brenntag",
+    k_burnt: "{n} Brenntage in 12 Monaten",
+    k_burnt_since: "{n} Brenntage",
+    kt_burn_days: "Tage mit Brennerbetrieb je Monat",
+    k_heat_t: "Wärme",
+    k_heat_y: "in 12 Monaten",
+    k_est: "geschätzt",
     k_flue: "Abgas",
     k_o2: "Restsauerstoff",
     k_ignitions: "Zündungen",
@@ -114,7 +141,7 @@ const LABELS = {
     k_since: "seit",
     k_fullload_since: "Volllaststunden",
     k_fullload_h: "Volllaststunden",
-    k_help: "<b>Auslastung:</b> Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.<br><br><b>Abgastemperatur und Restsauerstoff:</b> Mittelwerte nur über Stunden mit Brennerbetrieb, gewichtet mit dem Volllastanteil der Stunde; Stillstand zählt nicht. Liegt die Abgastemperatur bei vergleichbarer Auslastung höher als im Vorjahr, gibt der Wärmetauscher durch Belag weniger Wärme ab; eine Reinigung senkt Abgastemperatur und Abgasverlust. Der Restsauerstoff zeigt den Luftüberschuss der Verbrennung, die Lambdasonde regelt ihn lastabhängig.<br><br><b>Wartung und Reinigung:</b> Volllaststunden seit dem letzten Zurücksetzen der Zähler am Kessel; ein Datum erscheint, wenn das Zurücksetzen in der Historie liegt.<br><br><b>Hilfsstrom:</b> elektrische Energie des Kessels für Gebläse, Austragung, Zündung und Regelung.<br><br><b>Volllaststunden gesamt:</b> Zählerstand des Kessels seit Inbetriebnahme. Eine Volllaststunde entspricht einer Stunde Betrieb mit Nennleistung; zwei Stunden mit halber Leistung zählen ebenfalls als eine Volllaststunde. Die Anzeige in Tagen ist die Summe geteilt durch 24.<br><br><b>Volllaststunden je Zündung:</b> Volllaststunden geteilt durch die Zündungen, also die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.",
+    k_help: "<b>Auslastung:</b> Volllaststunden je Stunde des Zeitraums, also die mittlere Leistung bezogen auf die Nennleistung. Bleibt sie auch im Winter dauerhaft niedrig, ist der Kessel für den Wärmebedarf groß ausgelegt; lange Brennphasen über ausreichend Puffervolumen gleichen das aus.<br><br><b>Abgastemperatur und Restsauerstoff:</b> Mittelwerte nur über Stunden mit Brennerbetrieb, gewichtet mit dem Volllastanteil der Stunde; Stillstand zählt nicht. Liegt die Abgastemperatur bei vergleichbarer Auslastung höher als im Vorjahr, gibt der Wärmetauscher durch Belag weniger Wärme ab; eine Reinigung senkt Abgastemperatur und Abgasverlust. Der Restsauerstoff zeigt den Luftüberschuss der Verbrennung, die Lambdasonde regelt ihn lastabhängig.<br><br><b>Wartung und Reinigung:</b> Volllaststunden seit dem letzten Zurücksetzen der Zähler am Kessel; ein Datum erscheint, wenn das Zurücksetzen in der Historie liegt.<br><br><b>Brenntage:</b> Tage mit mindestens einer halben Volllaststunde.<br><br><b>Wärme:</b> vom Wärmezähler, ohne Wärmezähler aus Volllaststunden und Nennleistung berechnet. Bei einem Twin misst er beide Kesselteile zusammen; der Anteil der Pellets wird aus ihrem Verbrauch berechnet, der Rest ist Stückholz. Holzanteil und gesparte Pellets folgen daraus.<br><br><b>Geschätzt:</b> Für Zeiten ohne aufgezeichnete Volllaststunden werden sie aus dem Pelletsverbrauch berechnet, beim Stückholz eines Twins aus dem Wärmezähler.<br><br><b>Hilfsstrom:</b> elektrische Energie des Kessels für Gebläse, Austragung, Zündung und Regelung.<br><br><b>Volllaststunden gesamt:</b> Zählerstand des Kessels seit Inbetriebnahme. Eine Volllaststunde entspricht einer Stunde Betrieb mit Nennleistung; zwei Stunden mit halber Leistung zählen ebenfalls als eine Volllaststunde. Die Anzeige in Tagen ist die Summe geteilt durch 24.<br><br><b>Volllaststunden je Zündung:</b> Volllaststunden geteilt durch die Zündungen, also die mittlere auf Nennleistung umgerechnete Betriebsdauer pro Brennphase.",
     u_avg7: "Ø 7 Tage (gleitend)",
     u_fire_days: "Brennertage",
     u_fire_txt: "Ø {v} je Brennertag",
@@ -126,6 +153,15 @@ const LABELS = {
     k_none: "Die Kesselwerte erscheinen nach dem ersten vollständigen Tag.",
   },
   en: {
+    r_wood_fullload: "Full-load hours log wood",
+    u_pellets: "Pellets",
+    u_wood: "Log wood as pellets",
+    st_only: "with pellets only",
+    tw_head: "Log wood",
+    tw_meter: "Pellets per full-load hour, from the heat meter",
+    tw_learned: "Pellets per full-load hour, learned from the history",
+    tw_nominal: "Pellets per full-load hour, estimated from the nominal power",
+    tw_help: "<b>Twin (pellets and log wood):</b> One shared curve for the house. The consumption is the sum of the measured pellets and the log wood, converted to the amount of pellets with the same heat.<br><br>How much one full-load hour of log wood replaces comes from the heat meter or is learned from the history: at the same outside temperature the house needs the same heat, whichever fuel is burnt. Until there is enough data, a guide value from the nominal power is used.<br><br>Every point is a mean over 7 days, because log wood burns in bursts and the buffer spreads the heat over the following days.",
     st_balance: "Heating limit",
     st_store: "Store lasts until",
     st_recent: "last 30 days",
@@ -214,6 +250,24 @@ const LABELS = {
     u_in_month: "in the month",
     sv_boiler: "Boiler",
     k_load: "Utilisation",
+    k_heat: "Heat",
+    k_burn_days: "Burning days",
+    kt_heat: "Heat per month from the heat meter (kWh)",
+    kt_heat_calc: "Heat per month (kWh), calculated",
+    kt_heat_pellets: "Heat from pellets per month (kWh), calculated",
+    kt_heat_wood: "Heat from log wood per month (kWh), calculated",
+    k_share: "Wood share",
+    kt_share: "Share of the log wood in the heat per month (%)",
+    k_heat_wood_t: "Heat from log wood",
+    k_heat_pellets_t: "Heat from pellets",
+    k_saved: "≈ {kg} kg of pellets saved",
+    k_per_day_t: "Heat per burning day",
+    k_burnt: "{n} burning days in 12 months",
+    k_burnt_since: "{n} burning days",
+    kt_burn_days: "Days with burner operation per month",
+    k_heat_t: "Heat",
+    k_heat_y: "in 12 months",
+    k_est: "estimated",
     k_flue: "Flue gas",
     k_o2: "Residual oxygen",
     k_ignitions: "Ignitions",
@@ -236,7 +290,7 @@ const LABELS = {
     k_since: "since",
     k_fullload_since: "full-load hours",
     k_fullload_h: "full-load hours",
-    k_help: "<b>Utilisation:</b> full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.<br><br><b>Flue gas temperature and residual oxygen:</b> means over hours with burner operation only, weighted by the full-load share of the hour; stand-by does not count. If the flue gas temperature is higher than last year at comparable utilisation, deposits reduce the heat transfer of the heat exchanger; cleaning lowers flue gas temperature and flue gas loss. Residual oxygen shows the excess air of the combustion, controlled by the lambda probe depending on the load.<br><br><b>Service and cleaning:</b> full-load hours since the counters were last reset at the boiler; a date appears when the reset lies within the history.<br><br><b>Auxiliary power:</b> electrical energy of the boiler for fans, feed system, ignition and control.<br><br><b>Full-load hours in total:</b> counter of the boiler since commissioning. One full-load hour equals one hour of operation at nominal power; two hours at half power also count as one full-load hour. The value in days is the total divided by 24.<br><br><b>Full-load hours per ignition:</b> full-load hours divided by the ignitions, i.e. the mean operating time per burn phase converted to nominal power.",
+    k_help: "<b>Utilisation:</b> full-load hours per hour of the period, i.e. the mean output relative to the nominal power. If it stays low even in winter, the boiler is generously sized for the heat demand; long burn phases with sufficient buffer volume compensate for this.<br><br><b>Flue gas temperature and residual oxygen:</b> means over hours with burner operation only, weighted by the full-load share of the hour; stand-by does not count. If the flue gas temperature is higher than last year at comparable utilisation, deposits reduce the heat transfer of the heat exchanger; cleaning lowers flue gas temperature and flue gas loss. Residual oxygen shows the excess air of the combustion, controlled by the lambda probe depending on the load.<br><br><b>Service and cleaning:</b> full-load hours since the counters were last reset at the boiler; a date appears when the reset lies within the history.<br><br><b>Burning days:</b> days with at least half a full-load hour.<br><br><b>Heat:</b> from the heat meter, without one calculated from full-load hours and nominal power. For a Twin it measures both boiler parts together; the part of the pellets is calculated from their consumption, the rest is log wood. Wood share and saved pellets follow from it.<br><br><b>Estimated:</b> for times without recorded full-load hours they are calculated from the pellet consumption, for the log wood of a Twin from the heat meter.<br><br><b>Auxiliary power:</b> electrical energy of the boiler for fans, feed system, ignition and control.<br><br><b>Full-load hours in total:</b> counter of the boiler since commissioning. One full-load hour equals one hour of operation at nominal power; two hours at half power also count as one full-load hour. The value in days is the total divided by 24.<br><br><b>Full-load hours per ignition:</b> full-load hours divided by the ignitions, i.e. the mean operating time per burn phase converted to nominal power.",
     u_avg7: "7-day average (moving)",
     u_fire_days: "Burner days",
     u_fire_txt: "avg. {v} per burner day",
@@ -248,6 +302,15 @@ const LABELS = {
     k_none: "The boiler values appear after the first complete day.",
   },
   it: {
+    r_wood_fullload: "Ore a pieno carico legna",
+    u_pellets: "Pellet",
+    u_wood: "Legna come pellet",
+    st_only: "solo con pellet",
+    tw_head: "Legna",
+    tw_meter: "Pellet per ora a pieno carico, dal contatore di calore",
+    tw_learned: "Pellet per ora a pieno carico, appreso dallo storico",
+    tw_nominal: "Pellet per ora a pieno carico, stimato dalla potenza nominale",
+    tw_help: "<b>Twin (pellet e legna):</b> Un'unica curva per la casa. Il consumo è la somma dei pellet misurati e della legna, convertita nella quantità di pellet con lo stesso calore.<br><br>Quanto sostituisce un'ora a pieno carico di legna viene dal contatore di calore o si apprende dallo storico: alla stessa temperatura esterna la casa richiede lo stesso calore, qualunque sia il combustibile. Finché non ci sono abbastanza dati vale un valore indicativo dalla potenza nominale.<br><br>Ogni punto è una media su 7 giorni, perché la legna brucia a intervalli e il puffer distribuisce il calore sui giorni successivi.",
     st_balance: "Limite di riscaldamento",
     st_store: "Deposito basta fino al",
     st_recent: "ultimi 30 giorni",
@@ -336,6 +399,24 @@ const LABELS = {
     u_in_month: "nel mese",
     sv_boiler: "Caldaia",
     k_load: "Utilizzo",
+    k_heat: "Calore",
+    k_burn_days: "Giorni di combustione",
+    kt_heat: "Calore per mese dal contatore di calore (kWh)",
+    kt_heat_calc: "Calore per mese (kWh), calcolato",
+    kt_heat_pellets: "Calore da pellet per mese (kWh), calcolato",
+    kt_heat_wood: "Calore da legna per mese (kWh), calcolato",
+    k_share: "Quota legna",
+    kt_share: "Quota della legna sul calore per mese (%)",
+    k_heat_wood_t: "Calore da legna",
+    k_heat_pellets_t: "Calore da pellet",
+    k_saved: "≈ {kg} kg di pellet risparmiati",
+    k_per_day_t: "Calore per giorno di combustione",
+    k_burnt: "{n} giorni di combustione in 12 mesi",
+    k_burnt_since: "{n} giorni di combustione",
+    kt_burn_days: "Giorni con bruciatore in funzione per mese",
+    k_heat_t: "Calore",
+    k_heat_y: "in 12 mesi",
+    k_est: "stimato",
     k_flue: "Fumi",
     k_o2: "Ossigeno residuo",
     k_ignitions: "Accensioni",
@@ -358,7 +439,7 @@ const LABELS = {
     k_since: "dal",
     k_fullload_since: "ore a pieno carico",
     k_fullload_h: "ore a pieno carico",
-    k_help: "<b>Utilizzo:</b> ore a pieno carico per ora del periodo, cioè la potenza media rispetto alla potenza nominale. Se resta bassa anche in inverno, la caldaia è dimensionata in abbondanza rispetto al fabbisogno; lunghe fasi di combustione con un volume di accumulo sufficiente compensano.<br><br><b>Temperatura fumi e ossigeno residuo:</b> medie solo sulle ore con bruciatore in funzione, ponderate con la quota di pieno carico dell'ora; il fermo non conta. Se la temperatura fumi è più alta dell'anno precedente a parità di utilizzo, i depositi riducono lo scambio termico; la pulizia abbassa temperatura e perdita dei fumi. L'ossigeno residuo indica l'eccesso d'aria della combustione, regolato dalla sonda lambda in base al carico.<br><br><b>Manutenzione e pulizia:</b> ore a pieno carico dall'ultimo azzeramento dei contatori in caldaia; la data compare se l'azzeramento rientra nella cronologia.<br><br><b>Energia ausiliaria:</b> energia elettrica della caldaia per ventilatori, alimentazione, accensione e regolazione.<br><br><b>Ore a pieno carico totali:</b> contatore della caldaia dalla messa in servizio. Un'ora a pieno carico corrisponde a un'ora di funzionamento alla potenza nominale; anche due ore a metà potenza contano come un'ora a pieno carico. Il valore in giorni è il totale diviso per 24.<br><br><b>Ore a pieno carico per accensione:</b> ore a pieno carico divise per le accensioni, cioè la durata media di funzionamento per fase di combustione riportata alla potenza nominale.",
+    k_help: "<b>Utilizzo:</b> ore a pieno carico per ora del periodo, cioè la potenza media rispetto alla potenza nominale. Se resta bassa anche in inverno, la caldaia è dimensionata in abbondanza rispetto al fabbisogno; lunghe fasi di combustione con un volume di accumulo sufficiente compensano.<br><br><b>Temperatura fumi e ossigeno residuo:</b> medie solo sulle ore con bruciatore in funzione, ponderate con la quota di pieno carico dell'ora; il fermo non conta. Se la temperatura fumi è più alta dell'anno precedente a parità di utilizzo, i depositi riducono lo scambio termico; la pulizia abbassa temperatura e perdita dei fumi. L'ossigeno residuo indica l'eccesso d'aria della combustione, regolato dalla sonda lambda in base al carico.<br><br><b>Manutenzione e pulizia:</b> ore a pieno carico dall'ultimo azzeramento dei contatori in caldaia; la data compare se l'azzeramento rientra nella cronologia.<br><br><b>Giorni di combustione:</b> giorni con almeno mezz'ora a pieno carico.<br><br><b>Calore:</b> dal contatore di calore, altrimenti calcolato da ore a pieno carico e potenza nominale. In un Twin misura entrambe le parti della caldaia insieme; la quota dei pellet è calcolata dal loro consumo, il resto è legna. Quota legna e pellet risparmiati ne derivano.<br><br><b>Stimato:</b> per i periodi senza ore a pieno carico registrate, queste sono calcolate dal consumo di pellet, per la legna di un Twin dal contatore di calore.<br><br><b>Energia ausiliaria:</b> energia elettrica della caldaia per ventilatori, alimentazione, accensione e regolazione.<br><br><b>Ore a pieno carico totali:</b> contatore della caldaia dalla messa in servizio. Un'ora a pieno carico corrisponde a un'ora di funzionamento alla potenza nominale; anche due ore a metà potenza contano come un'ora a pieno carico. Il valore in giorni è il totale diviso per 24.<br><br><b>Ore a pieno carico per accensione:</b> ore a pieno carico divise per le accensioni, cioè la durata media di funzionamento per fase di combustione riportata alla potenza nominale.",
     u_avg7: "media 7 giorni (mobile)",
     u_fire_days: "Giorni di funzionamento",
     u_fire_txt: "media {v} per giorno di funzionamento",
@@ -423,14 +504,20 @@ const CSS = `
   .stmsg.sm{margin:40px auto;font-size:20px}
   .stmsg.left{text-align:left}.stmsg ul{margin:14px 0;padding-left:28px}.stmsg li{margin:6px 0}.stmsg b{color:#ffc400;font-weight:600}
   .stnote{font-size:16px;color:#aaa;max-width:980px}
-  .stc .bar{fill:#ffc400}.stc .bar.part{fill:#ffc400;opacity:.45}.stc .ref{stroke:#ff7a1a;stroke-width:5;stroke-linecap:round}
-  .stlg .lb{border-radius:3px;background:#ffc400}
+  .stc .bar{fill:#ffc400}.stc .bar.part{fill:#ffc400;opacity:.45}.stc .bar.wood{fill:#a5673f}.stc .ref{stroke:#ff7a1a;stroke-width:5;stroke-linecap:round}
+  .stlg .lb{border-radius:3px;background:#ffc400}.stlg .lb.wd{background:#a5673f}
   .stc .pv{fill:none;stroke:#5aa9ff;stroke-width:3;stroke-dasharray:9 6;stroke-linejoin:round}
   .stc .pvd{fill:#5aa9ff;stroke:#111;stroke-width:1.5}
   .useh{display:flex;align-items:center;gap:14px;margin-bottom:4px}
   .seg{display:inline-flex;border:1px solid #444;border-radius:9px;overflow:hidden}
   .seg button{font:inherit;font-size:17px;font-weight:600;color:#ccc;background:#1b1b1b;border:0;padding:6px 16px;cursor:pointer}
   .seg button.act{color:#111;background:#ffc400}
+  /* values of a chart: text tabs, unlike the switches */
+  .vtabs{display:flex;flex-wrap:wrap;gap:0 20px}
+  .useh .seg+.vtabs{padding-left:18px;border-left:1px solid #444}
+  .vtabs button{font:inherit;font-size:17px;font-weight:500;color:#aaa;background:none;border:0;border-bottom:3px solid transparent;padding:5px 1px 4px;cursor:pointer}
+  .vtabs button:hover{color:#eee}
+  .vtabs button.act{color:#ffc400;font-weight:600;border-bottom-color:#ffc400}
   .mnav{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#eee}
   .mnav button{font:inherit;width:36px;height:36px;border-radius:50%;border:1px solid #555;background:#222;color:#ffc400;font-size:20px;cursor:pointer;padding:0}
   .mnav button:disabled{opacity:.3;cursor:default}
@@ -451,6 +538,8 @@ const CSS = `
   .stlg .lr7{width:26px;height:4px;border-radius:2px;background:#ff7a1a}
   .stlg .lb.dim{opacity:.4}.stlg .la{width:26px;height:4px;border-radius:2px;background:#ffc400}
   .stc .kl{fill:none;stroke:#ffc400;stroke-width:4;stroke-linejoin:round}.stc .kld{fill:#ffc400;stroke:#111;stroke-width:1.5}
+  .stc .kl.es{opacity:.55;stroke-dasharray:4 9;stroke-linecap:round}.stc .kld.es{fill:#1b1b1b;stroke:#ffc400;stroke-width:2.5}
+  .stlg .le{width:26px;height:0;border-top:4px dotted #ffc400;opacity:.7}
   .stlg .lk{width:26px;height:5px;border-radius:3px;background:#ffc400}
   .stt.dl{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:560px}
   .stbody{flex:1 1 auto}
@@ -512,7 +601,7 @@ const METHODS = {
       if (d && ((d.boiler && d.boiler.months && d.boiler.months.length) || d.has_boiler)) views.push("boiler");
       if (d && d.deliveries) views.push("deliv");
       const view = views.includes(this._statsView) ? this._statsView : views[0];
-      const body = view === "sig" ? (d && d.signature ? this._statsHtml(d.signature) : this._statusHtml(d && d.status)) : view === "cost" ? this._costHtml(d) : view === "deliv" ? this._delivHtml(d) : view === "boiler" ? this._boilerHtml(d.boiler) : this._useHtml(d);
+      const body = view === "sig" ? (d && d.signature ? this._statsHtml(d.signature) : this._statusHtml(d && d.status)) : view === "cost" ? this._costHtml(d) : view === "deliv" ? this._delivHtml(d) : view === "boiler" ? this._boilerHtml(d) : this._useHtml(d);
       // one "?" per view, at the right end of the view buttons
       const help = body.includes('data-hb="') ? `<button class="hq hnav" data-help="view" title="${this._t("h_label")}">?</button>` : "";
       const tabs = views.length > 1 ? views.map((v) => `<button data-v="${v}" class="${v === view ? "act" : ""}">${this._t(`sv_${v}`)}</button>`).join("") : "";
@@ -524,6 +613,10 @@ const METHODS = {
         this._renderStats(box);
       }));
       if (view === "deliv") this._bindCost(box);
+      box.querySelectorAll("[data-bp]").forEach((b) => b.addEventListener("click", () => {
+        this._boilerPart = b.dataset.bp;
+        this._renderStats(box);
+      }));
       box.querySelectorAll("[data-bm]").forEach((b) => b.addEventListener("click", () => {
         this._boilerMetric = b.dataset.bm;
         this._renderStats(box);
@@ -631,19 +724,23 @@ const METHODS = {
 
     // bars per month (SVG); bars: [{label, v, ref, prev, cls}]: optional reference mark
     // (expected from weather) and last year as a line
-    _bars(bars, fmt, W = 1000, Hh = 560, axisFmt = fmt) {
+    _bars(bars, fmt, W = 1000, Hh = 560, axisFmt = fmt, axisUnit = "") {
       const L = 110, R = 20, T = 24, B = 70;
       const maxRaw = Math.max(1, ...bars.map((b) => Math.max(b.v || 0, b.ref || 0, b.prev || 0, b.avg || 0, b.refAvg || 0)));
-      const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].find((s) => maxRaw / s <= 6) || 5000;
+      const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((s) => maxRaw / s <= 6) || 50000;
       const max = Math.ceil(maxRaw / step) * step;
       const Y = (v) => T + (1 - v / max) * (Hh - T - B);
       const bw = (W - L - R) / bars.length;
-      let g = "";
+      // the unit once, below the axis
+      let g = axisUnit ? `<text x="${L - 12}" y="${Hh - B + 30}" class="ax" text-anchor="end">${axisUnit}</text>` : "";
       for (let y = 0; y <= max; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${axisFmt(y)}</text>`;
       bars.forEach((b, i) => {
         const x = L + i * bw;
+        const wood = Math.min(b.wood || 0, b.v || 0);
         if (b.v === 0) g += `<rect x="${x + bw * 0.18}" y="${Y(0) - 4}" width="${bw * 0.64}" height="4" rx="2" class="zero" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(0)}${b.tip || ""}`)}"></rect>`;
-        else if (b.v != null) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v)}" width="${bw * 0.64}" height="${Y(0) - Y(b.v)}" rx="5" class="${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
+        else if (b.v != null) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v - wood)}" width="${bw * 0.64}" height="${Y(0) - Y(b.v - wood)}" rx="${wood ? 0 : 5}" class="${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
+        // Twin: the converted log wood on top of the pellets
+        if (wood) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v)}" width="${bw * 0.64}" height="${Y(0) - Y(wood)}" rx="0" class="wood ${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
         if (b.ref != null) g += `<line x1="${x + bw * 0.1}" x2="${x + bw * 0.9}" y1="${Y(b.ref)}" y2="${Y(b.ref)}" class="ref"/>`;
         g += `<text x="${x + bw / 2}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${b.label}</text>`;
       });
@@ -880,6 +977,17 @@ const METHODS = {
       });
     },
 
+    // Twin: how a consumption is made up, for the tooltip
+    _mix(fmt, u) {
+      return (used, wood) => (wood ? ` (${this._t("u_pellets")} ${fmt(used - wood)} ${u}, ${this._t("u_wood")} ${fmt(wood)} ${u})` : "");
+    },
+
+    _usedLegend(d, dim) {
+      return d.twin
+        ? `<span><i class="lb${dim}"></i>${this._t("u_pellets")} (${d.unit})</span><span><i class="lb wd${dim}"></i>${this._t("u_wood")} (${d.unit})</span>`
+        : `<span><i class="lb${dim}"></i>${this._t("u_used")} (${d.unit})</span>`;
+    },
+
     _useHtml(d) {
       const u = d.unit;
       const months = d.months || [];
@@ -899,14 +1007,15 @@ const METHODS = {
       const span = (m) => this._date(`${m.month}-15`, { month: "short", year: "numeric" });
       const ynav = pages > 1 ? `<div class="mnav"><button data-ym="1"${off < pages - 1 ? "" : " disabled"}>‹</button><span>${span(win[0])} – ${span(win[win.length - 1])}</span><button data-ym="-1"${off > 0 ? "" : " disabled"}>›</button></div>` : "";
       const fmt = (v) => this._num(v, 0);
+      const mix = this._mix(fmt, u);
       const chart = this._bars(win.map((m) => {
         const full = m.days >= 28;
         const temp = m.temp != null ? ` · Ø ${this._num(m.temp, 1)} °C` : "";
         const usual = m.expected ? ` · ${this._t("u_usual_tip")}: ${fmt(m.expected)} ${u}` : "";
         const wood = d.kwh_per_rm ? ` · ≈ ${this._num(m.used / d.kwh_per_rm, 1)} rm` : "";
-        return { label: this._date(`${m.month}-15`, { month: "short" }), v: m.used, ref: m.expected, prev: m.prev_used, unit: u, cls: full ? "bar" : "bar part", tip: ` ${u}${wood}${temp}${usual}${full ? "" : ` · ${this._t("u_partial")}`}` };
-      }), fmt, 1000, 550 + this._extra());
-      const legend = `<div class="stlg"><span><i class="lb"></i>${this._t("u_used")} (${u})</span>${win.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${win.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
+        return { label: this._date(`${m.month}-15`, { month: "short" }), v: m.used, ref: m.expected, prev: m.prev_used, unit: u, wood: m.wood, cls: full ? "bar" : "bar part", tip: ` ${u}${mix(m.used, m.wood)}${wood}${temp}${usual}${full ? "" : ` · ${this._t("u_partial")}`}` };
+      }), fmt, 1000, 550 + this._extra(), fmt, u);
+      const legend = `<div class="stlg">${this._usedLegend(d, "")}${win.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${win.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       // does the consumption fit the outside temperature of the month?
       const rows = win.filter((m) => m.expected && m.days >= 28).slice(-6).reverse().map((m) => {
         const pct = Math.round((m.used / m.expected - 1) * 100);
@@ -928,6 +1037,7 @@ const METHODS = {
       const n = new Date(y, m, 0).getDate();
       const byDay = Object.fromEntries(rows.filter((r) => r[0].startsWith(month)).map((r) => [Number(r[0].slice(8)), r]));
       const fmt = (v) => this._num(v, u === "kg" ? 1 : 0);
+      const mix = this._mix(fmt, u);
       // mean of the last 7 calendar days (the boiler may fire only every second day)
       const useBy = Object.fromEntries(rows.filter((r) => r[1] != null).map((r) => [r[0], r[1]]));
       const refBy = Object.fromEntries(rows.filter((r) => r[2] != null).map((r) => [r[0], r[2]]));
@@ -947,14 +1057,14 @@ const METHODS = {
         const temp = r && r[3] != null ? ` · Ø ${this._num(r[3], 1)} °C` : "";
         const exp = r && r[2] != null ? ` · ${this._t("u_usual_tip")}: ${fmt(r[2])} ${u}` : "";
         const ign = r && r[4] != null ? ` · ${this._num(r[4], 0)} ${this._t("d_ign")}` : "";
-        bars.push({ label: k % 2 || n < 20 ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
-          tipLabel: this._date(iso, { weekday: "short", day: "numeric", month: "long" }), tip: ` ${u}${temp}${exp}${ign}` });
+        bars.push({ label: k % 2 || n < 20 ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, wood: r ? r[5] : null, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
+          tipLabel: this._date(iso, { weekday: "short", day: "numeric", month: "long" }), tip: ` ${u}${r ? mix(r[1], r[5]) : ""}${temp}${exp}${ign}` });
       }
-      const chart = this._bars(bars, fmt, 1000, 510 + this._extra(), (v) => this._num(v, 0));
+      const chart = this._bars(bars, fmt, 1000, 510 + this._extra(), (v) => this._num(v, 0), u);
       const title = this._date(`${month}-15`, { month: "long", year: "numeric" });
       const nav = `<div class="mnav"><button data-mm="-1"${at > 0 ? "" : " disabled"}>‹</button><span>${title}</span><button data-mm="1"${at < monthsAvail.length - 1 ? "" : " disabled"}>›</button></div>`;
       const has = (i) => rows.some((r) => r[0].startsWith(month) && r[i] != null);
-      const legend = `<div class="stlg"><span><i class="lb dim"></i>${this._t("u_used")} (${u})</span><span><i class="la"></i>${this._t("u_avg7")}</span>${has(2) ? `<span><i class="lr7"></i>${this._t("u_ref7")}</span>` : ""}</div>`;
+      const legend = `<div class="stlg">${this._usedLegend(d, " dim")}<span><i class="la"></i>${this._t("u_avg7")}</span>${has(2) ? `<span><i class="lr7"></i>${this._t("u_ref7")}</span>` : ""}</div>`;
       // the month in numbers
       const inMonth = Object.values(byDay);
       const vals = (i) => inMonth.map((r) => r[i]).filter((v) => v != null);
@@ -981,7 +1091,8 @@ const METHODS = {
       const L = 110, R = 20, T = 24, B = 70;
       const all = points.flatMap((p) => [p.v, p.prev]).filter((v) => v != null);
       if (!all.length) return "";
-      const lo = Math.min(...all), hi = Math.max(...all);
+      // nothing but zeros: the axis still needs a height
+      const lo = Math.min(...all), hi = Math.max(...all) || (zero ? 1 : 0);
       const span = Math.max(hi - (zero ? 0 : lo), 1e-6);
       const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => span / s <= 6) || 1000;
       const min = zero ? 0 : Math.floor(lo / step) * step - step;
@@ -990,18 +1101,27 @@ const METHODS = {
       const bw = (W - L - R) / points.length;
       const X = (i) => L + i * bw + bw / 2;
       const dec = step < 1 ? 1 : 0;
-      let g = "";
-      for (let y = min; y <= max + 1e-9; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${this._num(y, dec)}${axisUnit ? ` ${axisUnit}` : ""}</text>`;
+      // the unit once, below the axis
+      let g = axisUnit ? `<text x="${L - 12}" y="${Hh - B + 30}" class="ax" text-anchor="end">${axisUnit}</text>` : "";
+      for (let y = min; y <= max + 1e-9; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${this._num(y, dec)}</text>`;
       points.forEach((p, i) => { g += `<text x="${X(i)}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${p.label}</text>`; });
       const line = (key, cls, dot) => {
         let seg = [];
-        const flush = () => { if (seg.length > 1) g += `<polyline class="${cls}" points="${seg.join(" ")}"/>`; seg = []; };
-        points.forEach((p, i) => { if (p[key] == null) { flush(); return; } seg.push(`${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`); });
+        // to and from estimated months the line is dotted
+        let dotted = false;
+        const flush = () => { if (seg.length > 1) g += `<polyline class="${cls}${dotted ? " es" : ""}" points="${seg.join(" ")}"/>`; seg = []; };
+        points.forEach((p, i) => {
+          if (p[key] == null) { flush(); return; }
+          const est = key === "v" && !!(p.est || (i && points[i - 1].est));
+          if (seg.length && est !== dotted) { const at = seg[seg.length - 1]; flush(); seg = [at]; }
+          dotted = est;
+          seg.push(`${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`);
+        });
         flush();
         points.forEach((p, i) => {
           if (p[key] == null) return;
           const tip = key === "prev" ? `${this._t("u_prev")} ${p.label}: ${fmt(p.prev)}` : `${p.label}: ${fmt(p.v)}${p.tip || ""}`;
-          g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p[key]).toFixed(1)}" r="${dot}" class="${cls}d" data-tip="${esc(tip)}"></circle>`;
+          g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p[key]).toFixed(1)}" r="${dot}" class="${cls}d${key === "v" && p.est ? " es" : ""}" data-tip="${esc(tip)}"></circle>`;
         });
       };
       line("prev", "pv", 6);
@@ -1010,45 +1130,67 @@ const METHODS = {
     },
 
     // boiler insights: one value per month, the current figures as tiles
-    _boilerHtml(b) {
-      const collecting = `<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("k_none")}</div>`;
+    _boilerHtml(d) {
+      // Twin: pellets and log wood have their own counters
+      const part = d.boiler_wood ? (this._boilerPart || (d.boiler ? "pellets" : "wood")) : null;
+      const b = part === "wood" ? d.boiler_wood : d.boiler;
+      const parts = part ? `<div class="seg">${["pellets", "wood"].map((p) => `<button data-bp="${p}" class="${p === part ? "act" : ""}">${this._t(p === "wood" ? "tw_head" : "u_pellets")}</button>`).join("")}</div>` : "";
+      const collecting = `${parts ? `<div class="useh">${parts}</div>` : ""}<div class="stmsg"><b class="sth">${this._t("s_head")}</b><br>${this._t("k_none")}</div>`;
       if (!b || !b.months || !b.months.length) return collecting;
-      const metrics = [
-        ["load", "%", true, 1], ["flue", "°C", false, 0], ["o2", "%", false, 1],
-        ["ignitions", "", true, 1], ["electric", "kWh", true, 1],
-      ].filter(([k]) => b.months.some((m) => m[k] != null));
+      // stoked by hand it matters what the wood brings, an automatic boiler shall run evenly
+      const all = {
+        load: ["load", "%", true, 1], burn_days: ["burn_days", "", true, 0], heat: ["heat", "kWh", true, 0], share: ["share", "%", true, 0],
+        flue: ["flue", "°C", false, 0], o2: ["o2", "%", false, 1], ignitions: ["ignitions", "", true, 1], electric: ["electric", "kWh", true, 1],
+      };
+      const metrics = (b.wood ? ["heat", "share", "burn_days", "flue", "o2", "electric"] : ["load", "ignitions", "flue", "o2", "heat", "electric"]).map((k) => all[k]).filter(([k]) => b.months.some((m) => m[k] != null));
       if (!metrics.length) return collecting;
       const cur = metrics.find(([k]) => k === this._boilerMetric) || metrics[0];
       const [key, unit, zero, dec] = cur;
-      const seg = metrics.length > 1 ? `<div class="seg">${metrics.map(([k]) => `<button data-bm="${k}" class="${k === key ? "act" : ""}">${this._t(`k_${k}`)}</button>`).join("")}</div>` : "";
+      const seg = metrics.length > 1 ? `<div class="vtabs">${metrics.map(([k]) => `<button data-bm="${k}" class="${k === key ? "act" : ""}">${this._t(`k_${k}`)}</button>`).join("")}</div>` : "";
       const byMonth = Object.fromEntries(b.months.map((m) => [m.month, m]));
       const last = b.months.slice(-12);
       const fmt = (v) => `${this._num(v, dec)}${unit ? ` ${unit}` : ""}`;
       const prevKey = (month) => `${Number(month.slice(0, 4)) - 1}${month.slice(4)}`;
+      // sums per month: the first recorded month is rarely complete
+      if (["burn_days", "heat", "electric"].includes(key)) delete byMonth[b.months[0].month];
       const points = last.map((m) => ({
         label: this._date(`${m.month}-15`, { month: "short" }),
         v: m[key],
         prev: (byMonth[prevKey(m.month)] || {})[key],
-        tip: key === "load" && m.hours != null ? ` · ${this._num(m.hours, 0)} ${this._t("k_fullload_h")}` : "",
+        // flue gas and oxygen are measured, but weighted with the full-load hours
+        est: m.estimated && ["load", "burn_days", "flue", "o2"].includes(key) && m[key] != null,
+        wood: key === "heat" && b.wood ? m.heat : null,
+        tip: `${key === "load" && m.hours != null ? ` · ${this._num(m.hours, 0)} ${this._t("k_fullload_h")}` : ""}`,
       }));
-      // short units fit next to the axis numbers
-      const chart = this._lines(points, fmt, 1000, 560 + this._extra(), zero, unit === "%" || unit === "°C" ? unit : "");
-      const legend = `<div class="stlg"><span><i class="lk"></i>${this._t(`kt_${key}`)}</span>${points.some((p) => p.prev != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
+      points.forEach((p) => { if (p.est) p.tip += ` · ${this._t("k_est")}`; });
+      const chart = key === "heat"
+        ? this._bars(points, fmt, 1000, 560 + this._extra(), (v) => this._num(v, 0), unit)
+        : this._lines(points, fmt, 1000, 560 + this._extra(), zero, unit);
+      const title = key !== "heat" ? key : part ? `heat_${part}` : b.heat_calculated ? "heat_calc" : "heat";
+      const legend = `<div class="stlg"><span><i class="${key === "heat" ? `lb${b.wood ? " wd" : ""}` : "lk"}"></i>${this._t(`kt_${title}`)}</span>${points.some((p) => p.est) ? `<span><i class="le"></i>${this._t("k_est")}</span>` : ""}${points.some((p) => p.prev != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       const tile = (h, v, x) => `<div class="stt"><div class="h">${h}</div><div class="v">${v}</div>${x ? `<div class="x">${x}</div>` : ""}</div>`;
       const day = (iso) => this._date(iso, { day: "numeric", month: "long", year: "numeric" });
       const diff = b.flue != null && b.flue_prev != null ? Math.round(b.flue - b.flue_prev) : null;
-      const tiles = [
-        b.fullload_total != null ? tile(this._t("k_total"), `${this._num(b.fullload_total / 24, 0)} ${this._t("k_days")}`, `${this._num(b.fullload_total, 0)} h`) : "",
-        b.load != null ? tile(this._t("k_load_t"), `${this._num(b.load, 1)} %`, b.year_hours != null ? `${this._num(b.year_hours, 0)} ${this._t("k_year_h")}` : this._t("k_30d")) : "",
-        b.flue != null ? tile(this._t("k_flue_t"), `${this._num(b.flue, 0)} °C`, diff != null ? this._t("k_vs_prev").replace("{d}", `${diff > 0 ? "+" : ""}${diff}`) : this._t("k_30d")) : "",
-        b.o2 != null ? tile(this._t("k_o2_t"), `${this._num(b.o2, 1)} %`, this._t("k_30d")) : "",
-        b.ignitions != null ? tile(this._t("d_avg"), this._num(b.ignitions, 1), b.per_ignition != null ? `${this._num(b.per_ignition, 1)} ${this._t("k_per_ign")}` : "") : "",
-        b.maint_hours != null ? tile(this._t("k_maint"), `${this._num(b.maint_hours, 0)} h`, [b.maint_since ? `${this._t("k_since")} ${day(b.maint_since)}` : this._t("k_fullload_since"), b.maint_used != null ? `${this._num(b.maint_used, 0)} kg` : ""].filter(Boolean).join(" · ")) : "",
-        b.clean_hours != null ? tile(this._t("k_clean"), `${this._num(b.clean_hours, 0)} h`, b.clean_since ? `${this._t("k_since")} ${day(b.clean_since)}` : this._t("k_fullload_since")) : "",
-        b.electric != null ? tile(this._t("k_el_t"), `${this._num(b.electric, 0)} kWh`, this._t("k_30d")) : "",
-      ].join("");
+      const calc = b.heat_calculated ? "≈ " : "";
+      const kg = b.saved_kg;
+      const tile1 = {
+        total: b.fullload_total != null ? tile(this._t("k_total"), `${this._num(b.fullload_total / 24, 0)} ${this._t("k_days")}`, `${this._num(b.fullload_total, 0)} h`) : "",
+        load: b.load != null ? tile(this._t("k_load_t"), `${b.load_estimated ? "≈ " : ""}${this._num(b.load, 1)} %`, b.year_hours != null ? `${b.year_estimated ? "≈ " : ""}${this._num(b.year_hours, 0)} ${b.hours_since ? `${this._t("k_fullload_h")} ${this._t("k_since")} ${day(b.hours_since)}` : this._t("k_year_h")}` : this._t("k_30d")) : "",
+        flue: b.flue != null ? tile(this._t("k_flue_t"), `${this._num(b.flue, 0)} °C`, diff != null ? this._t("k_vs_prev").replace("{d}", `${diff > 0 ? "+" : ""}${diff}`) : this._t("k_30d")) : "",
+        o2: b.o2 != null ? tile(this._t("k_o2_t"), `${this._num(b.o2, 1)} %`, this._t("k_30d")) : "",
+        ignitions: b.ignitions != null ? tile(this._t("d_avg"), this._num(b.ignitions, 1), b.per_ignition != null ? `${this._num(b.per_ignition, 1)} ${this._t("k_per_ign")}` : "") : "",
+        maint: b.maint_hours != null ? tile(this._t("k_maint"), `${this._num(b.maint_hours, 0)} h`, [b.maint_since ? `${this._t("k_since")} ${day(b.maint_since)}` : this._t("k_fullload_since"), b.maint_used != null ? `${this._num(b.maint_used, 0)} kg` : ""].filter(Boolean).join(" · ")) : "",
+        clean: b.clean_hours != null ? tile(this._t("k_clean"), `${this._num(b.clean_hours, 0)} h`, b.clean_since ? `${this._t("k_since")} ${day(b.clean_since)}` : this._t("k_fullload_since")) : "",
+        electric: b.electric != null ? tile(this._t("k_el_t"), `${this._num(b.electric, 0)} kWh`, this._t("k_30d")) : "",
+        heat: b.year_heat != null ? tile(this._t(part ? `k_heat_${part}_t` : "k_heat_t"), `${calc}${this._num(b.year_heat, 0)} kWh`, b.heat_since ? `${this._t("k_since")} ${day(b.heat_since)}` : this._t("k_heat_y")) : "",
+        share: b.year_share != null ? tile(this._t("k_share"), `≈ ${this._num(b.year_share, 0)} %`, kg ? `${this._t("k_saved").replace("{kg}", this._num(Math.round(kg / 10) * 10, 0))}${d.pellet_price ? ` · ${this._money0(kg * d.pellet_price, d.currency)}` : ""}` : "") : "",
+        fire: b.heat_per_day != null ? tile(this._t("k_per_day_t"), `${calc}${this._num(b.heat_per_day, 0)} kWh`, this._t(b.heat_since ? "k_burnt_since" : "k_burnt").replace("{n}", b.year_burn_days)) : "",
+      };
+      // at most eight fit next to the chart
+      const tiles = (b.wood ? ["heat", "share", "fire", "flue", "o2", "total", "maint", "clean", "electric"]
+        : ["total", "load", "flue", "o2", "ignitions", "maint", "clean", "electric", "heat"]).map((k) => tile1[k]).filter(Boolean).slice(0, 8).join("");
       const help = this._helpBody("boiler", this._t("k_help"));
-      return `<div class="stc">${seg ? `<div class="useh">${seg}</div>` : ""}${chart}${legend}</div><div class="sts"><div class="ctiles">${tiles}</div>${help}</div>`;
+      return `<div class="stc">${parts || seg ? `<div class="useh">${parts}${seg}</div>` : ""}${chart}${legend}</div><div class="sts"><div class="ctiles">${tiles}</div>${help}</div>`;
     },
 
     _statsHtml(d) {
@@ -1094,7 +1236,8 @@ const METHODS = {
       const tile = (h, v, txt) => `<div class="stt"><div class="h">${h}</div><div class="v">${v}</div>${txt ? `<div class="x">${txt}</div>` : ""}</div>`;
       const f = d.forecast;
       const store = f ? `<div class="stt fc"><div class="h">${this._t("st_store")}</div><div class="v">${date(f.date)}</div>${f.early && f.late
-        ? `<div class="x">${this._t("st_between")} ${date(f.early)} ${this._t("st_and")} ${date(f.late)}</div>` : ""}</div>` : "";
+        ? `<div class="x">${this._t("st_between")} ${date(f.early)} ${this._t("st_and")} ${date(f.late)}</div>` : ""}${f.only_pellets ? `<div class="x">${this._t("st_only")}: ${date(f.only_pellets)}</div>` : ""}</div>` : "";
+      const tw = d.twin;
       // forecast across, the four values in two columns (fits the 860 px canvas)
       return `<div class="stc">${svg}${legend}</div><div class="sts">
         ${store}
@@ -1103,8 +1246,9 @@ const METHODS = {
         ${tile(this._t("st_slope"), `+${num(d.slope, u === "kg" ? 2 : 1)} ${u}`, this._t("st_slope_txt"))}
         ${tile(this._t("st_base"), `${num(d.base, 1)} ${u}/d`, this._t("st_base_txt"))}
         ${tile(this._t("st_fit"), `${num(d.r2 * 100, 0)} %`, this._t("st_fit_txt"))}
+        ${tw ? tile(this._t("tw_head"), `${num(tw.factor, 1)} kg/h`, this._t(`tw_${tw.source}`)) : ""}
         </div>
-        ${this._help("sig", `<div class="hgrid"><div class="hfig">${this._sigFigure()}</div><div>${this._t("st_what")}<br><br>${this._t("st_tiles")}${d.estimated ? `<br><br>${this._t("st_estimated")}` : ""}</div></div>`)}
+        ${this._help("sig", `<div class="hgrid"><div class="hfig">${this._sigFigure()}</div><div>${this._t("st_what")}<br><br>${this._t("st_tiles")}${d.estimated ? `<br><br>${this._t("st_estimated")}` : ""}${tw ? `<br><br>${this._t("tw_help")}` : ""}</div></div>`)}
       </div>`;
     },
 };
