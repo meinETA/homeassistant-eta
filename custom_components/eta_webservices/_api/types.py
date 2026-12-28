@@ -78,6 +78,7 @@ FLOAT_SENSOR_UNITS = [
     "U/min",
     "rpm",
     "giri/min",  # units are sent in the local language, so we have to add all variants
+    "tr/min",
     "V",
     "W",
     "W/m²",
