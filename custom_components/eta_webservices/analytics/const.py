@@ -15,6 +15,8 @@ AVG_DAYS = 14
 # seasonal forecast: needs most of the last year as daily consumption
 SEASON_MIN_DAYS = 300
 HORIZON_DAYS = 3 * 365
+# a Twin burning mostly log wood empties the pellet store over many years
+TWIN_HORIZON_DAYS = 10 * 365
 # daily consumption is read for two years: the second is the comparison in the card
 HISTORY_DAYS = 2 * 365 + 16
 # the energy signature learns from the last year
@@ -62,5 +64,22 @@ WOOD_DEFAULT = "mixed"
 WOOD_EFFICIENCY = 0.9
 # entry_id -> chosen wood type (select entity "Holzart")
 WOOD_TYPE_DATA = f"{DOMAIN}_wood_type"
-# log wood boiler (its pellet unit makes a Twin, which has a pellet counter)
-LOG_WOOD_OBJECT = "10391"
+# log wood boilers: SH and eSH
+ESH_OBJECT = "10921"
+LOG_WOOD_OBJECTS = frozenset({"10391", ESH_OBJECT})
+# a pellet unit makes them a Twin, which has a pellet counter: pellets -> log wood
+TWIN_PAIRS = {"10401": "10391", "10891": ESH_OBJECT}
+# roles of the log wood part of a Twin -> role of the block they come from; all
+# other boiler roles come from the pellet part. The heat meter counts both parts.
+TWIN_WOOD_ROLES = {
+    "wood_fullload": "fullload",
+    "wood_power_max": "power_max",
+    "energy_total": "energy_total",
+    "wood_ignitions": "ignitions",
+    "wood_maint_hours": "maint_hours",
+    "wood_clean_hours": "clean_hours",
+    "wood_maint_used": "maint_used",
+    "wood_flue_gas": "flue_gas",
+    "wood_oxygen": "oxygen",
+    "wood_el_energy": "el_energy",
+}
