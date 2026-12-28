@@ -67,12 +67,22 @@ ROLES: dict[str, list[tuple[str, str]]] = {
     block_type: [(address, role) for address, role in pairs]
     for block_type, pairs in _RULES["roles"].items()
 }
-# Heating times: weekday d (0 = Monday) has three time slots at 1082 + 4 * d + n.
-ROLES["heating_circuit"] += [
-    (f"12113/0/{1082 + 4 * day + slot}", f"slot_{day}_{slot}")
-    for day in range(7)
-    for slot in range(3)
-]
+# Heating times of a circuit, charging times of a hot water tank and availability
+# times of a fresh water module: weekday d (0 = Monday) has three time slots at 1082 + 4 * d + n and, if these have a target
+# temperature, the setback temperature outside of them at 1111 + d (else "xxx").
+for _block_type, _menu in (
+    ("heating_circuit", "12113"),
+    ("dhw", "12130"),
+    ("fwm", "12318"),
+):
+    ROLES[_block_type] += [
+        (f"{_menu}/0/{1082 + 4 * day + slot}", f"slot_{day}_{slot}")
+        for day in range(7)
+        for slot in range(3)
+    ]
+    ROLES[_block_type] += [
+        (f"{_menu}/0/{1111 + day}", f"setback_{day}") for day in range(7)
+    ]
 _ROLE_INDEX: dict[str, dict[str, tuple[str, int]]] = {
     block_type: {address: (role, prio) for prio, (address, role) in enumerate(pairs)}
     for block_type, pairs in ROLES.items()
@@ -81,7 +91,7 @@ _ROLE_INDEX: dict[str, dict[str, tuple[str, int]]] = {
 
 def _writes(role: str) -> bool:
     """Return True for roles the card writes to; they need the writable twin."""
-    return role == "shift" or role.startswith("slot_")
+    return role == "shift" or role.startswith(("slot_", "setback_"))
 
 
 # Left-to-right order on the card; unknown types go last.
@@ -161,8 +171,9 @@ def is_role_uri(uri: str) -> bool:
 def unused_load_uris(conf: Mapping[str, Any]) -> set[str]:
     """Return the uris of optional role values without a function on this plant.
 
-    These are charge keys ("load" roles) and the values of the suction probes: a
-    store lists all 8 probes, also with a 3-way or 4-way changeover unit.
+    These are charge keys ("load" roles), setback temperatures of time slots without
+    a target temperature and the values of the suction probes: a store lists all 8
+    probes, also with a 3-way or 4-way changeover unit.
     ETA reports "xxx" for a key or probe that is not active. A PufferFlex (10601) lists
     "Warmwasser sofort laden" as "Aus" even without a hot water zone; only the
     target temperature of the key (14257) tells whether the zone exists.
@@ -180,7 +191,7 @@ def unused_load_uris(conf: Mapping[str, Any]) -> set[str]:
         node, obj, *address = match.groups()
         block_type = block_type_for_object(obj) or ""
         role, _ = _ROLE_INDEX.get(block_type, {}).get("/".join(address), ("", 0))
-        if not role.startswith(("load", "probe")):
+        if not role.startswith(("load", "probe", "setback_")):
             continue
         target = values.get(f"/{node}/{obj}/0/0/14257", "xxx")
         if value == "xxx" or (
@@ -284,7 +295,7 @@ def _stable(entry: ConfigEntry) -> str:
 
 
 # roles the card uses for calculations only, they change rarely or never;
-# heating time slots ("slot_*") are refreshed right after a write anyway, and
+# time slots and their setback temperatures are refreshed right after a write, and
 # suction probes ("probe_lock_*") are locked by hand at the terminal
 SLOW_ROLES = frozenset(
     {
@@ -363,7 +374,8 @@ def card_entities(
         result.update(
             entity_id
             for role, entity_id in roles.items()
-            if role not in SLOW_ROLES and not role.startswith(("slot_", "probe_lock_"))
+            if role not in SLOW_ROLES
+            and not role.startswith(("slot_", "setback_", "probe_lock_"))
         )
     result.update(apply(plant, overrides.get("plant")).values())
     return result

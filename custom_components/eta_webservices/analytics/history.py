@@ -44,6 +44,12 @@ class History:
                 return entity_id
         return None
 
+    def enabled(self, unique_id: str | None) -> bool:
+        """Whether the value has an entity that is not disabled."""
+        entity_id = self.entity_id(unique_id)
+        entry = entity_id and er.async_get(self.hass).async_get(entity_id)
+        return bool(entry) and entry.disabled_by is None
+
     def value(self, unique_id: str | None) -> float | None:
         """Current numeric state, None if missing or not a number."""
         entity_id = self.entity_id(unique_id)
@@ -104,7 +110,13 @@ class History:
         rows = await self.stats(
             entity_id, midnight - timedelta(days=days), midnight, "day", kind
         )
-        return {_local(row["start"]).date(): row[kind] for row in rows}
+        # the recorder rounds the end up to a full day: leave out the running one
+        today = midnight.date()
+        return {
+            day: row[kind]
+            for row in rows
+            if (day := _local(row["start"]).date()) < today
+        }
 
     async def hourly(
         self, unique_id: str | None, days: int, kind: str = "max"

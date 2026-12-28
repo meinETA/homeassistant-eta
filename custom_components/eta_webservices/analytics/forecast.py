@@ -76,11 +76,13 @@ def compute(
     signature: Signature | None = None,
     temperatures: list[float | None] | None = None,
     signature_in_kg: bool = True,
+    shares: list[float] | None = None,
 ) -> dict[str, Any]:
     """Derive all values from the current inputs and the counter history.
 
     With a usable energy signature and the expected outside temperatures the
-    forecasts follow the signature; otherwise forecast_days decides.
+    forecasts follow the signature; otherwise forecast_days decides. shares: see
+    days_until_empty.
     """
     out: dict[str, Any] = {}
     if signature is not None:
@@ -106,7 +108,9 @@ def compute(
             continue
         days, method = None, None
         if signature is not None and temperatures and signature_in_kg:
-            days = days_until_empty(signature, max(remaining, 0.0), temperatures)
+            days = days_until_empty(
+                signature, max(remaining, 0.0), temperatures, shares
+            )
             method = "signature" if days is not None else None
         if days is None:
             days, method = forecast_days(max(remaining, 0.0), avg, daily, today)

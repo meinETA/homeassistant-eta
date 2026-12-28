@@ -202,7 +202,12 @@ def _plant():
     circuit = Block(
         id="112/10101",
         type="heating_circuit",
-        roles={"flow": "sensor.flow", "pump": "sensor.pump", "slot_0_0": "sensor.slot"},
+        roles={
+            "flow": "sensor.flow",
+            "pump": "sensor.pump",
+            "slot_0_0": "sensor.slot",
+            "setback_0": "sensor.setback",
+        },
     )
     return [boiler, buffer, circuit], {"outside": "sensor.outside"}
 

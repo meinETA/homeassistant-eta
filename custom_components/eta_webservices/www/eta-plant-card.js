@@ -251,9 +251,9 @@
       heat: "Heizen", lower: "Absenken", auto: "Zeitautomatik", ask_off: "wirklich ausschalten?",
       load: "Sofort laden", load_dhw: "WW laden", ask_load: "jetzt laden? Dafür kann der Kessel starten.",
       no_ctl: "Keine Schalter gefunden. Die Schalter (z. B. Ein/Aus Taste) im Entitäten-Editor auswählen: die Listen-Schaltfläche im ETA-Seitenleisten-Panel (nur Admins).",
-      times: "Heizzeiten", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
+      times: "Heizzeiten", times_dhw: "Ladezeiten", times_fwm: "Bereitschaftszeiten", setback_t: "Absenktemperatur", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], from: "von", to: "bis",
       apply: "Übernehmen für", only_day: "nur diesen Tag", workdays: "Mo–Fr", weekend: "Sa–So", all_days: "alle Tage",
-      save: "Speichern", cancel: "Abbrechen", saving: "Wird geschrieben …", ro: "Nur lesbar. Bearbeiten ab ETA-API 1.2: im Entitäten-Editor (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) bei den Heizzeiten „Schreibbar“ auswählen.",
+      save: "Speichern", cancel: "Abbrechen", saving: "Wird geschrieben …", ro: "Nur lesbar. Zum Bearbeiten im Entitäten-Editor (Listen-Schaltfläche im ETA-Seitenleisten-Panel, nur Admins) bei den Zeitfenstern „Schreibbar“ auswählen.",
       bad_slot: "Ungültiges Zeitfenster: Beginn muss vor dem Ende liegen.",
       ash: "Aschebox", hopper: "Tagesbehälter", pellets: "Pellets", wood: "Holz", empty_now: "jetzt leeren", d_unit: "Tage",
       fc_seasonal: "Prognose aus Vorjahr", fc_average: "Prognose aus Ø 14 Tagen",
@@ -277,9 +277,9 @@
       heat: "Heat", lower: "Setback", auto: "Time program", ask_off: "really switch off?",
       load: "Charge now", load_dhw: "Charge DHW", ask_load: "charge now? The boiler may start for this.",
       no_ctl: "No switches found. Select the switches (e.g. On/Off button) in the entity editor: the list button in the ETA sidebar panel (admins only).",
-      times: "Heating times", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
+      times: "Heating times", times_dhw: "Charging times", times_fwm: "Availability times", setback_t: "Setback temperature", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], from: "from", to: "to",
       apply: "Apply to", only_day: "this day only", workdays: "Mon–Fri", weekend: "Sat–Sun", all_days: "all days",
-      save: "Save", cancel: "Cancel", saving: "Writing …", ro: "Read only. Editing from ETA API 1.2: in the entity editor (list button in the ETA sidebar panel, admins only), select \u201cWritable\u201d for the heating times.",
+      save: "Save", cancel: "Cancel", saving: "Writing …", ro: "Read only. To edit them, select \u201cWritable\u201d for the time slots in the entity editor (list button in the ETA sidebar panel, admins only).",
       bad_slot: "Invalid time slot: start must be before end.",
       ash: "Ash box", hopper: "Hopper", pellets: "Pellets", wood: "Wood", empty_now: "empty now", d_unit: "days",
       fc_seasonal: "forecast from last year", fc_average: "forecast from 14-day average",
@@ -303,9 +303,9 @@
       heat: "Riscalda", lower: "Ridotto", auto: "Automatico", ask_off: "spegnere davvero?",
       load: "Carica subito", load_dhw: "Carica ACS", ask_load: "caricare subito? La caldaia potrebbe avviarsi.",
       no_ctl: "Nessun interruttore trovato. Seleziona gli interruttori (ad es. pulsante On/Off) nell'editor delle entità: il pulsante elenco nel pannello ETA della barra laterale (solo amministratori).",
-      times: "Fasce orarie", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
+      times: "Fasce orarie", times_dhw: "Fasce di carica", times_fwm: "Periodi di disponibilità", setback_t: "Temperatura ridotta", days: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], from: "dalle", to: "alle",
       apply: "Applica a", only_day: "solo questo giorno", workdays: "Lun–Ven", weekend: "Sab–Dom", all_days: "tutti i giorni",
-      save: "Salva", cancel: "Annulla", saving: "Salvataggio …", ro: "Sola lettura. Modificabile da API ETA 1.2: nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori) seleziona «Scrivibile» per le fasce orarie.",
+      save: "Salva", cancel: "Annulla", saving: "Salvataggio …", ro: "Sola lettura. Per modificarle, seleziona «Scrivibile» per le fasce orarie nell'editor delle entità (pulsante elenco nel pannello ETA della barra laterale, solo amministratori).",
       bad_slot: "Fascia oraria non valida: l'inizio deve precedere la fine.",
       ash: "Cassetto cenere", hopper: "Serbatoio giornaliero", pellets: "Pellet", wood: "Legna", empty_now: "svuotare ora", d_unit: "giorni",
       fc_seasonal: "previsione dall'anno scorso", fc_average: "previsione media 14 giorni",
@@ -672,15 +672,19 @@
   .sh button{width:47px;height:47px;flex:none;padding:0;line-height:0;cursor:pointer;color:#f2b62b;box-sizing:border-box;
     border:2px solid #f2b62b;border-radius:7px;background:linear-gradient(#3a3a3a,#000);box-shadow:0 0 2px rgba(242,182,43,.6)}
   .sh button:disabled{opacity:.35;cursor:default}
-  .ts{position:relative;margin-top:18px;height:46px;cursor:pointer}
-  .ts .bar{position:absolute;left:0;right:0;top:0;height:22px;border-radius:6px;background:#3a3a3a;overflow:hidden;
+  .ts{position:relative;margin-top:18px;height:52px;cursor:pointer}
+  .ts .bar{position:absolute;left:0;right:0;top:0;height:28px;border-radius:6px;background:#3a3a3a;overflow:hidden;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
   .ts .w{position:absolute;top:0;bottom:0;background:linear-gradient(#ffd31a,#ffb800)}
   .ts .bar::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 1px,transparent 1px 25%) left bottom/100% 11px no-repeat,
-      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px calc(100% / 24)) left bottom/100% 6px no-repeat}
-  .ts .now{z-index:1;position:absolute;top:-6px;height:34px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 4px #000}
-  .ts .ax{position:absolute;left:0;right:0;top:26px;font-size:14px;color:#aaa}
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 1px,transparent 1px 25%) left bottom/100% 9px no-repeat,
+      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px calc(100% / 24)) left bottom/100% 5px no-repeat}
+  .ts .w,.ts .lo{container-type:inline-size}
+  .ts .lo{position:absolute;top:0;bottom:0;color:#ddd}
+  .ts .bar b{position:absolute;top:2px;transform:translateX(-50%);font-size:17px;line-height:20px;color:inherit}.ts .w b{color:#222}
+  @container (max-width:31px){.ts .bar b{display:none}}
+  .ts .now{z-index:1;position:absolute;top:-6px;height:40px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 4px #000}
+  .ts .ax{position:absolute;left:0;right:0;top:32px;font-size:14px;color:#aaa}
   .ts .ax span{position:absolute;transform:translateX(-50%)}
   .ts .ax span:first-child{transform:none}.ts .ax span:last-child{transform:translateX(-100%)}
   .dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
@@ -692,6 +696,7 @@
   .dlg .dy button{flex:1;padding:7px 0;border-radius:7px;border:1px solid #444;background:#2a2a2a;color:#ddd;cursor:pointer;font-size:14px}
   .dlg .dy button.act{background:#ffc400;color:#1a1a1a;border-color:#ffc400;font-weight:700}
   .dlg .sl{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:15px}
+  .dlg .sb{margin-top:14px}.dlg .sb input{margin-left:auto}
   .dlg input,.dlg select{background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:6px;padding:6px;font-size:15px;color-scheme:dark}
   .dlg input[type=number]{width:64px}
   .dlg .ap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:15px}
@@ -1213,7 +1218,7 @@
     _controlHtml() {
       // SH-TWIN: both parts get their own tile (own status and on/off)
       const all = this._blocks.flatMap((b) => (b.partner ? [b, b.partner] : [b]));
-      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || b.roles.load || b.roles.load_dhw || (b.roles.shift && !b.roles.room));
+      const tiles = all.filter((b) => b.roles.switch || b.roles.heat || b.roles.auto || b.roles.lower || b.roles.load || b.roles.load_dhw || (["dhw", "fwm"].includes(b.type) && b.roles.slot_0_0) || (b.roles.shift && !b.roles.room));
       const plant = this._topo.plant || {};
       const side = this._topo.blocks.filter((b) => SIDE_ICONS[b.type]);
       const epHtml = side.map((b) => {
@@ -1351,19 +1356,23 @@
       return { a: pad(m[1], m[2]), z: pad(m[3], m[4]), t: m[5] ? Number(m[5].replace(",", ".")) : null };
     }
 
-    // heating times editor: one weekday, three slots, optionally copied to other days
+    // editor of heating or charging times: one weekday, three slots, optionally copied to other days
     _openTimes(b) {
       const root = this.shadowRoot;
       const t = (k) => this._t(k);
       let day = (new Date().getDay() + 6) % 7;
       const ent = (d, n) => b.roles[`slot_${d}_${n}`];
       const feat = (e) => Number(((this._hass.states[e] || {}).attributes || {}).supported_features || 0);
+      const setback = (d) => {
+        const e = b.roles[`setback_${d}`];
+        return e && this._valid(e) ? e : null;
+      };
       const dlg = document.createElement("div");
       dlg.className = "dlg";
       root.appendChild(dlg);
       const close = () => dlg.remove();
       const render = () => {
-        const writable = [0, 1, 2].some((n) => feat(ent(day, n)));
+        const writable = [0, 1, 2].some((n) => feat(ent(day, n))) || (setback(day) || "").startsWith("number.");
         const rows = [0, 1, 2].map((n) => {
           const e = ent(day, n);
           if (!e) return "";
@@ -1373,9 +1382,14 @@
           return `<div class="sl">${n + 1}. ${t("from")} <input type="time" step="900" data-a="${n}" value="${v.a}" ${dis}>
             ${t("to")} <input type="time" step="900" data-z="${n}" value="${v.z === "24:00" ? "23:59" : v.z}" ${dis}> ${temp}</div>`;
         }).join("");
-        dlg.innerHTML = `<div class="in"><h2>${t("times")} – ${this._name(b)}</h2>
+        // temperature outside the slots: only there when the slots have a target temperature
+        const sb = setback(day);
+        const lim = (sb && this._hass.states[sb].attributes) || {};
+        const low = sb ? `<div class="sl sb">${t("setback_t")} <input type="number" data-sb min="${lim.min ?? ""}" max="${lim.max ?? ""}" step="${lim.step ?? "any"}"
+          value="${this._hass.states[sb].state}" ${sb.startsWith("number.") ? "" : "disabled"}> °C</div>` : "";
+        dlg.innerHTML = `<div class="in"><h2>${t({ dhw: "times_dhw", fwm: "times_fwm" }[b.type] || "times")} – ${this._name(b)}</h2>
           <div class="dy">${t("days").map((d, i) => `<button data-d="${i}" class="${i === day ? "act" : ""}">${d}</button>`).join("")}</div>
-          ${rows}
+          ${rows}${low}
           ${writable ? `<div class="ap">${t("apply")} <select id="ap">
             <option value="day">${t("only_day")}</option><option value="wd">${t("workdays")}</option>
             <option value="we">${t("weekend")}</option><option value="all">${t("all_days")}</option></select></div>`
@@ -1394,6 +1408,8 @@
           a: val(`[data-a="${n}"]`) || "00:00", z: val(`[data-z="${n}"]`) || "00:00", t: val(`[data-t="${n}"]`),
         }));
         if (slots.some((x) => x.a > x.z)) { msg.textContent = t("bad_slot"); return; }
+        const low = dlg.querySelector("[data-sb]:enabled");
+        if (low && !low.reportValidity()) return;
         const ap = val("#ap");
         const days = { day: [day], wd: [0, 1, 2, 3, 4], we: [5, 6], all: [0, 1, 2, 3, 4, 5, 6] }[ap] || [day];
         ok.disabled = true;
@@ -1413,6 +1429,10 @@
               const data = { entity_id: e, begin: `${want.a}:00`, end: `${want.z}:00` };
               if (temp !== null) data.temperature = temp;
               await this._hass.callService("eta_webservices", temp !== null ? "write_timeslot_plus_temperature" : "write_timeslot", data);
+            }
+            const e = setback(d);
+            if (low && low.value !== "" && e && e.startsWith("number.") && Number(low.value) !== Number(this._hass.states[e].state)) {
+              await this._hass.callService("number", "set_value", { entity_id: e, value: Number(low.value) });
             }
           }
           close();
@@ -2044,9 +2064,27 @@
       root.querySelectorAll(".ts").forEach((el) => {
         const b = this._blocks.find((x) => x.id === el.dataset.ts);
         if (!b) return;
-        const ranges = [0, 1, 2].map((n) => this._slot(b.roles[`slot_${day}_${n}`])).filter(Boolean);
         const pos = ((now.getHours() * 60 + now.getMinutes()) / 1440) * 100;
-        const html = ranges.map(([a, z]) => `<div class="w" style="left:${a / 14.4}%;width:${(z - a) / 14.4}%"></div>`).join("")
+        const slots = [0, 1, 2].map((n) => b.roles[`slot_${day}_${n}`]).filter((e) => this._slot(e))
+          .map((e) => [...this._slot(e), this._slotVal(e).t]).sort((x, y) => x[0] - y[0]);
+        const sb = b.roles[`setback_${day}`];
+        const low = sb && this._valid(sb) ? Number(this._hass.states[sb].state) : null;
+        const part = (cls, a, z, v) => {
+          // number in the middle, or in the longer half if the line of the current time would cross it
+          const at = pos * 14.4;
+          let mid = (a + z) / 2;
+          if (Math.abs(mid - at) < 100) mid = mid >= at ? (Math.max(a, at) + z) / 2 : (a + Math.min(z, at)) / 2;
+          return `<div class="${cls}" style="left:${a / 14.4}%;width:${(z - a) / 14.4}%">${
+            v ? `<b style="left:${((mid - a) / (z - a) * 100).toFixed(1)}%">${v.toLocaleString(this._lang(), { maximumFractionDigits: 1 })}°</b>` : ""}</div>`;
+        };
+        // setback temperature in the gaps between the slots
+        let end = 0;
+        const gaps = low ? [...slots, [1440, 1440]].map(([a, z]) => {
+          const gap = a > end ? part("lo", end, a, low) : "";
+          end = Math.max(end, z);
+          return gap;
+        }) : [];
+        const html = gaps.join("") + slots.map((x) => part("w", ...x)).join("")
           + `<div class="now" style="left:${pos.toFixed(1)}%"></div>`;
         const bar = el.querySelector(".bar");
         if (bar._v !== html) { bar.innerHTML = html; bar._v = html; }
