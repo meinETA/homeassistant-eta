@@ -26,7 +26,7 @@ Held upright, the card lists the plant parts below each other instead of drawing
 
 ## Heating and charging times
 
-Click the time bar of a heating circuit or hot water tank to edit its three time slots per day, for one day, Mon–Fri, Sat–Sun or all days. Needs the time slots selected as writable values; otherwise they are read only.
+The time bar of a heating circuit, hot water tank or fresh water module shows the time slots of today, with the target temperature in the slots and the setback temperature between them, if available. Click it to edit the three time slots per day, for one day, Mon–Fri, Sat–Sun or all days. If the slots have a target temperature, the setback temperature outside of them can be set as well. Needs the time slots selected as writable values; otherwise they are read only.
 
 | Heating times | Card settings |
 | --- | --- |

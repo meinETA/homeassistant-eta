@@ -144,6 +144,8 @@ def test_hot_water_charging_times() -> None:
         (f"eta_{STABLE}_120_10111_12130_0_1082_writable", "sensor.ww_mon_1_w", None),
         _row("/120/10111/12130/0/1108", "sensor.ww_sun_3"),
         _row("/120/10111/12130/0/1111", "sensor.ww_mon_setback"),
+        (f"eta_{STABLE}_120_10111_12130_0_1111_writable", "number.ww_mon_set", None),
+        _row("/120/10111/12130/0/1117", "sensor.ww_sun_setback"),
     ]
     for order in (rows, rows[::-1]):
         blocks, _ = build_blocks(order, STABLE)
@@ -151,7 +153,43 @@ def test_hot_water_charging_times() -> None:
         assert blocks[0].roles == {
             "slot_0_0": "sensor.ww_mon_1_w",
             "slot_6_2": "sensor.ww_sun_3",
+            "setback_0": "number.ww_mon_set",
+            "setback_6": "sensor.ww_sun_setback",
         }
+
+
+def test_fresh_water_availability_times() -> None:
+    """A fresh water module has availability times with temperatures."""
+    prefix = f"eta_{STABLE}_79_10531_12318_0"
+    rows = [
+        (f"{prefix}_1082_writable", "sensor.mon_1", None),
+        (f"{prefix}_1108", "sensor.sun_3", None),
+        (f"{prefix}_1111_writable", "number.mon_setback", None),
+    ]
+    blocks, _ = build_blocks(rows, STABLE)
+    assert blocks[0].type == "fwm"
+    assert blocks[0].roles == {
+        "slot_0_0": "sensor.mon_1",
+        "slot_6_2": "sensor.sun_3",
+        "setback_0": "number.mon_setback",
+    }
+
+
+def test_setback_temperature_only_with_target_temperature() -> None:
+    """ETA reports "xxx" when the time slots have no target temperature."""
+    uris = {"/120/10101/12113/0/1111": "xxx", "/120/10111/12130/0/1111": "35"}
+    conf = {
+        "FLOAT_DICT": {uri: {"url": uri, "value": value} for uri, value in uris.items()}
+    }
+    unused = unused_load_uris(conf)
+    assert unused == {"/120/10101/12113/0/1111"}
+    blocks, _ = build_blocks(
+        [_row(uri, f"sensor.t{n}") for n, uri in enumerate(uris)], STABLE, unused
+    )
+    assert {b.type: b.roles for b in blocks} == {
+        "heating_circuit": {},
+        "dhw": {"setback_0": "sensor.t1"},
+    }
 
 
 def test_temperature_slider_prefers_writable_twin():
@@ -189,6 +227,23 @@ def test_boiler_power_prefers_measured_then_target():
     rows.append((f"eta_{STABLE}_264_10891_0_0_12320", "sensor.measured", None))
     blocks, _ = build_blocks(rows, STABLE)
     assert blocks[0].roles["power"] == "sensor.measured"
+
+
+@pytest.mark.parametrize(
+    ("obj", "address", "preferred", "role"),
+    [
+        ("10391", "0_0_12204", "0_0_12077", "power"),
+        ("10111", "0_11131_0", "0_0_12274", "pump"),
+    ],
+)
+def test_values_of_older_terminals(obj, address, preferred, role):
+    """Requested boiler power and charging pump at the address of older terminals."""
+    old = (f"eta_{STABLE}_120_{obj}_{address}", "sensor.old", None)
+    new = (f"eta_{STABLE}_120_{obj}_{preferred}", "sensor.new", None)
+    blocks, _ = build_blocks([old], STABLE)
+    assert blocks[0].roles == {role: "sensor.old"}
+    blocks, _ = build_blocks([old, new], STABLE)
+    assert blocks[0].roles == {role: "sensor.new"}
 
 
 def test_buffer_with_four_sensors():
@@ -597,6 +652,7 @@ def test_older_fresh_water_module():
         ("10251", "0_0_12207", "0_0_19403"),
         ("10291", "0_0_12386", "0_0_19414"),
         ("10311", "0_0_12416", "0_0_19416"),
+        ("10481", "0_0_19432", "0_0_12090"),
     ],
 )
 def test_status_of_older_terminals(obj, address, preferred):

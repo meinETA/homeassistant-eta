@@ -26,7 +26,7 @@ Im Hochformat zeigt die Karte die Anlagenteile untereinander statt als Zeichnung
 
 ## Heizzeiten und Ladezeiten
 
-Auf den Zeitbalken eines Heizkreises oder Warmwasserspeichers klicken, um seine drei Zeitfenster pro Tag zu bearbeiten, für einen Tag, Mo–Fr, Sa–So oder alle Tage. Voraussetzung sind die als schreibbare Werte ausgewählten Zeitfenster; sonst sind sie nur lesbar.
+Auf den Zeitbalken eines Heizkreises, Warmwasserspeichers oder Frischwassermoduls klicken, um seine drei Zeitfenster pro Tag zu bearbeiten, für einen Tag, Mo–Fr, Sa–So oder alle Tage. Haben die Zeitfenster eine Zieltemperatur, lässt sich auch die Absenktemperatur außerhalb davon einstellen. Voraussetzung sind die als schreibbare Werte ausgewählten Zeitfenster; sonst sind sie nur lesbar.
 
 | Heizzeiten | Karteneinstellungen |
 | --- | --- |
