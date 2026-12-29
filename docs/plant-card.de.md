@@ -20,6 +20,10 @@ Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch
 - **Bedienung:** Kessel und Heizkreise ein- oder ausschalten und Heizen, Absenken oder Zeitprogramm wählen. **Sofort laden** lädt Puffer oder Warmwasserspeicher einmalig, ohne die Ladezeiten zu ändern; bei einem Puffer mit Warmwasserbereich lädt **WW laden** nur diesen. Dafür müssen die passenden Schalter (z. B. *Ein/Aus-Taste*) im Entitäten-Editor ausgewählt sein. Im Nur-Lese-Modus heißt der Reiter **Betrieb** und zeigt nur die Zustände.
 - **Auswertung:** Energiesignatur, Kosten, Verbrauch, Kessel und Lieferungen; siehe [Auswertung](analytics/index.md). Lässt sich unter `Konfigurieren` → **ETA in der Seitenleiste** ausblenden.
 
+## Am Handy oder Tablet
+
+Im Hochformat zeigt die Karte die Anlagenteile untereinander statt als Zeichnung, in derselben Reihenfolge und mit denselben Bildern. Links leuchtet die Linie, wo gerade Wärme fließt. Bedienung und Auswertung sind ebenfalls an den schmalen Bildschirm angepasst. Mit dem Finger über ein Diagramm wischen, um die Werte durchzugehen. Ein Tablet im Hochformat zeigt dieselbe Ansicht mit zwei Kacheln nebeneinander. Im Querformat und auf größeren Bildschirmen erscheint die Zeichnung; die Karte wechselt von selbst.
+
 ## Heizzeiten und Ladezeiten
 
 Auf den Zeitbalken eines Heizkreises, Warmwasserspeichers oder Frischwassermoduls klicken, um seine drei Zeitfenster pro Tag zu bearbeiten, für einen Tag, Mo–Fr, Sa–So oder alle Tage. Haben die Zeitfenster eine Zieltemperatur, lässt sich auch die Absenktemperatur außerhalb davon einstellen. Voraussetzung sind die als schreibbare Werte ausgewählten Zeitfenster; sonst sind sie nur lesbar.

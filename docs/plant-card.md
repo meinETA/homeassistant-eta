@@ -20,6 +20,10 @@ The integration ships a dashboard card that shows the plant like the ETA touch d
 - **Control:** switch the boiler and heating circuits on or off and select heat, setback or time program. **Charge now** charges a buffer or hot water tank once, without changing the charging times; on a buffer with a hot water zone, **Charge DHW** charges only this zone. This needs the corresponding switches (e.g. *On/Off button*) to be selected in the entity editor. In read-only mode the tab is called **Operation** and only shows the states.
 - **Analytics:** energy signature, costs, consumption, boiler and deliveries; see [Analytics](analytics/index.md). It can be hidden under `Configure` → **ETA in the sidebar**.
 
+## On a phone or tablet
+
+Held upright, the card lists the plant parts below each other instead of drawing them, in the same order and with the same pictures. The line on the left lights up where heat is flowing. Control and analytics are adapted to the narrow screen as well. Slide a finger across a chart to go through its values. A tablet held upright shows the same view with two tiles side by side. In landscape and on larger screens the drawing is shown; the card switches by itself.
+
 ## Heating and charging times
 
 The time bar of a heating circuit, hot water tank or fresh water module shows the time slots of today, with the target temperature in the slots and the setback temperature between them, if available. Click it to edit the three time slots per day, for one day, Mon–Fri, Sat–Sun or all days. If the slots have a target temperature, the setback temperature outside of them can be set as well. Needs the time slots selected as writable values; otherwise they are read only.

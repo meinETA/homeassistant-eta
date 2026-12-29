@@ -15,7 +15,7 @@
     --primary-background-color:#fafafa; --card-background-color:#ffffff; --secondary-background-color:#f2f2f2;
     --primary-text-color:#212121; --secondary-text-color:#727272; --divider-color:rgba(0,0,0,.12);
   }
-  body{margin:0;min-height:100vh;background:var(--primary-background-color);color:var(--primary-text-color);font-family:Roboto,system-ui,sans-serif}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:var(--primary-background-color);color:var(--primary-text-color);font-family:Roboto,system-ui,sans-serif}
   /* chrome copied from EtaPlantPanel */
   .bar{display:flex;align-items:center;height:48px;padding:0 8px;gap:2px}
   .sp{flex:1}
@@ -24,11 +24,11 @@
   .menu{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color)}
   .body{padding:0 12px 12px}
   .card{border-radius:12px;background:var(--card-background-color);height:360px;display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color)}
-  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
+  .dlg{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
   .dlg>div{background:var(--card-background-color);color:var(--primary-text-color);border-radius:16px;padding:20px 24px;box-sizing:border-box}
-  .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100vh - 32px);display:flex;flex-direction:column}
+  .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100% - 32px);display:flex;flex-direction:column}
   .dlg.wide eta-entity-editor{flex:1;min-height:0}
-  @media (max-width:600px){.dlg.wide>div{width:100vw;height:100vh;border-radius:0;padding:12px}}
+  @media (max-width:600px){.dlg.wide>div{width:100vw;height:100%;border-radius:0;padding:12px}}
   /* mock-only review controls */
   .mock{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--secondary-text-color);margin-right:8px}
   .mock button{font:inherit;color:inherit;background:none;border:1px dashed var(--divider-color);border-radius:6px;padding:3px 8px;cursor:pointer}

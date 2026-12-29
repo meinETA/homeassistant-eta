@@ -1060,7 +1060,7 @@
   }
 
   const STYLE = `
-    :host{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--primary-text-color,#e1e1e1);font-family:var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif);font-size:14px}
+    :host{display:flex;flex-direction:column;height:100%;min-height:0;overflow:auto;color:var(--primary-text-color,#e1e1e1);font-family:var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif);font-size:14px}
     .loading{padding:24px;color:var(--secondary-text-color,#9b9b9b)}
     .error{margin:16px 0;padding:12px 14px;border-radius:8px;background:rgba(229,57,53,.12);border:1px solid var(--error-color,#e53935)}
     .stale{margin:4px 0 10px;padding:10px 12px;border-radius:8px;background:var(--error-color,#e53935);color:#fff;font-size:13px;font-weight:500}
@@ -1110,7 +1110,8 @@
     .count{font-size:13px;color:var(--secondary-text-color,#9b9b9b)}
     .matchbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--secondary-text-color,#9b9b9b)}
     .matchbar button{padding:4px 10px;border-radius:8px;border:1px solid var(--primary-color,#03a9f4);background:none;color:var(--primary-color,#03a9f4)}
-    .tree{flex:1;overflow:auto;min-height:0;padding:4px 0}
+    /* Keep three rows usable when controls wrap and the whole editor needs to scroll. */
+    .tree{flex:1;overflow:auto;min-height:102px;padding:4px 0}
     .empty{padding:24px;text-align:center;color:var(--secondary-text-color,#9b9b9b)}
     .row{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 calc(var(--d) * 22px + 4px);border-left:3px solid transparent;border-radius:4px}
     .row:hover{background:rgba(127,127,127,.08)}
