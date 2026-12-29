@@ -396,7 +396,7 @@
             "message": "ETA: dati impianto caricati"
         },
         "upload_done": {
-            "message": "Grazie! I dati dell'impianto di {name} sono stati inviati (caricamento {upload_id}). Ci aiuta a supportare più sistemi ETA.\n\nUUID istanza e codice di eliminazione: Impostazioni > Dispositivi e servizi > ETA Heating > Configura > Stato caricamento dati impianto."
+            "message": "Grazie! I dati dell'impianto di {name} sono stati inviati (caricamento {upload_id}). Ci aiuta a supportare più sistemi ETA.\n\nUUID istanza e codice di eliminazione: Impostazioni > Dispositivi e servizi > ETA Heating > Configura > Stato caricamento dati impianto.\n\nSe hai un problema specifico, non esitare ad [aprire una issue su GitHub]({issues_url})."
         },
         "upload_history": {
             "message": "Cronologia inviata: {count} valori, dal {first} al {last}."

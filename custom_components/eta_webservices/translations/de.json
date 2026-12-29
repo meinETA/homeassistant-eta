@@ -396,7 +396,7 @@
             "message": "ETA: Anlagendaten hochgeladen"
         },
         "upload_done": {
-            "message": "Danke! Die Anlagendaten von {name} wurden gesendet (Upload {upload_id}). Das hilft uns, weitere ETA-Anlagen zu unterstützen.\n\nInstanz-UUID und Löschcode: Einstellungen > Geräte & Dienste > ETA Heating > Konfigurieren > Status der hochgeladenen Anlagendaten."
+            "message": "Danke! Die Anlagendaten von {name} wurden gesendet (Upload {upload_id}). Das hilft uns, weitere ETA-Anlagen zu unterstützen.\n\nInstanz-UUID und Löschcode: Einstellungen > Geräte & Dienste > ETA Heating > Konfigurieren > Status der hochgeladenen Anlagendaten.\n\nFalls du ein konkretes Problem hast, kannst du gerne [ein GitHub-Issue eröffnen]({issues_url})."
         },
         "upload_history": {
             "message": "Verlauf gesendet: {count} Werte, {first} bis {last}."

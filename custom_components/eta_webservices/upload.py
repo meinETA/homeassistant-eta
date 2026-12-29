@@ -44,6 +44,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, INSTANCE_UUID, RENAME_PENDING_FROM, STABLE_ID
 from .seal import seal
+from .utils.legacy_mode import ISSUES_URL
 from .utils.plant_history import async_collect_history
 from .utils.raw_data import async_get_raw_data
 
@@ -259,7 +260,8 @@ _FALLBACK_TEXTS = {
         "Thank you! The plant data of {name} was sent (upload {upload_id}). "
         "It helps us to support more ETA systems.\n\n"
         "Instance UUID and deletion code: Settings > Devices & services > "
-        "ETA Heating > Configure > Plant data upload."
+        "ETA Heating > Configure > Plant data upload.\n\n"
+        "If you have a specific problem, please don't hesitate to open a [GitHub issue]({issues_url})"
     ),
     "upload_history": "History sent: {count} values, {first} to {last}.",
     "upload_history_none": "Home Assistant has no history of the ETA values yet.",
@@ -288,6 +290,7 @@ async def async_notify_uploaded(
         "upload_id": result["upload_id"],
         **(history or {}),
         "names": ", ".join((history or {}).get("missing", [])),
+        "issues_url": ISSUES_URL,
     }
 
     def text(key: str) -> str:
