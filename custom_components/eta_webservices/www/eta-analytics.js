@@ -454,11 +454,14 @@ const LABELS = {
 
 const CSS = `
   .stc{flex:none;display:flex;flex-direction:column;gap:8px}
-  .stc svg{background:#1b1b1b;border:1px solid #3b3b3b;border-radius:14px}
+  .stc svg:not(.chev){background:#1b1b1b;border:1px solid #3b3b3b;border-radius:14px}
   .stc .gl{stroke:#2e2e2e;stroke-width:1}.stc .ax{fill:#999;font-size:20px}.stc .al{fill:#bbb;font-size:20px}
   .stc .po{fill:#8a8a8a;opacity:.45}.stc .pr{fill:#ffc400;stroke:#111;stroke-width:1.5}
   .stc circle{cursor:default}.stc circle:hover{opacity:1;stroke:#fff;stroke-width:2}
   .stc [data-tip]:hover{filter:brightness(1.25)}
+  .stc rect.on{opacity:1;filter:none;stroke:#fff;stroke-width:2.5}.stc .bar.dim.on{opacity:1;stroke:none}.stc circle.on{opacity:1;filter:none;stroke:#fff;stroke-width:4}
+  /* sliding sideways picks the values, up and down still scrolls the page */
+  .stc svg:not(.chev){touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .stc .tip{pointer-events:none}.stc .tip rect{fill:#0d0d0d;stroke:#ffc400;stroke-width:1.5;opacity:.96}
   .stc .tip text{fill:#f2f2f2;font-size:19px}
   .stc .cl{fill:none;stroke:#ff7a1a;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
@@ -519,7 +522,8 @@ const CSS = `
   .vtabs button:hover{color:#eee}
   .vtabs button.act{color:#ffc400;font-weight:600;border-bottom-color:#ffc400}
   .mnav{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#eee}
-  .mnav button{font:inherit;width:36px;height:36px;border-radius:50%;border:1px solid #555;background:#222;color:#ffc400;font-size:20px;cursor:pointer;padding:0}
+  .mnav button{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid #555;background:#222;color:#ffc400;cursor:pointer;padding:0}
+  .mnav button:not(:disabled):hover{border-color:#ffc400}
   .mnav button:disabled{opacity:.3;cursor:default}
   .mnav span{min-width:240px;text-align:center}
   .stlg .lp{width:26px;height:4px;border-radius:2px;background:#5aa9ff}
@@ -554,8 +558,29 @@ const CSS = `
   .urow b{font-weight:600}.urow b.up{color:#ff7a1a}.urow b.dn{color:#5fd068}
   .urow i{font-style:normal;font-size:15px;color:#999;margin-left:6px}
   .stt .x.how{margin-top:12px;font-size:15px;color:#999}
+  /* phone held upright: one column, the forecast first */
+  .phone .stnav{flex-wrap:wrap;gap:6px;margin:0 0 10px}.phone .stnav button{font-size:14px;padding:7px 11px}
+  .phone .stnav .hnav{width:36px;height:36px;padding:0;font-size:18px}
+  .phone .stbody{flex-direction:column;gap:10px}.phone .sts{display:contents}.phone .stt.fc{order:-1}
+  .phone .stc svg:not(.chev){width:100%;height:auto;box-sizing:border-box}
+  .phone .stlg{flex-wrap:wrap;gap:4px 14px;font-size:13px}.phone .stlg .n{margin-left:0}
+  .phone .stt{padding:10px 12px}.phone .stt .h{font-size:14px}.phone .stt .x,.phone .hlink{font-size:13px}
+  .phone .stt .v{font-size:23px;margin:2px 0}.phone .ctiles{gap:8px}.phone .ctiles .stt .v{font-size:20px}.phone .ctiles .stt .v.sm{font-size:16px}
+  .phone .useh{flex-wrap:wrap;gap:8px 12px}.phone .seg button,.phone .vtabs button{font-size:14px}.phone .vtabs{gap:0 14px}
+  .phone .useh .seg+.vtabs{padding-left:0;border-left:0}
+  .phone .mnav{flex:1;justify-content:space-between;font-size:14px;gap:6px}.phone .mnav span{min-width:0;white-space:nowrap}
+  .phone .stt .h.big{font-size:16px}.phone .urow{font-size:15px;gap:10px}.phone .urow b{text-align:right}.phone .urow i{font-size:13px}
+  .phone .dlist{gap:10px}.phone .drow{flex-wrap:wrap;font-size:15px}.phone .drow .dd{width:auto;flex:1 0 100%}.phone .drow .dk{width:auto}
+  .phone .drow input{width:84px}.phone .drow input[type=date]{width:150px}.phone .dlh{gap:8px;flex-wrap:wrap}
+  .phone .hov{position:fixed}.phone .hpanel,.phone .hpanel:has(.hgrid){width:94%;padding:20px 16px}
+  .phone .hh{font-size:18px}.phone .htxt{font-size:15px}.phone .hgrid{grid-template-columns:minmax(0,1fr);gap:14px}
   .stt .h.big{font-size:21px;color:#eee;font-weight:600}
 `;
+
+// arrows of the page buttons, drawn so that they sit in the middle of the circle
+const chevron = (d) => `<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const PREV = chevron("M15 5l-7 7 7 7");
+const NEXT = chevron("M9 5l7 7-7 7");
 
 // smooth path through points [[x, y], ...] without overshoot (monotone cubic)
 const smooth = (pts) => {
@@ -667,7 +692,7 @@ const METHODS = {
     // tooltips in the charts: drawn into the SVG at once (the browser's own title
     // tooltip waits a few seconds and does not show on touch)
     _bindTips(box) {
-      box.querySelectorAll(".stc svg").forEach((svg) => {
+      box.querySelectorAll(".stc svg:not(.chev)").forEach((svg) => {
         const NS = "http://www.w3.org/2000/svg";
         const tip = document.createElementNS(NS, "g");
         tip.setAttribute("class", "tip");
@@ -675,20 +700,79 @@ const METHODS = {
         const tx = document.createElementNS(NS, "text");
         tip.append(bg, tx);
         const vb = svg.viewBox.baseVal;
-        const show = (el) => {
-          if (!el || !el.dataset || !el.dataset.tip) { tip.remove(); return; }
+        const mark = (text) => svg.querySelectorAll("[data-tip]").forEach((el) => el.classList.toggle("on", el.dataset.tip === text));
+        const hide = () => { tip.remove(); mark(null); };
+        const show = (el, touch) => {
+          if (!el || !el.dataset || !el.dataset.tip) { hide(); return; }
           svg.appendChild(tip);
           tx.textContent = el.dataset.tip;
           const r = el.getBBox();
-          const w = tx.getComputedTextLength() + 24;
+          let w = tx.getComputedTextLength() + 24;
+          // too long for the chart (phone): one line per value
+          const lines = w > vb.width - 8 ? el.dataset.tip.split(/ · | (?=\()/) : [];
+          if (lines.length) {
+            tx.textContent = "";
+            const spans = lines.map((s) => {
+              const sp = document.createElementNS(NS, "tspan");
+              sp.textContent = s;
+              tx.append(sp);
+              return sp;
+            });
+            w = Math.min(vb.width - 8, Math.max(...spans.map((sp) => sp.getComputedTextLength())) + 24);
+          }
+          const h = 36 + 24 * Math.max(0, lines.length - 1);
           let x = r.x + r.width / 2 - w / 2;
           x = Math.max(4, Math.min(vb.width - w - 4, x));
-          const y = r.y > 60 ? r.y - 46 : r.y + r.height + 10;
-          bg.setAttribute("x", x); bg.setAttribute("y", y); bg.setAttribute("width", w); bg.setAttribute("height", 36); bg.setAttribute("rx", 8);
+          // under a sliding finger it stays at the top instead of jumping with the height of the bars
+          const y = touch ? 4 : r.y > h + 24 ? r.y - h - 10 : Math.min(r.y + r.height + 10, vb.height - h - 4);
+          bg.setAttribute("x", x); bg.setAttribute("y", y); bg.setAttribute("width", w); bg.setAttribute("height", h); bg.setAttribute("rx", 8);
           tx.setAttribute("x", x + 12); tx.setAttribute("y", y + 25);
+          [...tx.children].forEach((sp, i) => { sp.setAttribute("x", x + 12); sp.setAttribute("y", y + 25 + 24 * i); });
         };
-        svg.addEventListener("pointerover", (e) => show(e.target.closest("[data-tip]")));
-        svg.addEventListener("pointerleave", () => tip.remove());
+        svg.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") show(e.target.closest("[data-tip]")); });
+        svg.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hide(); });
+
+        // touch: the value next to the finger, also while it slides across the chart; each new
+        // value is felt in the Home Assistant app. The last one stays until the next touch.
+        let spots = null, from = null;
+        const open = (el) => { show(el, true); mark(el.dataset.tip); };
+        const nearest = (e) => {
+          let best = null, min = Infinity;
+          for (const s of spots) {
+            // the points of the energy signature lie anywhere, all other values side by side
+            const d = Math.hypot((e.clientX - s.x) * (s.free ? 1 : 20), e.clientY - s.y);
+            if (d < min) { min = d; best = s.el; }
+          }
+          return best;
+        };
+        svg.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "touch" || !e.isPrimary) return;
+          const bars = svg.querySelectorAll("rect[data-tip]");
+          const free = "free" in svg.dataset;
+          spots = [...(bars.length ? bars : svg.querySelectorAll("[data-tip]"))].map((el) => {
+            const b = el.getBoundingClientRect();
+            return { el, free, x: b.x + b.width / 2, y: b.y + b.height / 2 };
+          });
+          from = e.clientX;
+          const el = e.target.closest("[data-tip]") || nearest(e);
+          if (el) open(el);
+        });
+        svg.addEventListener("pointermove", (e) => {
+          if (!spots || e.pointerType !== "touch" || !e.isPrimary) return;
+          if (from !== null && Math.abs(e.clientX - from) < 6) return; // still a tap
+          from = null;
+          const el = nearest(e);
+          if (!el || el.classList.contains("on")) return;
+          open(el);
+          window.dispatchEvent(new CustomEvent("haptic", { detail: "selection" }));
+        });
+        svg.addEventListener("pointerup", () => { spots = null; });
+        svg.addEventListener("pointercancel", () => { spots = null; hide(); }); // the page scrolls
+        svg._hideTip = hide;
+      });
+      // a touch elsewhere closes the open value
+      box.onpointerdown = (e) => box.querySelectorAll(".stc svg:not(.chev)").forEach((svg) => {
+        if (svg._hideTip && !svg.contains(e.target)) svg._hideTip();
       });
     },
 
@@ -703,6 +787,16 @@ const METHODS = {
     // extra canvas height in the sidebar panel (taller window than 1600:860)
     _extra() {
       return Math.max(0, (this._ch || H) - H);
+    },
+
+    // size of a chart: on a phone smaller and less wide, so its text stays readable there
+    _chartSize(h) {
+      return this._small ? [560, 430] : [1000, h + this._extra()];
+    },
+
+    // labels of the x axis that fit: counted from the right, the latest one always shows
+    _labelFits(i, n) {
+      return !this._small || (n - 1 - i) % Math.ceil(n / 8) === 0;
     },
 
     // whole amounts for chart axes ("250 €")
@@ -725,7 +819,7 @@ const METHODS = {
     // bars per month (SVG); bars: [{label, v, ref, prev, cls}]: optional reference mark
     // (expected from weather) and last year as a line
     _bars(bars, fmt, W = 1000, Hh = 560, axisFmt = fmt, axisUnit = "") {
-      const L = 110, R = 20, T = 24, B = 70;
+      const L = this._small ? 74 : 110, R = 20, T = 24, B = this._small ? 48 : 70;
       const maxRaw = Math.max(1, ...bars.map((b) => Math.max(b.v || 0, b.ref || 0, b.prev || 0, b.avg || 0, b.refAvg || 0)));
       const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((s) => maxRaw / s <= 6) || 50000;
       const max = Math.ceil(maxRaw / step) * step;
@@ -742,7 +836,7 @@ const METHODS = {
         // Twin: the converted log wood on top of the pellets
         if (wood) g += `<rect x="${x + bw * 0.18}" y="${Y(b.v)}" width="${bw * 0.64}" height="${Y(0) - Y(wood)}" rx="0" class="wood ${b.cls || "bar"}" data-tip="${esc(`${b.tipLabel || b.label}: ${fmt(b.v)}${b.tip || ""}`)}"></rect>`;
         if (b.ref != null) g += `<line x1="${x + bw * 0.1}" x2="${x + bw * 0.9}" y1="${Y(b.ref)}" y2="${Y(b.ref)}" class="ref"/>`;
-        g += `<text x="${x + bw / 2}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${b.label}</text>`;
+        g += `<text x="${x + bw / 2}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${b.days || this._labelFits(i, bars.length) ? b.label : ""}</text>`;
       });
       // moving averages (use and expected): thin smooth curves over the dimmed bars;
       // invisible wide dots carry the tooltips
@@ -875,7 +969,7 @@ const METHODS = {
       ].join("");
       const months = (d.months || []).slice(-12).filter((m) => m.cost != null);
       const chart = months.length
-        ? this._bars(months.map((m) => ({ label: this._date(`${m.month}-15`, { month: "short" }), v: m.cost, prev: m.prev_cost })), (v) => this._money(v, cur), 1000, 560 + this._extra(), (v) => this._money0(v, cur))
+        ? this._bars(months.map((m) => ({ label: this._date(`${m.month}-15`, { month: "short" }), v: m.cost, prev: m.prev_cost })), (v) => this._money(v, cur), ...this._chartSize(560), (v) => this._money0(v, cur))
           + (months.some((m) => m.prev_cost != null) ? `<div class="stlg"><span><i class="lb"></i>${this._t("sv_cost")}</span><span><i class="lp"></i>${this._t("u_prev")}</span></div>` : "")
         : `<div class="stmsg sm">${this._t("c_none")}</div>`;
       const noStock = ((d.status && d.status.missing) || []).find((m) => m.role === "stock");
@@ -997,15 +1091,19 @@ const METHODS = {
       const mode = this._useMode === "day" && days.length ? "day" : "month";
       const seg = days.length ? `<div class="seg"><button data-um="month" class="${mode === "month" ? "act" : ""}">${this._t("u_months")}</button><button data-um="day" class="${mode === "day" ? "act" : ""}">${this._t("u_days")}</button></div>` : "";
       if (mode === "day") return this._useDaysHtml(d, seg);
-      // twelve months at a time; the arrows page back by a year
+      // twelve months at a time (six on a phone); the arrows page back by as many
+      const per = this._small ? 6 : 12;
       const all = months;
-      const pages = Math.max(1, Math.ceil(all.length / 12));
+      const pages = Math.max(1, Math.ceil(all.length / per));
       const off = Math.min(this._useYearOff || 0, pages - 1);
-      const end = all.length - 12 * off;
-      // the oldest page is filled up to twelve months as well
-      const win = all.slice(Math.max(0, end - 12), Math.max(end, Math.min(12, all.length)));
+      const end = all.length - per * off;
+      // the oldest page is filled up as well
+      const win = all.slice(Math.max(0, end - per), Math.max(end, Math.min(per, all.length)));
       const span = (m) => this._date(`${m.month}-15`, { month: "short", year: "numeric" });
-      const ynav = pages > 1 ? `<div class="mnav"><button data-ym="1"${off < pages - 1 ? "" : " disabled"}>‹</button><span>${span(win[0])} – ${span(win[win.length - 1])}</span><button data-ym="-1"${off > 0 ? "" : " disabled"}>›</button></div>` : "";
+      // the year only once when both ends are in the same one
+      const [from, to] = [win[0], win[win.length - 1]];
+      const range = `${from.month.slice(0, 4) === to.month.slice(0, 4) ? this._date(`${from.month}-15`, { month: "short" }) : span(from)} – ${span(to)}`;
+      const ynav = pages > 1 ? `<div class="mnav"><button data-ym="1"${off < pages - 1 ? "" : " disabled"}>${PREV}</button><span>${range}</span><button data-ym="-1"${off > 0 ? "" : " disabled"}>${NEXT}</button></div>` : "";
       const fmt = (v) => this._num(v, 0);
       const mix = this._mix(fmt, u);
       const chart = this._bars(win.map((m) => {
@@ -1014,7 +1112,7 @@ const METHODS = {
         const usual = m.expected ? ` · ${this._t("u_usual_tip")}: ${fmt(m.expected)} ${u}` : "";
         const wood = d.kwh_per_rm ? ` · ≈ ${this._num(m.used / d.kwh_per_rm, 1)} rm` : "";
         return { label: this._date(`${m.month}-15`, { month: "short" }), v: m.used, ref: m.expected, prev: m.prev_used, unit: u, wood: m.wood, cls: full ? "bar" : "bar part", tip: ` ${u}${mix(m.used, m.wood)}${wood}${temp}${usual}${full ? "" : ` · ${this._t("u_partial")}`}` };
-      }), fmt, 1000, 550 + this._extra(), fmt, u);
+      }), fmt, ...this._chartSize(550), fmt, u);
       const legend = `<div class="stlg">${this._usedLegend(d, "")}${win.some((m) => m.expected) ? `<span><i class="lc"></i>${this._t("u_usual")}</span>` : ""}${win.some((m) => m.prev_used != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       // does the consumption fit the outside temperature of the month?
       const rows = win.filter((m) => m.expected && m.days >= 28).slice(-6).reverse().map((m) => {
@@ -1057,12 +1155,12 @@ const METHODS = {
         const temp = r && r[3] != null ? ` · Ø ${this._num(r[3], 1)} °C` : "";
         const exp = r && r[2] != null ? ` · ${this._t("u_usual_tip")}: ${fmt(r[2])} ${u}` : "";
         const ign = r && r[4] != null ? ` · ${this._num(r[4], 0)} ${this._t("d_ign")}` : "";
-        bars.push({ label: k % 2 || n < 20 ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, wood: r ? r[5] : null, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
+        bars.push({ days: true, label: (this._small ? k === 1 || k % 5 === 0 : k % 2 || n < 20) ? String(k) : "", v: r ? r[1] : null, ref: null, unit: u, wood: r ? r[5] : null, cls: "bar dim", avg: r ? avg7(iso) : null, refAvg: r && r[2] != null ? avg7(iso, refBy) : null,
           tipLabel: this._date(iso, { weekday: "short", day: "numeric", month: "long" }), tip: ` ${u}${r ? mix(r[1], r[5]) : ""}${temp}${exp}${ign}` });
       }
-      const chart = this._bars(bars, fmt, 1000, 510 + this._extra(), (v) => this._num(v, 0), u);
+      const chart = this._bars(bars, fmt, ...this._chartSize(510), (v) => this._num(v, 0), u);
       const title = this._date(`${month}-15`, { month: "long", year: "numeric" });
-      const nav = `<div class="mnav"><button data-mm="-1"${at > 0 ? "" : " disabled"}>‹</button><span>${title}</span><button data-mm="1"${at < monthsAvail.length - 1 ? "" : " disabled"}>›</button></div>`;
+      const nav = `<div class="mnav"><button data-mm="-1"${at > 0 ? "" : " disabled"}>${PREV}</button><span>${title}</span><button data-mm="1"${at < monthsAvail.length - 1 ? "" : " disabled"}>${NEXT}</button></div>`;
       const has = (i) => rows.some((r) => r[0].startsWith(month) && r[i] != null);
       const legend = `<div class="stlg">${this._usedLegend(d, " dim")}<span><i class="la"></i>${this._t("u_avg7")}</span>${has(2) ? `<span><i class="lr7"></i>${this._t("u_ref7")}</span>` : ""}</div>`;
       // the month in numbers
@@ -1088,7 +1186,7 @@ const METHODS = {
 
     // line per month (SVG) with last year dashed; points: [{label, v, prev, tip}]
     _lines(points, fmt, W, Hh, zero, axisUnit = "") {
-      const L = 110, R = 20, T = 24, B = 70;
+      const L = this._small ? 74 : 110, R = 20, T = 24, B = this._small ? 48 : 70;
       const all = points.flatMap((p) => [p.v, p.prev]).filter((v) => v != null);
       if (!all.length) return "";
       // nothing but zeros: the axis still needs a height
@@ -1104,7 +1202,7 @@ const METHODS = {
       // the unit once, below the axis
       let g = axisUnit ? `<text x="${L - 12}" y="${Hh - B + 30}" class="ax" text-anchor="end">${axisUnit}</text>` : "";
       for (let y = min; y <= max + 1e-9; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/><text x="${L - 12}" y="${Y(y) + 7}" class="ax" text-anchor="end">${this._num(y, dec)}</text>`;
-      points.forEach((p, i) => { g += `<text x="${X(i)}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${p.label}</text>`; });
+      points.forEach((p, i) => { g += `<text x="${X(i)}" y="${Hh - B + 30}" class="ax" text-anchor="middle">${this._labelFits(i, points.length) ? p.label : ""}</text>`; });
       const line = (key, cls, dot) => {
         let seg = [];
         // to and from estimated months the line is dotted
@@ -1164,8 +1262,8 @@ const METHODS = {
       }));
       points.forEach((p) => { if (p.est) p.tip += ` · ${this._t("k_est")}`; });
       const chart = key === "heat"
-        ? this._bars(points, fmt, 1000, 560 + this._extra(), (v) => this._num(v, 0), unit)
-        : this._lines(points, fmt, 1000, 560 + this._extra(), zero, unit);
+        ? this._bars(points, fmt, ...this._chartSize(560), (v) => this._num(v, 0), unit)
+        : this._lines(points, fmt, ...this._chartSize(560), zero, unit);
       const title = key !== "heat" ? key : part ? `heat_${part}` : b.heat_calculated ? "heat_calc" : "heat";
       const legend = `<div class="stlg"><span><i class="${key === "heat" ? `lb${b.wood ? " wd" : ""}` : "lk"}"></i>${this._t(`kt_${title}`)}</span>${points.some((p) => p.est) ? `<span><i class="le"></i>${this._t("k_est")}</span>` : ""}${points.some((p) => p.prev != null) ? `<span><i class="lp"></i>${this._t("u_prev")}</span>` : ""}</div>`;
       const tile = (h, v, x) => `<div class="stt"><div class="h">${h}</div><div class="v">${v}</div>${x ? `<div class="x">${x}</div>` : ""}</div>`;
@@ -1201,7 +1299,8 @@ const METHODS = {
       const date = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
       const u = d.unit;
       // chart area in canvas pixels
-      const CW = 1000, CH = 610 + this._extra(), L = 90, R = 30, T = 30, B = 80;
+      const [CW, CH] = this._chartSize(610);
+      const L = this._small ? 80 : 90, R = 30, T = 30, B = 80;
       const ts = d.points.map((p) => p[1]);
       const ys = d.points.map((p) => p[2]);
       const xmin = Math.floor(Math.min(...ts, d.balance - 20) / 5) * 5;
@@ -1228,8 +1327,8 @@ const METHODS = {
       const dots = old.map((p) => dot(p, 5, "po")).join("") + recent.map((p) => dot(p, 7, "pr")).join("");
       const line = `<polyline class="cl" points="${X(xmin)},${Y(curve(xmin))} ${X(d.balance)},${Y(d.base)} ${X(xmax)},${Y(d.base)}"/>`;
       const bal = `<line x1="${X(d.balance)}" x2="${X(d.balance)}" y1="${T}" y2="${CH - B}" class="bl"/>`
-        + `<text x="${X(d.balance) + 10}" y="${T + 26}" class="bt">${this._t("st_balance")} ${num(d.balance, 1)} °C</text>`;
-      const svg = `<svg viewBox="0 0 ${CW} ${CH}" width="${CW}" height="${CH}">${g}${dots}${line}${bal}
+        + `<text x="${X(d.balance) + (this._small ? -10 : 10)}" y="${T + 26}" class="bt"${this._small ? ' text-anchor="end"' : ""}>${this._t("st_balance")} ${num(d.balance, 1)} °C</text>`;
+      const svg = `<svg data-free viewBox="0 0 ${CW} ${CH}" width="${CW}" height="${CH}">${g}${dots}${line}${bal}
         <text x="${(L + CW - R) / 2}" y="${CH - 14}" class="al" text-anchor="middle">${this._t("st_x")}</text>
         <text x="22" y="${(T + CH - B) / 2}" class="al" text-anchor="middle" transform="rotate(-90 22 ${(T + CH - B) / 2})">${u} ${this._t("st_y")}</text></svg>`;
       const legend = `<div class="stlg"><span><i class="lr"></i>${this._t("st_recent")}</span><span><i class="lo"></i>${this._t("st_older")}</span><span><i class="lc"></i>${this._t("st_curve")}</span><span class="n">${d.days} ${this._t("st_days")}</span></div>`;
