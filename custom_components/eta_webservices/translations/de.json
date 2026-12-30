@@ -66,6 +66,7 @@
                     "decimal_places": "Dezimalstellen schreibbarer Werte",
                     "rename_entities": "Auf das namensbasierte Schema migrieren (v2)",
                     "sidebar": "ETA in der Seitenleiste",
+                    "user_management": "Benutzerverwaltung",
                     "plant_data": "Status der hochgeladenen Anlagendaten",
                     "restore_legacy_backup": "Legacy-Modus-Sicherung wiederherstellen",
                     "delete_legacy_backup": "Legacy-Modus-Sicherung löschen"
@@ -74,6 +75,7 @@
                     "parallel_requests": "Anfrage-Limit und Aktualisierungsintervall anpassen",
                     "decimal_places": "Dezimalstellen für schreibbare Entitäten ändern",
                     "sidebar": "Anlagenkarte und Entitäten-Editor als eigene Einträge in der Seitenleiste, ohne dass du ein Dashboard anlegen musst",
+                    "user_management": "Festlegen, wer Bedienung und Auswertung auf den Karten dieser Anlage sieht",
                     "plant_data": "Zeigt deine Instanz-UUID und den Löschcode für hochgeladene Anlagendaten an",
                     "restore_legacy_backup": "Stellt die vorherige Konfiguration wieder her",
                     "delete_legacy_backup": "Löscht die Sicherung der vorherigen Konfiguration"
@@ -106,13 +108,19 @@
                 "description": "Eigene Seiten in der Seitenleiste.",
                 "data": {
                     "sidebar_panel": "Anlagenkarte",
-                    "sidebar_editor": "Entitäten-Editor",
-                    "card_statistics": "Auswertung in der Anlagenkarte"
+                    "sidebar_editor": "Entitäten-Editor"
                 },
                 "data_description": {
                     "sidebar_panel": "Die Anlage als ganze Seite.",
-                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins.",
-                    "card_statistics": "Reiter mit Energiesignatur, Kosten, Lieferungen und Verbrauch. Die Sensoren im Gerät Auswertung laufen immer."
+                    "sidebar_editor": "Auswahl der Entitäten, nur für Admins."
+                }
+            },
+            "user_management": {
+                "title": "Benutzerverwaltung",
+                "description": "Wähle aus, wer welchen Reiter auf dem Dashboard und in der Seitenleiste sieht. Anlage ist immer sichtbar. Im Nur-Lese-Modus heißt Bedienung „Betrieb“. Die Auswahl betrifft nur die Sichtbarkeit der Reiter. Die Home Assistant-Berechtigungen bleiben gleich.",
+                "data": {
+                    "control": "Bedienung / Betrieb",
+                    "analytics": "Auswertung"
                 }
             },
             "plant_data": {
@@ -129,6 +137,7 @@
             }
         },
         "error": {
+            "visibility_changed": "Die Benutzer oder die Einstellungen haben sich während der Bearbeitung geändert. Prüfe die aktualisierte Auswahl und speichere erneut.",
             "migration_warning": "Achtung: Die Entity-IDs ändern sich. Alle Automationen, Skripte, Templates und Dashboards, die die alten Entity-IDs verwenden, müssen danach manuell angepasst werden. Die Historie bleibt erhalten."
         }
     },

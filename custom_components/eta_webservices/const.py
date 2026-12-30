@@ -37,9 +37,6 @@ INSTANCE_UUID = "instance_uuid"
 SIDEBAR_PANEL = "sidebar_panel"
 # own sidebar entry for the entity editor (admins only)
 SIDEBAR_EDITOR = "sidebar_editor"
-# statistics view (energy signature) on the plant card; the values on the
-# "Auswertung" device are always computed
-CARD_STATISTICS = "card_statistics"
 # Old stable id, staged by the opt-in migration; consumed once in async_setup_entry.
 RENAME_PENDING_FROM = "rename_pending_from"
 ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION = (
@@ -53,6 +50,7 @@ PENDING_UPDATE_COORDINATOR = "pending_update_coordinator"
 FAST_UPDATE_COORDINATOR = "fast_update_coordinator"
 # hass.data key of the stored card settings (panel.py)
 PANEL_DATA = f"{DOMAIN}_panel_data"
+PANEL_STORE = f"{DOMAIN}_panel_store"
 LAST_COORDINATOR_WARNING_TIMESTAMP = "last_coordinator_warning_timestamp"
 LAST_UNREAD_VALUES_WARNING_TIMESTAMP = "last_unread_values_warning_timestamp"
 

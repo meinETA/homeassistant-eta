@@ -293,7 +293,12 @@ async def test_init_offers_remaining_actions():
 
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "init"
-    assert result["menu_options"] == ["parallel_requests", "sidebar", "plant_data"]
+    assert result["menu_options"] == [
+        "parallel_requests",
+        "sidebar",
+        "user_management",
+        "plant_data",
+    ]
 
 
 @pytest.mark.asyncio
@@ -323,6 +328,7 @@ async def test_init_offers_rename_for_unnamed_entries():
     [
         "parallel_requests",
         "sidebar",
+        "user_management",
         "plant_data",
         "decimal_places",
         "rename_entities",

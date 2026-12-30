@@ -4,7 +4,8 @@
 
 - **Update API & polling settings**: changes the request limit and update interval.
 - **Decimal places of writable values**: only shown if writable values are selected; see [writable values](../automations.md#writable-values).
-- **ETA in the sidebar**: *Plant card* shows the [plant card](../plant-card.md) as its own sidebar entry, *Entity editor* adds the list button to it (or, without the plant card, the editor as its own sidebar entry). *Analytics on the plant card* shows or hides the analytics tab; the analytics sensors are always computed.
+- **ETA in the sidebar** shows the [plant card](../plant-card.md) as its own sidebar entry. *Entity editor* adds the list button to the card or gives the editor its own entry when the card is disabled.
+- **User management** lets admins choose who sees Control and Analytics for this plant, even with the sidebar disabled. See [tab visibility and defaults](../plant-card.md#user-management).
 - **Plant data upload**: shows the instance UUID, the deletion code and the last [upload](../plant-data-upload.md).
 - **Migrate to the name-based scheme (v2)**: only for installations from before 2.0: changes entity IDs from `sensor.eta_<ip>_…` to `sensor.<name>_…`. History is kept; automations and dashboards that use entity IDs need to be adjusted.
 

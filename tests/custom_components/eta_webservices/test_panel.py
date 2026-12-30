@@ -190,16 +190,16 @@ def test_editor_sidebar_entry(hass):
     assert url not in panels
 
 
-def test_card_statistics_default_and_override(hass):
-    """The statistics view is on by default; the sidebar step stores the choice."""
+def test_sidebar_preserves_tab_visibility(hass):
+    """Changing sidebar options preserves user preferences."""
     _setup_panel_data(hass)
     entry = _entry(**{STABLE_ID: "a"})
-    assert panel.card_statistics_enabled(hass, entry)
+    users = {"one": {"analytics": False}}
+    hass.data[panel._DATA][entry.entry_id] = {"tab_visibility": users}
     with patch.object(panel, "async_update_panel"), patch.object(panel, "_save"):
-        panel.async_set_sidebar(hass, entry, True, True, False)
-    assert not panel.card_statistics_enabled(hass, entry)
+        panel.async_set_sidebar(hass, entry, True, True)
     assert hass.data[panel._DATA][entry.entry_id] == {
         "sidebar": True,
         "editor_sidebar": True,
-        "card_statistics": False,
+        "tab_visibility": users,
     }

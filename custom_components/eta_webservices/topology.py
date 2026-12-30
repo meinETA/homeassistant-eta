@@ -599,12 +599,6 @@ def async_get_topology(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "read_only": is_read_only(conf),
                 # first discovery still running: the card says so instead of "nothing detected"
                 "discovering": bool(entry.data.get(BACKGROUND_DISCOVERY)),
-                # statistics tab (energy signature); switched in the sidebar options
-                "statistics": bool(
-                    hass.data.get(PANEL_DATA, {})
-                    .get(entry.entry_id, {})
-                    .get("card_statistics", True)
-                ),
             }
         )
     return result

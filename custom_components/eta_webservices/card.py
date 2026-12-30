@@ -17,6 +17,7 @@ from homeassistant.helpers import config_validation as cv
 
 from .analytics import ANALYTICS_DATA, missing_sources
 from .const import DOMAIN, STABLE_ID
+from .tab_visibility import visible_tabs
 from .topology import async_get_topology
 
 CARD_URL_BASE = f"/{DOMAIN}_static"
@@ -68,7 +69,12 @@ def ws_topology(
     msg: dict[str, Any],
 ) -> None:
     """Return the detected plant topology of all ETA entries."""
-    connection.send_result(msg["id"], async_get_topology(hass))
+    plants = async_get_topology(hass)
+    for plant in plants:
+        tabs = visible_tabs(hass, plant["entry_id"], connection.user)
+        plant["tab_visibility"] = tabs
+        plant["statistics"] = tabs["analytics"]  # older cards
+    connection.send_result(msg["id"], plants)
 
 
 def _view(hass: HomeAssistant, coordinator) -> dict[str, Any]:

@@ -1010,6 +1010,7 @@ const METHODS = {
       const save = async (payload) => {
         try {
           const data = await this._hass.callWS({ type: "eta_webservices/delivery/save", entry_id: entry, ...payload });
+          if (!this.shadowRoot.contains(box)) return;
           this._stats = { entry, at: Date.now(), data };
         } catch (err) {
           window.alert(err.message || err);
@@ -1032,6 +1033,7 @@ const METHODS = {
           if (!window.confirm(this._t("c_del_ask"))) return;
           try {
             const data = await this._hass.callWS({ type: "eta_webservices/delivery/delete", entry_id: entry, delivery_id: x.id });
+            if (!this.shadowRoot.contains(box)) return;
             this._stats = { entry, at: Date.now(), data };
           } catch (err) {
             window.alert(err.message || err);
@@ -1044,6 +1046,7 @@ const METHODS = {
         rescan.disabled = true;
         try {
           const data = await this._hass.callWS({ type: "eta_webservices/delivery/rescan", entry_id: entry });
+          if (!this.shadowRoot.contains(box)) return;
           this._stats = { entry, at: Date.now(), data };
           this._scanMsg = this._t("c_rescan_done").replace("{n}", data.found);
         } catch (err) {

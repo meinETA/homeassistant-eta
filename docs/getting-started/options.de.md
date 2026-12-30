@@ -4,7 +4,8 @@
 
 - **API- & Aktualisierungseinstellungen**: ändert die Anfragegrenze und das Abfrageintervall.
 - **Dezimalstellen schreibbarer Werte**: nur sichtbar, wenn schreibbare Werte ausgewählt sind; siehe [schreibbare Werte](../automations.md#schreibbare-werte).
-- **ETA in der Seitenleiste**: *Anlagenkarte* zeigt die [Anlagenkarte](../plant-card.md) als eigenen Eintrag in der Seitenleiste, *Entitäten-Editor* fügt ihr die Listen-Schaltfläche hinzu (oder zeigt den Editor ohne Anlagenkarte als eigenen Eintrag). *Auswertung in der Anlagenkarte* blendet den Reiter Auswertung ein oder aus; die Sensoren der Auswertung werden immer berechnet.
+- **ETA in der Seitenleiste** zeigt die [Anlagenkarte](../plant-card.md) als eigenen Eintrag in der Seitenleiste. *Entitäten-Editor* fügt der Karte die Listen-Schaltfläche hinzu oder zeigt den Editor bei deaktivierter Karte als eigenen Eintrag.
+- **Benutzerverwaltung** legt fest, wer Bedienung und Auswertung für diese Anlage sieht. Admins können die Auswahl auch bei deaktivierter Seitenleiste ändern. Siehe [Sichtbarkeit und Standardwerte](../plant-card.md#benutzerverwaltung).
 - **Status der hochgeladenen Anlagendaten**: zeigt die Instanz-UUID, den Löschcode und den letzten [Upload](../plant-data-upload.md).
 - **Auf das namensbasierte Schema migrieren**: nur für Installationen von vor 2.0: ändert die Entity-IDs von `sensor.eta_<ip>_…` auf `sensor.<name>_…`. Die Historie bleibt erhalten; Automationen und Dashboards mit Entity-IDs müssen angepasst werden.
 

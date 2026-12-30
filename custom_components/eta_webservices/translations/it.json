@@ -66,6 +66,7 @@
                     "decimal_places": "Cifre decimali dei valori scrivibili",
                     "rename_entities": "Migra allo schema basato sul nome (v2)",
                     "sidebar": "ETA nella barra laterale",
+                    "user_management": "Gestione utenti",
                     "plant_data": "Stato caricamento dati impianto",
                     "restore_legacy_backup": "Ripristina backup modalità legacy",
                     "delete_legacy_backup": "Elimina backup modalità legacy"
@@ -74,6 +75,7 @@
                     "parallel_requests": "Modifica il limite di richieste e l'intervallo di aggiornamento",
                     "decimal_places": "Forza le cifre decimali per alcuni sensori",
                     "sidebar": "Scheda impianto ed editor delle entità come voci dedicate nella barra laterale, senza bisogno di una plancia",
+                    "user_management": "Scegli chi vede Controllo e Analisi nelle schede di questo impianto",
                     "plant_data": "Mostra l'UUID della tua istanza e il codice di eliminazione per i dati impianto caricati",
                     "restore_legacy_backup": "Ripristina la configurazione precedente all'aggiornamento della modalità legacy",
                     "delete_legacy_backup": "Elimina il backup della configurazione precedente all'aggiornamento della modalità legacy"
@@ -106,13 +108,19 @@
                 "description": "Pagine proprie nella barra laterale.",
                 "data": {
                     "sidebar_panel": "Scheda impianto",
-                    "sidebar_editor": "Editor delle entità",
-                    "card_statistics": "Analisi nella scheda impianto"
+                    "sidebar_editor": "Editor delle entità"
                 },
                 "data_description": {
                     "sidebar_panel": "L'impianto come pagina intera.",
-                    "sidebar_editor": "Selezione delle entità, solo amministratori.",
-                    "card_statistics": "Scheda con firma energetica, costi, consegne e consumo. I sensori del dispositivo Analisi funzionano sempre."
+                    "sidebar_editor": "Selezione delle entità, solo amministratori."
+                }
+            },
+            "user_management": {
+                "title": "Gestione utenti",
+                "description": "Seleziona chi vede ogni scheda nella plancia e nella barra laterale. Impianto è sempre visibile. In modalità di sola lettura Controllo si chiama Funzionamento. Queste impostazioni riguardano solo la visibilità delle schede. I permessi di Home Assistant restano invariati.",
+                "data": {
+                    "control": "Controllo / Funzionamento",
+                    "analytics": "Analisi"
                 }
             },
             "plant_data": {
@@ -129,6 +137,7 @@
             }
         },
         "error": {
+            "visibility_changed": "Gli utenti o le impostazioni sono cambiati durante la modifica. Verifica le selezioni aggiornate e salva di nuovo.",
             "migration_warning": "Attenzione: gli ID entità cambieranno. Tutte le automazioni, gli script, i template e le plance che fanno riferimento ai vecchi ID entità dovranno essere aggiornati manualmente in seguito. La cronologia viene conservata."
         }
     },
