@@ -12,9 +12,9 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
+from ..const import DOMAIN, PANEL_DATA, PANEL_STORE, SIDEBAR_PANEL, STABLE_ID  # noqa: TID252
+from ..entity_editor.websocket import EDITOR_JS_URL  # noqa: TID252
 from .card import CARD_JS_URL
-from .const import DOMAIN, PANEL_DATA, PANEL_STORE, SIDEBAR_PANEL, STABLE_ID
-from .entity_editor.websocket import EDITOR_JS_URL
 from .tab_visibility import async_setup_tab_visibility
 
 _PANEL_NAME = "eta-plant-panel"

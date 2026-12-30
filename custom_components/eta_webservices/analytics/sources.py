@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..const import FLOAT_DICT, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT  # noqa: TID252
-from ..topology import (  # noqa: TID252
+from ..plant_card.topology import (  # noqa: TID252
     ROLES,
     block_type_for_object,
     build_blocks,

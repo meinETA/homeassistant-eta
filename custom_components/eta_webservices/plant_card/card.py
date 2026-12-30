@@ -15,8 +15,8 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 
-from .analytics import ANALYTICS_DATA, missing_sources
-from .const import DOMAIN, STABLE_ID
+from ..analytics import ANALYTICS_DATA, missing_sources  # noqa: TID252
+from ..const import DOMAIN, STABLE_ID  # noqa: TID252
 from .tab_visibility import visible_tabs
 from .topology import async_get_topology
 

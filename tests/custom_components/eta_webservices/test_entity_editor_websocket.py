@@ -50,7 +50,7 @@ from custom_components.eta_webservices.entity_editor.values import (
 from custom_components.eta_webservices.entity_editor.websocket import (
     async_register_commands,
 )
-from custom_components.eta_webservices.topology import is_role_uri
+from custom_components.eta_webservices.plant_card.topology import is_role_uri
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir

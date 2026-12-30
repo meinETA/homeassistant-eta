@@ -2,9 +2,9 @@
 
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.eta_webservices import card
 from custom_components.eta_webservices.analytics import ANALYTICS_DATA
 from custom_components.eta_webservices.analytics.delivery_store import DeliveryStore
+from custom_components.eta_webservices.plant_card import card
 from homeassistant.components import websocket_api
 from homeassistant.setup import async_setup_component
 

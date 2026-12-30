@@ -58,7 +58,7 @@ from .const import (
     UPDATE_INTERVAL,
     WRITABLE_DICT,
 )
-from .topology import async_fast_uris
+from .plant_card.topology import async_fast_uris
 
 _LOGGER = logging.getLogger(__name__)
 

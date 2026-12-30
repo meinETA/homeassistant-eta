@@ -8,7 +8,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.eta_webservices.const import BACKGROUND_DISCOVERY, DOMAIN
-from custom_components.eta_webservices.topology import async_get_topology
+from custom_components.eta_webservices.plant_card.topology import async_get_topology
 from custom_components.eta_webservices.utils.progress import ProgressThrottle
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant

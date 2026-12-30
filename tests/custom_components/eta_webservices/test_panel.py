@@ -9,10 +9,10 @@ from custom_components.eta_webservices import (
     _apply_pending_rename,
     async_remove_entry,
     async_unload_entry,
-    panel,
 )
 from custom_components.eta_webservices.config_flow import EtaOptionsFlowHandler
 from custom_components.eta_webservices.const import DOMAIN, STABLE_ID
+from custom_components.eta_webservices.plant_card import panel
 from homeassistant.components import frontend
 from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.const import CONF_NAME

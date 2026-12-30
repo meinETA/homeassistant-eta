@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
-from custom_components.eta_webservices import card, panel
 from custom_components.eta_webservices.const import DOMAIN, PANEL_DATA, STABLE_ID
-from custom_components.eta_webservices.tab_visibility import (
+from custom_components.eta_webservices.plant_card import card, panel
+from custom_components.eta_webservices.plant_card.tab_visibility import (
     async_user_settings,
     visible_tabs,
 )

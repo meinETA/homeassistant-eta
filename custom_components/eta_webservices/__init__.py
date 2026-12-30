@@ -16,7 +16,6 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .analytics import ANALYTICS_DATA
-from .card import async_setup_card
 from .config_flow import EtaFlowHandler
 from .const import (
     BACKGROUND_DISCOVERY,
@@ -67,15 +66,16 @@ from .migration_restore import (
     async_remove_snapshot,
     async_restore_registries,
 )
-from .panel import (
+from .plant_card.card import async_setup_card
+from .plant_card.panel import (
     async_forget_entry,
     async_remove_panel,
     async_setup_panels,
     async_update_panel,
 )
+from .plant_card.topology import async_ensure_fast_label, async_sync_card_label
 from .recommended import async_check_recommended
 from .services import async_setup_services
-from .topology import async_ensure_fast_label, async_sync_card_label
 from .upload import async_remove_upload_info
 from .utils.instance_uuid import create_new_instance_uuid
 from .utils.issues import (

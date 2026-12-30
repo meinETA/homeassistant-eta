@@ -56,8 +56,12 @@ from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_find_snapshot,
 )
-from .panel import async_set_sidebar, editor_sidebar_enabled, sidebar_enabled
-from .tab_visibility import TABS, async_save_user_settings, async_user_settings
+from .plant_card.panel import async_set_sidebar, editor_sidebar_enabled, sidebar_enabled
+from .plant_card.tab_visibility import (
+    TABS,
+    async_save_user_settings,
+    async_user_settings,
+)
 from .upload import async_get_upload_info
 from .utils.legacy_mode import (
     ISSUES_URL as LEGACY_MODE_ISSUES_URL,

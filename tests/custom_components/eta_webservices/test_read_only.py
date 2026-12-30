@@ -32,6 +32,7 @@ from custom_components.eta_webservices.const import (
 from custom_components.eta_webservices.number import (
     async_setup_entry as number_async_setup_entry,
 )
+from custom_components.eta_webservices.plant_card.topology import async_get_topology
 from custom_components.eta_webservices.sensor import (
     async_setup_entry as sensor_async_setup_entry,
 )
@@ -43,7 +44,6 @@ from custom_components.eta_webservices.switch import (
 from custom_components.eta_webservices.time import (
     async_setup_entry as time_async_setup_entry,
 )
-from custom_components.eta_webservices.topology import async_get_topology
 from custom_components.eta_webservices.utils.read_only import (
     apply_read_only,
     async_remove_mode_leftovers,

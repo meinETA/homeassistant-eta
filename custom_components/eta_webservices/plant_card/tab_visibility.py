@@ -18,7 +18,7 @@ from homeassistant.helpers.dispatcher import (
     async_dispatcher_send,
 )
 
-from .const import DOMAIN, PANEL_DATA, PANEL_STORE
+from ..const import DOMAIN, PANEL_DATA, PANEL_STORE  # noqa: TID252
 
 TABS = ("control", "analytics")
 _KEY = "tab_visibility"

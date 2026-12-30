@@ -8,7 +8,7 @@ import quickjs
 
 PANEL_SCRIPT = (
     Path(__file__).parents[3]
-    / "custom_components/eta_webservices/www/eta-plant-card.js"
+    / "custom_components/eta_webservices/plant_card/www/eta-plant-card.js"
 )
 
 DOM = """
