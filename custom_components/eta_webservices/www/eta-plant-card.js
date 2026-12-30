@@ -2328,7 +2328,7 @@
   const EDIT_TEXTS = {
     de: {
       settings: "Einstellungen", entities: "Entitäten", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
-      users: "Benutzerverwaltung", user: "Benutzer", reset_user: "Standard wiederherstellen",
+      users: "Benutzerverwaltung", user: "Benutzer", all_users: "Alle Benutzer", reset_user: "Standard wiederherstellen",
       users_info: "Anlage ist immer sichtbar. Die Auswahl gilt für das Dashboard und die Seitenleiste. Sie ändert keine Home Assistant-Berechtigungen.",
       users_loading: "Benutzer werden geladen …", users_error: "Benutzer konnten nicht geladen werden.",
       users_changed: "Die Benutzer oder die Einstellungen haben sich geändert. Lade die Liste neu und prüfe die Auswahl.",
@@ -2344,7 +2344,7 @@
     },
     en: {
       settings: "Settings", entities: "Entities", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
-      users: "User management", user: "User", reset_user: "Restore defaults",
+      users: "User management", user: "User", all_users: "All users", reset_user: "Restore defaults",
       users_info: "Everyone sees Plant. These choices apply to the dashboard and sidebar and only affect tab visibility. Home Assistant permissions stay the same.",
       users_loading: "Loading users …", users_error: "Could not load users.",
       users_changed: "Accounts or tab settings changed. Reload the list and review the selections.",
@@ -2360,7 +2360,7 @@
     },
     it: {
       settings: "Impostazioni", entities: "Entità", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
-      users: "Gestione utenti", user: "Utente", reset_user: "Ripristina predefiniti",
+      users: "Gestione utenti", user: "Utente", all_users: "Tutti gli utenti", reset_user: "Ripristina predefiniti",
       users_info: "Impianto è sempre visibile. La selezione vale per la plancia e la barra laterale. I permessi di Home Assistant restano invariati.",
       users_loading: "Caricamento utenti …", users_error: "Impossibile caricare gli utenti.",
       users_changed: "Gli utenti o le impostazioni sono cambiati. Ricarica l’elenco e verifica le selezioni.",
@@ -2959,6 +2959,7 @@
         .users th:last-child{width:36px}
         .users thead,.users small{font-size:13px;color:var(--secondary-text-color,#aaa)}
         .users tbody th{font-weight:400}
+        .users .all-users th{font-weight:600}
         .users tbody tr{border-top:1px solid var(--divider-color,#444)}
         .users input{width:20px;height:20px;accent-color:var(--primary-color,#03a9f4);cursor:pointer;margin:8px}
         .users .defaults{padding:6px;border:0;background:none;color:var(--secondary-text-color,#aaa);cursor:pointer;--mdc-icon-size:20px}
@@ -3151,23 +3152,49 @@
       const reset = new Set();
       content.innerHTML = `<p>${T.users_info}</p><table>
         <thead><tr><th>${T.user}</th><th>${control}</th><th>${analytics}</th><th></th></tr></thead>
-        <tbody>${users.map((user) => `<tr>
+        <tbody><tr class="all-users">
+          <th scope="row">${T.all_users}</th>
+          <td><input type="checkbox" class="control" aria-label="${T.all_users} – ${control}"></td>
+          <td><input type="checkbox" class="analytics" aria-label="${T.all_users} – ${analytics}"></td>
+          <td></td>
+        </tr>
+        ${users.map((user) => `<tr class="account">
           <th scope="row">${esc(user.name)}${user.is_admin ? " <small>(Admin)</small>" : ""}</th>
           <td><input type="checkbox" class="control" aria-label="${esc(user.name)} – ${control}" ${user.control ? "checked" : ""}></td>
           <td><input type="checkbox" class="analytics" aria-label="${esc(user.name)} – ${analytics}" ${user.analytics ? "checked" : ""}></td>
           <td><button class="defaults" title="${T.reset_user}" aria-label="${T.reset_user} – ${esc(user.name)}"><ha-icon icon="mdi:restore"></ha-icon></button></td>
         </tr>`).join("")}</tbody></table>`;
-      const rows = content.querySelectorAll("tbody tr");
+      const rows = content.querySelectorAll("tr.account");
+      const checked = (tab) => users.filter((user, i) => rows[i].querySelector(tab).checked).map((user) => user.id);
+      const allUsers = content.querySelector(".all-users");
+      const columns = [".control", ".analytics"];
+      const updateAllUsers = () => {
+        for (const tab of columns) {
+          const box = allUsers.querySelector(tab);
+          const count = checked(tab).length;
+          box.checked = count > 0 && count === users.length;
+          box.indeterminate = count > 0 && count < users.length;
+        }
+      };
+      for (const tab of columns) {
+        const box = allUsers.querySelector(tab);
+        box.disabled = !users.length;
+        box.addEventListener("change", () => {
+          rows.forEach((row) => { row.querySelector(tab).checked = box.checked; });
+        });
+      }
+      content.addEventListener("change", updateAllUsers);
+      updateAllUsers();
       rows.forEach((row, i) => {
         row.querySelector(".defaults").addEventListener("click", () => {
           row.querySelector(".control").checked = users[i].is_admin;
           row.querySelector(".analytics").checked = true;
           reset.add(users[i].id);
+          updateAllUsers();
         });
       });
       save.disabled = false;
       save.addEventListener("click", async () => {
-        const checked = (tab) => users.filter((user, i) => rows[i].querySelector(tab).checked).map((user) => user.id);
         save.disabled = cancel.disabled = true;
         content.inert = true;
         error.hidden = true;
