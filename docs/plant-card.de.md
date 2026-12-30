@@ -18,7 +18,25 @@ Die Integration bringt eine Dashboard-Karte mit, die die Anlage wie am ETA-Touch
 
 - **Anlage:** die Anlage mit Live-Werten.
 - **Bedienung:** Kessel und Heizkreise ein- oder ausschalten und Heizen, Absenken oder Zeitprogramm wählen. **Sofort laden** lädt Puffer oder Warmwasserspeicher einmalig, ohne die Ladezeiten zu ändern; bei einem Puffer mit Warmwasserbereich lädt **WW laden** nur diesen. Dafür müssen die passenden Schalter (z. B. *Ein/Aus-Taste*) im Entitäten-Editor ausgewählt sein. Im Nur-Lese-Modus heißt der Reiter **Betrieb** und zeigt nur die Zustände.
-- **Auswertung:** Energiesignatur, Kosten, Verbrauch, Kessel und Lieferungen; siehe [Auswertung](analytics/index.md). Lässt sich unter `Konfigurieren` → **ETA in der Seitenleiste** ausblenden.
+- **Auswertung** zeigt Energiesignatur, Kosten, Verbrauch, Kessel und Lieferungen. Siehe [Auswertung](analytics/index.md).
+
+## Benutzerverwaltung
+
+Admins legen für jedes Home Assistant-Konto fest, welche Reiter sichtbar sind, auch für ihr eigenes Konto. Öffne die **Benutzerverwaltung** über das Personensymbol in der ETA-Seitenleiste oder unter **Einstellungen → Geräte & Dienste → ETA Heating → Konfigurieren → Benutzerverwaltung**. Die Auswahl gilt pro Anlage. Nach dem Speichern aktualisieren sich alle geöffneten Karten dieser Anlage auf Dashboards und in der Seitenleiste sofort.
+
+| Reiter | Standard für Admins | Standard für andere Benutzer |
+| --- | --- | --- |
+| Anlage | Immer sichtbar | Immer sichtbar |
+| Bedienung/Betrieb | Sichtbar | Ausgeblendet |
+| Auswertung | Sichtbar | Sichtbar |
+
+Wähle für jeden Reiter aus, wer ihn sehen soll. Bedienung erscheint bei Anlagen mit passenden Anlagenteilen. Wird der aktive Reiter ausgeblendet, wechselt die Karte zu Anlage. Ist nur Anlage sichtbar, wird die Reiterleiste ausgeblendet.
+
+Mit der Schaltfläche zum Zurücksetzen neben einem Benutzer in der Seitenleiste stellst du die Standardwerte seiner Rolle wieder her. Individuelle Einstellungen bleiben bei einer Namens- oder Rollenänderung und beim Zurücksetzen des Kartenlayouts erhalten.
+
+Beim Update wird die bisherige Einstellung **Auswertung in der Anlagenkarte** für alle bestehenden Benutzer übernommen, auch für Admins. Neue Konten sehen die Auswertung standardmäßig.
+
+Die Einstellungen betreffen nur die Anzeige der Karte. Für den Zugriff auf Entitäten, Aktionen und APIs gelten die Berechtigungen von Home Assistant. Die Sensoren der Auswertung werden auch bei ausgeblendetem Reiter weiter berechnet.
 
 ## Am Handy oder Tablet
 

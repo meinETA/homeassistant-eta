@@ -8,7 +8,7 @@ import quickjs
 
 PANEL_SCRIPT = (
     Path(__file__).parents[3]
-    / "custom_components/eta_webservices/www/eta-plant-card.js"
+    / "custom_components/eta_webservices/plant_card/www/eta-plant-card.js"
 )
 
 DOM = """
@@ -18,6 +18,7 @@ globalThis.HTMLElement = class {
     const bar = {
       html: "",
       insertAdjacentHTML(position, html) { this.html += html; },
+      querySelectorAll() { return [{ remove: () => { this.html = ""; } }]; },
     };
     const gear = { addEventListener() {} };
     const body = {
@@ -126,6 +127,7 @@ def test_panel_waits_for_connection_and_renders_saved_settings(js):
     _settle(js)
 
     assert js.eval("hasGear()")
+    assert js.eval("panel.shadowRoot.bar.html.includes('mdi:account-group')")
     assert js.eval(
         "JSON.stringify(panel.shadowRoot.body.child.config) === "
         'JSON.stringify({ ...stored, entry: "plant" })'
@@ -213,3 +215,159 @@ def test_entity_editor_uses_saved_panel_language(js):
     assert js.eval("panel.shadowRoot.body.child.tag") == "eta-entity-editor"
     assert js.eval("panel.shadowRoot.body.child.language") == "it"
     assert not js.eval("hasGear()")
+
+
+def test_user_management_tracks_admin_status(js):
+    """Show the account button only when Home Assistant reports an admin."""
+    js.eval("""
+      panel.hass = { ...hass, user: { is_admin: false } };
+      attach();
+      connection.ready();
+      requests[0].resolve({});
+    """)
+    _settle(js)
+    assert not js.eval("panel.shadowRoot.bar.html.includes('manage-users')")
+    js.eval("panel._openUsers();")
+    assert js.eval("requests.length") == 1
+    js.eval("panel.hass = hass;")
+    assert js.eval("panel.shadowRoot.bar.html.includes('manage-users')")
+    js.eval("panel.hass = { ...hass, user: { is_admin: false } };")
+    assert not js.eval("panel.shadowRoot.bar.html.includes('manage-users')")
+
+
+@pytest.fixture
+def card(js):
+    """Use the real card rendering and subscription lifecycle with a minimal canvas."""
+    js.eval("""
+      const subscriptions = [];
+      const stopped = [];
+      const cleared = [];
+      globalThis.clearTimeout = (timer) => cleared.push(timer);
+      connection.subscribeMessage = (send, message) => new Promise((resolve) => {
+        subscriptions.push({ send, message, resolve });
+      });
+      const canvas = {
+        querySelectorAll() { return []; },
+        querySelector() { return null; },
+      };
+      const card = new (customElements.get("eta-plant-card"))();
+      card.shadowRoot = {
+        set innerHTML(value) { this.box = { innerHTML: "" }; },
+        querySelector(selector) {
+          if (selector === ".cv") return canvas;
+          if (selector === ".pg.stats .stw" && canvas.innerHTML.includes('class="stw"')) return this.box;
+          return null;
+        },
+        contains(element) { return element === this.box; },
+        replaceChildren() { this.box = null; canvas.innerHTML = ""; },
+      };
+      card._ro = {};
+      card._update = card._fit = card._snowSync = () => {};
+      window.innerWidth = 390;
+      card.setConfig({entry: "plant"});
+      card.isConnected = true;
+      card.hass = { ...hass, states: {}, language: "en" };
+      const both = { control: true, analytics: true };
+      const neither = { control: false, analytics: false };
+      const plant = {
+        entry_id: "plant", read_only: true,
+        blocks: [{ id: "a", type: "boiler", roles: {}, entities: [] }],
+        tab_visibility: neither,
+      };
+      requests[0].resolve([plant]);
+    """)
+    _settle(js)
+    assert js.eval("card._built")
+    assert js.eval("subscriptions[0].message.entry_id") == "plant"
+    return js
+
+
+def test_live_card_visibility(card):
+    """Build only visible pages, retain valid selection and cancel delayed writes."""
+    assert 'class="pg plant' in card.eval("canvas.innerHTML")
+    assert 'class="tabs"' not in card.eval("canvas.innerHTML")
+    assert 'class="pg ctl' not in card.eval("canvas.innerHTML")
+    assert 'class="pg stats' not in card.eval("canvas.innerHTML")
+    card.eval("subscriptions[0].send(both);")
+    assert ">Operation</button>" in card.eval("canvas.innerHTML")
+    assert ">Analytics</button>" in card.eval("canvas.innerHTML")
+    card.eval("""
+      card._tab = "ctl";
+      subscriptions[0].send({control: true, analytics: false});
+      card.setConfig({entry: "plant", title: "Customized"});
+    """)
+    assert card.eval("card._tab") == "ctl"
+    assert 'class="pg stats' not in card.eval("canvas.innerHTML")
+    card.eval("card._shTimer = { test: 42 }; subscriptions[0].send(neither);")
+    assert card.eval("card._tab") == "plant"
+    assert card.eval("cleared.includes(42)")
+    card.eval("card._loadStats();")
+    _settle(card)
+    assert card.eval("requests.length") == 1
+
+
+def test_analytics_revoked_while_loading(card):
+    """A late Analytics response cannot repopulate a hidden tab's cache."""
+    card.eval('card._tab = "stats"; subscriptions[0].send(both);')
+    assert card.eval("requests[1].message.type") == "eta_webservices/analytics"
+    card.eval("subscriptions[0].send(neither); requests[1].resolve({costs: []});")
+    _settle(card)
+    assert card.eval("card._tab") == "plant"
+    assert card.eval("card._stats === null")
+
+
+def test_card_keeps_equipment_rules_and_plant_fallback(card):
+    """Permission alone cannot create controls and missing visibility shows Plant."""
+    card.eval("""
+      card._topo.blocks = [];
+      subscriptions[0].send(both);
+    """)
+    assert 'class="pg ctl' not in card.eval("canvas.innerHTML")
+    assert 'class="pg stats' in card.eval("canvas.innerHTML")
+    card.eval("""
+      delete card._topo.tab_visibility;
+      card._tab = "stats";
+      card._build();
+    """)
+    assert card.eval("card._tab") == "plant"
+    assert 'class="tabs"' not in card.eval("canvas.innerHTML")
+    assert card.eval("requests.length") == 1
+
+
+def test_in_progress_mode_change_survives_rebuild(card):
+    """An already submitted mode change finishes on the original connection."""
+    card.eval("""
+      const writes = [];
+      const button = { isConnected: true, classList: { add() {}, remove() {} } };
+      globalThis.setTimeout = () => {};
+      card._hass.callService = async (domain, action, data) => writes.push(data.entity_id);
+      card._call(button, "switch.auto", "turn_on", ["switch.heat"]);
+      button.isConnected = false;
+      card._hass = { ...card._hass, callService: () => writes.push("wrong session") };
+    """)
+    _settle(card)
+    assert json.loads(card.eval("JSON.stringify(writes)")) == [
+        "switch.heat",
+        "switch.auto",
+    ]
+
+
+def test_card_ignores_old_subscription(card):
+    """Detach before acknowledgement, reconnect, and ignore old events."""
+    card.eval("""
+      card.isConnected = false;
+      card.disconnectedCallback();
+      card.isConnected = true;
+      card.connectedCallback();
+      subscriptions[0].resolve(() => stopped.push(0));
+      subscriptions[1].resolve(() => stopped.push(1));
+      subscriptions[1].send(both);
+      subscriptions[0].send(neither);
+    """)
+    _settle(card)
+    assert card.eval("JSON.stringify(stopped)") == "[0]"
+    assert ">Operation</button>" in card.eval("canvas.innerHTML")
+    card.eval("card.setConfig({ entry: 'other' }); subscriptions[1].send(both);")
+    _settle(card)
+    assert card.eval("JSON.stringify(stopped)") == "[0,1]"
+    assert card.eval("canvas.innerHTML") == ""

@@ -39,7 +39,7 @@ from ..const import (  # noqa: TID252
     TEXT_DICT,
     WRITABLE_DICT,
 )
-from ..topology import is_role_uri, unused_load_uris  # noqa: TID252
+from ..plant_card.topology import is_role_uri, unused_load_uris  # noqa: TID252
 from .menu_tree import prune_tree, stale_urls, tree_uris
 from .values import display_value
 

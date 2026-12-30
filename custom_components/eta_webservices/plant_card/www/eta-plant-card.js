@@ -830,11 +830,22 @@
       if (this._raw && prevEntry === this._config.entry && this._hass) {
         this._topo = applyConfig(this._raw, this._config);
         this._build(); // keep the known plant, only re-render
-      } else {
-        this._topo = null;
-        this._raw = null;
-        this._built = false;
+      } else if (prevEntry !== this._config.entry) {
+        this._resetPlant();
+        if (this._hass) this._load();
       }
+    }
+
+    _resetPlant() {
+      this._stopWatchingTabs();
+      this._cancelControls();
+      clearTimeout(this._setupTimer);
+      if (this._snow) this._snow.stop();
+      this._raw = this._topo = this._loading = this._stats = null;
+      this._built = false;
+      this._tab = "plant";
+      this._helpModal = null;
+      if (this.shadowRoot) this.shadowRoot.replaceChildren();
     }
 
     static getConfigElement() {
@@ -862,6 +873,9 @@
     }
 
     set hass(hass) {
+      if (this._hass && (this._hass.connection !== hass.connection || this._hass.user?.id !== hass.user?.id)) {
+        this._resetPlant();
+      }
       this._hass = hass;
       if (!this._topo && !this._loading) this._load();
       if (this._built && this._builtLang !== this._lang()) this._build(); // HA language changed
@@ -870,27 +884,74 @@
 
     // back on the page while the first discovery runs: resume asking for the topology
     connectedCallback() {
-      if (this._setupPending() && this._hass && !this._loading) this._load();
+      if (this._hass && !this._loading && (!this._topo || this._setupPending())) this._load();
+      else if (this._topo) this._watchTabs();
       if (this._built) this._snowSync();
     }
 
     disconnectedCallback() {
+      this._stopWatchingTabs();
+      this._cancelControls();
+      clearTimeout(this._setupTimer);
       if (this._snow) this._snow.stop();
     }
 
+    _cancelControls() {
+      for (const timer of Object.values(this._shTimer || {})) clearTimeout(timer);
+      this._shTimer = this._shPending = this._swPending = this._pending = null;
+    }
+
+    // HA resubscribes on reconnect. Each subscription starts with a fresh snapshot.
+    async _watchTabs() {
+      const connection = this._hass.connection;
+      if (!this.isConnected || this._tabWatch || !connection?.subscribeMessage) return;
+      const watch = {};
+      this._tabWatch = watch;
+      try {
+        const stop = await connection.subscribeMessage((tabs) => {
+          if (this._tabWatch !== watch) return;
+          const old = this._topo.tab_visibility;
+          if (old?.control === tabs.control && old?.analytics === tabs.analytics) return;
+          this._raw.tab_visibility = this._topo.tab_visibility = tabs;
+          this._build();
+        }, { type: "eta_webservices/tab_visibility/subscribe", entry_id: this._topo.entry_id });
+        if (this._tabWatch === watch) watch.stop = stop;
+        else await stop(); // detached or switched plants before the acknowledgement
+      } catch {
+        if (this._tabWatch !== watch) return;
+        watch.retry = setTimeout(() => {
+          this._tabWatch = null;
+          this._watchTabs();
+        }, 5000);
+      }
+    }
+
+    _stopWatchingTabs() {
+      const watch = this._tabWatch;
+      if (!watch) return;
+      this._tabWatch = null;
+      clearTimeout(watch.retry);
+      if (watch.stop) Promise.resolve().then(watch.stop).catch(() => {}); // connection closed
+    }
+
     async _load() {
-      this._loading = true;
+      const load = {};
+      this._loading = load;
+      this._stopWatchingTabs();
       try {
         const all = await this._hass.callWS({ type: "eta_webservices/topology" });
+        if (this._loading !== load) return;
         const want = this._config.entry;
         this._raw = (want && all.find((e) => e.entry_id === want || e.title === want)) || all[0] || null;
         this._topo = applyConfig(this._raw, this._config);
       } catch (err) {
+        if (this._loading !== load) return;
         this._topo = null;
         this._error = String(err && err.message ? err.message : err);
       }
       this._loading = false;
       this._build();
+      if (this._topo) this._watchTabs();
       // the first discovery is still running: ask again until it is done
       clearTimeout(this._setupTimer);
       const setup = this._setupPending();
@@ -923,26 +984,20 @@
       return !!st && !["unknown", "unavailable", "", "---", "xxx"].includes(String(st.state));
     }
 
-    // energy signature learned and the statistics tab switched on (sidebar options)
-    _hasStats() {
-      // always with the tab switched on: without data it says what is missing
-      return !!this._topo && this._topo.statistics !== false;
-    }
-
     // data of the analytics tab: fetched when the tab opens, kept for 10 minutes
     async _loadStats(force) {
       const box = this.shadowRoot && this.shadowRoot.querySelector(".pg.stats .stw");
-      if (!box) return;
+      if (!box || !this._topo?.tab_visibility?.analytics) return;
       const entry = this._topo.entry_id;
       const fresh = !force && this._stats && this._stats.entry === entry && Date.now() - this._stats.at < 600000;
       if (!fresh) {
         if (!box.innerHTML) box.innerHTML = `<div class="stmsg">${this._t("st_loading")}</div>`;
+        let data = null;
         try {
-          const data = await this._hass.callWS({ type: "eta_webservices/analytics", entry_id: entry });
-          this._stats = { entry, at: Date.now(), data };
-        } catch (err) {
-          this._stats = { entry, at: Date.now(), data: null };
-        }
+          data = await this._hass.callWS({ type: "eta_webservices/analytics", entry_id: entry });
+        } catch { /* show the existing empty state */ }
+        if (!this.shadowRoot.contains(box)) return; // hidden or rebuilt while loading
+        this._stats = { entry, at: Date.now(), data };
       }
       // the tab itself lives in eta-analytics.js, loaded the first time it opens
       const js = this._stats.data && this._stats.data.js;
@@ -954,6 +1009,7 @@
           analytics = null;
         }
       }
+      if (!this.shadowRoot.contains(box)) return;
       if (this._renderStats) this._renderStats(box);
       else box.innerHTML = `<div class="stmsg">${this._t("st_none")}</div>`;
     }
@@ -1122,15 +1178,24 @@
             : b.roles.status ? `<div class="chip" data-chip="${b.roles.status}"${mv}></div>` : ""}
         </div>`;
       }
-      const ctl = this._controlHtml();
-      // statistics tab (energy signature): switched in the sidebar options, only with a learned curve
-      const tabs = ["plant", ...(ctl ? ["ctl"] : []), ...(this._hasStats() ? ["stats"] : [])];
-      const tab = tabs.includes(this._tab) ? this._tab : "plant";
+      const visibility = this._topo.tab_visibility;
+      const ctl = visibility?.control ? this._controlHtml() : null;
+      const tabs = ["plant"];
+      if (ctl) tabs.push("ctl");
+      else this._cancelControls();
+      if (visibility?.analytics) tabs.push("stats");
+      else {
+        this._stats = null;
+        this._helpModal = null;
+      }
+      if (!tabs.includes(this._tab)) this._tab = "plant";
+      const tab = this._tab;
       // read-only mode: the tab shows the states as they are, nothing can be changed
       const ro = !!this._topo.read_only;
       const ctlHtml = ro && ctl ? ctl.replace('<div class="tiles">', `<div class="tiles"><div class="rohint">${ICON_LOCK}${this._t("ro_mode")}</div>`) : ctl;
-      html += `</div><div class="pg ctl ${tab === "ctl" ? "" : "hide"}${ro ? " ro" : ""}">${ctlHtml || ""}</div>`;
-      html += `<div class="pg stats ${tab === "stats" ? "" : "hide"}"><div class="stw"></div></div>`;
+      html += "</div>";
+      if (ctl) html += `<div class="pg ctl ${tab === "ctl" ? "" : "hide"}${ro ? " ro" : ""}">${ctlHtml}</div>`;
+      if (visibility?.analytics) html += `<div class="pg stats ${tab === "stats" ? "" : "hide"}"><div class="stw"></div></div>`;
       html = html.replace('<div class="pg plant">', `<div class="pg plant ${tab === "plant" ? "" : "hide"}">`);
       html += `<div class="hdr"><h1>${esc(this._config.title || this._topo.title || "ETA")}${this._phone ? '<span class="beta">BETA</span>' : ""}</h1>
         ${tabs.length > 1 ? `<div class="tabs">${tabs.map((x) => `<button data-tab="${x}" class="${tab === x ? "act" : ""}">${this._t(x === "ctl" ? (ro ? "tab_ops" : "tab_ctl") : `tab_${x}`)}</button>`).join("")}</div>` : ""}
@@ -1140,7 +1205,7 @@
         this._tab = btn.dataset.tab;
         this._helpModal = null;
         cv.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("act", x === btn));
-        for (const x of ["plant", "ctl", "stats"]) cv.querySelector(`.pg.${x}`).classList.toggle("hide", this._tab !== x);
+        for (const x of tabs) cv.querySelector(`.pg.${x}`).classList.toggle("hide", this._tab !== x);
         if (this._tab === "stats") this._loadStats();
         this._snowSync();
       }));
@@ -1173,7 +1238,7 @@
           this._shTimer[e] = setTimeout(() => {
             el.classList.add("busy");
             this._hass.callService("number", "set_value", { entity_id: e, value: v })
-              .catch(() => { delete this._shPending[e]; })
+              .catch(() => { delete this._shPending?.[e]; })
               .finally(() => { setTimeout(() => el.classList.remove("busy"), 800); this._update(); });
           }, delay);
         };
@@ -1493,6 +1558,8 @@
         if (ok) ok.addEventListener("click", () => save(ok));
       };
       const save = async (ok) => {
+        // Finish a submitted schedule on the original connection even if the card rebuilds.
+        const hass = this._hass;
         const msg = dlg.querySelector(".msg");
         const val = (sel) => { const x = dlg.querySelector(sel); return x ? x.value : ""; };
         const slots = [0, 1, 2].map((n) => ({
@@ -1519,11 +1586,11 @@
               if (cur.a === want.a && cur.z === z && (temp === null || temp === cur.t)) continue; // unchanged
               const data = { entity_id: e, begin: `${want.a}:00`, end: `${want.z}:00` };
               if (temp !== null) data.temperature = temp;
-              await this._hass.callService("eta_webservices", temp !== null ? "write_timeslot_plus_temperature" : "write_timeslot", data);
+              await hass.callService("eta_webservices", temp !== null ? "write_timeslot_plus_temperature" : "write_timeslot", data);
             }
             const e = setback(d);
             if (low && low.value !== "" && e && e.startsWith("number.") && Number(low.value) !== Number(this._hass.states[e].state)) {
-              await this._hass.callService("number", "set_value", { entity_id: e, value: Number(low.value) });
+              await hass.callService("number", "set_value", { entity_id: e, value: Number(low.value) });
             }
           }
           close();
@@ -1539,10 +1606,11 @@
 
     async _call(el, entityId, service, offFirst = []) {
       el.classList.add("busy");
+      const hass = this._hass;
       const dom = (e) => (e.startsWith("switch.") ? "switch" : "homeassistant");
       try {
-        for (const e of offFirst) await this._hass.callService(dom(e), "turn_off", { entity_id: e });
-        await this._hass.callService(dom(entityId), service, { entity_id: entityId });
+        for (const e of offFirst) await hass.callService(dom(e), "turn_off", { entity_id: e });
+        await hass.callService(dom(entityId), service, { entity_id: entityId });
       } finally {
         setTimeout(() => el.classList.remove("busy"), 1500);
       }
@@ -2260,6 +2328,11 @@
   const EDIT_TEXTS = {
     de: {
       settings: "Einstellungen", entities: "Entitäten", reset_all: "Alles zurücksetzen", cancel: "Abbrechen", save: "Speichern",
+      users: "Benutzerverwaltung", user: "Benutzer", all_users: "Alle Benutzer", reset_user: "Standard wiederherstellen",
+      users_info: "Anlage ist immer sichtbar. Die Auswahl gilt für das Dashboard und die Seitenleiste. Sie ändert keine Home Assistant-Berechtigungen.",
+      users_loading: "Benutzer werden geladen …", users_error: "Benutzer konnten nicht geladen werden.",
+      users_changed: "Die Benutzer oder die Einstellungen haben sich geändert. Lade die Liste neu und prüfe die Auswahl.",
+      users_save_error: "Die Auswahl konnte nicht gespeichert werden.", reload: "Neu laden",
       settings_loading: "Anlageneinstellungen werden geladen …",
       settings_error: "Anlageneinstellungen konnten nicht geladen werden.", retry: "Erneut versuchen",
       order: "Reihenfolge", order_text: "Reihenfolge der Anlagenteile von links nach rechts, z. B. wie am ETA-Terminal.", up: "nach links", down: "nach rechts", order_reset: "Automatisch",
@@ -2271,6 +2344,11 @@
     },
     en: {
       settings: "Settings", entities: "Entities", reset_all: "Reset everything", cancel: "Cancel", save: "Save",
+      users: "User management", user: "User", all_users: "All users", reset_user: "Restore defaults",
+      users_info: "Everyone sees Plant. These choices apply to the dashboard and sidebar and only affect tab visibility. Home Assistant permissions stay the same.",
+      users_loading: "Loading users …", users_error: "Could not load users.",
+      users_changed: "Accounts or tab settings changed. Reload the list and review the selections.",
+      users_save_error: "Could not save the selections.", reload: "Reload",
       settings_loading: "Loading plant settings …",
       settings_error: "Could not load plant settings.", retry: "Retry",
       order: "Order", order_text: "Order of the plant parts from left to right, e.g. as on the ETA terminal.", up: "move left", down: "move right", order_reset: "Automatic",
@@ -2282,6 +2360,11 @@
     },
     it: {
       settings: "Impostazioni", entities: "Entità", reset_all: "Ripristina tutto", cancel: "Annulla", save: "Salva",
+      users: "Gestione utenti", user: "Utente", all_users: "Tutti gli utenti", reset_user: "Ripristina predefiniti",
+      users_info: "Impianto è sempre visibile. La selezione vale per la plancia e la barra laterale. I permessi di Home Assistant restano invariati.",
+      users_loading: "Caricamento utenti …", users_error: "Impossibile caricare gli utenti.",
+      users_changed: "Gli utenti o le impostazioni sono cambiati. Ricarica l’elenco e verifica le selezioni.",
+      users_save_error: "Impossibile salvare le selezioni.", reload: "Ricarica",
       settings_loading: "Caricamento delle impostazioni dell’impianto …",
       settings_error: "Impossibile caricare le impostazioni dell’impianto.", retry: "Riprova",
       order: "Ordine", order_text: "Ordine dei componenti da sinistra a destra, ad es. come sul terminale ETA.", up: "sposta a sinistra", down: "sposta a destra", order_reset: "Automatico",
@@ -2748,7 +2831,13 @@
   // Sidebar entry (one per plant): the card full screen; admins change its settings via the gear.
   class EtaPlantPanel extends HTMLElement {
     set hass(hass) {
+      const adminChanged = this._hass?.user?.is_admin !== hass.user?.is_admin;
+      const userChanged = this._hass?.user?.id !== hass.user?.id;
       this._hass = hass;
+      if (this._card && (adminChanged || userChanged)) {
+        this.shadowRoot.querySelector("dialog.users")?.close();
+        this._adminTools();
+      }
       if (this._card) this._card.hass = hass;
       if (this._editor) this._editor.hass = hass;
       if (this._entEditor) this._entEditor.hass = hass;
@@ -2772,6 +2861,7 @@
 
     disconnectedCallback() {
       this._stopLoadingSettings();
+      this.shadowRoot?.querySelector("dialog.users")?.close();
     }
 
     _init() {
@@ -2857,6 +2947,25 @@
         .act button,.status button{padding:8px 16px;border-radius:8px;border:1px solid var(--divider-color,#444);background:none;color:inherit;cursor:pointer;font:inherit}
         .act .save{background:var(--primary-color,#03a9f4);border-color:transparent;color:#fff}
         .act .reset{background:#c62828;border-color:transparent;color:#fff}
+        dialog.users{background:var(--card-background-color,#1c1c1c);color:var(--primary-text-color,#ddd);
+          border:1px solid var(--divider-color,#444);border-radius:16px;padding:20px;box-sizing:border-box;
+          width:min(560px,calc(100vw - 24px));max-height:calc(100% - var(--top) - var(--bottom) - 32px)}
+        .users::backdrop{background:rgba(0,0,0,.55)}
+        .users h2{margin:0;font-size:20px}
+        .users p{color:var(--secondary-text-color,#aaa);line-height:1.45}
+        .users table{width:100%;border-collapse:collapse;table-layout:fixed}
+        .users th,.users td{padding:6px 2px;overflow-wrap:anywhere;text-align:center}
+        .users th:first-child{text-align:left;width:38%}
+        .users th:last-child{width:36px}
+        .users thead,.users small{font-size:13px;color:var(--secondary-text-color,#aaa)}
+        .users tbody th{font-weight:400}
+        .users .all-users th{font-weight:600}
+        .users tbody tr{border-top:1px solid var(--divider-color,#444)}
+        .users input{width:20px;height:20px;accent-color:var(--primary-color,#03a9f4);cursor:pointer;margin:8px}
+        .users .defaults{padding:6px;border:0;background:none;color:var(--secondary-text-color,#aaa);cursor:pointer;--mdc-icon-size:20px}
+        .users button:disabled{opacity:.55;cursor:default}
+        .users [role=alert]{color:var(--error-color,#f66)}
+        @media(max-width:480px){dialog.users{padding:14px}.users th:first-child{width:32%}.users thead{font-size:12px}}
         .dlg.wide>div{width:min(1100px,calc(100vw - 16px));height:calc(100% - 32px);max-height:none;overflow:hidden;display:flex;flex-direction:column}
         .dlg.wide eta-entity-editor{flex:1;min-height:0}
         @media (max-width:600px){.dlg.wide>div{width:100vw;height:100%;border-radius:0;padding:12px}}
@@ -2876,14 +2985,27 @@
         this._mountEditor();
         return;
       }
-      if (this._hass.user?.is_admin) {
-        this.shadowRoot.querySelector(".bar").insertAdjacentHTML("beforeend", `${this._panel.config.editor_js_url ? `<button class="gear entities" title="${this._texts().entities}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg></button>` : ""}<button class="gear settings" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>`);
-      }
+      this._adminTools();
       this._createCard();
+    }
+
+    _adminTools() {
+      const bar = this.shadowRoot.querySelector(".bar");
+      bar.querySelectorAll(".gear").forEach((button) => button.remove());
+      if (this._hass.user?.is_admin) {
+        if (this._panel.config.editor_js_url) {
+          bar.insertAdjacentHTML("beforeend", `<button class="gear entities" title="${this._texts().entities}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/></svg></button>`);
+        }
+        bar.insertAdjacentHTML("beforeend", `<button class="gear manage-users" title="${this._texts().users}" aria-label="${this._texts().users}"><ha-icon icon="mdi:account-group"></ha-icon></button>`);
+        bar.insertAdjacentHTML("beforeend", `<button class="gear settings" title="${this._texts().settings}"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button>`);
+      }
+      const users = this.shadowRoot.querySelector(".manage-users");
+      if (users) users.addEventListener("click", () => this._openUsers());
       const gear = this.shadowRoot.querySelector(".settings");
       if (gear) gear.addEventListener("click", () => this._openSettings());
       const entities = this.shadowRoot.querySelector(".entities");
       if (entities) entities.addEventListener("click", () => this._openEntities());
+      if (this._card?._setupShown) bar.querySelectorAll(".gear").forEach((button) => { button.hidden = true; });
     }
 
     // (re)create the card; a new card loads the topology again
@@ -2979,6 +3101,116 @@
     _texts() {
       const h = this._hass || {};
       return EDIT_TEXTS[langOf((this._cfg && this._cfg.language) || (h.locale && h.locale.language) || h.language)];
+    }
+
+    async _openUsers() {
+      if (!this._hass.user?.is_admin || this.shadowRoot.querySelector("dialog.users")) return;
+      const T = this._texts();
+      const control = this._card._t(this._card._topo?.read_only ? "tab_ops" : "tab_ctl");
+      const analytics = this._card._t("tab_stats");
+      const dlg = document.createElement("dialog");
+      dlg.className = "users";
+      dlg.setAttribute("aria-labelledby", "users-title");
+      dlg.innerHTML = `<h2 id="users-title">${T.users}</h2>
+        <div class="content"><p role="status">${T.users_loading}</p></div>
+        <p role="alert" hidden></p>
+        <div class="act"><button class="reload" hidden>${T.reload}</button><span class="sp"></span>
+          <button class="cancel">${T.cancel}</button><button class="save" disabled>${T.save}</button></div>`;
+      const content = dlg.querySelector(".content");
+      const save = dlg.querySelector(".save");
+      const cancel = dlg.querySelector(".cancel");
+      const reload = dlg.querySelector(".reload");
+      const error = dlg.querySelector("[role=alert]");
+      const showError = (message, needsReload) => {
+        error.textContent = message;
+        error.hidden = false;
+        reload.hidden = !needsReload;
+        save.hidden = save.disabled = needsReload;
+      };
+      dlg.addEventListener("cancel", (ev) => { if (cancel.disabled) ev.preventDefault(); });
+      dlg.addEventListener("close", () => dlg.remove());
+      cancel.addEventListener("click", () => dlg.close());
+      reload.addEventListener("click", () => {
+        dlg.close();
+        dlg.remove();
+        this._openUsers();
+      });
+      this.shadowRoot.appendChild(dlg);
+      dlg.showModal();
+
+      const entry_id = this._entry;
+      let snapshot;
+      try {
+        snapshot = await this._hass.callWS({ type: "eta_webservices/tab_visibility/get", entry_id });
+      } catch {
+        content.replaceChildren();
+        showError(T.users_error, true);
+        return;
+      }
+      if (!dlg.open) return;
+      const { users, revision } = snapshot;
+      const reset = new Set();
+      content.innerHTML = `<p>${T.users_info}</p><table>
+        <thead><tr><th>${T.user}</th><th>${control}</th><th>${analytics}</th><th></th></tr></thead>
+        <tbody><tr class="all-users">
+          <th scope="row">${T.all_users}</th>
+          <td><input type="checkbox" class="control" aria-label="${T.all_users} – ${control}"></td>
+          <td><input type="checkbox" class="analytics" aria-label="${T.all_users} – ${analytics}"></td>
+          <td></td>
+        </tr>
+        ${users.map((user) => `<tr class="account">
+          <th scope="row">${esc(user.name)}${user.is_admin ? " <small>(Admin)</small>" : ""}</th>
+          <td><input type="checkbox" class="control" aria-label="${esc(user.name)} – ${control}" ${user.control ? "checked" : ""}></td>
+          <td><input type="checkbox" class="analytics" aria-label="${esc(user.name)} – ${analytics}" ${user.analytics ? "checked" : ""}></td>
+          <td><button class="defaults" title="${T.reset_user}" aria-label="${T.reset_user} – ${esc(user.name)}"><ha-icon icon="mdi:restore"></ha-icon></button></td>
+        </tr>`).join("")}</tbody></table>`;
+      const rows = content.querySelectorAll("tr.account");
+      const checked = (tab) => users.filter((user, i) => rows[i].querySelector(tab).checked).map((user) => user.id);
+      const allUsers = content.querySelector(".all-users");
+      const columns = [".control", ".analytics"];
+      const updateAllUsers = () => {
+        for (const tab of columns) {
+          const box = allUsers.querySelector(tab);
+          const count = checked(tab).length;
+          box.checked = count > 0 && count === users.length;
+          box.indeterminate = count > 0 && count < users.length;
+        }
+      };
+      for (const tab of columns) {
+        const box = allUsers.querySelector(tab);
+        box.disabled = !users.length;
+        box.addEventListener("change", () => {
+          rows.forEach((row) => { row.querySelector(tab).checked = box.checked; });
+        });
+      }
+      content.addEventListener("change", updateAllUsers);
+      updateAllUsers();
+      rows.forEach((row, i) => {
+        row.querySelector(".defaults").addEventListener("click", () => {
+          row.querySelector(".control").checked = users[i].is_admin;
+          row.querySelector(".analytics").checked = true;
+          reset.add(users[i].id);
+          updateAllUsers();
+        });
+      });
+      save.disabled = false;
+      save.addEventListener("click", async () => {
+        save.disabled = cancel.disabled = true;
+        content.inert = true;
+        error.hidden = true;
+        try {
+          await this._hass.callWS({
+            type: "eta_webservices/tab_visibility/save", entry_id, revision,
+            control: checked(".control"), analytics: checked(".analytics"), reset: [...reset],
+          });
+          dlg.close();
+        } catch (err) {
+          cancel.disabled = false;
+          const stale = err?.code === "visibility_changed";
+          content.inert = stale;
+          showError(stale ? T.users_changed : T.users_save_error, stale);
+        }
+      });
     }
 
     _openSettings() {

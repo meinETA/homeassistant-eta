@@ -66,6 +66,7 @@
                     "decimal_places": "Decimal places of writable values",
                     "rename_entities": "Migrate to the name-based scheme (v2)",
                     "sidebar": "ETA in the sidebar",
+                    "user_management": "User management",
                     "plant_data": "Plant data upload status",
                     "restore_legacy_backup": "Restore legacy-mode backup",
                     "delete_legacy_backup": "Delete legacy-mode backup"
@@ -74,6 +75,7 @@
                     "parallel_requests": "Change the request limit and update interval",
                     "decimal_places": "Override the number of decimal places for some sensors",
                     "sidebar": "Show the plant card and entity editor as their own sidebar entries, no dashboard needed",
+                    "user_management": "Choose who sees Control and Analytics on this plant’s cards",
                     "plant_data": "Shows your instance UUID and the deletion code for uploaded plant data",
                     "restore_legacy_backup": "Restore the configuration from before the legacy mode update",
                     "delete_legacy_backup": "Delete the backup of the configuration from before the legacy mode update"
@@ -106,13 +108,19 @@
                 "description": "Own pages in the sidebar.",
                 "data": {
                     "sidebar_panel": "Plant card",
-                    "sidebar_editor": "Entity editor",
-                    "card_statistics": "Analytics on the plant card"
+                    "sidebar_editor": "Entity editor"
                 },
                 "data_description": {
                     "sidebar_panel": "The plant as a full page.",
-                    "sidebar_editor": "Selection of the entities, admins only.",
-                    "card_statistics": "Tab with energy signature, costs, deliveries and consumption. The sensors on the Analytics device always run."
+                    "sidebar_editor": "Selection of the entities, admins only."
+                }
+            },
+            "user_management": {
+                "title": "User management",
+                "description": "Select who sees each tab on the dashboard and in the sidebar. Everyone sees Plant. Control is called Operation in read-only mode. These settings only affect tab visibility. They do not change Home Assistant permissions.",
+                "data": {
+                    "control": "Control / Operation",
+                    "analytics": "Analytics"
                 }
             },
             "plant_data": {
@@ -129,6 +137,7 @@
             }
         },
         "error": {
+            "visibility_changed": "Accounts or tab settings changed while you were editing. Review the updated selections and save again.",
             "migration_warning": "Warning: the entity ids will change. All automations, scripts, templates and dashboards that reference the old entity ids must be updated manually afterwards. The history is preserved."
         }
     },

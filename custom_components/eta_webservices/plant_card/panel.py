@@ -12,11 +12,11 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
+from ..const import DOMAIN, PANEL_DATA, PANEL_STORE, SIDEBAR_PANEL, STABLE_ID  # noqa: TID252
+from ..entity_editor.websocket import EDITOR_JS_URL  # noqa: TID252
 from .card import CARD_JS_URL
-from .const import DOMAIN, PANEL_DATA, SIDEBAR_PANEL, STABLE_ID
-from .entity_editor.websocket import EDITOR_JS_URL
+from .tab_visibility import async_setup_tab_visibility
 
-_STORE = f"{DOMAIN}_panel_store"
 _PANEL_NAME = "eta-plant-panel"
 # name of the editor's sidebar entry after the plant name
 _EDITOR_TITLE = {"de": "Entitäten", "en": "Entities", "it": "Entità"}
@@ -26,8 +26,9 @@ _DATA = PANEL_DATA
 async def async_setup_panels(hass: HomeAssistant) -> None:
     """Load the panel settings and register the websocket commands."""
     store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.panel")
-    hass.data[_STORE] = store
+    hass.data[PANEL_STORE] = store
     hass.data[_DATA] = await store.async_load() or {}
+    await async_setup_tab_visibility(hass)
     websocket_api.async_register_command(hass, ws_panel_get)
     websocket_api.async_register_command(hass, ws_panel_save)
 
@@ -54,13 +55,8 @@ def editor_sidebar_enabled(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return bool(hass.data[_DATA].get(entry.entry_id, {}).get("editor_sidebar", True))
 
 
-def card_statistics_enabled(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Return whether the plant card shows the statistics (energy signature)."""
-    return bool(hass.data[_DATA].get(entry.entry_id, {}).get("card_statistics", True))
-
-
 def _save(hass: HomeAssistant) -> None:
-    hass.data[_STORE].async_delay_save(lambda: hass.data[_DATA], 1)
+    hass.data[PANEL_STORE].async_delay_save(lambda: hass.data[_DATA], 1)
 
 
 @callback
@@ -69,13 +65,11 @@ def async_set_sidebar(
     entry: ConfigEntry,
     enabled: bool,
     editor: bool = True,
-    statistics: bool = True,
 ) -> None:
     """Store the sidebar settings and apply them right away."""
     stored = hass.data[_DATA].setdefault(entry.entry_id, {})
     stored["sidebar"] = enabled
     stored["editor_sidebar"] = editor
-    stored["card_statistics"] = statistics
     _save(hass)
     async_update_panel(hass, entry)
 

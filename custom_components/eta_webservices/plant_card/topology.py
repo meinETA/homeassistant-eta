@@ -23,7 +23,7 @@ from homeassistant.helpers import (
     label_registry as lr,
 )
 
-from .const import (
+from ..const import (  # noqa: TID252
     BACKGROUND_DISCOVERY,
     CARD_LABEL_ID,
     CARD_LABEL_NAME,
@@ -43,17 +43,18 @@ from .const import (
     TEXT_DICT,
     WRITABLE_DICT,
 )
-from .utils.read_only import is_read_only
+from ..utils.read_only import is_read_only  # noqa: TID252
 
 # Detection rules: object id -> block type ("1010*" = prefix) and, per block
 # type, [address below the object (segments 3..5), role]. Several addresses may
 # serve one role; the first one present wins (older firmware exposes some
 # values only under a display address). New addresses go into roles.json.
-_VERSION: str = json.loads(
-    (Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")
-)["version"]
+_COMPONENT = Path(__file__).parents[1]
+_VERSION: str = json.loads((_COMPONENT / "manifest.json").read_text(encoding="utf-8"))[
+    "version"
+]
 _RULES: dict[str, Any] = json.loads(
-    (Path(__file__).parent / "roles.json").read_text(encoding="utf-8")
+    (_COMPONENT / "roles.json").read_text(encoding="utf-8")
 )
 _BLOCK_BY_OBJECT: dict[str, str] = {
     obj: block_type for obj, block_type in _RULES["blocks"].items() if "*" not in obj
@@ -599,12 +600,6 @@ def async_get_topology(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "read_only": is_read_only(conf),
                 # first discovery still running: the card says so instead of "nothing detected"
                 "discovering": bool(entry.data.get(BACKGROUND_DISCOVERY)),
-                # statistics tab (energy signature); switched in the sidebar options
-                "statistics": bool(
-                    hass.data.get(PANEL_DATA, {})
-                    .get(entry.entry_id, {})
-                    .get("card_statistics", True)
-                ),
             }
         )
     return result

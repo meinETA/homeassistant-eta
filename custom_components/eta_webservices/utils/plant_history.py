@@ -34,7 +34,12 @@ from homeassistant.util import dt as dt_util
 
 from ..analytics.const import SOURCES  # noqa: TID252
 from ..const import FLOAT_DICT, STABLE_ID, SWITCHES_DICT, TEXT_DICT, WRITABLE_DICT  # noqa: TID252
-from ..topology import ROLES, block_type_for_object, discovered_ids, parse_unique_id  # noqa: TID252
+from ..plant_card.topology import (  # noqa: TID252
+    ROLES,
+    block_type_for_object,
+    discovered_ids,
+    parse_unique_id,
+)
 
 HISTORY_VERSION = 1
 HISTORY_DAYS = 2 * 365 + 16

@@ -17,7 +17,7 @@ from .const import (
     MAX_PARALLEL_REQUESTS,
     REQUEST_SEMAPHORE,
 )
-from .topology import async_get_topology
+from .plant_card.topology import async_get_topology
 from .utils.raw_data import async_get_raw_data
 
 # the terminal address and anything that could identify the owner

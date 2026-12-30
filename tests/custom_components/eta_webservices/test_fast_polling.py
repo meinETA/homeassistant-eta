@@ -28,7 +28,7 @@ from custom_components.eta_webservices.coordinator import (
     ETASensorUpdateCoordinator,
     ETAWritableUpdateCoordinator,
 )
-from custom_components.eta_webservices.topology import (
+from custom_components.eta_webservices.plant_card.topology import (
     Block,
     async_ensure_fast_label,
     async_fast_uris,
@@ -333,7 +333,7 @@ async def test_card_entities_get_the_card_label(hass):
     ent_reg.async_update_entity(other.entity_id, labels={CARD_LABEL_ID, "mine"})
     card = {shown.entity_id}
     with patch(
-        "custom_components.eta_webservices.topology.card_entities",
+        "custom_components.eta_webservices.plant_card.topology.card_entities",
         side_effect=lambda *args: set(card),
     ):
         async_fast_uris(hass, entry)
@@ -367,7 +367,7 @@ async def test_card_label_set_by_hand_is_reverted(hass):
     ent_reg.async_update_entity(shown.entity_id, labels=set())
 
     with patch(
-        "custom_components.eta_webservices.topology.card_entities",
+        "custom_components.eta_webservices.plant_card.topology.card_entities",
         return_value={shown.entity_id},
     ):
         async_sync_card_label(hass, entry)

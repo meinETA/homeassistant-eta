@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from custom_components.eta_webservices.topology import (
+from custom_components.eta_webservices.plant_card.topology import (
     block_type_for_object,
     build_blocks,
     card_entities,

@@ -21,7 +21,6 @@ from .api import EtaAPI
 from .const import (
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
     BACKGROUND_DISCOVERY,
-    CARD_STATISTICS,
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_PENDING_SENSORS,
     CHOSEN_SWITCHES,
@@ -57,11 +56,11 @@ from .migration_restore import (
     RESTORE_SNAPSHOT_ID,
     async_find_snapshot,
 )
-from .panel import (
-    async_set_sidebar,
-    card_statistics_enabled,
-    editor_sidebar_enabled,
-    sidebar_enabled,
+from .plant_card.panel import async_set_sidebar, editor_sidebar_enabled, sidebar_enabled
+from .plant_card.tab_visibility import (
+    TABS,
+    async_save_user_settings,
+    async_user_settings,
 )
 from .upload import async_get_upload_info
 from .utils.legacy_mode import (
@@ -479,7 +478,7 @@ class EtaOptionsFlowHandler(OptionsFlow):
             # Saving the options would reload the entry and cancel the discovery.
             return self.async_abort(reason="discovery_running")
 
-        menu_options = ["parallel_requests", "sidebar", "plant_data"]
+        menu_options = ["parallel_requests", "sidebar", "user_management", "plant_data"]
         if _decimal_place_candidates(current_data):
             menu_options.append("decimal_places")
         # Offer the one-time v2 migration only while still on the IP-based scheme.
@@ -562,7 +561,6 @@ class EtaOptionsFlowHandler(OptionsFlow):
                 entry,
                 bool(user_input[SIDEBAR_PANEL]),
                 bool(user_input[SIDEBAR_EDITOR]),
-                bool(user_input.get(CARD_STATISTICS, True)),
             )
             return self.async_create_entry(title="", data=dict(entry.options))
         return self.async_show_form(
@@ -575,12 +573,53 @@ class EtaOptionsFlowHandler(OptionsFlow):
                     vol.Required(
                         SIDEBAR_EDITOR, default=editor_sidebar_enabled(self.hass, entry)
                     ): cv.boolean,
-                    vol.Required(
-                        CARD_STATISTICS,
-                        default=card_statistics_enabled(self.hass, entry),
-                    ): cv.boolean,
                 }
             ),
+        )
+
+    async def async_step_user_management(self, user_input=None):
+        """Configure tab visibility even when the plant sidebar is disabled."""
+        current = await async_user_settings(self.hass, self.handler)
+        errors = {}
+        if user_input is not None:
+            error = async_save_user_settings(
+                self.hass,
+                self.handler,
+                current,
+                self._visibility_revision,
+                {tab: user_input.get(tab, []) for tab in TABS},
+            )
+            if error == "not_found":
+                return self.async_abort(reason="integration_busy")
+            if not error:
+                return self.async_create_entry(
+                    title="", data=dict(self.config_entry.options)
+                )
+            errors["base"] = "visibility_changed"
+
+        self._visibility_revision = current["revision"]
+        users = current["users"]
+        options = [
+            selector.SelectOptionDict(
+                value=user["id"],
+                label=user["name"] + (" (Admin)" if user["is_admin"] else ""),
+            )
+            for user in users
+        ]
+        fields = {}
+        for tab in TABS:
+            selected = [user["id"] for user in users if user[tab]]
+            # A cleared list must stay empty when the frontend omits the field.
+            field = vol.Optional(tab, description={"suggested_value": selected})
+            fields[field] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=options,
+                    mode=selector.SelectSelectorMode.LIST,
+                    multiple=True,
+                )
+            )
+        return self.async_show_form(
+            step_id="user_management", data_schema=vol.Schema(fields), errors=errors
         )
 
     async def async_step_plant_data(self, user_input=None):

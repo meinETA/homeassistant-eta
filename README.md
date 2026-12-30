@@ -64,4 +64,4 @@ Originally created by [nigl](https://github.com/nigl/homeassistant_eta_integrati
 
 Released under the [MIT License](LICENSE).
 
-Exception: the icons in `custom_components/eta_webservices/www/icons/` are the property of ETA Heiztechnik GmbH, are not licensed under MIT and may only be used as part of this integration. See the [NOTICE](custom_components/eta_webservices/www/icons/NOTICE) file in that directory. The same applies to the ETA logo in `custom_components/eta_webservices/brand/` and to the plant card screenshots and header image (`docs/images/plant-card-*.png`, `docs/images/header-boilers.webp`), which show these icons.
+Exception: the icons in `custom_components/eta_webservices/plant_card/www/icons/` are the property of ETA Heiztechnik GmbH, are not licensed under MIT and may only be used as part of this integration. See the [NOTICE](custom_components/eta_webservices/plant_card/www/icons/NOTICE) file in that directory. The same applies to the ETA logo in `custom_components/eta_webservices/brand/` and to the plant card screenshots and header image (`docs/images/plant-card-*.png`, `docs/images/header-boilers.webp`), which show these icons.

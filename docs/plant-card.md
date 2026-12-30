@@ -18,7 +18,25 @@ The integration ships a dashboard card that shows the plant like the ETA touch d
 
 - **Plant:** the plant with live values.
 - **Control:** switch the boiler and heating circuits on or off and select heat, setback or time program. **Charge now** charges a buffer or hot water tank once, without changing the charging times; on a buffer with a hot water zone, **Charge DHW** charges only this zone. This needs the corresponding switches (e.g. *On/Off button*) to be selected in the entity editor. In read-only mode the tab is called **Operation** and only shows the states.
-- **Analytics:** energy signature, costs, consumption, boiler and deliveries; see [Analytics](analytics/index.md). It can be hidden under `Configure` → **ETA in the sidebar**.
+- **Analytics** shows the energy signature, costs, consumption, boiler and deliveries. See [Analytics](analytics/index.md).
+
+## User management
+
+Admins can choose which tabs each Home Assistant account sees, including their own. Open **User management** with the people icon in the ETA sidebar panel or go to **Settings → Devices & Services → ETA Heating → Configure → User management**. Each plant has its own settings. Saving updates all open cards for that plant on dashboards and in the sidebar.
+
+| Tab | Admins by default | Other users by default |
+| --- | --- | --- |
+| Plant | Always visible | Always visible |
+| Control/Operation | Visible | Hidden |
+| Analytics | Visible | Visible |
+
+Select the users who should see each tab. Control appears when the plant has relevant equipment. Hiding the active tab returns the user to Plant. If Plant is the only visible tab, the tab bar is hidden.
+
+The reset button next to a user in the sidebar dialog restores their role defaults. Custom choices follow the account through name and role changes. Resetting the card layout keeps these choices.
+
+On upgrade, the previous **Analytics on the plant card** setting applies to all existing users, including admins. New accounts start with Analytics visible.
+
+These settings only affect the card. Home Assistant permissions govern access to entities, actions and APIs. Analytics sensors keep updating even when the tab is hidden.
 
 ## On a phone or tablet
 
